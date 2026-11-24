@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCart } from "./cart/CartProvider";
+import { useCompare } from "./CompareContext";
 import { formatFaNumber } from "../lib/format";
 import DermalightLogo from "./DermalightLogo";
 
@@ -14,6 +15,7 @@ interface HeaderProps {
 export default function Header({ onOpenConsultation: _onOpenConsultation }: HeaderProps) {
   const pathname = usePathname();
   const { count, status, openDrawer } = useCart();
+  const { products: compareProducts } = useCompare();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [searchResults, setSearchResults] = useState<Array<{ id: string; nameFa: string; slug: string; categoryName?: string }>>([]);
@@ -256,6 +258,43 @@ export default function Header({ onOpenConsultation: _onOpenConsultation }: Head
                   backgroundColor: "#763E75",
                 }}
               />
+            </Link>
+
+            {/* Compare Button */}
+            <Link
+              href="/compare"
+              className="dermalight-glass-btn dermalight-hide-mobile"
+              aria-label={`مقایسه فرمولاسیون‌ها (${formatFaNumber(compareProducts.length)})`}
+              style={{ position: "relative" }}
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z" />
+                <path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z" />
+                <path d="M7 21h10" />
+                <path d="M12 3v18" />
+                <path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2" />
+              </svg>
+              {compareProducts.length > 0 && (
+                <span
+                  style={{
+                    position: "absolute",
+                    top: -4,
+                    right: -4,
+                    width: 18,
+                    height: 18,
+                    borderRadius: "50%",
+                    backgroundColor: "#763E75",
+                    color: "#FFFFFF",
+                    fontSize: "0.68rem",
+                    fontWeight: 800,
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
+                >
+                  {formatFaNumber(compareProducts.length)}
+                </span>
+              )}
             </Link>
 
             {/* Luxury Cart Drawer Trigger Button Capsule */}

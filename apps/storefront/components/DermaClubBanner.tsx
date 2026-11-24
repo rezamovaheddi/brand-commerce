@@ -155,15 +155,45 @@ export default function DermaClubBanner() {
                 عضویت رایگان
               </Link>
 
+              <button
+                type="button"
+                onClick={() => {
+                  if (typeof window !== "undefined") {
+                    window.dispatchEvent(new CustomEvent("dermalight:open-lucky-wheel"));
+                  }
+                }}
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: 8,
+                  padding: "12px 24px",
+                  borderRadius: 14,
+                  background: "rgba(255, 255, 255, 0.25)",
+                  backdropFilter: "blur(8px)",
+                  border: "1px solid rgba(255, 255, 255, 0.45)",
+                  color: "#FFFFFF",
+                  fontSize: "0.95rem",
+                  fontWeight: 700,
+                  cursor: "pointer",
+                  boxShadow: "0 6px 18px rgba(0, 0, 0, 0.1)",
+                  transition: "all 0.2s ease",
+                }}
+                onMouseEnter={(e) => (e.currentTarget.style.transform = "translateY(-2px)")}
+                onMouseLeave={(e) => (e.currentTarget.style.transform = "translateY(0)")}
+              >
+                <span>گردونه شانس درما کلاب</span>
+                <span>✨</span>
+              </button>
+
               <Link
                 href="/loyalty"
                 style={{
                   display: "inline-block",
                   padding: "12px 24px",
                   borderRadius: 14,
-                  background: "rgba(255, 255, 255, 0.2)",
+                  background: "rgba(255, 255, 255, 0.12)",
                   backdropFilter: "blur(8px)",
-                  border: "1px solid rgba(255, 255, 255, 0.35)",
+                  border: "1px solid rgba(255, 255, 255, 0.25)",
                   color: "#FFFFFF",
                   fontSize: "0.95rem",
                   fontWeight: 600,

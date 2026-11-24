@@ -1,7 +1,7 @@
 # Visual Regression & Breakpoint Audit Report (TASK-189)
 
-Generated at: 2026-11-24T11:59:10.209Z  
-Audited Workspaces: `apps/storefront` (64 files scanned)  
+Generated at: 2026-11-24T12:21:13.167Z  
+Audited Workspaces: `apps/storefront` (76 files scanned)  
 Design System Alignment: Warm Clinical Luxury (DTCG 2025.10)  
 Baseline Authority: Lead Product Designer & Visual QA  
 

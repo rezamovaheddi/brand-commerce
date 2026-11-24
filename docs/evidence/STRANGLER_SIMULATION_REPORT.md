@@ -1,6 +1,6 @@
 # Microservice Strangler Extraction Simulation Report (TASK-152)
 
-Generated at: 2026-11-24T11:58:57.718Z  
+Generated at: 2026-11-24T12:21:00.289Z  
 Target Candidate: `Notification & SMS Dispatcher Service` (Risk Tier: Low)  
 Governance Standard: `docs/governance/STRANGLER_EXTRACTION_SIMULATION.md`  
 

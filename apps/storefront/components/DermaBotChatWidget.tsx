@@ -1,0 +1,503 @@
+"use client";
+
+import React, { useState, useEffect, useRef } from "react";
+import { useCart } from "./cart/CartProvider";
+
+interface Message {
+  id: string;
+  sender: "bot" | "user";
+  text: string;
+  recommendation?: {
+    title: string;
+    sku: string;
+    slug: string;
+    price: string;
+  };
+}
+
+const BOT_KNOWLEDGE: Record<string, { answer: string; recommendation?: { title: string; sku: string; slug: string; price: string } }> = {
+  skin_type: {
+    answer: "برای پوست‌های کم‌آب یا آسیب‌دیده با سد دفاعی ضعیف، روتین ترکیبی حاوی سرامیدهای خالص و هیالورونیک اسید چندوزنی توصیه می‌شود تا بازسازی اپیدرم بدون ایجاد حس سنگینی تسریع شود.",
+    recommendation: {
+      title: "سرم آبرسان هیالورونیک اسید B5 لاروش پوزای",
+      sku: "DMV-SRM-30H",
+      slug: "ethereal-hyaluronic-serum",
+      price: "۳,۲۵۰,۰۰۰ ریال",
+    },
+  },
+  pigment: {
+    answer: "در درمان لک و تیرگی، ترکیب نیاسینامید ۱۰٪ به همراه لایه‌برداری ملایم AHA/BHA باعث تسریع نوسازی سلولی و یکنواخت شدن تن پوست بدون تحریک فیزیولوژیک می‌گردد.",
+    recommendation: {
+      title: "سرم لایه‌بردار و شفاف‌کننده AHA 30% + BHA 2% اوردینری",
+      sku: "DMV-MST-50",
+      slug: "ethereal-barrier-cream",
+      price: "۲,۴۵۰,۰۰۰ ریال",
+    },
+  },
+  sunscreen: {
+    answer: "برای محافظت روزانه در برابر اشعه‌های UVA/UVB و آلودگی شهری، فلوئید ضدآفتاب بر پایه آب فاقد چربی با فیلترهای استاندارد PA++++ و بدون اثر سفیدی ایده‌آل‌ترین انتخاب است.",
+    recommendation: {
+      title: "کرم ضد آفتاب فلوئید فاقد چربی مدال اس ویشی SPF50",
+      sku: "DMV-SUN-50F",
+      slug: "ethereal-fluid-sunscreen-spf50",
+      price: "۲,۸۹۰,۰۰۰ ریال",
+    },
+  },
+  b2b: {
+    answer: "همکاران داروخانه‌ای، کلینیک‌های پوست و مراکز درمانی می‌توانند از طریق پورتال اختصاصی B2B RFQ استعلام قیمت عمده، سفارش کارتن‌های سازمانی و دریافت پیش‌فاکتور رسمی را با گواهی CoA ثبت فرمایند.",
+  },
+};
+
+export default function DermaBotChatWidget() {
+  const [isOpen, setIsOpen] = useState(false);
+  const [messages, setMessages] = useState<Message[]>([
+    {
+      id: "m-welcome",
+      sender: "bot",
+      text: "سلام! من دستیار هوشمند درموکازمتیک درمالایت هستم. چطور می‌توانم در انتخاب فرمولاسیون، سازگاری با سد دفاعی پوست یا استعلام محصولات به شما کمک کنم؟",
+    },
+  ]);
+  const [input, setInput] = useState("");
+  const [isTyping, setIsTyping] = useState(false);
+  const { add, openDrawer } = useCart();
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages, isTyping]);
+
+  const handleSend = (text: string) => {
+    const query = text.trim();
+    if (!query) return;
+
+    const userMsg: Message = {
+      id: `u-${Date.now()}`,
+      sender: "user",
+      text: query,
+    };
+
+    setMessages((prev) => [...prev, userMsg]);
+    setInput("");
+    setIsTyping(true);
+
+    // AI answer synthesis
+    setTimeout(() => {
+      let matchedKey = "skin_type";
+      if (query.includes("لک") || query.includes("تیرگی") || query.includes("روشن")) {
+        matchedKey = "pigment";
+      } else if (query.includes("آفتاب") || query.includes("spf") || query.includes("چرب")) {
+        matchedKey = "sunscreen";
+      } else if (query.includes("عمده") || query.includes("همکار") || query.includes("داروخانه") || query.includes("b2b")) {
+        matchedKey = "b2b";
+      }
+
+      const info = BOT_KNOWLEDGE[matchedKey];
+      const botMsg: Message = {
+        id: `b-${Date.now()}`,
+        sender: "bot",
+        text: info.answer,
+        recommendation: info.recommendation,
+      };
+
+      setMessages((prev) => [...prev, botMsg]);
+      setIsTyping(false);
+    }, 600);
+  };
+
+  const handleAddRecommended = async (sku: string) => {
+    try {
+      await add(sku, 1);
+      openDrawer();
+    } catch {
+      // fallback
+    }
+  };
+
+  return (
+    <>
+      {/* Floating Action Trigger Button */}
+      <div
+        style={{
+          position: "fixed",
+          bottom: 24,
+          left: 24,
+          zIndex: 90,
+          display: "flex",
+          alignItems: "center",
+          gap: 10,
+        }}
+        dir="ltr"
+      >
+        <button
+          type="button"
+          onClick={() => setIsOpen((prev) => !prev)}
+          aria-label="گفتگو با مشاور هوشمند پوست درمالایت"
+          style={{
+            width: 56,
+            height: 56,
+            borderRadius: "50%",
+            background: "linear-gradient(135deg, #763E75 0%, #1A2254 100%)",
+            color: "#FFFFFF",
+            border: "2px solid rgba(255, 255, 255, 0.8)",
+            boxShadow: "0 10px 30px rgba(118, 62, 117, 0.4), 0 0 0 1px rgba(0, 0, 0, 0.05)",
+            cursor: "pointer",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            transition: "all 0.25s cubic-bezier(0.16, 1, 0.3, 1)",
+            transform: isOpen ? "rotate(90deg) scale(0.95)" : "scale(1)",
+          }}
+        >
+          {isOpen ? (
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          ) : (
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+              <circle cx="9" cy="10" r="1" fill="currentColor" />
+              <circle cx="15" cy="10" r="1" fill="currentColor" />
+            </svg>
+          )}
+        </button>
+
+        {!isOpen && (
+          <div
+            onClick={() => setIsOpen(true)}
+            style={{
+              cursor: "pointer",
+              background: "#FFFFFF",
+              padding: "7px 14px",
+              borderRadius: 20,
+              boxShadow: "0 6px 20px rgba(0, 0, 0, 0.08)",
+              border: "1px solid #E2E8F0",
+              fontSize: "0.82rem",
+              fontWeight: 700,
+              color: "#1A2254",
+              display: "flex",
+              alignItems: "center",
+              gap: 6,
+            }}
+            dir="rtl"
+          >
+            <span style={{ color: "#763E75" }}>✨</span>
+            <span>مشاور هوشمند پوست</span>
+          </div>
+        )}
+      </div>
+
+      {/* Floating Chat Drawer Window */}
+      {isOpen && (
+        <div
+          role="dialog"
+          aria-label="پنجره مشاوره هوشمند درمالایت"
+          style={{
+            position: "fixed",
+            bottom: 92,
+            left: 24,
+            width: "calc(100vw - 48px)",
+            maxWidth: 380,
+            height: "min(520px, calc(100vh - 120px))",
+            backgroundColor: "#FFFFFF",
+            borderRadius: 24,
+            border: "1px solid #E2E8F0",
+            boxShadow: "0 25px 50px -12px rgba(26, 34, 84, 0.25), 0 0 0 1px rgba(0,0,0,0.04)",
+            display: "flex",
+            flexDirection: "column",
+            overflow: "hidden",
+            zIndex: 9990,
+            animation: "slideUpFade 0.25s ease-out",
+          }}
+          dir="rtl"
+        >
+          {/* Header */}
+          <div
+            style={{
+              padding: "16px 20px",
+              background: "linear-gradient(135deg, #763E75 0%, #1A2254 100%)",
+              color: "#FFFFFF",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+            }}
+          >
+            <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+              <div
+                style={{
+                  width: 36,
+                  height: 36,
+                  borderRadius: "50%",
+                  background: "rgba(255, 255, 255, 0.2)",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  fontSize: "1.1rem",
+                }}
+              >
+                🔬
+              </div>
+              <div>
+                <span style={{ fontWeight: 800, fontSize: "0.95rem", display: "block" }}>
+                  مشاور درموکازمتیک درمالایت
+                </span>
+                <span style={{ fontSize: "0.72rem", opacity: 0.85 }}>
+                  پاسخگویی بر پایه فارماکوپه و شواهد بالینی
+                </span>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setIsOpen(false)}
+              aria-label="بستن"
+              style={{
+                background: "transparent",
+                border: "none",
+                color: "#FFFFFF",
+                fontSize: "1.2rem",
+                cursor: "pointer",
+                padding: 4,
+              }}
+            >
+              ✕
+            </button>
+          </div>
+
+          {/* Messages Flow */}
+          <div
+            style={{
+              flex: 1,
+              overflowY: "auto",
+              padding: 16,
+              display: "flex",
+              flexDirection: "column",
+              gap: 12,
+              background: "#F8FAFC",
+            }}
+          >
+            {messages.map((m) => (
+              <div
+                key={m.id}
+                style={{
+                  alignSelf: m.sender === "user" ? "flex-start" : "flex-end",
+                  maxWidth: "88%",
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: 8,
+                }}
+              >
+                <div
+                  style={{
+                    padding: "10px 14px",
+                    borderRadius: 16,
+                    backgroundColor: m.sender === "user" ? "#763E75" : "#FFFFFF",
+                    color: m.sender === "user" ? "#FFFFFF" : "#1A2254",
+                    fontSize: "0.86rem",
+                    lineHeight: 1.6,
+                    border: m.sender === "user" ? "none" : "1px solid #E2E8F0",
+                    boxShadow: m.sender === "user" ? "0 4px 12px rgba(118, 62, 117, 0.25)" : "0 2px 6px rgba(0,0,0,0.02)",
+                  }}
+                >
+                  {m.text}
+                </div>
+
+                {/* Optional Product Recommendation Card */}
+                {m.recommendation && (
+                  <div
+                    style={{
+                      backgroundColor: "#FFFFFF",
+                      border: "1px solid #E2E8F0",
+                      borderRadius: 14,
+                      padding: 10,
+                      display: "flex",
+                      flexDirection: "column",
+                      gap: 6,
+                      boxShadow: "0 4px 12px rgba(0,0,0,0.04)",
+                    }}
+                  >
+                    <span style={{ fontSize: "0.72rem", color: "#763E75", fontWeight: 700 }}>
+                      پیشنهاد فرمولاسیون اختصاصی:
+                    </span>
+                    <span style={{ fontSize: "0.84rem", fontWeight: 700, color: "#1A2254" }}>
+                      {m.recommendation.title}
+                    </span>
+                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginTop: 4 }}>
+                      <span style={{ fontSize: "0.82rem", fontWeight: 800, color: "#763E75" }}>
+                        {m.recommendation.price}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => handleAddRecommended(m.recommendation!.sku)}
+                        style={{
+                          background: "#763E75",
+                          color: "#FFFFFF",
+                          border: "none",
+                          borderRadius: 8,
+                          padding: "5px 12px",
+                          fontSize: "0.78rem",
+                          fontWeight: 700,
+                          cursor: "pointer",
+                        }}
+                      >
+                        خرید مستقیم
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            ))}
+
+            {isTyping && (
+              <div
+                style={{
+                  alignSelf: "flex-end",
+                  background: "#FFFFFF",
+                  border: "1px solid #E2E8F0",
+                  padding: "8px 14px",
+                  borderRadius: 14,
+                  fontSize: "0.8rem",
+                  color: "#64748B",
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 6,
+                }}
+              >
+                <span>در حال تحلیل بالینی فرمولاسیون...</span>
+              </div>
+            )}
+            <div ref={messagesEndRef} />
+          </div>
+
+          {/* Quick Suggestion Chips */}
+          <div
+            style={{
+              padding: "8px 12px",
+              background: "#FFFFFF",
+              borderTop: "1px solid #F1F5F9",
+              display: "flex",
+              gap: 6,
+              overflowX: "auto",
+              whiteSpace: "nowrap",
+            }}
+          >
+            <button
+              type="button"
+              onClick={() => handleSend("تشخیص سد دفاعی و نوع پوست")}
+              style={{
+                background: "#F8FAFC",
+                border: "1px solid #E2E8F0",
+                borderRadius: 9999,
+                padding: "4px 10px",
+                fontSize: "0.72rem",
+                color: "#1A2254",
+                cursor: "pointer",
+                fontWeight: 600,
+              }}
+            >
+              💧 سد دفاعی و خشکی
+            </button>
+            <button
+              type="button"
+              onClick={() => handleSend("بهترین روتین ضد لک و نیاسینامید")}
+              style={{
+                background: "#F8FAFC",
+                border: "1px solid #E2E8F0",
+                borderRadius: 9999,
+                padding: "4px 10px",
+                fontSize: "0.72rem",
+                color: "#1A2254",
+                cursor: "pointer",
+                fontWeight: 600,
+              }}
+            >
+              ✨ رفع لک و تیرگی
+            </button>
+            <button
+              type="button"
+              onClick={() => handleSend("ضدآفتاب سبک فاقد چربی")}
+              style={{
+                background: "#F8FAFC",
+                border: "1px solid #E2E8F0",
+                borderRadius: 9999,
+                padding: "4px 10px",
+                fontSize: "0.72rem",
+                color: "#1A2254",
+                cursor: "pointer",
+                fontWeight: 600,
+              }}
+            >
+              ☀️ ضدآفتاب بدون چربی
+            </button>
+            <button
+              type="button"
+              onClick={() => handleSend("استعلام خرید عمده داروخانه‌ها و B2B")}
+              style={{
+                background: "#F8FAFC",
+                border: "1px solid #E2E8F0",
+                borderRadius: 9999,
+                padding: "4px 10px",
+                fontSize: "0.72rem",
+                color: "#1A2254",
+                cursor: "pointer",
+                fontWeight: 600,
+              }}
+            >
+              📦 سفارش عمده B2B
+            </button>
+          </div>
+
+          {/* Input field */}
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              handleSend(input);
+            }}
+            style={{
+              padding: "10px 14px",
+              background: "#FFFFFF",
+              borderTop: "1px solid #E2E8F0",
+              display: "flex",
+              alignItems: "center",
+              gap: 8,
+            }}
+          >
+            <input
+              type="text"
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              placeholder="پرسش خود را درباره پوست یا فرمولاسیون مطرح کنید..."
+              style={{
+                flex: 1,
+                border: "none",
+                outline: "none",
+                fontSize: "0.85rem",
+                fontFamily: "var(--font-vazir), Vazirmatn, sans-serif",
+                color: "#1A2254",
+              }}
+            />
+            <button
+              type="submit"
+              disabled={!input.trim()}
+              style={{
+                background: input.trim() ? "#763E75" : "#E2E8F0",
+                color: "#FFFFFF",
+                border: "none",
+                borderRadius: 10,
+                width: 36,
+                height: 36,
+                cursor: input.trim() ? "pointer" : "not-allowed",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                transition: "background 0.2s ease",
+              }}
+            >
+              ➤
+            </button>
+          </form>
+        </div>
+      )}
+    </>
+  );
+}
