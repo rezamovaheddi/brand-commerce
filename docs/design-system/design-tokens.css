@@ -1,0 +1,88 @@
+/* Brand Commerce Platform v2.0.0 — derived from user-provided mood board.
+   Dusty Rose is decorative; CTA uses a darker rose for WCAG AA contrast. */
+:root {
+  color-scheme: light;
+  --color-canvas: #F7F0E9;
+  --color-surface: #EFE5DE;
+  --color-paper: #FAF7F3;
+  --color-white: #FFFFFF;
+  --color-ink: #492E22;
+  --color-text-muted: #705649;
+  --color-brand-rose: #C38AA3;
+  --color-rose-mid: #DDA7BE;
+  --color-blush: #E5C8D5;
+  --color-rose-mist: #F2DDE6;
+  --color-taupe: #A58A79;
+  --color-sand: #D8C8BC;
+  --color-charcoal: #55565B;
+  --color-grey: #8D8C91;
+  --color-silver: #C2C2C2;
+  --color-mist-grey: #E7E7E7;
+  --color-border-base: #E9DCD3;
+  --color-on-action: #FFFFFF;
+  --color-action: #7A4B60;
+  --color-action-hover: #653C4F;
+  --color-success: #276749;
+  --color-warning: #8A5A14;
+  --color-danger: #A12B2B;
+  --color-info: #3B6074;
+
+  --font-display-latin: "Cormorant Garamond", Georgia, serif;
+  --font-ui-latin: "DM Sans", Arial, sans-serif;
+  --font-ui-fa: "Vazirmatn", Tahoma, sans-serif;
+  --font-display-fa: "Vazirmatn", Tahoma, sans-serif;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-20: 80px;
+  --space-24: 96px;
+
+  --radius-sm: 10px;
+  --radius-md: 18px;
+  --radius-lg: 26px;
+  --radius-xl: 34px;
+  --radius-pill: 999px;
+
+  --shadow-overlay: 0 16px 44px rgba(73, 46, 34, 0.14);
+  --shadow-card-hover: 0 14px 34px rgba(73, 46, 34, 0.08);
+  --content-max: 1280px;
+  --touch-target: 44px;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-canvas: #211B1A;
+  --color-surface: #302624;
+  --color-paper: #3A302E;
+  --color-white: #403634;
+  --color-ink: #F7F0E9;
+  --color-text-muted: #D8C8BC;
+  --color-border-base: #5B4842;
+  --color-on-action: #492E22;
+  --color-action: #DDA7BE;
+  --color-action-hover: #E5C8D5;
+  --color-brand-rose: #C38AA3;
+}
+
+/* Base mapping for Tailwind v4. Tokens remain the source of truth. */
+@theme inline {
+  --color-background: var(--color-canvas);
+  --color-foreground: var(--color-ink);
+  --color-card: var(--color-paper);
+  --color-card-foreground: var(--color-ink);
+  --color-primary: var(--color-action);
+  --color-primary-foreground: var(--color-on-action);
+  --color-muted: var(--color-surface);
+  --color-muted-foreground: var(--color-text-muted);
+  --color-border: var(--color-border-base);
+  --font-sans: var(--font-ui-fa);
+  --font-display: var(--font-display-latin);
+}

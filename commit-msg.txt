@@ -1,8 +1,0 @@
-feat(storefront): integrate canonical Dermavia Ethereal v6.0 Alpha UI/UX
-
-- Port authentic 9-page experience: Home, Products, PDP, Checkout, Loyalty, Magazine, About, Contact, Design System
-- Enable 3-column luxury layout: interactive cart drawer, hero narrative, 3D bottle pedestal with silky cream ripples
-- Implement 2-mode 3D hardcover book catalog with realistic RTL leaf flipping and gilded borders
-- Integrate luxury glassmorphism styles: heritage-v5, v6-shell-home, catalog-pages, and content-pages CSS
-- Configure Next.js rewrites to serve canonical v6 routes and verified static assets
-- Verify all 42 automated quality gates and 341 tests passing with 0 errors

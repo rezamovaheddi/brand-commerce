@@ -1,3 +1,5 @@
+@import "./catalog.css";
+
 /* DERMAVIA storefront — global styles: reset, base typography, utilities.
    All values come from styles/tokens.css (the --dv-* variables). */
 
