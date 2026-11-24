@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f1733" />
+  <title>درماویا | Dermavia Ethereal v6.0 — پیش‌نمایش هوم و پوسته مشترک</title>
+  <meta name="description" content="پیش‌نمایش تعاملی هویت سینمایی درماویا، کاتالوگ سه‌بعدی راست‌به‌چپ و پوسته خرید." />
+
+  <!-- فونت فارسی Vazirmatn با بارگذاری بهینه برای جلوگیری از پرش چیدمان (CLS) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/heritage-v5.css" />
+  <link rel="stylesheet" href="css/v6-shell-home.css" />
+  <link rel="stylesheet" href="css/content-pages.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">رفتن به محتوای اصلی</a>
+  <!-- لایه ۲: بوم ذرات و رشته‌های نور طلایی (Canvas 2D Offscreen Sprite Atlas) -->
+  <canvas id="stardust-canvas" class="stardust-layer" aria-hidden="true"></canvas>
+
+  <!-- لایه ۵: هدر کرم چکان سه‌بعدی براق با بازتاب نور نقطه‌ای و حباب‌های شیری -->
+  <div class="cream-drip-canopy" aria-hidden="true">
+    <svg viewBox="0 0 1600 250" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="creamBodyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#fffef9" />
+          <stop offset="46%" stop-color="#f7f0e4" />
+          <stop offset="82%" stop-color="#e5d7c3" />
+          <stop offset="100%" stop-color="#ccb99f" />
+        </linearGradient>
+        <linearGradient id="creamGlossGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.96" />
+          <stop offset="65%" stop-color="#ffffff" stop-opacity="0.32" />
+          <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+        </linearGradient>
+        <radialGradient id="bubbleGlow" cx="35%" cy="32%" r="65%">
+          <stop offset="0%" stop-color="#ffffff" />
+          <stop offset="70%" stop-color="#efe4d3" />
+          <stop offset="100%" stop-color="#cdbba0" />
+        </radialGradient>
+      </defs>
+
+      <!-- لایه سایه عمق نرم پشت قطره‌ها -->
+      <path d="M0,0 L1600,0 L1600,124 C1574,126 1554,148 1546,162 C1536,178 1510,174 1506,144 C1502,114 1472,102 1446,120 C1424,136 1416,184 1394,186 C1372,188 1364,146 1352,126 C1334,98 1286,98 1266,130 C1248,160 1244,218 1220,218 C1196,218 1192,158 1178,132 C1162,100 1126,102 1114,134 C1104,162 1094,174 1076,174 C1058,174 1052,144 1044,124 C1030,92 982,92 968,128 C954,164 950,210 928,210 C906,210 902,156 888,128 C870,96 822,94 804,134 C792,162 790,194 768,194 C746,194 744,154 732,126 C714,92 666,94 648,132 C632,164 628,220 604,220 C580,220 578,158 564,130 C544,94 494,96 476,136 C462,166 456,180 436,180 C416,180 410,148 398,128 C378,96 328,96 312,134 C298,166 292,216 268,216 C244,216 240,158 226,128 C208,94 162,94 144,130 C130,158 118,172 98,170 C78,168 70,136 52,124 C34,112 14,122 0,134 Z" fill="rgba(182, 162, 138, 0.55)" transform="translate(0, 7)" />
+
+      <!-- بدنه اصلی کرم ابریشمی چکان -->
+      <path d="M0,0 L1600,0 L1600,118 C1574,120 1554,142 1546,156 C1536,172 1510,168 1506,138 C1502,108 1472,96 1446,114 C1424,130 1416,178 1394,180 C1372,182 1364,140 1352,120 C1334,92 1286,92 1266,124 C1248,154 1244,212 1220,212 C1196,212 1192,152 1178,126 C1162,94 1126,96 1114,128 C1104,156 1094,168 1076,168 C1058,168 1052,138 1044,118 C1030,86 982,86 968,122 C954,158 950,204 928,204 C906,204 902,150 888,122 C870,90 822,88 804,128 C792,156 790,188 768,188 C746,188 744,148 732,120 C714,86 666,88 648,126 C632,158 628,214 604,214 C580,214 578,152 564,124 C544,88 494,90 476,130 C462,160 456,174 436,174 C416,174 410,142 398,122 C378,90 328,90 312,128 C298,160 292,210 268,210 C244,210 240,152 226,122 C208,88 162,88 144,124 C130,152 118,166 98,164 C78,162 70,130 52,118 C34,106 14,116 0,128 Z" fill="url(#creamBodyGrad)" />
+
+      <!-- بازتاب‌های نورانی براق (Specular Highlights) روی نوک قطره‌های کرم -->
+      <ellipse cx="268" cy="194" rx="11" ry="15" fill="url(#creamGlossGrad)" />
+      <ellipse cx="604" cy="197" rx="11" ry="16" fill="url(#creamGlossGrad)" />
+      <ellipse cx="768" cy="173" rx="10" ry="13" fill="url(#creamGlossGrad)" />
+      <ellipse cx="928" cy="188" rx="11" ry="15" fill="url(#creamGlossGrad)" />
+      <ellipse cx="1220" cy="195" rx="11" ry="16" fill="url(#creamGlossGrad)" />
+      <ellipse cx="1394" cy="164" rx="10" ry="13" fill="url(#creamGlossGrad)" />
+      <ellipse cx="436" cy="160" rx="10" ry="11" fill="url(#creamGlossGrad)" />
+      <ellipse cx="98" cy="150" rx="10" ry="11" fill="url(#creamGlossGrad)" />
+
+      <!-- حباب‌های ریز شیری و مرواریدی بالای هدر -->
+      <g opacity="0.88">
+        <circle cx="132" cy="84" r="5" fill="url(#bubbleGlow)" />
+        <circle cx="148" cy="92" r="2.8" fill="url(#bubbleGlow)" />
+        <circle cx="348" cy="82" r="4.5" fill="url(#bubbleGlow)" />
+        <circle cx="520" cy="88" r="3.6" fill="url(#bubbleGlow)" />
+        <circle cx="848" cy="84" r="5.2" fill="url(#bubbleGlow)" />
+        <circle cx="1028" cy="80" r="4" fill="url(#bubbleGlow)" />
+        <circle cx="1306" cy="86" r="5" fill="url(#bubbleGlow)" />
+        <circle cx="1474" cy="88" r="3.8" fill="url(#bubbleGlow)" />
+      </g>
+    </svg>
+  </div>
+
+  <!-- ========================================================================
+       نوار ناوبری کپسولی شیری بالا (Frosted Cream Capsule Navbar)
+       ======================================================================== -->
+  <header class="site-header" id="top">
+    <nav class="nav-capsule" aria-label="ناوبری اصلی درماویا">
+      <div class="nav-start">
+        <button type="button" class="cart-nav-btn" id="openCartMobileBtn" aria-label="مشاهده سبد خرید لوکس">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="9" cy="20" r="1.5" />
+            <circle cx="18" cy="20" r="1.5" />
+            <path d="M2 3h3l2.4 11.2a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 2-1.5L22 7H6" />
+          </svg>
+          <span class="badge-count" id="navCartCount">۰</span>
+        </button>
+
+        <a href="#top" class="brand-mark" aria-label="صفحه اصلی درماویا">
+          <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <circle cx="18" cy="18" r="16" stroke="#7d5618" stroke-width="1.6" />
+            <path d="M18 6 C22 13 27 17.5 27 22.5 A9 9 0 1 1 9 22.5 C9 17.5 14 13 18 6 Z" fill="url(#logoGold)" />
+            <defs>
+              <linearGradient id="logoGold" x1="9" y1="6" x2="27" y2="30" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#e5c174" />
+                <stop offset="1" stop-color="#855e1c" />
+              </linearGradient>
+            </defs>
+          </svg>
+          <span>درماویا</span>
+        </a>
+      </div>
+
+      <ul class="nav-links">
+        <li><a href="#top" class="nav-link is-active" data-nav="hero" aria-current="page">خانه</a></li>
+        <li><a href="#catalog" class="nav-link" data-nav="catalog">کاتالوگ سه‌بعدی</a></li>
+        <li><a href="products.html" class="nav-link" data-nav="products">محصولات</a></li>
+        <li><a href="loyalty-club.html" class="nav-link">باشگاه مشتریان</a></li>
+        <li><a href="#catalog" class="nav-link" data-nav="catalog">راهنمای مراقبت</a></li>
+        <li><button type="button" class="nav-link" id="openConsultNavBtn">مشاوره پوست</button></li>
+      </ul>
+
+      <div class="nav-end">
+        <div class="search-box">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.5-3.5" stroke-linecap="round" />
+          </svg>
+          <input type="search" id="liveSearchInput" class="search-input" placeholder="جست‌وجوی اکسیر، کرم..." autocomplete="off" aria-label="جست‌وجو در محصولات درماویا" aria-expanded="false" aria-controls="searchResultsBox" />
+          <div class="search-results" id="searchResultsBox" role="listbox" aria-label="نتایج جست‌وجو"></div>
+        </div>
+
+        <div class="nav-socials" aria-label="شبکه‌های اجتماعی درماویا">
+          <a href="#footer" class="social-icon-btn" aria-label="تلگرام درماویا">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.5 3.6 2.8 10.8c-1.3.5-1.3 1.3-.2 1.6l4.8 1.5 11.1-7c.5-.3 1-.1.6.2l-9 8.1-.3 4.9c.5 0 .7-.2 1-.5l2.4-2.3 5 3.7c.9.5 1.6.2 1.8-.9l3.2-15.1c.3-1.3-.5-1.9-1.7-1.4Z"/></svg>
+          </a>
+          <a href="#footer" class="social-icon-btn" aria-label="اینستاگرام درماویا">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+          </a>
+        </div>
+
+        <button type="button" class="mobile-menu-btn" id="openMobileMenuBtn" aria-label="منوی موبایل">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h16" />
+          </svg>
+        </button>
+      </div>
+    </nav>
+  </header>
+  <p class="preview-banner" role="note">پیش‌نمایش طراحی — نام و حجم محصولات، قیمت‌ها، امتیازها، ترکیبات، ادعاهای عملکردی، آستانه‌های ارسال و مزایای باشگاه نمونه‌اند و تا تأیید مستندات نباید اطلاعات نهایی تلقی شوند.</p>
+
+  <!-- ========================================================================
+       داک شناور مینیمال ۴ آیکونی (رفع ازدحام ۱۴ آیکون تکراری تصویر مرجع)
+       ======================================================================== -->
+  <aside class="floating-dock" aria-label="دسترسی سریع">
+    <button type="button" class="dock-btn" id="dockCartBtn" aria-label="باز کردن سبد خرید">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="9" cy="20" r="1.5" /><circle cx="18" cy="20" r="1.5" />
+        <path d="M2 3h3l2.4 11.2a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 2-1.5L22 7H6" />
+      </svg>
+      <span class="badge-count" id="dockCartCount">۲</span>
+      <span class="dock-tooltip">سبد خرید لوکس</span>
+    </button>
+
+    <button type="button" class="dock-btn" id="dockWishlistBtn" aria-label="علاقه‌مندی‌ها">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 21s-7.5-4.8-9.5-9.2C1 8.4 3.4 4.8 7 4.8c2.1 0 3.7 1.1 5 2.7 1.3-1.6 2.9-2.7 5-2.7 3.6 0 6 3.6 4.5 7C19.5 16.2 12 21 12 21Z" />
+      </svg>
+      <span class="badge-count" id="dockWishlistCount">۱</span>
+      <span class="dock-tooltip">علاقه‌مندی‌ها</span>
+    </button>
+
+    <button type="button" class="dock-btn" id="dockToggleModeBtn" aria-label="تغییر نما به کاتالوگ سه‌بعدی">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H11v18H4.5A2.5 2.5 0 0 1 2 18.5v-13Z" />
+        <path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H13v18h6.5a2.5 2.5 0 0 0 2.5-2.5v-13Z" />
+      </svg>
+      <span class="dock-tooltip">سوئیچ ویترین / کاتالوگ سه‌بعدی</span>
+    </button>
+
+    <button type="button" class="dock-btn" id="dockConsultBtn" aria-label="مشاور تخصصی پوست">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M21 12a8.5 8.5 0 0 1-8.5 8.5c-1.4 0-2.8-.3-4-.9L3 21l1.4-4.7A8.4 8.4 0 0 1 3.5 12 8.5 8.5 0 1 1 21 12Z" />
+        <path d="M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01" stroke-width="2.6" />
+      </svg>
+      <span class="dock-tooltip">مشاور هوشمند پوست</span>
+    </button>
+  </aside>
+
+  <!-- ========================================================================
+       صحنه سینمایی اصلی (پشتیبانی آنی از هر دو نمای مرجع در سطح سینمایی)
+       ======================================================================== -->
+  <main id="main-content" tabindex="-1">
+    <section class="cinematic-stage" id="cinematicStage" data-stage-mode="hero" aria-label="ویترین سینمایی درماویا">
+      <!-- فیگور نورانی ایستاده سمت چپ (ایزوله‌شده با pointer-events: none) -->
+      <div class="ethereal-muse ethereal-muse--left" aria-hidden="true">
+        <svg viewBox="0 0 340 480" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="museAuraLeft" cx="56%" cy="46%" r="52%">
+              <stop offset="0%" stop-color="#fff8de" stop-opacity="0.72" />
+              <stop offset="45%" stop-color="#f2cf84" stop-opacity="0.28" />
+              <stop offset="100%" stop-color="#f2cf84" stop-opacity="0" />
+            </radialGradient>
+            <linearGradient id="museBodyGold" x1="50%" y1="10%" x2="35%" y2="95%">
+              <stop offset="0%" stop-color="#fffdf4" stop-opacity="0.95" />
+              <stop offset="50%" stop-color="#f7da97" stop-opacity="0.75" />
+              <stop offset="100%" stop-color="#e5b864" stop-opacity="0.06" />
+            </linearGradient>
+          </defs>
+          <ellipse cx="195" cy="235" rx="135" ry="190" fill="url(#museAuraLeft)" />
+          <!-- گیسوان جاری از رشته‌های نور طلایی -->
+          <path d="M178,108 C142,88 94,92 52,118 M174,116 C126,102 82,116 34,148 M172,126 C130,124 88,144 48,176 M168,136 C132,146 98,170 68,204" stroke="#ffefc4" stroke-width="2.2" stroke-linecap="round" opacity="0.82" />
+          <path d="M180,104 C135,76 80,76 38,98 M170,120 C118,112 72,134 24,166" stroke="#fff9e8" stroke-width="1.2" stroke-linecap="round" opacity="0.65" />
+          <!-- شبح اثیری با دست گشوده به سوی اکسیر -->
+          <path d="M196,98 C210,98 220,110 218,124 C216,136 206,144 196,146 C214,156 232,174 252,188 C272,200 296,196 312,186 C296,208 268,216 244,206 C228,198 218,190 210,186 C208,214 218,242 226,272 C238,318 224,368 184,412 C144,454 92,464 56,456 C106,436 146,406 168,366 C184,336 184,296 174,264 C166,238 158,218 160,192 C148,212 138,238 134,266 C126,234 134,196 154,168 C166,152 178,144 184,142 C176,134 174,116 182,106 C186,100 190,98 196,98 Z" fill="url(#museBodyGold)" opacity="0.72" />
+          <path d="M196,146 C214,156 232,174 252,188 C272,200 296,196 312,186" stroke="#fffef6" stroke-width="2.4" stroke-linecap="round" opacity="0.92" />
+          <circle cx="312" cy="186" r="14" fill="#fff6d4" opacity="0.58" />
+          <!-- ذرات طلایی اطراف فیگور -->
+          <g fill="#fff6d4">
+            <circle cx="90" cy="134" r="2.2" opacity="0.9" />
+            <circle cx="118" cy="156" r="1.6" opacity="0.8" />
+            <circle cx="144" cy="248" r="2" opacity="0.85" />
+            <circle cx="238" cy="236" r="2.4" opacity="0.8" />
+            <circle cx="196" cy="348" r="2.1" opacity="0.75" />
+            <circle cx="118" cy="408" r="1.8" opacity="0.7" />
+          </g>
+        </svg>
+      </div>
+
+      <!-- فیگور نورانی کتاب‌خوان سمت راست (در نمای کاتالوگ جلوه‌گر می‌شود و در نمای هیرو کم‌رنگ است) -->
+      <div class="ethereal-muse ethereal-muse--right" aria-hidden="true">
+        <svg viewBox="0 0 300 380" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="museAuraRight" cx="50%" cy="54%" r="50%">
+              <stop offset="0%" stop-color="#e8f1ff" stop-opacity="0.62" />
+              <stop offset="48%" stop-color="#f0d295" stop-opacity="0.25" />
+              <stop offset="100%" stop-color="#f0d295" stop-opacity="0" />
+            </radialGradient>
+            <linearGradient id="museReadGrad" x1="40%" y1="18%" x2="65%" y2="92%">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.92" />
+              <stop offset="55%" stop-color="#d4e2ff" stop-opacity="0.55" />
+              <stop offset="100%" stop-color="#f4d996" stop-opacity="0.08" />
+            </linearGradient>
+          </defs>
+          <ellipse cx="152" cy="205" rx="126" ry="145" fill="url(#museAuraRight)" />
+          <!-- شبح نشسته در حال مطالعه کتاب نورانی -->
+          <path d="M162,118 C176,118 186,129 184,143 C182,155 172,163 160,164 C182,176 202,202 206,238 C210,276 232,306 266,326 C214,334 166,326 124,304 C98,290 88,266 96,242 C106,214 128,184 146,168 C142,154 146,120 162,118 Z" fill="url(#museReadGrad)" opacity="0.72" />
+          <!-- کتاب نورانی باز در دست فیگور -->
+          <path d="M74,228 L112,240 L144,226 L132,256 L104,264 L68,248 Z" fill="#fffdf6" opacity="0.88" />
+          <path d="M112,240 L104,264" stroke="#d2aa58" stroke-width="1.5" opacity="0.8" />
+          <g fill="#fff8e0">
+            <circle cx="92" cy="210" r="2.2" />
+            <circle cx="116" cy="198" r="1.7" />
+            <circle cx="198" cy="176" r="2" />
+            <circle cx="222" cy="242" r="2.3" />
+          </g>
+        </svg>
+      </div>
+
+      <!-- نوار سوئیچ آنی بین دو نمای مرجع -->
+      <div class="stage-mode-bar">
+        <div class="mode-segmented" role="group" aria-label="انتخاب نمای صحنه">
+          <button type="button" class="mode-btn" id="modeHeroBtn" aria-pressed="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2v5m0 15a6 6 0 0 0 6-6c0-4-6-9-6-9s-6 5-6 9a6 6 0 0 0 6 6Z"/></svg>
+            <span>ویترین اکسیر سلولی</span>
+          </button>
+          <button type="button" class="mode-btn" id="modeCatalogBtn" aria-pressed="false">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H11v18H4.5A2.5 2.5 0 0 1 2 18.5v-13ZM22 5.5A2.5 2.5 0 0 0 19.5 3H13v18h6.5a2.5 2.5 0 0 0 2.5-2.5v-13Z"/></svg>
+            <span>کاتالوگ کتابی سه‌بعدی</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- ======================================================================
+           پنل ۱: نمای ویترین محصول + سبد خرید لوکس شناور (تصویر مرجع اول)
+           ====================================================================== -->
+      <div class="stage-panel" id="heroStagePanel">
+        <div class="hero-grid">
+          <!-- ستون راست (inline-start): پنل شناور «سبد خرید لوکس» -->
+          <aside class="luxury-glass-panel luxury-cart-card" aria-label="سبد خرید لوکس">
+            <div class="cart-header">
+              <h2 class="cart-title">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#f4d996" stroke-width="2" aria-hidden="true">
+                  <path d="M6 7h12l1.2 13H4.8L6 7Z" />
+                  <path d="M9 7V5a3 3 0 0 1 6 0v2" />
+                </svg>
+                <span>سبد خرید لوکس</span>
+              </h2>
+              <span class="cart-item-sub" id="cartItemCountLabel">۰ قلم</span>
+            </div>
+
+            <div class="cart-shipping-bar" id="shippingStatusBar">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>
+              <span>شرایط ارسال و هدیه پس از تأیید سیاست فروشگاه اعلام می‌شود</span>
+            </div>
+
+            <div class="cart-items-list" id="cartItemsList" aria-live="polite">
+              <!-- توسط جاوااسکریپت از استور سبد خرید رندر می‌شود -->
+            </div>
+
+            <div class="cart-summary">
+              <span>مجموع سبد نمونه:</span>
+              <strong class="cart-total-val" id="cartTotalDisplay">۰ تومان</strong>
+            </div>
+
+            <button type="button" class="checkout-cta-btn" id="openCheckoutBtn">
+              مشاهده خلاصه سبد
+            </button>
+          </aside>
+
+          <!-- ستون میانی: معرفی محصول با کنتراست WCAG AAA و متون اصیل فارسی -->
+          <div class="hero-copy" aria-live="polite">
+            <span class="hero-eyebrow" id="heroTagBadge">ویترین محصول • محتوای نمونه</span>
+            <h1 class="hero-title" id="heroProductTitle">اکسیر جوانساز سلولی</h1>
+
+            <div class="hero-meta-row">
+              <span class="hero-volume" id="heroProductVolume">۵۰ میلی‌لیتر</span>
+              <div class="hero-rating" aria-label="امتیاز نمونه؛ نیازمند تأیید داده">
+                <span class="stars-gold" aria-hidden="true">★★★★★</span>
+                <span id="heroProductRating">امتیاز نمونه • نیازمند تأیید</span>
+              </div>
+            </div>
+
+            <p class="hero-desc" id="heroProductDesc">
+              این محصول در نسخه فعلی نمونه نمایشی است؛ توضیحات، ترکیبات و ادعاهای عملکردی پس از تطبیق با پرونده رسمی محصول تکمیل می‌شوند.
+            </p>
+
+            <div class="ingredient-pills" id="heroIngredientsRow">
+              <!-- قرص‌های ترکیبات -->
+            </div>
+
+            <div class="seal-price-row">
+              <div class="laurel-seal">
+                <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                  <path d="M16 37C10 32 8 24 10 16C12 11 16 8 20 7" stroke="#f4d996" stroke-width="1.8" stroke-linecap="round"/>
+                  <path d="M32 37C38 32 40 24 38 16C36 11 32 8 28 7" stroke="#f4d996" stroke-width="1.8" stroke-linecap="round"/>
+                  <path d="M10 20L6 18M11 27L6 27M14 33L10 35M38 20L42 18M37 27L42 27M34 33L38 35" stroke="#e2be74" stroke-width="1.6" stroke-linecap="round"/>
+                  <circle cx="24" cy="22" r="7" stroke="#fff4cf" stroke-width="1.4" stroke-dasharray="2 2"/>
+                  <path d="M21 22l2 2 4-4.5" stroke="#fff4cf" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <div class="laurel-text">
+                  <strong>اطلاعات تأییدیه</strong>
+                  <span>نیازمند تأیید مستندات برند</span>
+                </div>
+              </div>
+
+              <div class="hero-price-box">
+                <span class="hero-price-label">قیمت نمونه • نیازمند تأیید</span>
+                <strong class="hero-price-amount" id="heroProductPrice">قیمت نمونه • نیازمند تأیید</strong>
+              </div>
+            </div>
+
+            <div class="hero-actions">
+              <button type="button" class="luminous-add-btn" id="heroAddToCartBtn">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 5v14M5 12h14" />
+                </svg>
+                <span>افزودن به سبد خرید</span>
+              </button>
+
+              <button type="button" class="secondary-ghost-btn" id="heroOpenCatalogBtn">
+                <span>ورق‌زدن کاتالوگ سه‌بعدی</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- ستون چپ (inline-end): بطری سه‌بعدی اکسیر روی بستر امواج ابریشمی کرم -->
+          <div class="hero-visual-pedestal">
+            <div class="product-aura-glow" aria-hidden="true"></div>
+            <div class="hero-bottle-wrap" id="heroBottleSlot" role="img" aria-label="نمای سه‌بعدی محصول منتخب درماویا">
+              <!-- رندر سه‌بعدی SVG محصول انتخاب‌شده -->
+            </div>
+
+            <!-- بستر امواج ابریشمی کرم (Silky Concentric Cream Ripples) -->
+            <svg class="cream-ripples-bed" viewBox="0 0 540 210" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <defs>
+                <radialGradient id="silkBaseGrad" cx="50%" cy="42%" r="54%">
+                  <stop offset="0%" stop-color="#fffdf8" />
+                  <stop offset="38%" stop-color="#f3e8d7" />
+                  <stop offset="72%" stop-color="#d8c5ad" />
+                  <stop offset="100%" stop-color="#bfa891" stop-opacity="0" />
+                </radialGradient>
+                <linearGradient id="rippleRim" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95" />
+                  <stop offset="50%" stop-color="#d9c3a5" stop-opacity="0.55" />
+                  <stop offset="100%" stop-color="#fffaf0" stop-opacity="0.92" />
+                </linearGradient>
+                <radialGradient id="amberReflection" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#f5c96e" stop-opacity="0.48" />
+                  <stop offset="100%" stop-color="#f5c96e" stop-opacity="0" />
+                </radialGradient>
+              </defs>
+
+              <!-- چین‌خوردگی‌های ابریشمی گسترده پیرامون پایه -->
+              <path d="M22,162 C88,118 164,96 270,96 C376,96 456,118 522,162 C472,198 378,208 270,206 C158,204 72,196 22,162 Z" fill="url(#silkBaseGrad)" />
+              <path d="M46,154 C118,128 192,158 276,156 C362,154 432,126 498,154 C456,184 374,196 274,196 C174,196 90,186 46,154 Z" fill="#efe3d1" opacity="0.65" />
+
+              <!-- موج‌های هم‌مرکز کرم زیر بطری -->
+              <ellipse cx="270" cy="128" rx="176" ry="52" fill="#f7efe3" opacity="0.82" stroke="url(#rippleRim)" stroke-width="3" />
+              <ellipse cx="270" cy="124" rx="134" ry="38" fill="#fbf5ec" opacity="0.9" stroke="url(#rippleRim)" stroke-width="2.6" />
+              <ellipse cx="270" cy="120" rx="94" ry="26" fill="#fffdf8" opacity="0.96" stroke="#d8c3a8" stroke-width="2" />
+              <ellipse cx="270" cy="117" rx="58" ry="15" fill="url(#amberReflection)" />
+              <!-- هایلایت‌های نرم روی امواج ابریشمی -->
+              <path d="M114,132 C156,158 220,168 294,166" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.72" />
+              <path d="M354,158 C398,148 424,138 442,126" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" opacity="0.68" />
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- ======================================================================
+           پنل ۲: کاتالوگ کتابی سه‌بعدی باز (تصویر مرجع دوم — ورق‌زدن واقعی RTL)
+           ====================================================================== -->
+      <div class="stage-panel" id="catalogStagePanel" hidden>
+        <div class="catalog-stage-wrap" id="catalog">
+          <div class="catalog-toolbar">
+            <span class="catalog-meta-pill" id="catalogSpreadLabel">گستره ۱ از ۳ — مراحل مراقبت و اکسیر جوانی</span>
+            <button type="button" class="perf-chip" id="catalogZoomBtn" aria-pressed="false">بزرگ‌نمایی مطالعه</button>
+          </div>
+
+          <div class="book-perspective">
+            <div class="book-3d-shell" id="book3DShell">
+              <div class="book-hardcover-frame" id="bookHardcoverFrame">
+                <!-- نشانک روبانی بالای صفحه راست و نشانک طلایی پایین عطف -->
+                <div class="ribbon-top" aria-hidden="true"></div>
+                <div class="book-spine-shadow" aria-hidden="true"></div>
+                <div class="ribbon-bottom" aria-hidden="true">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-6-4-6 4V3Z"/></svg>
+                </div>
+
+                <!-- صفحه راست کتاب (شروع مطالعه در فارسی RTL) -->
+                <article class="book-page book-page--right" id="bookPageRight" aria-live="polite">
+                  <!-- محتوای صفحه راست به‌صورت پویا رندر می‌شود -->
+                </article>
+
+                <!-- صفحه چپ کتاب (ادامه مطالعه در فارسی RTL) -->
+                <article class="book-page book-page--left" id="bookPageLeft" aria-live="polite">
+                  <!-- محتوای صفحه چپ به‌صورت پویا رندر می‌شود -->
+                </article>
+
+                <!-- برگه سه‌بعدی انیمیشن ورق‌زدن -->
+                <div class="flip-leaf" id="bookFlipLeaf" aria-hidden="true">
+                  <div class="flip-face"></div>
+                  <div class="flip-face flip-face--back"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- کنترلر پیمایش قطره‌ای پایین صفحه (اصلاح دقیق جهت RTL: قبلی در راست، بعدی در چپ) -->
+      <nav class="organic-pager" aria-label="پیمایش اسلایدها و صفحات کاتالوگ">
+        <button type="button" class="droplet-nav-btn droplet-nav-btn--prev" id="pagerPrevBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+          <span>قبلی</span>
+        </button>
+
+        <div class="pager-dots" id="pagerDots" role="tablist" aria-label="انتخاب مستقیم اسلاید">
+          <!-- نقاط صفحه‌بندی پویا -->
+        </div>
+
+        <button type="button" class="droplet-nav-btn droplet-nav-btn--next" id="pagerNextBtn">
+          <span>بعدی</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>
+        </button>
+      </nav>
+    </section>
+
+    <!-- ======================================================================
+         مجموعه محصولات کلیدی درماویا (طیف متعادل اتمسفر فروشگاهی)
+         ====================================================================== -->
+    <section class="editorial-section" id="collection" aria-labelledby="collectionTitle">
+      <div class="section-heading">
+        <h2 id="collectionTitle">کلکسیون اکسیرهای سلولی درماویا</h2>
+        <p>فرمولاسیون تخصصی با استاندارد شفافیت ترکیبات، اطلاعات اصالت و سیاست مرجوعی پس از تأیید</p>
+      </div>
+      <div class="collection-grid" id="collectionGrid">
+        <!-- توسط جاوااسکریپت پر می‌شود -->
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         باشگاه مشتریان اثیری و علم فرمولاسیون
+         ====================================================================== -->
+    <section class="editorial-section" id="loyalty" aria-labelledby="loyaltyTitle">
+      <div class="luxury-glass-panel" style="padding: clamp(24px, 4vw, 42px);">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 28px; align-items: center;">
+          <div id="science">
+            <span class="hero-eyebrow">باشگاه مشتریان اثیری درماویا</span>
+            <h2 id="loyaltyTitle" style="margin: 12px 0 10px; font-size: clamp(1.45rem, 2.3vw, 2rem); color: var(--text-hero-ivory);">
+              هر سفارش، یک امتیاز درخشش به سمت مراقبت اختصاصی
+            </h2>
+            <p style="margin: 0 0 18px; color: var(--text-hero-muted); font-size: 0.94rem;">
+              ساختار عضویت، شیوه محاسبه امتیاز، مزایا و شرایط استفاده از اعتبار پس از تأیید سیاست‌های کسب‌وکار در این بخش معرفی می‌شوند.
+            </p>
+            <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+              <button type="button" class="checkout-cta-btn" style="width: auto; padding-inline: 24px;" id="joinLoyaltyBtn">
+                مشاهده پیش‌نمایش باشگاه مشتریان
+              </button>
+              <button type="button" class="secondary-ghost-btn" style="height: 46px;" id="openCatalogFromLoyaltyBtn">
+                مطالعه راهنمای مراقبت در کاتالوگ
+              </button>
+            </div>
+          </div>
+
+          <div class="loyalty-proof-grid">
+            <article class="loyalty-proof-card"><strong>نتایج آزمون</strong><span>پس از تأیید گزارش رسمی درج می‌شود.</span></article>
+            <article class="loyalty-proof-card"><strong>سیاست مرجوعی</strong><span>مطابق شرایط نهایی فروشگاه تکمیل می‌شود.</span></article>
+            <article class="loyalty-proof-card"><strong>گزارش دسترس‌پذیری</strong><span>پس از آزمون WCAG و بررسی دستی منتشر می‌شود.</span></article>
+            <article class="loyalty-proof-card"><strong>گزارش عملکرد</strong><span>پس از اندازه‌گیری روی دستگاه‌های واقعی درج می‌شود.</span></article>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="mobile-purchase-bar" aria-label="خرید سریع محصول منتخب">
+    <div class="mobile-purchase-meta">
+      <span>قیمت نمونه • نیازمند تأیید</span>
+      <strong id="mobileStickyPrice">—</strong>
+    </div>
+    <button type="button" class="mobile-purchase-add" id="mobileStickyAddBtn">افزودن</button>
+    <button type="button" class="mobile-purchase-cart" id="mobileStickyCartBtn" aria-label="مشاهده سبد خرید">سبد <span id="mobileStickyCartCount">۰</span></button>
+  </div>
+
+
+  <!-- فوتر به همراه کنترل شفاف حکمرانی تطبیقی GPU و دسترس‌پذیری نسخه v5.0 -->
+  <footer class="site-footer" id="footer">
+    <div class="footer-inner">
+      <div>
+        <strong style="color: var(--text-hero-champagne); font-size: 1rem;">درماویا — Dermavia Ethereal v6.0 Preview</strong>
+        <p class="preview-disclaimer">پیش‌نمایش تعاملی طراحی • نام محصولات، قیمت‌ها، امتیازها، ترکیبات، مزایا و ادعاهای محتوایی داده نمونه‌اند و پیش از انتشار نیاز به تأیید دارند.</p>
+        <p style="margin: 4px 0 0; font-size: 0.82rem; color: var(--text-hero-muted);">
+          پوسته مشترک و صفحه خانه • کاتالوگ RTL • پیش‌نمایش طراحی، نه نسخه آماده فروش
+        </p>
+      </div>
+
+      <div class="gpu-controls" role="group" aria-label="تنظیمات عملکرد و دسترس‌پذیری گرافیکی">
+        <span>سطح گرافیک تطبیقی:</span>
+        <button type="button" class="perf-chip" data-gpu-set="high" aria-pressed="true">سینمایی (High)</button>
+        <button type="button" class="perf-chip" data-gpu-set="medium" aria-pressed="false">متعادل (Medium)</button>
+        <button type="button" class="perf-chip" data-gpu-set="low" aria-pressed="false">کاهش شفافیت / صرفه‌جویی</button>
+      </div>
+    </div>
+    <nav class="dv-home-more-links" aria-label="پیوند به سایر بخش‌های درماویا"><a href="products.html">فروشگاه محصولات</a><a href="product-detail.html?id=elixir-gold">جزئیات محصول</a><a href="checkout.html">تسویه‌حساب</a><a href="loyalty-club.html">باشگاه مشتریان</a><a href="magazine.html">مجله</a><a href="about.html">درباره درماویا</a><a href="contact.html">تماس و مشاوره</a><a href="design-system.html">سیستم طراحی</a></nav>
+  </footer>
+
+  <!-- ========================================================================
+       مودال‌های استاندارد <dialog>: تسویه‌حساب کم‌اصطکاک، مشاور پوست و منوی موبایل
+       ======================================================================== -->
+  <dialog id="cartDrawerDialog" class="ethereal-dialog cart-drawer-dialog" aria-labelledby="cartDrawerTitle">
+    <div class="dialog-head">
+      <div>
+        <h3 id="cartDrawerTitle">سبد خرید شما</h3>
+        <p class="cart-drawer-count" id="cartDrawerCount">۰ قلم</p>
+      </div>
+      <button type="button" class="dialog-close" data-close-dialog aria-label="بستن سبد خرید">✕</button>
+    </div>
+    <div class="dialog-body cart-drawer-body">
+      <p class="cart-drawer-shipping" id="cartDrawerShipping">آستانه ارسال رایگان در این پیش‌نمایش نمایشی است.</p>
+      <div class="cart-items-list cart-drawer-items" id="cartDrawerItems" aria-live="polite"></div>
+      <div class="cart-drawer-summary"><span>جمع سبد</span><strong id="cartDrawerTotal">۰ تومان</strong></div>
+      <button type="button" class="checkout-cta-btn" id="cartDrawerCheckoutBtn">ادامه به تسویه‌حساب</button>
+      <p class="cart-drawer-footnote">قیمت‌ها و شرایط ارسال در این نسخه نمونه هستند و به سامانه فروش متصل نیستند.</p>
+    </div>
+  </dialog>
+
+  <dialog id="checkoutDialog" class="ethereal-dialog" aria-labelledby="checkoutDialogTitle">
+    <div class="dialog-head">
+      <h3 id="checkoutDialogTitle">تسویه‌حساب آرام و سریع درماویا</h3>
+      <button type="button" class="dialog-close" data-close-dialog aria-label="بستن پنجره">✕</button>
+    </div>
+    <div class="dialog-body" id="checkoutPreview">
+      <div class="trust-return-box preview-only-note"><strong>حالت پیش‌نمایش:</strong> این نسخه پرداخت، ثبت سفارش یا اتصال ارسال ندارد. برای همین هیچ اطلاعات شخصی، شماره تماس یا نشانی از شما دریافت نمی‌کند.</div>
+
+      <div id="checkoutSummaryBox" style="background:#fffdf8; border:1px solid rgba(194,147,64,0.3); border-radius:14px; padding:12px 14px; font-size:0.86rem;">
+        <!-- خلاصه نمونه سبد -->
+      </div>
+
+      <p class="preview-only-note">قیمت‌های نمایش‌داده‌شده نیز نمونه‌اند و باید پیش از فعال‌سازی خرید از منبع قیمت معتبر دریافت شوند.</p>
+      <button type="button" class="checkout-cta-btn" disabled aria-disabled="true">پرداخت در نسخه بعدی فعال می‌شود</button>
+    </div>
+  </dialog>
+
+  <dialog id="consultDialog" class="ethereal-dialog" aria-labelledby="consultDialogTitle">
+    <div class="dialog-head">
+      <h3 id="consultDialogTitle">مشاور هوشمند روتین پوستی درماویا</h3>
+      <button type="button" class="dialog-close" data-close-dialog aria-label="بستن پنجره">✕</button>
+    </div>
+    <div class="dialog-body">
+      <p style="margin:0; font-size:0.88rem; color: var(--text-espresso-soft);">
+        این پرسشنامه یک نمونه تعاملی برای نمایش مسیر مشاوره است؛ تشخیص پزشکی یا توصیه درمانی ارائه نمی‌کند و منطق نهایی باید با متخصص پوست و داده‌های تأییدشده طراحی شود:
+      </p>
+      <div class="skin-quiz-grid" id="skinQuizGrid">
+        <button type="button" class="quiz-option" data-skin="antiaging">کاهش خطوط ریز و لیفت سلولی</button>
+        <button type="button" class="quiz-option" data-skin="dry">خشکی عمیق و نیاز به تغذیه شبانه</button>
+        <button type="button" class="quiz-option" data-skin="dull">کدری پوست و نیاز به درخشش فوری</button>
+        <button type="button" class="quiz-option" data-skin="complete">روتین کامل روز و شب لوکس</button>
+      </div>
+      <div id="quizRecommendation" style="padding:14px; border-radius:16px; background:#fffdf8; border:1px solid rgba(194,147,64,0.34); font-size:0.88rem; display:none;"></div>
+    </div>
+  </dialog>
+
+  <dialog id="mobileMenuDialog" class="ethereal-dialog" aria-labelledby="mobileMenuTitle">
+    <div class="dialog-head">
+      <h3 id="mobileMenuTitle">منوی درماویا</h3>
+      <button type="button" class="dialog-close" data-close-dialog aria-label="بستن منو">✕</button>
+    </div>
+    <div class="dialog-body" style="gap: 10px;">
+      <button type="button" class="quiz-option" data-mobile-action="hero">ویترین اکسیر سلولی (خانه)</button>
+      <button type="button" class="quiz-option" data-mobile-action="catalog">کاتالوگ کتابی سه‌بعدی</button>
+      <button type="button" class="quiz-option" data-mobile-action="collection">کلکسیون محصولات</button>
+      <button type="button" class="quiz-option" data-mobile-action="loyalty">باشگاه مشتریان اثیری</button>
+      <button type="button" class="quiz-option" data-mobile-action="consult">مشاور تخصصی پوست</button>
+    </div>
+  </dialog>
+
+  <!-- ظرف اعلان‌های زنده -->
+  <div class="toast-stack" id="toastStack" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- ========================================================================
+       موتور جاوااسکریپت یکپارچه Dermavia Ethereal v5.0
+       شامل: دیتابیس اصیل فارسی، رندرگر سه‌بعدی SVG، استور سبد خرید، کاتالوگ RTL و
+       موتور ذرات Canvas 2D با Offscreen Sprite Atlas و حکمرانی تطبیقی GPU
+       ======================================================================== -->
+    <script src="js/app.js" defer></script>
+</body>
+</html>

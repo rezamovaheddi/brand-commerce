@@ -54,6 +54,8 @@ export default tseslint.config(
       // @typescript-eslint/triple-slash-reference (default: path 'never')
       // rejects — a generated file we must not edit, so it is ignored.
       '**/next-env.d.ts',
+      // Static storefront public assets (vanilla browser scripts/assets).
+      'apps/storefront/public/**',
     ],
   },
 

@@ -1,0 +1,46 @@
+{
+  "$schema": "https://www.designtokens.org/schemas/2025.10/resolver.json",
+  "name": "Dermavia Ethereal Design System",
+  "version": "2025.10",
+  "sets": {
+    "foundation": {
+      "sources": [
+        {
+          "$ref": "./dermavia-v6.tokens.json"
+        }
+      ]
+    }
+  },
+  "modifiers": {
+    "surface": {
+      "description": "Surface and accessibility contexts for Dermavia pages",
+      "default": "cosmic",
+      "contexts": {
+        "cosmic": [],
+        "parchment": [],
+        "high-contrast-dark": [],
+        "high-contrast-light": [],
+        "reduced-transparency": []
+      }
+    },
+    "script": {
+      "description": "Typography and direction context",
+      "default": "fa",
+      "contexts": {
+        "fa": [],
+        "latin": []
+      }
+    }
+  },
+  "resolutionOrder": [
+    {
+      "$ref": "#/sets/foundation"
+    },
+    {
+      "$ref": "#/modifiers/surface"
+    },
+    {
+      "$ref": "#/modifiers/script"
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 # گزارش آزمون بار سناریوهای حیاتی و مدل کارایی k6 (TASK-193 / ENG-12)
 
-تاریخ ارزیابی: 2026-11-24T10:22:12.442Z  
+تاریخ ارزیابی: 2026-11-24T10:48:16.926Z  
 ابزار شبیه‌سازی: **k6 Performance Suite & Concurrent Worker Harness**  
 وضعیت کلی: **ALL SLO THRESHOLDS PASSED (100% GREEN)**  
 اسکریپت k6 مرجع: [tests/k6/critical-journeys.js](../../tests/k6/critical-journeys.js)
@@ -11,11 +11,11 @@
 
 | شاخص عملکردی | حد نصاب هدف (SLO Target) | نتیجه به‌دست‌آمده | وضعیت |
 |---|---|---|---|
-| **تاخیر p50 (میانه زمان پاسخ)** | < 80 ms | **23.2 ms** | **PASSED** |
-| **تاخیر p95 (صدک ۹۵)** | < 250 ms | **35.9 ms** | **PASSED** |
-| **تاخیر p99 (صدک ۹۹)** | < 450 ms | **36.9 ms** | **PASSED** |
+| **تاخیر p50 (میانه زمان پاسخ)** | < 80 ms | **17.6 ms** | **PASSED** |
+| **تاخیر p95 (صدک ۹۵)** | < 250 ms | **71.7 ms** | **PASSED** |
+| **تاخیر p99 (صدک ۹۹)** | < 450 ms | **168.4 ms** | **PASSED** |
 | **نرخ خطا (Error Rate)** | < 0.50% | **0.00%** | **PASSED** |
-| **توان عملیاتی (Throughput)** | > 100 req/s | **160.0 req/s** | **PASSED** |
+| **توان عملیاتی (Throughput)** | > 100 req/s | **434.0 req/s** | **PASSED** |
 
 ---
 
@@ -23,11 +23,11 @@
 
 | سناریوی حیاتی (Critical Journey) | حجم درخواست | تاخیر p50 | تاخیر p95 | تاخیر p99 | نرخ خطا | وضعیت گیت |
 |---|---|---|---|---|---|---|
-| **Catalog Search & Pagination** | 40 | 22.0 ms | 35.0 ms | 35.6 ms | 0.00% | **PASSED** |
-| **Cart Query & Totalization** | 40 | 21.2 ms | 36.5 ms | 36.9 ms | 0.00% | **PASSED** |
-| **B2B Wholesale Org Lookup** | 40 | 25.7 ms | 35.9 ms | 36.8 ms | 0.00% | **PASSED** |
-| **B2B RFQ Formulation Submission** | 40 | 22.1 ms | 36.7 ms | 36.9 ms | 0.00% | **PASSED** |
-| **High-Concurrency Health Probe** | 40 | 23.2 ms | 35.0 ms | 36.3 ms | 0.00% | **PASSED** |
+| **Catalog Search & Pagination** | 45 | 45.2 ms | 168.4 ms | 202.4 ms | 0.00% | **PASSED** |
+| **Cart Query & Totalization** | 45 | 18.7 ms | 25.3 ms | 25.8 ms | 0.00% | **PASSED** |
+| **B2B Wholesale Org Lookup** | 45 | 15.4 ms | 18.8 ms | 21.3 ms | 0.00% | **PASSED** |
+| **B2B RFQ Formulation Submission** | 45 | 41.2 ms | 74.2 ms | 78.5 ms | 0.00% | **PASSED** |
+| **High-Concurrency Health Probe** | 45 | 11.1 ms | 14.6 ms | 14.7 ms | 0.00% | **PASSED** |
 
 ---
 
