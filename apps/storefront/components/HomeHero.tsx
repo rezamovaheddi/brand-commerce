@@ -1,136 +1,448 @@
 "use client";
 
-import { formatPriceMinor } from "../lib/format";
+import React, { useState, useEffect } from "react";
+import Image from "next/image";
+import Link from "next/link";
 import { useCart } from "./cart/CartProvider";
+import { useCanopy } from "./CanopyContext";
+
+interface HeroProductVariant {
+  id: string;
+  name: string;
+  subtitle: string;
+  description: string;
+  sku: string;
+  slug: string;
+  productImage: string;
+  swatchImage: string;
+  thumbImage: string;
+  productTransform: string;
+  productWidth: string;
+  productHeight: string;
+  productOffset: { top?: string; bottom?: string; left?: string; right?: string };
+  swatchTransform: string;
+  swatchWidth: string;
+  swatchHeight: string;
+  swatchOffset: { top?: string; bottom?: string; left?: string; right?: string };
+}
+
+const HERO_VARIANTS: HeroProductVariant[] = [
+  {
+    id: "tube",
+    name: "کرم مرطوب‌کننده و بازسازی‌کننده سلولی",
+    subtitle: "فرمولاسیون غنی از سرامیدهای خالص و شی‌باتر ارگانیک",
+    description: "ترمیم عمیق و پایدار سد دفاعی پوست با بافت کرمی غنی و آبرسانی مداوم ۲۴ ساعته.",
+    sku: "DMV-MST-50",
+    slug: "ethereal-barrier-cream",
+    productImage: "/images/hero/item_tube.png",
+    swatchImage: "/images/hero/swatch_cream.png",
+    thumbImage: "/images/hero/item_tube.png",
+    productTransform: "translate(-50%, -50%) rotate(-28deg)",
+    productWidth: "clamp(210px, 24vw, 300px)",
+    productHeight: "clamp(330px, 37vw, 470px)",
+    productOffset: { top: "45%", left: "47%" },
+    swatchTransform: "translate(-50%, -50%) rotate(-20deg)",
+    swatchWidth: "clamp(180px, 21vw, 270px)",
+    swatchHeight: "clamp(250px, 29vw, 370px)",
+    swatchOffset: { top: "66%", left: "56%" },
+  },
+  {
+    id: "pump",
+    name: "ژل و فوم شست‌وشوی ملایم صورت با pH متعادل",
+    subtitle: "پاک‌کننده ملایم با فوم ابریشمی و بدون چربی",
+    description: "فرمولاسیون اکسیژن‌رسان و پاک‌کننده منافذ با کف متراکم بدون ایجاد حس خشکی و کشیدگی.",
+    sku: "DMV-CLN-150",
+    slug: "ethereal-gentle-cleanser",
+    productImage: "/images/hero/item_pump.png",
+    swatchImage: "/images/hero/swatch_foam.png",
+    thumbImage: "/images/hero/item_pump.png",
+    productTransform: "translate(-50%, -50%) rotate(-26deg)",
+    productWidth: "clamp(220px, 25vw, 310px)",
+    productHeight: "clamp(340px, 38vw, 480px)",
+    productOffset: { top: "44%", left: "48%" },
+    swatchTransform: "translate(-50%, -50%) rotate(5deg)",
+    swatchWidth: "clamp(220px, 25vw, 320px)",
+    swatchHeight: "clamp(220px, 25vw, 320px)",
+    swatchOffset: { top: "67%", left: "56%" },
+  },
+  {
+    id: "jar",
+    name: "کرم جوانساز و ضدچروک اکسیر شب",
+    subtitle: "تحریک بیوسنتز کلاژن با ریزپپتیدها و نیاسینامید خالص",
+    description: "بافت مخملی غنی از آنتی‌اکسیدان‌های فعال برای ترمیم بافت خسته و بازیابی شفافیت پوست در طول شب.",
+    sku: "DMV-MST-50",
+    slug: "ethereal-barrier-cream",
+    productImage: "/images/hero/item_jar.png",
+    swatchImage: "/images/hero/swatch_cream.png",
+    thumbImage: "/images/hero/item_jar.png",
+    productTransform: "translate(-50%, -50%) rotate(-18deg)",
+    productWidth: "clamp(240px, 28vw, 350px)",
+    productHeight: "clamp(240px, 28vw, 350px)",
+    productOffset: { top: "45%", left: "47%" },
+    swatchTransform: "translate(-50%, -50%) rotate(-25deg)",
+    swatchWidth: "clamp(190px, 22vw, 280px)",
+    swatchHeight: "clamp(260px, 30vw, 380px)",
+    swatchOffset: { top: "66%", left: "56%" },
+  },
+  {
+    id: "dropper",
+    name: "سرم تغذیه‌کننده ویتامینه و اسید هیالورونیک",
+    subtitle: "روشن‌کننده قوی و آنتی‌اکسیدان محافظت‌کننده در برابر آلودگی",
+    description: "فرمولاسیون کنسانتره با جذب سلولی فوری برای شفاف‌سازی تن پوست و درخشش طبیعی روزانه.",
+    sku: "DMV-SRM-30H",
+    slug: "ethereal-hyaluronic-serum",
+    productImage: "/images/hero/item_dropper.png",
+    swatchImage: "/images/hero/swatch_gold.png",
+    thumbImage: "/images/hero/item_dropper.png",
+    productTransform: "translate(-50%, -50%) rotate(-28deg)",
+    productWidth: "clamp(190px, 22vw, 280px)",
+    productHeight: "clamp(340px, 39vw, 490px)",
+    productOffset: { top: "44%", left: "48%" },
+    swatchTransform: "translate(-50%, -50%) rotate(15deg)",
+    swatchWidth: "clamp(230px, 26vw, 330px)",
+    swatchHeight: "clamp(260px, 30vw, 380px)",
+    swatchOffset: { top: "67%", left: "56%" },
+  },
+];
 
 export default function HomeHero() {
-  const { add } = useCart();
+  const [activeVariantIndex, setActiveVariantIndex] = useState(0);
+  const { add, openDrawer } = useCart();
+  const { setCanopyIndex } = useCanopy();
+
+  const currentVariant = HERO_VARIANTS[activeVariantIndex];
+
+  // Synchronize top canopy with current active product
+  const handleSelectVariant = (index: number) => {
+    setActiveVariantIndex(index);
+    setCanopyIndex(index);
+  };
+
+  useEffect(() => {
+    setCanopyIndex(0);
+  }, [setCanopyIndex]);
 
   const handleQuickAdd = async () => {
     try {
-      // cl_sample_v_3 is Ethereal Vitamin C Serum 30ml
-      await add("cl_sample_v_3", 1);
+      await add(currentVariant.sku, 1);
+      openDrawer();
     } catch {
-      window.location.href = "/products";
+      window.location.href = `/products/${currentVariant.slug}`;
     }
   };
 
   return (
-    <section className="ethereal-hero-section">
-      <div className="container hero-container">
-        <div className="hero-content">
-          <div className="hero-badge-pill">
-            <span className="badge-sparkle">✧</span>
-            <span>نوآوری پیشگام در سلامت و زیبایی پوست</span>
-          </div>
+    <section
+      className="dermalight-hero-section"
+      style={{
+        position: "relative",
+        minHeight: "clamp(580px, 68vw, 800px)",
+        width: "100%",
+        overflow: "hidden",
+        backgroundColor: "#FFFFFF",
+        display: "flex",
+        flexDirection: "column",
+        justifyContent: "center",
+        paddingTop: "clamp(90px, 12vw, 140px)",
+        paddingBottom: "clamp(40px, 5vw, 70px)",
+      }}
+    >
+      <div
+        className="container"
+        style={{
+          maxWidth: "1280px",
+          margin: "0 auto",
+          padding: "0 24px",
+          width: "100%",
+          position: "relative",
+          zIndex: 2,
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))",
+          gap: "clamp(28px, 4vw, 56px)",
+          alignItems: "center",
+        }}
+      >
+        {/* Column 1 in RTL: Right side -> Dual-layer Floating Visual centered directly inside the circle */}
+        <div
+          style={{
+            position: "relative",
+            width: "100%",
+            height: "clamp(420px, 50vw, 620px)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            zIndex: 10,
+          }}
+        >
+          {/* Background Soft Subtle Circle centered right behind the product */}
+          <div
+            aria-hidden="true"
+            style={{
+              position: "absolute",
+              top: "50%",
+              left: "50%",
+              transform: "translate(-50%, -50%)",
+              width: "clamp(400px, 46vw, 600px)",
+              height: "clamp(400px, 46vw, 600px)",
+              borderRadius: "50%",
+              backgroundColor: "#F4F4F6",
+              zIndex: 1,
+              pointerEvents: "none",
+            }}
+          />
 
-          <h1 className="hero-headline">
-            اکسیر جوانساز سلولی؛
-            <br />
-            <span className="gold-text-gradient">تلاقی علم و طبیعت ناب</span>
-          </h1>
-
-          <p className="hero-paragraph">
-            فرمولاسیون غنی از پپتیدهای زیست‌فعال، اسید هیالورونیک چندوزنی و عصاره‌های نادر گیاهی.
-            طراحی‌شده برای احیای درخشش ارگانیک و استحکام سد دفاعی پوست شما.
-          </p>
-
-          <div className="hero-price-tag-row">
-            <span className="hero-price-label">قیمت عرضه مستقیم:</span>
-            <span className="hero-price-val dv-num">{formatPriceMinor(3_950_000)}</span>
-            <span className="hero-sample-badge">فرمولاسیون تاییدشده</span>
-          </div>
-
-          <div className="hero-actions-group">
-            <button
-              type="button"
-              className="dv-btn hero-primary-btn"
-              onClick={handleQuickAdd}
+          {/* Animated Container holding Product Bottle + Swatch */}
+          <div
+            key={`visual-box-${currentVariant.id}`}
+            style={{
+              position: "relative",
+              width: "100%",
+              height: "100%",
+              zIndex: 2,
+              animation: "fadeInScale 0.45s ease-out forwards",
+            }}
+          >
+            {/* Swatch Layer underneath */}
+            <div
+              style={{
+                position: "absolute",
+                width: currentVariant.swatchWidth,
+                height: currentVariant.swatchHeight,
+                transform: currentVariant.swatchTransform,
+                ...currentVariant.swatchOffset,
+                zIndex: 1,
+                filter: "drop-shadow(0 14px 24px rgba(0, 0, 0, 0.08))",
+                pointerEvents: "none",
+              }}
             >
-              افزودن اکسیر به سبد خرید ✨
-            </button>
-            <a href="#catalog" className="dv-outline-btn hero-catalog-btn">
-              ورق زدن کاتالوگ کتابی
-            </a>
-          </div>
+              <Image
+                src={currentVariant.swatchImage}
+                alt={`${currentVariant.name} بافت`}
+                fill
+                priority
+                sizes="(max-width: 768px) 70vw, 35vw"
+                style={{ objectFit: "contain" }}
+              />
+            </div>
 
-          <div className="hero-trust-row">
-            <div className="trust-item">
-              <span className="trust-check">✓</span>
-              <span>فاقد پارابن و گلوتن</span>
-            </div>
-            <div className="trust-item">
-              <span className="trust-check">✓</span>
-              <span>بدون تست حیوانی</span>
-            </div>
-            <div className="trust-item">
-              <span className="trust-check">✓</span>
-              <span>pH متعادل و ضدحساسیت</span>
+            {/* Product Bottle Layer on top */}
+            <div
+              style={{
+                position: "absolute",
+                width: currentVariant.productWidth,
+                height: currentVariant.productHeight,
+                transform: currentVariant.productTransform,
+                ...currentVariant.productOffset,
+                zIndex: 2,
+                filter: "drop-shadow(0 22px 38px rgba(0, 0, 0, 0.15))",
+              }}
+            >
+              <Image
+                src={currentVariant.productImage}
+                alt={currentVariant.name}
+                fill
+                priority
+                sizes="(max-width: 768px) 80vw, 40vw"
+                style={{ objectFit: "contain" }}
+              />
             </div>
           </div>
         </div>
 
-        {/* 3D Bottle Showcase & Golden Aura */}
-        <div className="hero-visual-col">
-          <div className="product-aura-glow" aria-hidden="true" />
-          <div className="cream-ripples-bed" aria-hidden="true" />
+        {/* Column 2 in RTL: Left side -> Texts, 4 Thumbnails, and Actions */}
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            justifyContent: "center",
+            maxWidth: "580px",
+            zIndex: 10,
+          }}
+        >
+          {/* Main Headline */}
+          <h1
+            style={{
+              fontSize: "clamp(1.7rem, 3vw, 2.5rem)",
+              fontWeight: 800,
+              color: "#1A2254",
+              lineHeight: 1.35,
+              marginBottom: 12,
+              letterSpacing: "-0.02em",
+            }}
+          >
+            زیبایی اصیل پوست؛
+            <br />
+            <span
+              style={{
+                background: "linear-gradient(135deg, #52279B 0%, #0284C7 100%)",
+                WebkitBackgroundClip: "text",
+                WebkitTextFillColor: "transparent",
+              }}
+            >
+              فرمولاسیون علمی با جذب سلولی
+            </span>
+          </h1>
 
-          <div className="floating-bottle-wrap">
-            <svg viewBox="0 0 240 340" fill="none" xmlns="http://www.w3.org/2000/svg" className="hero-bottle-svg" aria-label="اکسیر جوانساز سلولی درماویا">
-              <defs>
-                <linearGradient id="hero-glass" x1="12%" y1="15%" x2="88%" y2="85%">
-                  <stop offset="0%" stopColor="#fff8dc" />
-                  <stop offset="22%" stopColor="#f6d27d" />
-                  <stop offset="55%" stopColor="#df9e34" />
-                  <stop offset="84%" stopColor="#b56f18" />
-                  <stop offset="100%" stopColor="#f3cf7c" />
-                </linearGradient>
-                <linearGradient id="hero-goldCap" x1="0%" y1="0%" x2="100%" y2="0%">
-                  <stop offset="0%" stopColor="#7c571c" />
-                  <stop offset="22%" stopColor="#fae6ad" />
-                  <stop offset="46%" stopColor="#c6933c" />
-                  <stop offset="70%" stopColor="#fff6d6" />
-                  <stop offset="100%" stopColor="#875f21" />
-                </linearGradient>
-                <linearGradient id="hero-bulb" x1="25%" y1="10%" x2="80%" y2="90%">
-                  <stop offset="0%" stopColor="#ffffff" />
-                  <stop offset="60%" stopColor="#f3ede2" />
-                  <stop offset="100%" stopColor="#d4c6b2" />
-                </linearGradient>
-                <linearGradient id="hero-shine" x1="0%" y1="0%" x2="100%" y2="0%">
-                  <stop offset="0%" stopColor="#ffffff" stopOpacity="0.88" />
-                  <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
-                </linearGradient>
-                <radialGradient id="hero-coreGlow" cx="50%" cy="54%" r="48%">
-                  <stop offset="0%" stopColor="#fff8d6" stopOpacity="0.92" />
-                  <stop offset="65%" stopColor="#f5be54" stopOpacity="0.22" />
-                  <stop offset="100%" stopColor="#b97214" stopOpacity="0" />
-                </radialGradient>
-              </defs>
-              <ellipse cx="120" cy="312" rx="68" ry="15" fill="rgba(55, 34, 12, 0.28)" />
-              <path d="M104,78 C102,48 106,20 120,20 C134,20 138,48 136,78 Z" fill="url(#hero-bulb)" />
-              <ellipse cx="114" cy="44" rx="4.5" ry="14" fill="#ffffff" opacity="0.88" />
-              <rect x="86" y="76" width="68" height="40" rx="6" fill="url(#hero-goldCap)" />
-              <rect x="82" y="110" width="76" height="8" rx="3" fill="url(#hero-goldCap)" />
-              <line x1="88" y1="84" x2="152" y2="84" stroke="#fff8dc" strokeOpacity="0.55" strokeWidth="1.2" />
-              <path d="M84,118 C64,124 54,142 54,166 L54,284 C54,302 68,312 88,312 L152,312 C172,312 186,302 186,284 L186,166 C186,142 176,124 156,118 Z" fill="url(#hero-glass)" stroke="#fff7dd" strokeOpacity="0.65" strokeWidth="1.6" />
-              <path d="M58,282 C58,298 72,308 90,308 L150,308 C168,308 182,298 182,282 L182,290 C182,306 168,314 150,314 L90,314 C72,314 58,306 58,290 Z" fill="#fff8e4" opacity="0.72" />
-              <ellipse cx="120" cy="218" rx="56" ry="74" fill="url(#hero-coreGlow)" />
-              <rect x="115" y="122" width="10" height="148" rx="4" fill="rgba(255,253,245,0.28)" stroke="rgba(255,252,235,0.72)" strokeWidth="1.2" />
-              <path d="M116,270 L124,270 L121.5,286 C121,288 119,288 118.5,286 Z" fill="#fff7da" opacity="0.88" />
-              <rect x="64" y="142" width="14" height="144" rx="7" fill="url(#hero-shine)" />
-              <rect x="166" y="146" width="8" height="138" rx="4" fill="#fff8e1" opacity="0.58" />
-              <path d="M74,134 C86,124 102,122 114,122" stroke="#ffffff" strokeWidth="3" strokeLinecap="round" opacity="0.82" />
-              <g fill="#fffbe6">
-                <circle cx="94" cy="238" r="2.6" opacity="0.92" />
-                <circle cx="144" cy="224" r="2.2" opacity="0.88" />
-                <circle cx="106" cy="264" r="2" opacity="0.84" />
-                <circle cx="136" cy="256" r="2.8" opacity="0.95" />
-                <circle cx="152" cy="196" r="1.9" opacity="0.8" />
-                <circle cx="88" cy="192" r="1.7" opacity="0.78" />
-                <circle cx="126" cy="204" r="1.8" opacity="0.9" />
-              </g>
-            </svg>
+          {/* Dynamic Variant Subtitle & Description */}
+          <div
+            key={`desc-${currentVariant.id}`}
+            style={{
+              animation: "fadeInScale 0.35s ease-out forwards",
+              minHeight: 88,
+            }}
+          >
+            <p
+              style={{
+                fontSize: "clamp(0.98rem, 1.2vw, 1.1rem)",
+                fontWeight: 700,
+                color: "#2C3E50",
+                lineHeight: 1.5,
+                marginBottom: 6,
+              }}
+            >
+              {currentVariant.name}
+            </p>
+            <p
+              style={{
+                fontSize: "clamp(0.88rem, 1vw, 0.96rem)",
+                color: "#5A6A85",
+                lineHeight: 1.7,
+                maxWidth: "520px",
+                margin: 0,
+              }}
+            >
+              {currentVariant.subtitle}. {currentVariant.description}
+            </p>
+          </div>
+
+          {/* 4 Thumbnails Strip placed directly under text matching Figma */}
+          <div
+            style={{
+              direction: "ltr",
+              marginBlock: "20px 24px",
+              display: "inline-flex",
+              alignItems: "flex-end",
+              gap: "clamp(16px, 2.5vw, 30px)",
+              padding: "10px 16px",
+              background: "rgba(255, 255, 255, 0.85)",
+              backdropFilter: "blur(12px)",
+              borderRadius: 20,
+              border: "1px solid rgba(226, 232, 240, 0.85)",
+              boxShadow: "0 6px 20px rgba(0, 0, 0, 0.04)",
+              width: "fit-content",
+            }}
+          >
+            {HERO_VARIANTS.map((item, idx) => {
+              const isSelected = idx === activeVariantIndex;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => handleSelectVariant(idx)}
+                  aria-label={`انتخاب فرمولاسیون ${item.name}`}
+                  style={{
+                    display: "flex",
+                    flexDirection: "column",
+                    alignItems: "center",
+                    gap: 8,
+                    background: "transparent",
+                    border: "none",
+                    cursor: "pointer",
+                    padding: "4px 6px 2px",
+                    position: "relative",
+                    transition: "transform 0.25s cubic-bezier(0.16, 1, 0.3, 1)",
+                    transform: isSelected ? "scale(1.15)" : "scale(0.96)",
+                  }}
+                >
+                  <div
+                    style={{
+                      width: "clamp(42px, 4.5vw, 60px)",
+                      height: "clamp(52px, 5.5vw, 76px)",
+                      position: "relative",
+                      filter: isSelected
+                        ? "drop-shadow(0 6px 14px rgba(82, 39, 155, 0.28))"
+                        : "grayscale(20%) opacity(0.7)",
+                      transition: "filter 0.25s ease",
+                    }}
+                  >
+                    <Image
+                      src={item.thumbImage}
+                      alt={item.name}
+                      fill
+                      sizes="65px"
+                      style={{ objectFit: "contain" }}
+                    />
+                  </div>
+
+                  {/* Active Indicator Bar matching Figma node_11_35 */}
+                  <div
+                    style={{
+                      width: "clamp(34px, 3.8vw, 46px)",
+                      height: 4,
+                      borderRadius: 2,
+                      backgroundColor: isSelected ? "#B0A992" : "transparent",
+                      boxShadow: isSelected ? "0 2px 5px rgba(176, 169, 146, 0.35)" : "none",
+                      transition: "background-color 0.25s ease, box-shadow 0.25s ease",
+                    }}
+                  />
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Action Buttons */}
+          <div style={{ display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap" }}>
+            <button
+              type="button"
+              onClick={handleQuickAdd}
+              style={{
+                padding: "11px 26px",
+                borderRadius: 14,
+                background: "linear-gradient(135deg, #52279B 0%, #431E82 100%)",
+                color: "#FFFFFF",
+                fontSize: "0.95rem",
+                fontWeight: 700,
+                border: "none",
+                cursor: "pointer",
+                boxShadow: "0 8px 20px rgba(82, 39, 155, 0.25)",
+                transition: "all 0.2s ease",
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.transform = "translateY(-2px)";
+                e.currentTarget.style.boxShadow = "0 12px 26px rgba(82, 39, 155, 0.35)";
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.transform = "translateY(0)";
+                e.currentTarget.style.boxShadow = "0 8px 20px rgba(82, 39, 155, 0.25)";
+              }}
+            >
+              ثبت سفارش مستقیم
+            </button>
+
+            <Link
+              href="/products"
+              style={{
+                padding: "11px 20px",
+                borderRadius: 14,
+                background: "rgba(255, 255, 255, 0.9)",
+                border: "1.5px solid #CBD5E1",
+                color: "#1A2254",
+                fontSize: "0.92rem",
+                fontWeight: 600,
+                textDecoration: "none",
+                transition: "all 0.2s ease",
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.borderColor = "#52279B";
+                e.currentTarget.style.color = "#52279B";
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.borderColor = "#CBD5E1";
+                e.currentTarget.style.color = "#1A2254";
+              }}
+            >
+              مشاهده کاتالوگ
+            </Link>
           </div>
         </div>
       </div>

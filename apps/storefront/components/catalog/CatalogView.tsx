@@ -10,7 +10,6 @@ import {
   CATALOG_PRODUCTS,
   CATALOG_CATEGORIES,
   type CatalogProduct,
-  type CatalogCategory,
 } from "../../lib/catalogData";
 import { formatFaNumber } from "../../lib/format";
 
@@ -71,12 +70,12 @@ export default function CatalogView({
   };
 
   // Determine Category Display Title
-  const activeCategoryObj = CATALOG_CATEGORIES.find((c: CatalogCategory) => c.id === selectedCategory);
+  const activeCategoryObj = CATALOG_CATEGORIES.find((c) => c.id === selectedCategory);
   const title = activeCategoryObj ? activeCategoryObj.nameFa : "مراقبت پوست";
 
   // Filtered & Sorted Products
   const filteredProducts = useMemo(() => {
-    return CATALOG_PRODUCTS.filter((product: CatalogProduct) => {
+    return CATALOG_PRODUCTS.filter((product) => {
       // Category filter
       if (selectedCategory && product.category !== selectedCategory) {
         return false;
@@ -111,7 +110,7 @@ export default function CatalogView({
         if (!matchTitle && !matchBrand) return false;
       }
       return true;
-    }).sort((a: CatalogProduct, b: CatalogProduct) => {
+    }).sort((a, b) => {
       if (activeSort === "cheapest") return a.price - b.price;
       if (activeSort === "expensive") return b.price - a.price;
       if (activeSort === "popular") return b.popularity - a.popularity;

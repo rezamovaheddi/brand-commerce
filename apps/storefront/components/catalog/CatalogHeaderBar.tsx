@@ -2,7 +2,7 @@
 
 import React from "react";
 import { formatFaNumber } from "../../lib/format";
-import { SORT_OPTIONS, type SortOption } from "../../lib/catalogData";
+import { SORT_OPTIONS } from "../../lib/catalogData";
 
 interface CatalogHeaderBarProps {
   title: string;
@@ -57,7 +57,7 @@ export default function CatalogHeaderBar({
       {/* Sort Pills Row / Scrollable on mobile */}
       <div className="dv-sort-wrapper">
         <div className="dv-sort-bar" role="tablist" aria-label="مرتب‌سازی محصولات">
-          {SORT_OPTIONS.map((opt: SortOption) => {
+          {SORT_OPTIONS.map((opt) => {
             const isActive = activeSort === opt.id;
             return (
               <button

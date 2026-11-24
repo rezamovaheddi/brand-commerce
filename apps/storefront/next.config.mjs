@@ -4,21 +4,17 @@ const nextConfig = {
   async rewrites() {
     const api = process.env.API_URL || "http://localhost:3001";
     return {
-      beforeFiles: [
-        { source: "/", destination: "/index.html" },
-        { source: "/products", destination: "/products.html" },
-        { source: "/product-detail", destination: "/product-detail.html" },
-        { source: "/checkout", destination: "/checkout.html" },
-        { source: "/loyalty-club", destination: "/loyalty-club.html" },
-        { source: "/magazine", destination: "/magazine.html" },
-        { source: "/about", destination: "/about.html" },
-        { source: "/contact", destination: "/contact.html" },
-        { source: "/design-system", destination: "/design-system.html" },
-      ],
+      beforeFiles: [],
       afterFiles: [
         { source: "/backend/:path*", destination: `${api}/api/v1/:path*` },
       ],
     };
+  },
+  async redirects() {
+    return [
+      { source: "/loyalty-club", destination: "/loyalty", permanent: false },
+      { source: "/product-detail", destination: "/products", permanent: false },
+    ];
   },
   async headers() {
     return [

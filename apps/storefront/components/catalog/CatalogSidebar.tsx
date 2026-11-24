@@ -6,8 +6,6 @@ import {
   CATALOG_BRANDS,
   SKIN_TYPES,
   SPECIAL_FEATURES,
-  type CatalogCategory,
-  type FilterItem,
 } from "../../lib/catalogData";
 import { formatFaNumber } from "../../lib/format";
 
@@ -56,7 +54,7 @@ export default function CatalogSidebar({
         </div>
 
         <ul className="dv-filter-cat-list">
-          {CATALOG_CATEGORIES.map((cat: CatalogCategory) => {
+          {CATALOG_CATEGORIES.map((cat) => {
             const isActive = selectedCategory === cat.id;
             return (
               <li
@@ -94,7 +92,7 @@ export default function CatalogSidebar({
         </div>
 
         <div className="dv-checkbox-list">
-          {CATALOG_BRANDS.map((brand: FilterItem) => {
+          {CATALOG_BRANDS.map((brand) => {
             const isChecked = selectedBrands.includes(brand.id);
             return (
               <label
@@ -131,7 +129,7 @@ export default function CatalogSidebar({
         </div>
 
         <div className="dv-skin-types-grid">
-          {SKIN_TYPES.map((st: FilterItem) => {
+          {SKIN_TYPES.map((st) => {
             const isActive = selectedSkinTypes.includes(st.id);
             return (
               <button
@@ -200,7 +198,7 @@ export default function CatalogSidebar({
         </div>
 
         <div className="dv-checkbox-list">
-          {SPECIAL_FEATURES.map((feat: FilterItem) => {
+          {SPECIAL_FEATURES.map((feat) => {
             const isChecked = selectedFeatures.includes(feat.id);
             return (
               <label
