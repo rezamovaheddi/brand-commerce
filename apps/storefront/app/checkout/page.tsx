@@ -1,452 +1,682 @@
 "use client";
 
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useState, type ChangeEvent, type FormEvent } from "react";
-import { CheckoutRequestSchema } from "@bc/contracts";
 import { useCart } from "../../components/cart/CartProvider";
-import { CartApiError, checkout } from "../../lib/order-client";
-import { formatFaNumber, formatPrice } from "../../lib/format";
+import { formatFaNumber, formatPriceMinor } from "../../lib/format";
 
-/**
- * Checkout page (client): address form validated client-side with the shared
- * CheckoutRequestSchema, then POST /backend/checkout through lib/order-client.
- * HONEST PAYMENT RULE: this step records a DRAFT order only — no payment is
- * taken anywhere in this phase (banner copy below states it plainly).
- */
+interface CartItemData {
+  id: string;
+  name: string;
+  priceMinor: number;
+  qty: number;
+  volume: string;
+}
 
-/** Honest copy shown above the form — describes the checkout & sandbox payment step. */
-const PAYMENT_NOTE =
-  "ثبت سفارش رسمی و امن: پس از ثبت اطلاعات پستی، پیش‌فاکتور شما صادر شده و به صفحه پرداخت امن هدایت خواهید شد.";
-
-/** Field keys of CheckoutAddressSchema we render inputs for. */
-type CheckoutField =
-  | "fullName"
-  | "phone"
-  | "province"
-  | "city"
-  | "postalCode"
-  | "addressLine";
-
-const CHECKOUT_FIELDS: readonly CheckoutField[] = [
-  "fullName",
-  "phone",
-  "province",
-  "city",
-  "postalCode",
-  "addressLine",
+const DEFAULT_SAMPLE_ITEMS: CartItemData[] = [
+  {
+    id: "elixir-gold",
+    name: "اکسیر جوانساز سلولی",
+    priceMinor: 2_850_000,
+    qty: 1,
+    volume: "۵۰ میلی‌لیتر",
+  },
+  {
+    id: "caviar-cream",
+    name: "کرم مغذی بازسازنده خاویار",
+    priceMinor: 2_390_000,
+    qty: 1,
+    volume: "۵۰ گرم",
+  },
 ];
 
-function isCheckoutField(value: unknown): value is CheckoutField {
-  return (
-    typeof value === "string" &&
-    (CHECKOUT_FIELDS as readonly string[]).includes(value)
-  );
-}
-
-/** Persian copy for fields whose zod messages default to English. */
-const FIELD_FALLBACK_MESSAGES: Record<CheckoutField, string> = {
-  fullName: "نام و نام خانوادگی باید بین ۲ تا ۸۰ نویسه باشد.",
-  phone: "شماره موبایل معتبر نیست — باید ۱۱ رقم و با ۰۹ شروع شود.",
-  province: "استان باید بین ۲ تا ۴۰ نویسه باشد.",
-  city: "شهر باید بین ۲ تا ۴۰ نویسه باشد.",
-  postalCode: "کد پستی باید دقیقاً ۱۰ رقم باشد.",
-  addressLine: "نشانی کامل باید بین ۵ تا ۲۰۰ نویسه باشد.",
-};
-
-/** Structural shape of a zod issue — avoids importing zod into the page. */
-type FieldIssue = { path: ReadonlyArray<PropertyKey>; message: string };
-
-/**
- * Maps CheckoutRequestSchema issues to per-field Persian errors. Phone and
- * postal codes already carry precise Persian messages in the contract schemas;
- * other fields fall back to our own copy.
- */
-function collectFieldErrors(
-  issues: readonly FieldIssue[],
-): Partial<Record<CheckoutField, string>> {
-  const errors: Partial<Record<CheckoutField, string>> = {};
-  for (const issue of issues) {
-    // Issues live at ["address", fieldName]; anything else (e.g. cartId) is
-    // not a form-field problem and is handled by the generic submit error.
-    if (issue.path.length === 2 && issue.path[0] === "address") {
-      const field = issue.path[1];
-      if (isCheckoutField(field) && errors[field] === undefined) {
-        const isPersian = /[\u0600-\u06FF]/.test(issue.message);
-        errors[field] = isPersian ? issue.message : FIELD_FALLBACK_MESSAGES[field];
-      }
-    }
-  }
-  return errors;
-}
-
-type CheckoutFormState = Record<CheckoutField, string>;
-
-const EMPTY_FORM: CheckoutFormState = {
-  fullName: "",
-  phone: "",
-  province: "",
-  city: "",
-  postalCode: "",
-  addressLine: "",
-};
-
-/** Static per-field presentation config (labels, input hints). */
-const FIELD_LABELS: Record<CheckoutField, string> = {
-  fullName: "نام و نام خانوادگی",
-  phone: "شماره موبایل",
-  province: "استان",
-  city: "شهر",
-  postalCode: "کد پستی",
-  addressLine: "نشانی کامل",
-};
-
-const SERVICE_UNAVAILABLE_MESSAGE =
-  "سرویس سبد خرید در دسترس نیست. اتصال API (پورت ۳۰۰۱) را بررسی کنید.";
-
 export default function CheckoutPage() {
-  const { cart, status, error, refresh } = useCart();
-  const router = useRouter();
+  const { cart } = useCart();
+  const [currentStep, setCurrentStep] = useState<1 | 2 | 3>(1);
 
-  const [form, setForm] = useState<CheckoutFormState>(EMPTY_FORM);
-  const [fieldErrors, setFieldErrors] = useState<Partial<Record<CheckoutField, string>>>({});
-  const [submitError, setSubmitError] = useState<string | null>(null);
-  const [submitting, setSubmitting] = useState(false);
-  const [retrying, setRetrying] = useState(false);
+  // Cart items in checkout state (fallback to sample if cart is empty for preview)
+  const [checkoutItems, setCheckoutItems] = useState<CartItemData[]>(DEFAULT_SAMPLE_ITEMS);
+  const [savedForLater, setSavedForLater] = useState<CartItemData[]>([]);
 
-  const handleFieldChange =
-    (field: CheckoutField) =>
-    (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>): void => {
-      const { value } = event.target;
-      setForm((previous) => ({ ...previous, [field]: value }));
-      // Clear this field's error as soon as the user edits it again.
-      setFieldErrors((previous) => {
-        if (previous[field] === undefined) {
-          return previous;
-        }
-        const next = { ...previous };
-        delete next[field];
-        return next;
-      });
-    };
+  // Coupon state
+  const [couponInput, setCouponInput] = useState("");
+  const [appliedCoupon, setAppliedCoupon] = useState<string | null>(null);
+  const [couponStatus, setCouponStatus] = useState("کدی انتخاب نشده است.");
 
-  const handleRetry = async (): Promise<void> => {
-    setRetrying(true);
+  // Guest details state
+  const [guestForm, setGuestForm] = useState({
+    fullName: "",
+    mobile: "",
+    province: "",
+    city: "",
+    postalCode: "",
+    address: "",
+    giftNote: "",
+  });
+  const [guestErrors, setGuestErrors] = useState<Record<string, string>>({});
+
+  // Sync with CartProvider items if available
+  useEffect(() => {
+    if (cart && cart.items && cart.items.length > 0) {
+      const mapped = cart.items.map((it) => ({
+        id: it.variantId,
+        name: it.productNameFa || it.titleFa || "محصول درماویا",
+        priceMinor: it.unitPriceMinor || 2_500_000,
+        qty: it.quantity || 1,
+        volume: "۵۰ میلی‌لیتر",
+      }));
+      setCheckoutItems(mapped);
+    }
+  }, [cart]);
+
+  // Load coupon from localStorage
+  useEffect(() => {
     try {
-      await refresh();
-    } finally {
-      setRetrying(false);
-    }
-  };
-
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>): Promise<void> => {
-    event.preventDefault();
-    if (submitting || cart === null) {
-      return;
-    }
-
-    setSubmitError(null);
-
-    // Client-side validation reuses the shared contract directly, so the
-    // browser and API enforce the exact same rules (incl. Persian-digit
-    // normalization for phone/postal code).
-    const parsed = CheckoutRequestSchema.safeParse({
-      cartId: cart.id,
-      address: { ...form },
-    });
-
-    if (!parsed.success) {
-      const errors = collectFieldErrors(parsed.error.issues);
-      setFieldErrors(errors);
-      if (Object.keys(errors).length === 0) {
-        // Only cartId failed (should not happen) — surface it honestly.
-        setSubmitError("درخواست ثبت سفارش معتبر نیست. سبد را بازبینی کنید.");
+      const saved = localStorage.getItem("dermavia_v6_selected_coupon");
+      if (saved) {
+        setAppliedCoupon(saved);
+        setCouponInput(saved);
+        setCouponStatus(`کد ${saved} از باشگاه مشتریان انتخاب شده است.`);
       }
-      return;
+    } catch {
+      // Ignore
     }
+  }, []);
 
-    setSubmitting(true);
-    try {
-      const order = await checkout(parsed.data);
-      // The server has converted the cart; refresh so provider/header counts
-      // reflect the empty cart, then navigate to the order page.
-      await refresh();
-      router.push(`/orders/${encodeURIComponent(order.id)}`);
-    } catch (cause) {
-      // Keep every form value; show the server's Persian message (or the
-      // transport-layer copy) inline above the form.
-      setSubmitError(
-        cause instanceof CartApiError
-          ? cause.message
-          : "خطای غیرمنتظره در ثبت سفارش رخ داد.",
-      );
-    } finally {
-      setSubmitting(false);
+  const totalMinor = checkoutItems.reduce((sum, it) => sum + it.priceMinor * it.qty, 0);
+  const totalItemCount = checkoutItems.reduce((sum, it) => sum + it.qty, 0);
+
+  // 2-stage milestone: Stage 1 = 2,500,000 IRR, Stage 2 = 4,500,000 IRR
+  const milestoneStage1 = 2_500_000;
+  const milestoneStage2 = 4_500_000;
+  const progressPercent = Math.min(100, Math.round((totalMinor / milestoneStage2) * 100));
+
+  let shippingGoalMsg = "";
+  if (totalMinor < milestoneStage1) {
+    shippingGoalMsg = `با افزودن ${formatPriceMinor(milestoneStage1 - totalMinor)} دیگر به سبد، ارسال اکسپرس برای شما رایگان خواهد شد.`;
+  } else if (totalMinor < milestoneStage2) {
+    shippingGoalMsg = `تبریک! ارسال اکسپرس رایگان فعال شد. با ${formatPriceMinor(milestoneStage2 - totalMinor)} دیگر، بسته هدیه سمپل ۱۰ میل دریافت کنید.`;
+  } else {
+    shippingGoalMsg = "تبریک! سبد شما به بالاترین سقف رسیده است: ارسال رایگان و هدیه ویژه سمپل ۱۰ میل برای شما فعال گردید.";
+  }
+
+  const handleQtyChange = (id: string, delta: number) => {
+    setCheckoutItems((prev) =>
+      prev
+        .map((it) => {
+          if (it.id === id) {
+            const newQty = Math.max(1, it.qty + delta);
+            return { ...it, qty: newQty };
+          }
+          return it;
+        })
+        .filter((it) => it.qty > 0)
+    );
+  };
+
+  const handleSaveForLater = (item: CartItemData) => {
+    setCheckoutItems((prev) => prev.filter((it) => it.id !== item.id));
+    setSavedForLater((prev) => [...prev, item]);
+  };
+
+  const handleMoveBackToCart = (item: CartItemData) => {
+    setSavedForLater((prev) => prev.filter((it) => it.id !== item.id));
+    setCheckoutItems((prev) => [...prev, item]);
+  };
+
+  const handleApplyCoupon = () => {
+    const code = couponInput.trim().toUpperCase();
+    if (code === "DERMAVIA10" || code === "GOLDVIP15") {
+      setAppliedCoupon(code);
+      setCouponStatus(`کد ${code} با موفقیت تایید شد. (در این پیش‌نمایش اثر مالی نمونه است)`);
+      try {
+        localStorage.setItem("dermavia_v6_selected_coupon", code);
+      } catch {
+        // Ignore
+      }
+    } else {
+      setCouponStatus("کد واردشده معتبر نیست. کدهای شناخته‌شده نمونه: DERMAVIA10 و GOLDVIP15");
     }
   };
 
-  // ---- global cart states -------------------------------------------------
-  if (status === "error") {
-    return (
-      <div className="container dv-page">
-        <h1>تسویه حساب</h1>
-        <div className="dv-empty dv-cart-error" role="alert">
-          <p>{error ?? SERVICE_UNAVAILABLE_MESSAGE}</p>
-          <button
-            type="button"
-            className="dv-btn"
-            onClick={handleRetry}
-            disabled={retrying}
-          >
-            {retrying ? "در حال تلاش…" : "تلاش دوباره"}
-          </button>
-        </div>
-      </div>
-    );
-  }
+  const handleRemoveCoupon = () => {
+    setAppliedCoupon(null);
+    setCouponInput("");
+    setCouponStatus("کدی انتخاب نشده است.");
+    try {
+      localStorage.removeItem("dermavia_v6_selected_coupon");
+    } catch {
+      // Ignore
+    }
+  };
 
-  if (status === "loading" && cart === null) {
-    return (
-      <div className="container dv-page">
-        <h1>تسویه حساب</h1>
-        <div className="dv-empty">در حال بازیابی سبد خرید…</div>
-      </div>
-    );
-  }
+  const handleGuestSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const errors: Record<string, string> = {};
 
-  if (cart === null || cart.items.length === 0 || cart.lineCount === 0) {
-    return (
-      <div className="container dv-page">
-        <h1>تسویه حساب</h1>
-        <div className="dv-empty dv-cart-empty">
-          <p>سبد خرید خالی است</p>
-          <Link href="/products" className="dv-btn dv-btn-gold">
-            مشاهده محصولات
-          </Link>
-        </div>
-      </div>
-    );
-  }
+    if (!guestForm.fullName.trim() || guestForm.fullName.trim().length < 3) {
+      errors.fullName = "نام و نام خانوادگی باید حداقل ۳ نویسه باشد.";
+    }
 
-  // ---- checkout form ------------------------------------------------------
-  const currency = cart.currency;
+    const cleanMobile = guestForm.mobile.replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d))).trim();
+    if (!/^09\d{9}$/.test(cleanMobile)) {
+      errors.mobile = "شماره همراه باید ۱۱ رقم بوده و با ۰۹ آغاز شود.";
+    }
+
+    if (!guestForm.province.trim()) {
+      errors.province = "لطفاً استان را وارد کنید.";
+    }
+
+    if (!guestForm.city.trim()) {
+      errors.city = "لطفاً شهر را وارد کنید.";
+    }
+
+    const cleanPostal = guestForm.postalCode.replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d))).trim();
+    if (!/^\d{10}$/.test(cleanPostal)) {
+      errors.postalCode = "کد پستی باید دقیقاً ۱۰ رقم باشد.";
+    }
+
+    if (!guestForm.address.trim() || guestForm.address.trim().length < 10) {
+      errors.address = "نشانی کامل پستی باید حداقل ۱۰ نویسه باشد.";
+    }
+
+    if (Object.keys(errors).length > 0) {
+      setGuestErrors(errors);
+      return;
+    }
+
+    setGuestErrors({});
+    setCurrentStep(3);
+  };
 
   return (
-    <div className="container dv-page">
-      <h1>تسویه حساب</h1>
+    <div className="dv-container dv-commerce-page" style={{ paddingTop: "clamp(24px, 4vw, 40px)", paddingBottom: 64 }}>
+      {/* Breadcrumb */}
+      <nav className="dv-breadcrumb" aria-label="مسیر صفحه">
+        <Link href="/">خانه</Link>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">تسویه‌حساب</span>
+      </nav>
 
-      <div className="dv-checkout-layout">
-        <section className="dv-checkout-form" aria-label="اطلاعات ارسال">
-          {/* Honest payment note — always visible above the form. */}
-          <div className="dv-checkout-banner" role="note">
-            {PAYMENT_NOTE}
+      {/* Intro */}
+      <section className="dv-page-intro">
+        <span className="dv-section-kicker">SECURE CHECKOUT FLOW</span>
+        <h1>تسویه‌حساب مهمان</h1>
+        <p>بدون نیاز به ساخت حساب کاربری. این نسخه مسیر و اعتبارسنجی را پیش‌نمایش می‌دهد؛ هیچ سفارش یا پرداختی ثبت نمی‌شود.</p>
+      </section>
+
+      {/* Stepper */}
+      <ol className="dv-checkout-stepper" aria-label="مراحل تسویه‌حساب">
+        <li>
+          <span data-step-marker="1" className={currentStep === 1 ? "is-current" : ""} aria-current={currentStep === 1 ? "step" : "false"}>
+            <b>۱</b>
+            <span>سبد خرید</span>
+          </span>
+        </li>
+        <li>
+          <span data-step-marker="2" className={currentStep === 2 ? "is-current" : ""} aria-current={currentStep === 2 ? "step" : "false"}>
+            <b>۲</b>
+            <span>اطلاعات ارسال</span>
+          </span>
+        </li>
+        <li>
+          <span data-step-marker="3" className={currentStep === 3 ? "is-current" : ""} aria-current={currentStep === 3 ? "step" : "false"}>
+            <b>۳</b>
+            <span>بازبینی</span>
+          </span>
+        </li>
+      </ol>
+
+      {/* Checkout Grid */}
+      <div className="dv-checkout-grid">
+        <div className="dv-checkout-main">
+          {/* STEP 1: CART REVIEW */}
+          {currentStep === 1 && (
+            <section id="checkoutStep1" className="dv-checkout-step" aria-labelledby="checkoutStepHeading">
+              <h2 id="checkoutStepHeading" tabIndex={-1} style={{ fontSize: "1.25rem", color: "#1A2254", marginBottom: 14 }}>
+                بررسی سبد خرید
+              </h2>
+              <div className="dv-preview-note">
+                قیمت‌ها از داده‌های نمونه خوانده می‌شوند. هزینه ارسال، موجودی، مالیات یا تخفیف در این نسخه به‌صورت مالی محاسبه نمی‌شود.
+              </div>
+
+              {/* 2-stage milestone goal */}
+              <section className="dv-shipping-goals" aria-labelledby="shippingGoalTitle">
+                <div className="dv-shipping-goal-head">
+                  <div>
+                    <span className="dv-section-kicker">ORDER MILESTONES</span>
+                    <h3 id="shippingGoalTitle">نوار هدف دومرحله‌ای سبد</h3>
+                  </div>
+                  <strong id="checkoutItemCount">{formatFaNumber(totalItemCount)} قلم</strong>
+                </div>
+
+                <div
+                  className="dv-shipping-track"
+                  role="progressbar"
+                  aria-label="پیشرفت سبد تا هدیه مرحله دوم"
+                  aria-valuenow={totalMinor}
+                  aria-valuemin={0}
+                  aria-valuemax={milestoneStage2}
+                >
+                  <span id="shippingGoalFill" style={{ width: `${progressPercent}%` }} />
+                </div>
+
+                <div className="dv-shipping-milestones">
+                  <div id="shippingGoalOne">
+                    <b>۲٬۵۰۰٬۰۰۰ تومان</b>
+                    <span>ارسال اکسپرس رایگان*</span>
+                  </div>
+                  <div id="shippingGoalTwo">
+                    <b>۴٬۵۰۰٬۰۰۰ تومان</b>
+                    <span>سمپل ۱۰ میل + جعبه مخملی*</span>
+                  </div>
+                </div>
+
+                <p id="shippingGoalMessage" className="dv-muted" aria-live="polite">
+                  {shippingGoalMsg}
+                </p>
+                <small>* مزایا مطابق طرح v6.0 هستند و پیش از انتشار باید با سیاست فروش، موجودی و مناطق ارسال تأیید شوند.</small>
+              </section>
+
+              {/* Cart Items List */}
+              <div className="dv-checkout-section-head">
+                <h3>اقلام سبد شما</h3>
+                <Link href="/products">بازگشت به محصولات</Link>
+              </div>
+
+              <div id="checkoutCartItems" className="dv-checkout-items" aria-live="polite">
+                {checkoutItems.length === 0 ? (
+                  <p style={{ textAlign: "center", color: "#64748B", padding: "20px 0" }}>سبد خرید شما خالی است.</p>
+                ) : (
+                  checkoutItems.map((item) => (
+                    <div
+                      key={item.id}
+                      style={{
+                        display: "flex",
+                        justifyContent: "space-between",
+                        alignItems: "center",
+                        padding: "16px 0",
+                        borderBottom: "1px solid #E2E8F0",
+                      }}
+                    >
+                      <div>
+                        <strong style={{ display: "block", color: "#1A2254", fontSize: "0.96rem" }}>{item.name}</strong>
+                        <span style={{ fontSize: "0.82rem", color: "#64748B" }}>{item.volume}</span>
+                        <div style={{ marginTop: 6, fontSize: "0.9rem", color: "#763E75", fontWeight: 700 }}>
+                          {formatPriceMinor(item.priceMinor)}
+                        </div>
+                      </div>
+
+                      <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+                        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                          <button
+                            type="button"
+                            onClick={() => handleQtyChange(item.id, -1)}
+                            style={{ width: 28, height: 28, borderRadius: 6, border: "1px solid #CBD5E1", background: "#F8FAFC", cursor: "pointer" }}
+                            aria-label="کاهش تعداد"
+                          >
+                            -
+                          </button>
+                          <span style={{ fontWeight: 700, fontSize: "0.9rem" }}>{formatFaNumber(item.qty)}</span>
+                          <button
+                            type="button"
+                            onClick={() => handleQtyChange(item.id, 1)}
+                            style={{ width: 28, height: 28, borderRadius: 6, border: "1px solid #CBD5E1", background: "#F8FAFC", cursor: "pointer" }}
+                            aria-label="افزایش تعداد"
+                          >
+                            +
+                          </button>
+                        </div>
+
+                        <button
+                          type="button"
+                          className="dv-text-btn"
+                          onClick={() => handleSaveForLater(item)}
+                          style={{ fontSize: "0.78rem", color: "#64748B", cursor: "pointer", background: "none", border: "none" }}
+                        >
+                          ذخیره برای بعد
+                        </button>
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
+
+              {/* Saved For Later Section */}
+              {savedForLater.length > 0 && (
+                <section className="dv-saved-later" style={{ marginTop: 24 }}>
+                  <div className="dv-checkout-section-head">
+                    <h3>ذخیره برای بعد</h3>
+                    <span className="dv-muted">محصولات منتقل‌شده از سبد</span>
+                  </div>
+                  <div id="savedForLaterItems" className="dv-checkout-items">
+                    {savedForLater.map((item) => (
+                      <div
+                        key={item.id}
+                        style={{
+                          display: "flex",
+                          justifyContent: "space-between",
+                          alignItems: "center",
+                          padding: "12px 0",
+                          borderBottom: "1px dashed #E2E8F0",
+                        }}
+                      >
+                        <div>
+                          <strong>{item.name}</strong>
+                          <span style={{ display: "block", fontSize: "0.82rem", color: "#64748B" }}>{formatPriceMinor(item.priceMinor)}</span>
+                        </div>
+                        <button
+                          type="button"
+                          className="dv-soft-btn"
+                          onClick={() => handleMoveBackToCart(item)}
+                        >
+                          انتقال به سبد خرید
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+              )}
+
+              {/* Coupon Disclosure */}
+              <details className="dv-coupon-disclosure" id="checkoutCouponDisclosure" style={{ marginTop: 20 }}>
+                <summary style={{ cursor: "pointer", fontWeight: 700, color: "#1A2254" }}>کد تخفیف دارید؟</summary>
+                <div className="dv-coupon-row" style={{ marginTop: 10 }}>
+                  <label className="dv-sr-only" htmlFor="checkoutCouponInput">کد باشگاه مشتریان یا تخفیف</label>
+                  <input
+                    id="checkoutCouponInput"
+                    type="text"
+                    autoComplete="off"
+                    placeholder="کد را وارد کنید (مثلاً DERMAVIA10)"
+                    value={couponInput}
+                    onChange={(e) => setCouponInput(e.target.value)}
+                    aria-describedby="checkoutCouponStatus"
+                  />
+                  <button type="button" className="dv-soft-btn" id="applyCheckoutCoupon" onClick={handleApplyCoupon}>
+                    بررسی کد
+                  </button>
+                </div>
+                <p id="checkoutCouponStatus" className="dv-muted" role="status" aria-live="polite" style={{ marginTop: 6, fontSize: "0.82rem" }}>
+                  {couponStatus}
+                </p>
+                {appliedCoupon && (
+                  <button type="button" className="dv-text-btn" id="removeCheckoutCoupon" onClick={handleRemoveCoupon} style={{ marginTop: 4 }}>
+                    حذف کد انتخاب‌شده
+                  </button>
+                )}
+                <p className="dv-coupon-note" style={{ fontSize: "0.76rem", color: "#64748B", marginTop: 8 }}>
+                  کدهای شناخته‌شده نمونه: DERMAVIA10 و GOLDVIP15. درصد، شرایط و اثر مالی تخفیف هنوز در منبع قیمت‌گذاری تعریف نشده‌اند؛ بنابراین جمع مبلغ تغییر نمی‌کند.
+                </p>
+              </details>
+
+              <button
+                type="button"
+                className="dv-primary-btn dv-wide-cta"
+                id="checkoutToDetails"
+                onClick={() => setCurrentStep(2)}
+                disabled={checkoutItems.length === 0}
+                style={{ width: "100%", marginTop: 24 }}
+              >
+                ادامه به اطلاعات ارسال
+              </button>
+            </section>
+          )}
+
+          {/* STEP 2: GUEST SHIPPING DETAILS */}
+          {currentStep === 2 && (
+            <section id="checkoutStep2" className="dv-checkout-step" aria-labelledby="checkoutStepHeading">
+              <h2 id="checkoutStepHeading" tabIndex={-1} style={{ fontSize: "1.25rem", color: "#1A2254", marginBottom: 14 }}>
+                اطلاعات ارسال سفارش
+              </h2>
+              <div className="dv-preview-note">
+                <strong>تسویه مهمان:</strong> برای ادامه نیازی به ثبت‌نام نیست. اطلاعات زیر فقط در حافظه همین صفحه نگهداری می‌شود و به سرور ارسال یا در localStorage ذخیره نمی‌شود.
+              </div>
+
+              <form id="guestCheckoutForm" onSubmit={handleGuestSubmit} noValidate>
+                <div className="dv-form-grid">
+                  <div className="dv-field dv-field-span">
+                    <label htmlFor="fullName">
+                      نام و نام خانوادگی <span aria-hidden="true">*</span>
+                    </label>
+                    <input
+                      id="fullName"
+                      name="fullName"
+                      type="text"
+                      autoComplete="name"
+                      required
+                      minLength={3}
+                      value={guestForm.fullName}
+                      onChange={(e) => setGuestForm({ ...guestForm, fullName: e.target.value })}
+                      aria-describedby="fullNameError"
+                    />
+                    {guestErrors.fullName && <small className="dv-field-error" id="fullNameError">{guestErrors.fullName}</small>}
+                  </div>
+
+                  <div className="dv-field dv-field-span">
+                    <label htmlFor="mobile">
+                      شماره همراه <span aria-hidden="true">*</span>
+                    </label>
+                    <input
+                      id="mobile"
+                      name="mobile"
+                      type="tel"
+                      inputMode="tel"
+                      autoComplete="tel"
+                      placeholder="۰۹۱۲۱۲۳۴۵۶۷"
+                      required
+                      value={guestForm.mobile}
+                      onChange={(e) => setGuestForm({ ...guestForm, mobile: e.target.value })}
+                      aria-describedby="mobileHelp mobileError"
+                    />
+                    <small id="mobileHelp" className="dv-field-help">فقط جهت هماهنگی پیک و ارسال کد پیگیری</small>
+                    {guestErrors.mobile && <small className="dv-field-error" id="mobileError">{guestErrors.mobile}</small>}
+                  </div>
+
+                  <div className="dv-field">
+                    <label htmlFor="province">
+                      استان <span aria-hidden="true">*</span>
+                    </label>
+                    <input
+                      id="province"
+                      name="province"
+                      type="text"
+                      autoComplete="address-level1"
+                      required
+                      value={guestForm.province}
+                      onChange={(e) => setGuestForm({ ...guestForm, province: e.target.value })}
+                      aria-describedby="provinceError"
+                    />
+                    {guestErrors.province && <small className="dv-field-error" id="provinceError">{guestErrors.province}</small>}
+                  </div>
+
+                  <div className="dv-field">
+                    <label htmlFor="city">
+                      شهر <span aria-hidden="true">*</span>
+                    </label>
+                    <input
+                      id="city"
+                      name="city"
+                      type="text"
+                      autoComplete="address-level2"
+                      required
+                      value={guestForm.city}
+                      onChange={(e) => setGuestForm({ ...guestForm, city: e.target.value })}
+                      aria-describedby="cityError"
+                    />
+                    {guestErrors.city && <small className="dv-field-error" id="cityError">{guestErrors.city}</small>}
+                  </div>
+
+                  <div className="dv-field dv-field-span">
+                    <label htmlFor="postalCode">
+                      کد پستی ۱۰ رقمی <span aria-hidden="true">*</span>
+                    </label>
+                    <input
+                      id="postalCode"
+                      name="postalCode"
+                      type="text"
+                      inputMode="numeric"
+                      autoComplete="postal-code"
+                      maxLength={12}
+                      placeholder="مثلاً ۱۹۶۶۷۳۴۵۱۱"
+                      required
+                      value={guestForm.postalCode}
+                      onChange={(e) => setGuestForm({ ...guestForm, postalCode: e.target.value })}
+                      aria-describedby="postalCodeError"
+                    />
+                    {guestErrors.postalCode && <small className="dv-field-error" id="postalCodeError">{guestErrors.postalCode}</small>}
+                  </div>
+
+                  <div className="dv-field dv-field-span">
+                    <label htmlFor="address">
+                      نشانی کامل <span aria-hidden="true">*</span>
+                    </label>
+                    <textarea
+                      id="address"
+                      name="address"
+                      rows={3}
+                      autoComplete="street-address"
+                      minLength={10}
+                      required
+                      value={guestForm.address}
+                      onChange={(e) => setGuestForm({ ...guestForm, address: e.target.value })}
+                      aria-describedby="addressError"
+                    />
+                    {guestErrors.address && <small className="dv-field-error" id="addressError">{guestErrors.address}</small>}
+                  </div>
+                </div>
+
+                <details className="dv-gift-note" style={{ marginTop: 16 }}>
+                  <summary style={{ cursor: "pointer", fontWeight: 600, color: "#1A2254" }}>یادداشت هدیه (اختیاری)</summary>
+                  <div className="dv-field" style={{ marginTop: 10 }}>
+                    <label htmlFor="giftNote">پیام روی کارت هدیه</label>
+                    <textarea
+                      id="giftNote"
+                      name="giftNote"
+                      rows={3}
+                      maxLength={240}
+                      placeholder="متن دلخواه شما برای گیرنده هدیه"
+                      value={guestForm.giftNote}
+                      onChange={(e) => setGuestForm({ ...guestForm, giftNote: e.target.value })}
+                    />
+                    <small className="dv-field-help">حداکثر ۲۴۰ نویسه؛ این متن در این پیش‌نمایش ذخیره یا ارسال نمی‌شود.</small>
+                  </div>
+                </details>
+
+                <div className="dv-return-policy-note" style={{ marginTop: 20 }}>
+                  <strong>مرجوعی ۱۴ روزه در طرح تجربه خرید:</strong> نمایش سیاست اجرایی منوط به تأیید حقوقی، شرایط محصول و فرایند عملیاتی برند است؛ این متن فعلاً تعهد فعال فروشگاه نیست.
+                </div>
+
+                <div className="dv-checkout-actions" style={{ display: "flex", gap: 12, marginTop: 24 }}>
+                  <button type="button" className="dv-outline-btn" id="backToCart" onClick={() => setCurrentStep(1)}>
+                    بازگشت به سبد
+                  </button>
+                  <button type="submit" className="dv-primary-btn">
+                    ادامه به بازبینی
+                  </button>
+                </div>
+              </form>
+            </section>
+          )}
+
+          {/* STEP 3: REVIEW & OFFLINE PAYMENT NOTICE */}
+          {currentStep === 3 && (
+            <section id="checkoutStep3" className="dv-checkout-step" aria-labelledby="checkoutStepHeading">
+              <h2 id="checkoutStepHeading" tabIndex={-1} style={{ fontSize: "1.25rem", color: "#1A2254", marginBottom: 14 }}>
+                بازبینی نهایی سفارش
+              </h2>
+              <div className="dv-preview-note">
+                بازبینی نهایی پیش از پرداخت. اطلاعات تماس و نشانی فقط تا زمان بسته‌بودن این صفحه در حافظه موقت هستند.
+              </div>
+
+              <div className="dv-review-card" style={{ padding: 16, backgroundColor: "#FFF", borderRadius: 16, border: "1px solid #E2E8F0", marginBottom: 16 }}>
+                <h3 style={{ fontSize: "1rem", color: "#1A2254", marginBottom: 12 }}>اقلام سفارش</h3>
+                <div id="checkoutReviewItems" className="dv-review-lines">
+                  {checkoutItems.map((item) => (
+                    <div key={item.id} style={{ display: "flex", justifyContent: "space-between", padding: "6px 0", fontSize: "0.88rem" }}>
+                      <span>{item.name} × {formatFaNumber(item.qty)}</span>
+                      <strong style={{ color: "#763E75" }}>{formatPriceMinor(item.priceMinor * item.qty)}</strong>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="dv-review-card" style={{ padding: 16, backgroundColor: "#FFF", borderRadius: 16, border: "1px solid #E2E8F0", marginBottom: 16 }}>
+                <h3 style={{ fontSize: "1rem", color: "#1A2254", marginBottom: 8 }}>اطلاعات ارسال</h3>
+                <div id="checkoutReviewCustomer" className="dv-review-customer" style={{ fontSize: "0.88rem", lineHeight: 1.8, color: "#64748B" }}>
+                  <div><strong>گیرنده:</strong> {guestForm.fullName} ({guestForm.mobile})</div>
+                  <div><strong>مقصد:</strong> {guestForm.province}، {guestForm.city}، {guestForm.address}</div>
+                  <div><strong>کد پستی:</strong> {guestForm.postalCode}</div>
+                  {guestForm.giftNote && <div><strong>پیام هدیه:</strong> {guestForm.giftNote}</div>}
+                </div>
+              </div>
+
+              <div className="dv-return-policy-note">
+                <strong>هزینه نهایی:</strong> جمع زیر بر اساس قیمت‌های نمونه است. ارسال، تخفیف و هرگونه هزینه دیگر تا اتصال سیستم‌های رسمی محاسبه نشده‌اند.
+              </div>
+
+              <div className="dv-checkout-summary compact" style={{ marginTop: 14 }}>
+                <div>
+                  <span>جمع اقلام نمونه</span>
+                  <strong id="checkoutReviewSubtotal">{formatPriceMinor(totalMinor)}</strong>
+                </div>
+                <div>
+                  <span>ارسال</span>
+                  <strong id="checkoutReviewShipping">{totalMinor >= milestoneStage1 ? "رایگان (طرح تشویقی)" : "۵۵٬۰۰۰ تومان"}</strong>
+                </div>
+                <div>
+                  <span>کد باشگاه</span>
+                  <strong id="checkoutReviewCoupon">{appliedCoupon ? appliedCoupon : "بدون کد"}</strong>
+                </div>
+                <div className="is-total">
+                  <span>جمع نمونه</span>
+                  <strong id="checkoutReviewTotal">{formatPriceMinor(totalMinor)}</strong>
+                </div>
+              </div>
+
+              <div className="dv-payment-offline" style={{ marginTop: 20 }}>
+                <strong>درگاه پرداخت هنوز متصل نیست</strong>
+                <p>برای جلوگیری از ثبت سفارش یا پرداخت غیرواقعی، پرداخت در این نسخه پیش‌نمایش غیرفعال است.</p>
+              </div>
+
+              <div className="dv-checkout-actions" style={{ display: "flex", gap: 12, marginTop: 24, flexWrap: "wrap" }}>
+                <button type="button" className="dv-outline-btn" id="backToDetails" onClick={() => setCurrentStep(2)}>
+                  ویرایش اطلاعات
+                </button>
+                <button type="button" className="dv-outline-btn" id="editCartFromReview" onClick={() => setCurrentStep(1)}>
+                  ویرایش سبد
+                </button>
+                <button type="button" className="dv-primary-btn" id="checkoutPaymentPreview" disabled aria-disabled="true" style={{ opacity: 0.65, cursor: "not-allowed" }}>
+                  پرداخت آنلاین (پیش‌نمایش غیرفعال)
+                </button>
+              </div>
+            </section>
+          )}
+        </div>
+
+        {/* Aside Summary */}
+        <aside className="dv-checkout-aside" aria-label="خلاصه مبلغ">
+          <div className="dv-checkout-summary">
+            <h3>خلاصه سبد</h3>
+            <div>
+              <span>جمع اقلام نمونه</span>
+              <strong id="checkoutSubtotal">{formatPriceMinor(totalMinor)}</strong>
+            </div>
+            <div>
+              <span>هزینه ارسال</span>
+              <strong id="checkoutShipping">{totalMinor >= milestoneStage1 ? "رایگان" : "۵۵٬۰۰۰ تومان"}</strong>
+            </div>
+            <div>
+              <span>کد باشگاه</span>
+              <strong id="checkoutCoupon">{appliedCoupon ? appliedCoupon : "بدون کد"}</strong>
+            </div>
+            <div className="is-total">
+              <span>جمع نمونه</span>
+              <strong id="checkoutTotal">{formatPriceMinor(totalMinor)}</strong>
+            </div>
+            <small>قیمت نمونه است؛ قیمت نهایی باید از سرور فروش تأیید شود.</small>
           </div>
-
-          {/* Inline submit failure: server Persian message or transport copy. */}
-          {submitError !== null ? (
-            <div className="dv-checkout-error-card" role="alert">
-              {submitError}
-            </div>
-          ) : null}
-
-          <form onSubmit={handleSubmit} noValidate>
-            <div className="dv-checkout-field">
-              <label className="dv-checkout-label" htmlFor="checkout-fullName">
-                {FIELD_LABELS.fullName}
-              </label>
-              <input
-                id="checkout-fullName"
-                name="fullName"
-                type="text"
-                className="dv-checkout-input"
-                value={form.fullName}
-                onChange={handleFieldChange("fullName")}
-                autoComplete="name"
-                maxLength={80}
-                aria-invalid={fieldErrors.fullName !== undefined}
-                aria-describedby={
-                  fieldErrors.fullName !== undefined ? "checkout-fullName-error" : undefined
-                }
-              />
-              {fieldErrors.fullName !== undefined ? (
-                <p id="checkout-fullName-error" className="dv-checkout-error" role="alert">
-                  {fieldErrors.fullName}
-                </p>
-              ) : null}
-            </div>
-
-            <div className="dv-checkout-field">
-              <label className="dv-checkout-label" htmlFor="checkout-phone">
-                {FIELD_LABELS.phone}
-              </label>
-              <input
-                id="checkout-phone"
-                name="phone"
-                type="tel"
-                dir="ltr"
-                inputMode="numeric"
-                className="dv-checkout-input"
-                placeholder="۰۹۱۲۳۴۵۶۷۸۹"
-                value={form.phone}
-                onChange={handleFieldChange("phone")}
-                autoComplete="tel"
-                maxLength={11}
-                aria-invalid={fieldErrors.phone !== undefined}
-                aria-describedby={
-                  fieldErrors.phone !== undefined ? "checkout-phone-error" : undefined
-                }
-              />
-              {fieldErrors.phone !== undefined ? (
-                <p id="checkout-phone-error" className="dv-checkout-error" role="alert">
-                  {fieldErrors.phone}
-                </p>
-              ) : null}
-            </div>
-
-            <div className="dv-checkout-field-row">
-              <div className="dv-checkout-field">
-                <label className="dv-checkout-label" htmlFor="checkout-province">
-                  {FIELD_LABELS.province}
-                </label>
-                <input
-                  id="checkout-province"
-                  name="province"
-                  type="text"
-                  className="dv-checkout-input"
-                  value={form.province}
-                  onChange={handleFieldChange("province")}
-                  maxLength={40}
-                  aria-invalid={fieldErrors.province !== undefined}
-                  aria-describedby={
-                    fieldErrors.province !== undefined ? "checkout-province-error" : undefined
-                  }
-                />
-                {fieldErrors.province !== undefined ? (
-                  <p id="checkout-province-error" className="dv-checkout-error" role="alert">
-                    {fieldErrors.province}
-                  </p>
-                ) : null}
-              </div>
-
-              <div className="dv-checkout-field">
-                <label className="dv-checkout-label" htmlFor="checkout-city">
-                  {FIELD_LABELS.city}
-                </label>
-                <input
-                  id="checkout-city"
-                  name="city"
-                  type="text"
-                  className="dv-checkout-input"
-                  value={form.city}
-                  onChange={handleFieldChange("city")}
-                  maxLength={40}
-                  aria-invalid={fieldErrors.city !== undefined}
-                  aria-describedby={
-                    fieldErrors.city !== undefined ? "checkout-city-error" : undefined
-                  }
-                />
-                {fieldErrors.city !== undefined ? (
-                  <p id="checkout-city-error" className="dv-checkout-error" role="alert">
-                    {fieldErrors.city}
-                  </p>
-                ) : null}
-              </div>
-            </div>
-
-            <div className="dv-checkout-field">
-              <label className="dv-checkout-label" htmlFor="checkout-postalCode">
-                {FIELD_LABELS.postalCode}
-              </label>
-              <input
-                id="checkout-postalCode"
-                name="postalCode"
-                type="text"
-                dir="ltr"
-                inputMode="numeric"
-                className="dv-checkout-input"
-                placeholder="۱۰ رقم"
-                value={form.postalCode}
-                onChange={handleFieldChange("postalCode")}
-                autoComplete="postal-code"
-                maxLength={10}
-                aria-invalid={fieldErrors.postalCode !== undefined}
-                aria-describedby={
-                  fieldErrors.postalCode !== undefined
-                    ? "checkout-postalCode-error"
-                    : undefined
-                }
-              />
-              {fieldErrors.postalCode !== undefined ? (
-                <p id="checkout-postalCode-error" className="dv-checkout-error" role="alert">
-                  {fieldErrors.postalCode}
-                </p>
-              ) : null}
-            </div>
-
-            <div className="dv-checkout-field">
-              <label className="dv-checkout-label" htmlFor="checkout-addressLine">
-                {FIELD_LABELS.addressLine}
-              </label>
-              <textarea
-                id="checkout-addressLine"
-                name="addressLine"
-                className="dv-checkout-input dv-checkout-textarea"
-                value={form.addressLine}
-                onChange={handleFieldChange("addressLine")}
-                maxLength={200}
-                rows={3}
-                aria-invalid={fieldErrors.addressLine !== undefined}
-                aria-describedby={
-                  fieldErrors.addressLine !== undefined
-                    ? "checkout-addressLine-error"
-                    : undefined
-                }
-              />
-              {fieldErrors.addressLine !== undefined ? (
-                <p id="checkout-addressLine-error" className="dv-checkout-error" role="alert">
-                  {fieldErrors.addressLine}
-                </p>
-              ) : null}
-            </div>
-
-            <button
-              type="submit"
-              className="dv-btn dv-btn-block dv-checkout-submit"
-              disabled={submitting}
-              aria-busy={submitting}
-            >
-              {submitting ? "در حال ثبت سفارش…" : "ثبت سفارش"}
-            </button>
-          </form>
-        </section>
-
-        {/* Order summary — server data only, nothing computed locally. */}
-        <aside className="dv-checkout-summary" aria-label="خلاصه سفارش">
-          <h2>خلاصه سفارش</h2>
-          <ul className="dv-checkout-summary-lines">
-            {cart.items.map((item) => (
-              <li key={item.variantId} className="dv-checkout-summary-line">
-                <span className="dv-checkout-summary-name">
-                  {item.productNameFa}
-                  <span className="dv-checkout-summary-qty dv-muted">
-                    × {formatFaNumber(item.quantity)}
-                  </span>
-                </span>
-                <span className="dv-checkout-summary-total">
-                  {formatPrice(item.lineTotalMinor, item.currency)}
-                </span>
-              </li>
-            ))}
-          </ul>
-          <div className="dv-checkout-summary-footer">
-            <div className="dv-cart-totals-row">
-              <span>تعداد اقلام</span>
-              <span>{formatFaNumber(cart.itemCount)}</span>
-            </div>
-            <div className="dv-cart-totals-row dv-cart-grand">
-              <span>جمع کل</span>
-              <span>{formatPrice(cart.subtotalMinor, currency)}</span>
-            </div>
+          <div className="dv-preview-note" style={{ marginTop: 16 }}>
+            برای پیشنهاد عضویت، پرداخت موفق لازم است. خرید مهمان در این مسیر به ساخت حساب وابسته نشده است.
           </div>
         </aside>
       </div>

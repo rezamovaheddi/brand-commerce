@@ -74,12 +74,13 @@ export default function Header({ onOpenConsultation: _onOpenConsultation }: Head
   }, [searchQuery]);
 
   const navLinks = [
-    { href: "/products", label: "کاتالوگ محصولات" },
-    { href: "/products?category=serums", label: "سرم‌های درمانی" },
-    { href: "/products?category=moisturizers", label: "کرم و مرطوب‌کننده" },
-    { href: "/b2b/rfq", label: "سفارش عمده و B2B" },
-    { href: "/magazine", label: "مجله سلامت و پوست" },
-    { href: "/about", label: "درباره درماویا" },
+    { href: "/products", label: "محصولات" },
+    { href: "/magazine", label: "مجله" },
+    { href: "/loyalty", label: "باشگاه مشتریان" },
+    { href: "/compare", label: "مقایسه" },
+    { href: "/about", label: "درباره" },
+    { href: "/contact", label: "تماس" },
+    { href: "/design-system", label: "سیستم طراحی" },
   ];
 
   return (

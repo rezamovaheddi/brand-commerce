@@ -1,6 +1,6 @@
 # Canonical Data Privacy, Consent & Retention Verification Report (N20 / TASK-134 / TASK-136)
 
-**Generated:** 2026-11-24T12:21:10.822Z
+**Generated:** 2026-11-24T12:56:39.482Z
 **Status:** ALL CHECKS PASSED (100% COMPLIANT)
 **Reference:** `_sources/brand-platform/Brand-Commerce-Platform-v2.2.0/03-architecture/data-classification-and-retention-matrix-fa.csv`
 

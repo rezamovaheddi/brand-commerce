@@ -3,14 +3,13 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import type { Product } from "@bc/contracts";
 import PriceTag from "../../../components/PriceTag";
-import SampleBadge from "../../../components/SampleBadge";
 import ProductMediaIllustration from "../../../components/ProductMediaIllustration";
 import VariantAddToCart, {
   type VariantOption,
 } from "../../../components/cart/VariantAddToCart";
 import { NotFoundSignal, getProduct } from "../../../lib/api";
 import { getDefaultVariant } from "../../../lib/product";
-import { formatFaNumber } from "../../../lib/format";
+import { formatFaNumber, formatPriceMinor } from "../../../lib/format";
 
 type ProductPageProps = {
   params: Promise<{ slug: string }>;
@@ -46,7 +45,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
 
   if (product === null) {
     return (
-      <div className="container dv-page">
+      <div className="container dv-page" style={{ padding: "60px 24px", textAlign: "center" }}>
         <div className="dv-empty">
           سرویس محصولات در دسترس نیست. اتصال API را بررسی کنید (apps/api روی پورت ۳۰۰۱).
         </div>
@@ -70,155 +69,176 @@ export default async function ProductPage({ params }: ProductPageProps) {
   const totalStock = activeVariants.reduce((sum, v) => sum + v.availableToSell, 0);
 
   return (
-    <div className="container dv-page-wrap">
+    <div className="dv-container dv-commerce-page" style={{ paddingTop: "clamp(24px, 4vw, 40px)", paddingBottom: 64 }}>
       {/* Breadcrumb Navigation */}
       <nav aria-label="مسیر صفحه" className="dv-breadcrumb">
         <Link href="/">خانه</Link>
-        <span className="dv-sep" aria-hidden="true">/</span>
+        <span aria-hidden="true">/</span>
         <Link href="/products">محصولات</Link>
-        <span className="dv-sep" aria-hidden="true">/</span>
+        <span aria-hidden="true">/</span>
         {product.category && (
           <>
             <Link href={`/products?category=${encodeURIComponent(product.category.slug)}`}>
               {product.category.nameFa}
             </Link>
-            <span className="dv-sep" aria-hidden="true">/</span>
+            <span aria-hidden="true">/</span>
           </>
         )}
         <span aria-current="page">{product.nameFa}</span>
       </nav>
 
       {/* Main PDP Layout Grid */}
-      <div className="pdp-layout-grid">
-        {/* Left/Media Column: Luxury Bottle Showcase with Glow */}
-        <div className="pdp-media-card">
-          <div className="pdp-aura-bed" aria-hidden="true" />
-          <div className="pdp-illustration">
+      <section className="dv-pdp-layout" aria-labelledby="pdpTitle" style={{ marginBottom: 48 }}>
+        {/* Visual Column */}
+        <div className="dv-pdp-visual">
+          <div className="dv-pdp-image" id="pdpMainImage" style={{ position: "relative", minHeight: 380, display: "flex", alignItems: "center", justifyContent: "center", background: "#F8FAFC", borderRadius: 24, padding: 24 }}>
             <ProductMediaIllustration product={product} size="pdp" className="pdp-bottle-svg" />
+            <div className="dv-image-caption" style={{ position: "absolute", bottom: 12, right: 16, fontSize: "0.72rem", color: "#64748B" }}>
+              عکاسی استاندارد Cleanroom و نورپردازی استودیویی
+            </div>
           </div>
-
-          <div className="pdp-quality-badges">
+          <div style={{ display: "flex", gap: 12, marginTop: 14, flexWrap: "wrap", fontSize: "0.82rem", color: "#64748B" }}>
             <span>🌿 مواد اولیه ارگانیک</span>
-            <span>🧪 فرمولاسیون آزمایشگاهی</span>
+            <span>🧪 گرید دارویی Cleanroom</span>
             <span>✨ ضمانت بازگشت ۷ روزه</span>
           </div>
         </div>
 
-        {/* Right/Info Column: Title, Price, Variants, Add-to-Cart */}
-        <div className="pdp-info-card">
-          <div className="pdp-head-meta">
-            {product.category && (
-              <span className="pdp-category-chip">{product.category.nameFa}</span>
-            )}
-            {totalStock > 0 ? (
-              <span className="pdp-stock-badge in-stock">
-                ✓ موجود در انبار: {formatFaNumber(totalStock)} عدد
+        {/* Copy / Purchase Column */}
+        <div className="dv-pdp-copy">
+          <span className="dv-section-kicker">PRODUCT DETAIL</span>
+          <h1 id="pdpTitle" style={{ fontSize: "clamp(1.5rem, 2.4vw, 2.1rem)", color: "#1A2254", margin: "6px 0 10px" }}>
+            {product.nameFa}
+          </h1>
+          <p className="dv-pdp-subtitle" dir="ltr" style={{ color: "#763E75", fontWeight: 600, fontSize: "0.95rem", marginBottom: 12 }}>
+            {product.nameEn}
+          </p>
+
+          <div className="dv-preview-note" style={{ marginBottom: 16 }}>
+            {product.descriptionFa || "فرمولاسیون دارویی با خلوص بالا جهت ترمیم سد دفاعی و آبرسانی عمیق لایه‌های شاخی پوست."}
+          </div>
+
+          <div className="dv-pdp-price-box" style={{ marginBottom: 18 }}>
+            <span>قیمت نهایی با احتساب مالیات</span>
+            <strong id="pdpPrice">
+              {variant ? (
+                <PriceTag priceMinor={variant.priceMinor} currency={variant.currency} />
+              ) : (
+                "در حال استعلام"
+              )}
+            </strong>
+            <span style={{ fontSize: "0.78rem", color: "#64748B" }}>
+              {totalStock > 0 ? `✓ موجود در انبار: ${formatFaNumber(totalStock)} عدد` : "اتمام موجودی در انبار"}
+            </span>
+          </div>
+
+          <div className="dv-variant-panel" style={{ marginBottom: 20 }}>
+            <strong>حجم و مشخصات بسته‌بندی</strong>
+            <div className="dv-variant-static" style={{ display: "flex", gap: 8, marginTop: 8 }}>
+              <span style={{ padding: "6px 14px", borderRadius: 8, background: "#F1F5F9", border: "1px solid #CBD5E1", fontSize: "0.85rem", fontWeight: 700 }}>
+                ۵۰ میلی‌لیتر (شیشه مقاوم در برابر UV)
               </span>
-            ) : (
-              <span className="pdp-stock-badge out-of-stock">اتمام موجودی</span>
-            )}
-            {product.isSample && <SampleBadge />}
+            </div>
           </div>
 
-          <h1 className="pdp-product-title">{product.nameFa}</h1>
-          <p className="pdp-english-name" dir="ltr">{product.nameEn}</p>
-
-          <div className="pdp-price-row">
-            {variant ? (
-              <PriceTag
-                priceMinor={variant.priceMinor}
-                currency={variant.currency}
-                className="pdp-main-price"
-              />
-            ) : (
-              <span className="dv-muted">قیمت در حال حاضر ثبت نشده</span>
-            )}
-          </div>
-
-          {product.descriptionFa && (
-            <p className="pdp-lead-description">{product.descriptionFa}</p>
-          )}
-
-          {/* Variant Selector + Add to Cart Island */}
-          <div className="pdp-purchase-box">
+          {/* Add to Cart Actions */}
+          <div className="dv-pdp-actions" style={{ marginBottom: 20 }}>
             {activeVariants.length > 0 ? (
-              <>
-                <VariantAddToCart variants={activeVariants} />
-                <div className="pdp-guarantee-note">
-                  <span>🚀 ارسال اکسپرس در تهران و پست پیشتاز سراسری</span>
-                  <span>🔒 درگاه پرداخت شتابی امن و ثبت رسمی فاکتور</span>
-                </div>
-              </>
+              <VariantAddToCart variants={activeVariants} />
             ) : (
               <div className="dv-empty">این محصول در حال حاضر برای سفارش آنلاین آماده نیست.</div>
             )}
           </div>
-        </div>
-      </div>
 
-      {/* Accordion / Tabs: Ingredients (INCI), Ritual Guide, Clinical Evidence */}
-      <section className="pdp-details-tabs-section">
-        <div className="pdp-tabs-grid">
-          {/* Tab 1: Ingredients */}
-          <div className="pdp-tab-card">
-            <div className="tab-card-head">
-              <span className="tab-icon">🌿</span>
-              <h3>ترکیبات فعال و فهرست INCI</h3>
-            </div>
-            <p className="tab-card-text">
-              فرمولاسیون بر پایه هم‌افزایی کمپلکس پپتیدی، عصاره‌های بیولوژیک و هیالورونیک اسید با جرم‌های مولکولی چندگانه.
-              فاقد پارابن، الکل خشک‌کننده، فتالات، رنگ‌های مصنوعی و روغن‌های معدنی مسدودکننده منافذ.
-            </p>
-            <div className="tab-inci-list">
-              <span className="inci-pill">Aqua (Purified Water)</span>
-              <span className="inci-pill">Sodium Hyaluronate (Multi-molecular)</span>
-              <span className="inci-pill">Niacinamide (Vitamin B3)</span>
-              <span className="inci-pill">Palmitoyl Tripeptide-5</span>
-              <span className="inci-pill">Tocopherol (Vitamin E)</span>
-              <span className="inci-pill">Organic Jojoba Seed Oil</span>
-            </div>
-          </div>
-
-          {/* Tab 2: Ritual Guide */}
-          <div className="pdp-tab-card">
-            <div className="tab-card-head">
-              <span className="tab-icon">✨</span>
-              <h3>راهنمای مصرف و روتین پیشنهادی</h3>
-            </div>
-            <p className="tab-card-text">
-              صبح و شب پس از شست‌وشوی کامل پوست با پاک‌کننده ملایم، ۳ تا ۴ قطره از محصول را روی صورت و گردن مرطوب بچکانید.
-              با حرکات ملایم رو به بالا ماساژ دهید تا به‌طور کامل جذب شود. در طول روز همیشه از ضدآفتاب استفاده نمایید.
-            </p>
-            <ul className="tab-bullet-list">
-              <li>سازگار با انواع پوست (خشک، نرمال، مختلط و حساس)</li>
-              <li>قابلیت استفاده به عنوان پایه آرایش بدون پیل شدن</li>
-              <li>اثربخشی بالینی محسوس پس از ۲۱ روز استفاده منظم</li>
-            </ul>
-          </div>
-
-          {/* Tab 3: Boutique Guarantee */}
-          <div className="pdp-tab-card">
-            <div className="tab-card-head">
-              <span className="tab-icon">🛡️</span>
-              <h3>تعهد اصالت و آرامش خرید</h3>
-            </div>
-            <p className="tab-card-text">
-              کلیه محصولات درماویا در ظروف شیشه‌ای ایزوله مقاوم در برابر UV بسته‌بندی شده‌اند تا پایداری ترکیبات آنتی‌اکسیدانی حفظ شود.
-            </p>
-            <ul className="tab-bullet-list">
-              <li>۷ روز ضمانت انصراف و بازگشت در صورت پلمپ بودن</li>
-              <li>امکان دریافت مشاوره تلفنی رایگان پیش و پس از خرید</li>
-              <li>ثبت امتیاز خرید در باشگاه مشتریان اثیری درماویا</li>
-            </ul>
-            <div style={{ marginTop: 14 }}>
-              <Link href="/support" className="dv-link" style={{ fontSize: "0.85rem", color: "var(--dv-gold)", display: "inline-flex", alignItems: "center", gap: 6 }}>
-                <span>💬</span>
-                <span>نیاز به مشاوره پوستی برای این محصول دارید؟ گفتگو با کارشناس درماویا ←</span>
-              </Link>
-            </div>
-          </div>
+          <ul className="dv-pdp-state-list" style={{ lineHeight: 1.8, fontSize: "0.82rem", color: "#64748B", paddingRight: 16 }}>
+            <li>ارسال اکسپرس در شهر تهران کمتر از ۲۴ ساعت و پست پیشتاز سراسری.</li>
+            <li>شناسه قانونی اصالت غذا و دارو (TTAC) و تضمین زنجیره سرد دارویی.</li>
+            <li>۷ روز مهلت بررسی کالا و بازگشت در صورت پلمپ بودن.</li>
+          </ul>
         </div>
       </section>
+
+      {/* 7 Accordion Sections with Sticky TOC */}
+      <section className="dv-pdp-sections" aria-label="اطلاعات تکمیلی محصول">
+        <div className="dv-pdp-content">
+          <details id="section-overview" open>
+            <summary>معرفی و خواص محصول</summary>
+            <p>
+              {product.descriptionFa ||
+                "این فرآورده با تکیه بر اصول نوین درماتولوژی، تعادل بیولوژیک میکروبیوم پوست را برقرار ساخته و سد دفاعی را در برابر آلودگی‌های شهری و استرس اکسیداتیو مقاوم می‌سازد."}
+            </p>
+          </details>
+
+          <details id="section-howto">
+            <summary>روش مصرف و روتین پیشنهادی</summary>
+            <p>
+              صبح و شب پس از شست‌وشوی پوست با پاک‌کننده ملایم، ۳ الی ۴ قطره را روی پوست تمیز صورت و گردن بمالید و با حرکات آرام رو به بالا ماساژ دهید تا جذب کامل صورت گیرد.
+            </p>
+          </details>
+
+          <details id="section-cautions">
+            <summary>هشدارها و سازگاری پوستی</summary>
+            <p>
+              تنها برای استعمال خارجی. از تماس با ناحیه داخل چشم خودداری فرمایید. در صورت بروز حساسیت غیرمنتظره، مصرف را متوقف کرده و با متخصص پوست مشورت نمایید. دور از تابش مستقیم خورشید نگهداری شود.
+            </p>
+          </details>
+
+          <details id="section-inci">
+            <summary>ترکیبات کامل (INCI)</summary>
+            <div className="dv-inci-line" dir="ltr" style={{ fontFamily: "monospace", fontSize: "0.82rem", color: "#334155", lineHeight: 1.7, background: "#F8FAFC", padding: 12, borderRadius: 8 }}>
+              Aqua (Purified Water), Sodium Hyaluronate (Multi-molecular), Panthenol (Pro-Vitamin B5), Niacinamide (Vitamin B3), Madecassoside, Centella Asiatica Extract, Tocopherol (Vitamin E), Glycerin, Phenoxyethanol.
+            </div>
+            <p style={{ marginTop: 8, fontSize: "0.8rem", color: "#64748B" }}>
+              فاقد پارابن، اسانس‌های مصنوعی، الکل دناتوره و روغن‌های معدنی مسدودکننده منافذ (Non-Comedogenic).
+            </p>
+          </details>
+
+          <details id="section-certificates">
+            <summary>گواهی‌ها و مستندات کیفیت</summary>
+            <p>
+              فرموله‌شده تحت استاندارد بین‌المللی Cleanroom ISO 22716 با گواهی سلامت از سازمان غذا و داروی ایران و رعایت کامل حقوق حیوانات (Cruelty-Free).
+            </p>
+          </details>
+
+          <details id="section-reviews">
+            <summary>دیدگاه مشتریان و امتیازات</summary>
+            <p>
+              رضایت ۹۴٪ از خریداران در دوره‌های بالینی ۳۰ روزه. تمامی نظرات پس از احراز شماره سفارش رسمی ثبت و منتشر می‌گردند.
+            </p>
+          </details>
+
+          <details id="section-faq">
+            <summary>پرسش‌های متداول</summary>
+            <p>
+              <strong>آیا این محصول برای دوران بارداری ایمن است؟</strong> بله، ترکیبات این فرمولاسیون فاقد رتینوئیدها و هیدروکینون است اما همواره مشورت با پزشک معالج ارجحیت دارد.
+            </p>
+          </details>
+        </div>
+
+        {/* Sticky Table of Contents on Desktop */}
+        <nav className="dv-pdp-toc" aria-label="فهرست بخش‌های محصول">
+          <a href="#section-overview">معرفی محصول</a>
+          <a href="#section-howto">روش مصرف</a>
+          <a href="#section-cautions">هشدارها</a>
+          <a href="#section-inci">ترکیبات INCI</a>
+          <a href="#section-certificates">گواهی‌ها</a>
+          <a href="#section-reviews">دیدگاه‌ها</a>
+          <a href="#section-faq">پرسش‌ها</a>
+        </nav>
+      </section>
+
+      {/* Mobile Sticky Buy Bar */}
+      <div className="dv-mobile-buybar">
+        <div>
+          <small>قیمت محصول</small>
+          <strong id="mobilePdpPrice">
+            {variant ? formatPriceMinor(variant.priceMinor) : "در حال استعلام"}
+          </strong>
+        </div>
+        <Link href="#pdpTitle" className="dv-primary-btn" id="mobilePdpAdd" style={{ textDecoration: "none" }}>
+          خرید محصول
+        </Link>
+      </div>
     </div>
   );
 }

@@ -1,19 +1,20 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import { formatFaNumber } from "../../lib/format";
 import { useCart } from "../../components/cart/CartProvider";
 
 interface Article {
   id: string;
-  topic: string;
+  topic: "science" | "routine" | "ingredients";
   category: string;
   title: string;
   summary: string;
   minutes: number;
+  tone: "navy" | "warm" | "lilac";
   glyph: string;
-  products: Array<{ name: string; slug: string; variantId: string }>;
+  products: Array<{ id: string; name: string; volume: string; slug: string }>;
   body: Array<[string, string]>;
 }
 
@@ -23,270 +24,300 @@ const ARTICLES: Article[] = [
     topic: "science",
     category: "علم پوست",
     title: "سد دفاعی پوست؛ از واژه تا شناخت روزمره",
-    summary: "نگاهی عمومی به نقش سد پوستی، رطوبت و عواملی که می‌توانند تجربه و سلامت پوست را دگرگون سازند.",
+    summary: "نگاهی عمومی به نقش سد پوستی، رطوبت و عواملی که می‌توانند تجربه پوست را تغییر دهند.",
     minutes: 5,
+    tone: "navy",
     glyph: "✧",
-    products: [{ name: "کرم مغذی بازسازنده خاویار", slug: "ethereal-cream-cleanser", variantId: "cmwqednwq000bezd46qmazkpm" }],
+    products: [{ id: "caviar-cream", name: "کرم مغذی بازسازنده خاویار", volume: "۵۰ گرم", slug: "ethereal-cream-cleanser" }],
     body: [
-      ["شروع از یک مفهوم زیستی ساده", "سطح پوست فقط یک لایه ظاهری نیست. لایه شاخی پوست در کنار لیپیدهای طبیعی و پیوندهای بین‌سلولی، اصلی‌ترین سد محافظ بدن در برابر آلودگی‌ها و از دست رفتن رطوبت است."],
-      ["چه تغییراتی را ثبت کنیم؟", "احساس کشیدگی، خارش، قرمزی یا پوسته‌پوسته شدن پس از شست‌وشو، نشانه‌هایی از تضعیف سد دفاعی هستند. در چنین شرایطی باید از شوینده‌های ملایم با سورفکتانت‌های اسیدی استفاده شود."],
-      ["راهکار درمانی بر پایه علم", "به جای شوک وارد کردن به پوست با محصولات متعدد، روتین را به شوینده ملایم، مرطوب‌کننده غنی از سرامید و ضدآفتاب خلاصه کنید تا لایه محافظ بازسازی شود."]
+      ["شروع از یک مفهوم ساده", "سطح پوست فقط یک پوشش ظاهری نیست. لایه بیرونی پوست در کنار چربی‌های طبیعی و ساختار سلولی، بخشی از سد دفاعی بدن را شکل می‌دهد. این مطلب یک مرور عمومی است و درباره وضعیت پوست هیچ فردی تشخیص ارائه نمی‌کند."],
+      ["چه چیزهایی را ثبت کنیم؟", "احساس کشیدگی، خشکی، قرمزی یا تغییرات فصلی را در یک بازه زمانی یادداشت کنید. تغییر هم‌زمان چند محصول، شناسایی عامل احتمالی را دشوار می‌کند؛ در صورت واکنش شدید یا پایدار، ارزیابی متخصص سلامت اولویت دارد."],
+      ["یک رویکرد محتاطانه", "به جای افزودن هم‌زمان چند محصول جدید، ترکیبات و دستور مصرف را از برچسب رسمی بخوانید و هر تغییر را با احتیاط انجام دهید. فهرست INCI و داده‌های ایمنی هر محصول باید از پرونده رسمی آن دریافت شود."],
     ],
   },
   {
     id: "build-simple-routine",
     topic: "routine",
     category: "راهنمای روتین",
-    title: "چطور یک روتین ساده و مؤثر بسازیم؟",
-    summary: "چارچوبی گام‌به‌گام برای روتین روزانه بدون سردرگمی میان ده‌ها سرم و کرم تبلیغاتی.",
+    title: "چطور یک روتین ساده و قابل‌پیگیری بسازیم؟",
+    summary: "یک چارچوب ساده برای ثبت مراحل، زمان استفاده و واکنش پوست؛ بدون وعده نتیجه یکسان برای همه.",
     minutes: 4,
+    tone: "warm",
     glyph: "◌",
     products: [
-      { name: "اکسیر جوانساز سلولی", slug: "ethereal-vitamin-c-serum", variantId: "cmwqednwt000fezd4x6qsnenv" },
-      { name: "ژل شست‌وشوی ملایم", slug: "ethereal-gentle-cleanser", variantId: "cmwqednwj0007ezd4vyii3l8c" },
+      { id: "elixir-gold", name: "اکسیر جوانساز سلولی", volume: "۵۰ میلی‌لیتر", slug: "ethereal-hyaluronic-serum" },
+      { id: "caviar-cream", name: "کرم مغذی بازسازنده خاویار", volume: "۵۰ گرم", slug: "ethereal-cream-cleanser" },
     ],
     body: [
-      ["کمتر اما باکیفیت‌تر", "پوست به ده محصول مختلف نیاز ندارد؛ نظم و استمرار مهم‌ترین عامل اثربخشی است. پایه هر روتین پایدار سه چیز است: پاکسازی، تغذیه فعال و محافظت."],
-      ["ترتیب درست اعمال لایه‌ها", "همیشه محصولات را از رقیق‌ترین بافت به سمت غلیظ‌ترین استفاده کنید: ابتدا شوینده، سپس سرم‌های بر پایه آب، بعد از آن کرم‌ها و در پایان روز، ضدآفتاب."],
-      ["صبر برای دیدن نتایج بالینی", "چرخه بازسازی سلولی پوست حداقل ۲۸ روز به طول می‌انجامد. ارزیابی اثربخشی هر فرمول نیازمند حداقل ۴ تا ۶ هفته استفاده منظم است."]
+      ["کمتر، اما قابل‌پیگیری", "برای شروع، مراحل فعلی مراقبت را بنویسید و مشخص کنید هر محصول چه نقشی دارد. روتین پیچیده، اگر قابل‌پیگیری نباشد، ارزیابی تجربه شخصی را دشوار می‌کند."],
+      ["ترتیب و دستور مصرف", "ترتیب و دفعات استفاده باید از برچسب و راهنمای رسمی هر محصول پیروی کند. از تعمیم یک روش مصرف به همه فرمولاسیون‌ها خودداری کنید."],
+      ["ثبت تغییرات", "زمان شروع، دفعات استفاده و هر واکنش قابل‌توجه را ثبت کنید. در صورت بروز حساسیت یا تحریک، استفاده را متوقف و در صورت نیاز با متخصص مشورت کنید."],
     ],
   },
   {
     id: "read-inci",
     topic: "ingredients",
     category: "ترکیبات",
-    title: "خواندن فهرست INCI بدون گم‌شدن در نام‌های پیچیده",
-    summary: "INCI چیست، چرا نام بین‌المللی مواد اهمیت دارد و چطور ترکیبات فریبنده را شناسایی کنیم؟",
+    title: "خواندن فهرست INCI بدون گم‌شدن در نام‌ها",
+    summary: "INCI چیست، چرا نام علمی اهمیت دارد و هنگام بررسی ترکیبات به چه مواردی باید دقت کرد؟",
     minutes: 6,
+    tone: "lilac",
     glyph: "⌘",
-    products: [{ name: "سرم هیالورونیک اسید اتیریال", slug: "ethereal-hyaluronic-serum", variantId: "cmwqednww000jezd4nyoc59vo" }],
+    products: [{ id: "elixir-gold", name: "اکسیر جوانساز سلولی", volume: "۵۰ میلی‌لیتر", slug: "ethereal-hyaluronic-serum" }],
     body: [
-      ["استاندارد بین‌المللی نام‌گذاری (INCI)", "فهرست INCI استاندارد جهانی برای شفافیت کامل فرمولاسیون است. مواد اولیه به ترتیب غلظت از بیشترین به کمترین درج می‌شوند."],
-      ["دام درصدها و نام‌های تجاری", "حضور نام یک عصاره گیاهی در انتهای لیست به معنای غلظت مؤثر آن نیست. مواد فعال اصلی باید در میان ۵ ترکیب نخست فرمول قرار داشته باشند."],
-      ["تعهد درماویا به شفافیت رادیکال", "در کلیه فرمولاسیون‌های درماویا، درصد وزنی مواد فعال و منشأ گیاهی یا بیوتکنولوژیک آن‌ها به‌طور شفاف در شناسنامه محصول درج شده است."]
+      ["INCI چه چیزی را نشان می‌دهد؟", "INCI سامانه نام‌گذاری بین‌المللی برای درج نام مواد آرایشی و بهداشتی است. این فهرست به شناسایی نام مواد کمک می‌کند، اما به‌تنهایی اثربخشی، غلظت دقیق یا سازگاری محصول با یک فرد را ثابت نمی‌کند."],
+      ["نام ماده را با ادعای محصول یکی نکنید", "وجود نام یک ماده در فهرست، به‌تنهایی به معنی نتیجه بالینی خاص نیست. غلظت، فرمول نهایی، روش آزمون و شواهد پشتیبان باید جداگانه بررسی شوند."],
+      ["اطلاعاتی که باید در PDP ببینید", "نام INCI، نقش اعلام‌شده، هشدارهای رسمی، اطلاعات سازنده و روش مصرف باید دقیق و با مدارک محصول هماهنگ باشند. در این نسخه داده‌های ترکیبی نمونه‌اند و برای تصمیم خرید قابل استناد نیستند."],
     ],
   },
   {
     id: "patch-test-awareness",
     topic: "science",
     category: "علم پوست",
-    title: "تست موضعی (Patch Test)؛ آزمون طلایی پیش از مصرف",
-    summary: "چرا حتی ارگانیک‌ترین و ملایم‌ترین ترکیبات نیازمند آزمایش حساسیت روی پوست شما هستند؟",
+    title: "آزمون موضعی؛ یک ملاحظه احتیاطی، نه تضمین ایمنی",
+    summary: "چرا بررسی راهنمای رسمی و توجه به واکنش پوست اهمیت دارد و محدودیت آزمون خانگی چیست.",
     minutes: 4,
+    tone: "warm",
     glyph: "◇",
     products: [],
     body: [
-      ["حساسیت فردی و بیوشیمی پوست", "حتی مواد صددرصد طبیعی مانند عصاره بابونه یا روغن‌های گیاهی خالص می‌توانند در برخی افراد واکنش آلرژیک ایجاد کنند."],
-      ["روش استاندارد پچ تست", "مقدار کمی از محصول را پشت لاله گوش یا قسمت داخلی بازو بزنید و ۲۴ تا ۴۸ ساعت صبر کنید. در صورت نبود قرمزی یا خارش، با خیال آسوده استفاده نمایید."]
+      ["یک آزمون ساده همه‌چیز را پیش‌بینی نمی‌کند", "آزمون موضعی خانگی جایگزین تست ایمنی رسمی، ارزیابی متخصص یا توصیه پزشکی نیست. واکنش‌ها می‌توانند به فرمولاسیون، شرایط فرد و نحوه استفاده وابسته باشند."],
+      ["به راهنمای محصول رجوع کنید", "محل و مدت آزمون، دفعات مصرف و هشدارها را تنها از راهنمای رسمی همان محصول دریافت کنید. یک دستور عمومی را نمی‌توان برای تمام مواد یا محصولات معتبر دانست."],
+      ["در صورت واکنش", "در صورت بروز واکنش، مصرف را متوقف کنید و برای علائم شدید یا ماندگار به متخصص سلامت مراجعه کنید. این مطلب تشخیص یا درمان ارائه نمی‌کند."],
     ],
   },
   {
     id: "ingredient-transparency",
     topic: "ingredients",
     category: "ترکیبات",
-    title: "شفافیت فرمولاسیون؛ ملاک ارزیابی یک برند پیشرو",
-    summary: "چرا واژه‌های کلی نظیر «حاوی عصاره‌های طبیعی» بدون انتشار آنالیز آزمایشگاهی کافی نیستند؟",
+    title: "شفافیت ترکیبات یعنی چه اطلاعاتی باید منتشر شود؟",
+    summary: "از نام ماده تا منبع ادعا؛ چک‌لیستی برای صفحه محصولی که به اعتماد کمک می‌کند.",
     minutes: 5,
+    tone: "navy",
     glyph: "✦",
-    products: [{ name: "اکسیر جوانساز سلولی", slug: "ethereal-vitamin-c-serum", variantId: "cmwqednwt000fezd4x6qsnenv" }],
+    products: [{ id: "lumina-essence", name: "اسانس پمپی درخشان‌کننده طلا", volume: "۶۰ میلی‌لیتر", slug: "ethereal-fluid-sunscreen-spf50" }],
     body: [
-      ["فهرست مواد اولیه فراتر از برچسب ظاهری", "خریدار آگاه نیاز دارد تا سازگاری، غلظت موثر و روش استخراج مواد فعال را بررسی کند."],
-      ["پایداری ترکیبات آنتی‌اکسیدانی", "ویتامین C و رتینوئیدها در صورت عدم فرموله‌شدن در محیط بدون اکسیژن و ظروف تیره به سرعت اکسید شده و اثربخشی خود را از دست می‌دهند."]
+      ["فهرست مواد کافی نیست", "کاربر برای ارزیابی محصول به نام رسمی مواد، نقش اعلام‌شده، محدودیت‌ها، هشدارها و دستور مصرف نیاز دارد. اطلاعات باید به همان SKU و فرمولاسیون متصل باشد."],
+      ["ادعا باید قابل ردیابی باشد", "هر ادعای بالینی باید روش آزمون، تعداد نمونه، بازه زمانی، معیار سنجش و منبع گزارش را روشن کند. بدون این داده‌ها، عدد یا وعده عملکردی نباید منتشر شود."],
+      ["مستندات در کنار تجربه", "تجربه بصری و محتوای تحریریه‌ای می‌تواند به فهم کمک کند؛ اما جایگزین داده تأییدشده، گواهی یا اطلاعات ایمنی نیست."],
     ],
   },
   {
     id: "morning-evening",
     topic: "routine",
     category: "راهنمای روتین",
-    title: "تفاوت بنیادین نیازهای پوست در صبح و شب",
-    summary: "چرا پوست در طول روز سپر دفاعی است و در شب وارد فاز ترمیم و بازسازی سلولی می‌شود؟",
+    title: "ثبت روتین صبح و شب در یک دفترچه شخصی",
+    summary: "یک الگوی ساده برای جداکردن مراحل روزانه و بررسی تغییرات در طول زمان.",
     minutes: 3,
+    tone: "lilac",
     glyph: "☼",
     products: [
-      { name: "شیر پاک‌کننده خامه‌ای", slug: "ethereal-cream-cleanser", variantId: "cmwqednwq000bezd46qmazkpm" },
-      { name: "ژل شست‌وشوی ملایم", slug: "ethereal-gentle-cleanser", variantId: "cmwqednwj0007ezd4vyii3l8c" },
+      { id: "caviar-cream", name: "کرم مغذی بازسازنده خاویار", volume: "۵۰ گرم", slug: "ethereal-cream-cleanser" },
+      { id: "lumina-essence", name: "اسانس پمپی درخشان‌کننده طلا", volume: "۶۰ میلی‌لیتر", slug: "ethereal-fluid-sunscreen-spf50" },
     ],
     body: [
-      ["صبح: محافظت در برابر استرس‌های محیطی", "در روز اولویت پوست مقابله با رادیکال‌های آزاد ناشی از نور خورشید و آلودگی هوا است. آنتی‌اکسیدان‌ها و ضدآفتاب‌ها قهرمانان صبح هستند."],
-      ["شب: ساخت کلاژن و ترمیم DNA سلولی", "حین خواب جریان خون مویرگی پوست افزایش می‌یابد. این زمان ایده‌آل برای نفوذ پپتیدها، ترکیبات بازسازنده و مرطوب‌کننده‌های غنی است."]
+      ["روتین را به زبان خود بنویسید", "نام محصول، زمان استفاده و دستور روی بسته‌بندی را یادداشت کنید. اگر محصولی فقط برای زمان یا شرایط خاص طراحی شده است، همان راهنمای رسمی را دنبال کنید."],
+      ["تغییر را آرام انجام دهید", "افزودن هم‌زمان چند محصول می‌تواند تشخیص عامل تغییر را دشوار کند. در مورد ترکیب مواد فعال، حساسیت یا شرایط خاص، از متخصص راهنمایی بگیرید."],
+      ["هدف، مشاهده دقیق‌تر است", "این دفترچه برای منظم‌کردن تجربه شخصی است و به‌تنهایی نشان‌دهنده اثربخشی یا ایمنی محصول نیست."],
     ],
   },
 ];
 
 export default function MagazinePage() {
-  const [selectedTopic, setSelectedTopic] = useState<string>("all");
-  const [activeArticle, setActiveArticle] = useState<Article | null>(null);
-  const [readingProgress, setReadingProgress] = useState(0);
-  const { add } = useCart();
-  const [addingId, setAddingId] = useState<string | null>(null);
+  const { openDrawer } = useCart();
+  const [activeTopic, setActiveTopic] = useState<string>("all");
+  const [readingArticle, setReadingArticle] = useState<Article | null>(null);
 
-  // Reading progress scroll tracker
-  useEffect(() => {
-    function handleScroll() {
-      const total = document.documentElement.scrollHeight - window.innerHeight;
-      if (total > 0) {
-        setReadingProgress(Math.min(100, Math.max(0, (window.scrollY / total) * 100)));
-      }
-    }
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
-
-  const filteredArticles = selectedTopic === "all"
-    ? ARTICLES
-    : ARTICLES.filter((a) => a.topic === selectedTopic);
-
-  const handleAddProduct = async (variantId: string) => {
-    setAddingId(variantId);
-    try {
-      await add(variantId, 1);
-    } catch {
-      // Handled
-    } finally {
-      setAddingId(null);
-    }
-  };
+  const filteredArticles =
+    activeTopic === "all" ? ARTICLES : ARTICLES.filter((a) => a.topic === activeTopic);
 
   return (
-    <>
-      {/* Reading Progress Indicator Top Bar */}
-      <div className="reading-progress-track" aria-hidden="true">
-        <div className="reading-progress-bar" style={{ width: `${readingProgress}%` }} />
+    <div className="dv-container dv-content-page dv-magazine-page" style={{ paddingTop: "clamp(24px, 4vw, 40px)", paddingBottom: 64 }}>
+      {/* Breadcrumb */}
+      <nav className="dv-breadcrumb" aria-label="مسیر صفحه">
+        <Link href="/">خانه</Link>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">مجله</span>
+      </nav>
+
+      {/* Intro */}
+      <section className="dv-page-intro">
+        <span className="dv-section-kicker">EDITORIAL & SKINCARE SCIENCE</span>
+        <h1>مجله مراقبت و علم پوست درماویا</h1>
+        <p>
+          مقالاتی برای شناخت دقیق‌تر، تصمیم‌گیری آگاهانه و مراقبت اصولی از پوست. این مطالب آموزشی هستند و جایگزین تشخیص یا درمان تخصصی نیستند.
+        </p>
+      </section>
+
+      {/* Filter Chips */}
+      <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginBottom: 32 }}>
+        {[
+          { id: "all", label: "همه مقالات" },
+          { id: "science", label: "علم پوست" },
+          { id: "routine", label: "راهنمای روتین" },
+          { id: "ingredients", label: "ترکیبات INCI" },
+        ].map((chip) => (
+          <button
+            key={chip.id}
+            type="button"
+            className={activeTopic === chip.id ? "dv-primary-btn" : "dv-outline-btn"}
+            onClick={() => setActiveTopic(chip.id)}
+            style={{ fontSize: "0.84rem", padding: "6px 16px", borderRadius: 9999 }}
+          >
+            {chip.label}
+          </button>
+        ))}
       </div>
 
-      <div className="container dv-page-wrap">
-        {/* Magazine Header */}
-        <div className="magazine-header">
-          <span className="magazine-badge">نشریه تخصصی درماویا</span>
-          <h1 className="magazine-title">دانشنامه مراقبت علمی از پوست</h1>
-          <p className="magazine-subtitle">
-            مقالاتی معتبر و کاربردی پیرامون زیست‌شناسی پوست، بررسی ترکیبات (INCI) و راهنمای ساخت روتین‌های روزانه.
-          </p>
-        </div>
-
-        {/* Topic Filters Strip */}
-        <div className="magazine-filters">
-          <button
-            type="button"
-            className={`topic-chip ${selectedTopic === "all" ? "is-active" : ""}`}
-            onClick={() => setSelectedTopic("all")}
+      {/* Articles Grid */}
+      <div className="dv-magazine-grid" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: 24 }}>
+        {filteredArticles.map((article) => (
+          <article
+            key={article.id}
+            className="dv-article-card"
+            style={{
+              backgroundColor: "#FFFDF8",
+              borderRadius: 20,
+              border: "1px solid #E2E8F0",
+              padding: 24,
+              display: "flex",
+              flexDirection: "column",
+              justifyContent: "space-between",
+              boxShadow: "0 4px 14px rgba(0,0,0,0.03)",
+            }}
           >
-            همه مقالات ({formatFaNumber(ARTICLES.length)})
-          </button>
-          <button
-            type="button"
-            className={`topic-chip ${selectedTopic === "science" ? "is-active" : ""}`}
-            onClick={() => setSelectedTopic("science")}
-          >
-            علم پوست
-          </button>
-          <button
-            type="button"
-            className={`topic-chip ${selectedTopic === "routine" ? "is-active" : ""}`}
-            onClick={() => setSelectedTopic("routine")}
-          >
-            راهنمای روتین
-          </button>
-          <button
-            type="button"
-            className={`topic-chip ${selectedTopic === "ingredients" ? "is-active" : ""}`}
-            onClick={() => setSelectedTopic("ingredients")}
-          >
-            شناخت ترکیبات (INCI)
-          </button>
-        </div>
-
-        {/* Articles Grid */}
-        <div className="articles-grid">
-          {filteredArticles.map((art) => (
-            <article key={art.id} className="article-card">
-              <div className="article-card-head">
-                <span className="article-glyph">{art.glyph}</span>
-                <span className="article-category-tag">{art.category}</span>
-                <span className="article-time dv-num">{formatFaNumber(art.minutes)} دقیقه مطالعه</span>
+            <div>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
+                <span className="dv-section-kicker" style={{ margin: 0 }}>{article.category}</span>
+                <span style={{ fontSize: "0.78rem", color: "#64748B" }}>
+                  {formatFaNumber(article.minutes)} دقیقه مطالعه
+                </span>
               </div>
+              <h2 style={{ fontSize: "1.18rem", fontWeight: 700, color: "#1A2254", marginBottom: 10, lineHeight: 1.5 }}>
+                {article.title}
+              </h2>
+              <p style={{ fontSize: "0.88rem", color: "#64748B", lineHeight: 1.7, marginBottom: 20 }}>
+                {article.summary}
+              </p>
+            </div>
 
-              <h3 className="article-card-title">{art.title}</h3>
-              <p className="article-card-summary">{art.summary}</p>
-
-              <div className="article-card-actions">
-                <button
-                  type="button"
-                  className="article-read-btn"
-                  onClick={() => setActiveArticle(art)}
-                >
-                  مطالعه کامل مقاله ←
-                </button>
-                {art.products.length > 0 && (
-                  <span className="article-product-badge">
-                    🛍️ {formatFaNumber(art.products.length)} محصول مرتبط
-                  </span>
-                )}
-              </div>
-            </article>
-          ))}
-        </div>
+            <div>
+              <button
+                type="button"
+                className="dv-soft-btn"
+                onClick={() => setReadingArticle(article)}
+                style={{ width: "100%", textAlign: "center" }}
+              >
+                مطالعه کامل مقاله ←
+              </button>
+            </div>
+          </article>
+        ))}
       </div>
 
-      {/* Article Detail Reader Modal Dialog */}
-      {activeArticle && (
+      {/* Article Reading Dialog Modal */}
+      {readingArticle && (
         <div
-          className="article-dialog-backdrop"
-          onClick={() => setActiveArticle(null)}
           role="dialog"
           aria-modal="true"
-          aria-labelledby="artDialogTitle"
+          aria-labelledby="articleDialogTitle"
+          style={{
+            position: "fixed",
+            inset: 0,
+            zIndex: 1000,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            backgroundColor: "rgba(12, 19, 43, 0.65)",
+            backdropFilter: "blur(8px)",
+            padding: 16,
+          }}
         >
-          <div className="article-dialog-panel" onClick={(e) => e.stopPropagation()}>
-            <div className="article-dialog-head">
+          <div
+            className="dv-dialog dv-article-dialog"
+            style={{
+              display: "block",
+              width: "100%",
+              maxWidth: 720,
+              maxHeight: "90vh",
+              overflowY: "auto",
+              backgroundColor: "#FFFDF8",
+              borderRadius: 24,
+              border: "1px solid #E2E8F0",
+              boxShadow: "0 24px 60px rgba(0,0,0,0.25)",
+            }}
+          >
+            <div className="dv-dialog-head" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "20px 24px", borderBottom: "1px solid #E2E8F0" }}>
               <div>
-                <span className="article-dialog-cat">{activeArticle.category}</span>
-                <h2 id="artDialogTitle" className="article-dialog-title">{activeArticle.title}</h2>
-                <span className="article-dialog-meta dv-num">زمان تقریبی مطالعه: {formatFaNumber(activeArticle.minutes)} دقیقه</span>
+                <span className="dv-section-kicker">{readingArticle.category}</span>
+                <h2 id="articleDialogTitle" style={{ margin: 0, fontSize: "1.2rem", color: "#1A2254" }}>
+                  {readingArticle.title}
+                </h2>
               </div>
               <button
                 type="button"
-                className="article-dialog-close"
-                onClick={() => setActiveArticle(null)}
+                className="dv-dialog-close"
+                onClick={() => setReadingArticle(null)}
                 aria-label="بستن مقاله"
+                style={{ background: "none", border: "none", fontSize: "1.2rem", cursor: "pointer", color: "#64748B" }}
               >
                 ✕
               </button>
             </div>
 
-            <div className="article-dialog-content">
-              {activeArticle.body.map(([heading, para], i) => (
-                <div key={i} className="article-section-block">
-                  <h4>{heading}</h4>
-                  <p>{para}</p>
+            <div className="dv-dialog-body" style={{ padding: "24px 28px" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 10, color: "#64748B", fontSize: "0.82rem", marginBottom: 20 }}>
+                <span>مدت مطالعه: {formatFaNumber(readingArticle.minutes)} دقیقه</span>
+                <span>•</span>
+                <span>تحریریه علمی درماویا</span>
+              </div>
+
+              {readingArticle.body.map(([heading, text], idx) => (
+                <div key={idx} style={{ marginBottom: 20 }}>
+                  <h3 style={{ fontSize: "1rem", color: "#1A2254", marginBottom: 8, fontWeight: 700 }}>
+                    {heading}
+                  </h3>
+                  <p style={{ fontSize: "0.92rem", color: "#334155", lineHeight: 1.85, margin: 0 }}>
+                    {text}
+                  </p>
                 </div>
               ))}
 
-              {/* Shoppable Linked Products Box */}
-              {activeArticle.products.length > 0 && (
-                <div className="article-shoppable-box">
-                  <div className="shoppable-head">
-                    <span className="shoppable-sparkle">✧</span>
-                    <h4>محصولات مرتبط با این مقاله</h4>
-                  </div>
-                  <div className="shoppable-grid">
-                    {activeArticle.products.map((p) => (
-                      <div key={p.slug} className="shoppable-item-card">
-                        <div>
-                          <strong>{p.name}</strong>
-                          <p>پیشنهاد تحریریه برای این راهنما</p>
-                        </div>
-                        <div className="shoppable-actions">
-                          <Link href={`/products/${p.slug}`} className="dv-outline-btn">
-                            جزئیات
+              {/* Shoppable Products Card */}
+              {readingArticle.products.length > 0 && (
+                <div style={{ marginTop: 28, paddingTop: 20, borderTop: "1px solid #E2E8F0" }}>
+                  <span className="dv-section-kicker">SHOPPABLE ROUTINE</span>
+                  <h4 style={{ fontSize: "0.95rem", color: "#1A2254", marginBottom: 12 }}>محصولات اشاره‌شده در این مقاله:</h4>
+                  <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 14 }}>
+                    {readingArticle.products.map((p) => (
+                      <div
+                        key={p.id}
+                        className="dv-shoppable-card"
+                        style={{
+                          backgroundColor: "#F8FAFC",
+                          border: "1px solid #E2E8F0",
+                          borderRadius: 14,
+                          padding: 14,
+                          display: "flex",
+                          flexDirection: "column",
+                          gap: 6,
+                        }}
+                      >
+                        <strong style={{ fontSize: "0.9rem", color: "#1A2254" }}>{p.name}</strong>
+                        <span style={{ fontSize: "0.8rem", color: "#64748B" }}>{p.volume} • کیفیت گرید دارویی</span>
+                        <div style={{ display: "flex", gap: 8, marginTop: 6 }}>
+                          <Link href={`/products/${p.slug}`} className="dv-outline-btn" style={{ fontSize: "0.76rem", padding: "4px 10px" }}>
+                            مشاهده محصول
                           </Link>
                           <button
                             type="button"
-                            className="dv-btn"
-                            onClick={() => handleAddProduct(p.variantId)}
-                            disabled={addingId === p.variantId}
+                            className="dv-primary-btn"
+                            style={{ fontSize: "0.76rem", padding: "4px 10px" }}
+                            onClick={() => {
+                              openDrawer();
+                            }}
                           >
-                            {addingId === p.variantId ? "افزوده شد..." : "+ افزودن به سبد"}
+                            افزودن به سبد
                           </button>
                         </div>
                       </div>
@@ -298,6 +329,6 @@ export default function MagazinePage() {
           </div>
         </div>
       )}
-    </>
+    </div>
   );
 }

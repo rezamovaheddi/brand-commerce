@@ -45,6 +45,13 @@ export default function StorefrontShell({ children }: { children: ReactNode }) {
         {/* Frosted Cream Capsule Header */}
         <Header onOpenConsultation={() => setIsConsultationOpen(true)} />
 
+        {/* Global Preview Banner Strip on Content/Commerce Pages */}
+        {!isHome && (
+          <div className="dv-preview-strip" style={{ position: "relative", zIndex: 20, marginTop: "clamp(80px, 9vw, 98px)", textAlign: "center" }}>
+            نسخه پیش‌نمایش — محتوای برند، ادعاهای محصول، اطلاعات علمی و کانال‌های تماس باید با اسناد رسمی تأیید شوند.
+          </div>
+        )}
+
         {/* Main Content */}
         <main id="main">
           {children}

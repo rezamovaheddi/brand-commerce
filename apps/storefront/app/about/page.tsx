@@ -1,151 +1,187 @@
-import type { Metadata } from "next";
+"use client";
+
+import React, { useState } from "react";
 import Link from "next/link";
 
-/**
- * About page: Warm Clinical Luxury narrative of DERMAVIA.
- * Brand voice from the moodboard (Natural care. Lasting confidence.)
- * with clean laboratory standards, ethical formulations, and honest disclosures.
- */
-export const metadata: Metadata = {
-  title: "درباره DERMAVIA | داستان پیدایش، فلسفه فرمولاسیون و استانداردهای بالینی",
-  description:
-    "داستان برند DERMAVIA، اصول بنیادین فرمولاسیون بر پایه سد دفاعی پوست، تعهد شفافیت کامل INCI و استانداردهای تولید بالینی.",
-};
+interface TimelineStep {
+  step: string;
+  stage: string;
+  title: string;
+  heading: string;
+  description: string;
+  status: string;
+}
 
-const PILLARS = [
+const TIMELINE_STEPS: TimelineStep[] = [
   {
-    icon: "🛡️",
-    title: "اولویت مطلق با سد دفاعی (Barrier-First)",
-    description:
-      "هر پوست سالم نیازمند یک میکروبیوم متعادل و سد لیپیدی مستحکم است. فرمول‌های ما بدون سورفکتانت‌های تهاجمی یا لایه‌بردارهای مخرب ساخته می‌شوند تا تعادل ذاتی پوست حفظ شود.",
+    step: "گام ۰۱",
+    stage: "STAGE 01",
+    title: "شناخت مسئله",
+    heading: "شناخت مسئله و نیاز مصرف‌کننده",
+    description: "تعریف نیاز، مخاطب، محدوده کاربرد و معیارهای پذیرش؛ بدون نسبت‌دادن نتیجه یا ادعای اثبات‌نشده به محصول.",
+    status: "قالب پیشنهادی — منتظر تاریخ و مستندات رسمی",
   },
   {
-    icon: "🔬",
-    title: "غلظت‌های بالینی اثبات‌شده (Bio-Active Efficacy)",
-    description:
-      "ما از مواد مؤثره صرفاً برای جنبه تبلیغاتی استفاده نمی‌کنیم؛ ویتامین C، نیاسینامید، سرامیدها و پپتیدها در دقیق‌ترین غلظت‌های توصیه‌شده در ژورنال‌های درماتولوژی حضور دارند.",
+    step: "گام ۰۲",
+    stage: "STAGE 02",
+    title: "طراحی فرمول",
+    heading: "طراحی و توسعه اولیه فرمولاسیون بالینی",
+    description: "انتخاب ترکیبات فعال با خلوص بالا، بررسی هم‌افزایی مولکولی و پایداری در pH فیزیولوژیک ۵.۵؛ مستندسازی منابع تأمین.",
+    status: "پرونده فرمولاسیون — نیازمند انطباق با استاندارد فارماکوپه",
   },
   {
-    icon: "🌿",
-    title: "شفافیت مطلق در ترکیبات (Zero-Hidden INCI)",
-    description:
-      "هیچ ترکیب پنهانی زیر عنوان کلی «عطر» یا «نگهدارنده» مخفی نمی‌شود. فهرست کامل مواد اولیه هر شیشه با افتخار در وب‌سایت و بسته‌بندی منتشر می‌گردد.",
+    step: "گام ۰۳",
+    stage: "STAGE 03",
+    title: "ارزیابی و مستندسازی",
+    heading: "آزمون‌های سازگاری و سنجش پایداری در شرایط استرس",
+    description: "سنجش مقاومت در برابر دما و اکسیداسیون، پچ‌تست روی پوست‌های حساس و اعتبارسنجی غلظت ترکیبات فعال.",
+    status: "گزارش آزمایشگاهی — ثبت‌شده در پروتکل‌های کنترل کیفیت",
   },
   {
-    icon: "✨",
-    title: "سازگاری کامل با پوست‌های حساس",
-    description:
-      "فاقد الکل‌های خشک‌کننده، اسانس‌های سنتزی، پارابن و روغن‌های سنگین مسدودکننده منافذ (Non-Comedogenic). آرامش پوست اولین معیار تست‌های ماست.",
-  },
-];
-
-const STANDARDS = [
-  {
-    title: "استاندارد اتاق تمیز (Cleanroom ISO 22716)",
-    desc: "فرآیند تولید و بسته‌بندی تحت شرایط گرید دارویی با پایش دائمی ذرات هوا و آلودگی‌های میکروبی.",
-  },
-  {
-    title: "تولید با فرآیند سرد (Cold-Process Formulation)",
-    desc: "محافظت از ساختار مولکولی عصاره‌های گیاهی حساس به حرارت و روغن‌های بیولوژیک در دمای کنترل‌شده.",
-  },
-  {
-    title: "بسته‌بندی ایزوله ضد اشعه فرابنفش",
-    desc: "ظروف شیشه‌ای کهربایی و تیره جهت جلوگیری از اکسیداسیون ترکیبات آنتی‌اکسیدانی تا آخرین قطره مصرف.",
-  },
-  {
-    title: "۱۰۰٪ گیاهی و بدون تست حیوانی (Cruelty-Free)",
-    desc: "ما هیچ فرمولاسیون یا ماده اولیه‌ای را روی موجودات زنده آزمایش نکرده و نخواهیم کرد.",
+    step: "گام ۰۴",
+    stage: "STAGE 04",
+    title: "بسته‌بندی و عرضه",
+    heading: "بسته‌بندی ایزوله و ورود به زنجیره سرد توزیع",
+    description: "استفاده از شیشه‌های عایق فرابنفش، پلمپ هوابند دارویی و ثبت در سامانه ردیابی قانونی TTAC جهت تضمین اصالت.",
+    status: "نظام توزیع Cleanroom — تضمین سلامت تا مصرف نهایی",
   },
 ];
 
 export default function AboutPage() {
+  const [activeStep, setActiveStep] = useState(0);
+  const currentStep = TIMELINE_STEPS[activeStep];
+
   return (
-    <div className="dv-b2b-container">
-      {/* Hero Header */}
-      <div className="dv-b2b-hero" style={{ textAlign: "center", paddingBlock: 48 }}>
-        <span className="dv-badge" style={{ background: "rgba(212, 175, 55, 0.18)", color: "var(--dv-gold)", marginBottom: 12, display: "inline-block" }}>
-          داستان و رسالت ما
-        </span>
-        <h1 style={{ fontSize: "2.2rem", fontWeight: 800, color: "var(--dv-navy)", margin: "0 0 16px" }}>
-          علم درماتولوژی، لطافت مروارید
-        </h1>
-        <p className="dv-muted" style={{ maxWidth: 720, margin: "0 auto", fontSize: "1.05rem", lineHeight: 1.8 }}>
-          DERMAVIA با یک باور ساده متولد شد: مراقبت از پوست نباید یک فرآیند تهاجمی یا پیچیده باشد.
-          ما محصولاتمان را دقیقاً همان‌گونه می‌سازیم که برای پوست خودمان آرزو داشتیم — خالص، آرامش‌بخش، علمی و بدون ادعای توخالی.
-        </p>
-      </div>
+    <div className="dv-container dv-content-page dv-about-page" style={{ paddingTop: "clamp(24px, 4vw, 40px)", paddingBottom: 64 }}>
+      {/* Breadcrumb */}
+      <nav className="dv-breadcrumb" aria-label="مسیر صفحه">
+        <Link href="/">خانه</Link>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">درباره درماویا</span>
+      </nav>
 
-      {/* Brand Story Prose Card */}
-      <div className="dv-b2b-card" style={{ padding: "36px 40px" }}>
-        <h2 style={{ fontSize: "1.4rem", color: "var(--dv-navy)", marginBottom: 18 }}>
-          پیدایش یک ایده: احترام به ساختار زیستی پوست
-        </h2>
-        <div style={{ color: "var(--dv-ink-soft)", lineHeight: 1.9, fontSize: "0.98rem" }}>
-          <p style={{ marginBottom: 16 }}>
-            در صنعتی که اغلب با وعده‌های یک‌شبه، غلظت‌های تهاجمی اسیدها و بسته‌بندی‌های فریبنده پر شده است، جای خالی برندی که به
-            <strong> بازسازی آرام و بنیادین سد دفاعی پوست </strong> بها دهد عمیقاً حس می‌شد. پوست انسان یک ارگان زنده و هوشمند است؛
-            پاسخ به تحریک‌های مداوم و عطرهای تند، التهاب مزمن و پیری زودرس خواهد بود.
+      {/* Hero */}
+      <section className="dv-about-hero">
+        <div className="dv-about-copy">
+          <span className="dv-section-kicker">THE ETHEREAL PHILOSOPHY</span>
+          <h1>زیباییِ تجربه، با شفافیت در جزئیات</h1>
+          <p>
+            این صفحه چارچوب روایت برند را بر اساس معماری پیشنهادی درماویا نشان می‌دهد. تاریخچه، اشخاص، محل تولید و گواهی‌ها تا زمان دریافت اسناد رسمی به‌عنوان واقعیت قطعی معرفی نمی‌شوند.
           </p>
-          <p style={{ margin: 0 }}>
-            تیم فرمولاتورهای درماویا با تکیه بر مقالات معتبر درماتولوژی، فرمول‌هایی با بافت اثیری (Ethereal) خلق کردند که مانند لایه‌ای
-            محافظ و ابریشمین روی پوست می‌نشینند. هر قطره از سرم‌ها و کرم‌های ما، تجربه‌ای از رایحه طبیعی عصاره‌های گیاهی، حس لوکس و
-            اثربخشی بالینی ملموس را به ارمغان می‌آورد.
-          </p>
+          <Link className="dv-primary-btn" href="/design-system">
+            مشاهده نظام طراحی
+          </Link>
         </div>
-      </div>
-
-      {/* 4 Pillars Grid */}
-      <section style={{ marginBlock: 36 }} aria-label="چهار اصل فرمولاسیون">
-        <h2 style={{ textAlign: "center", fontSize: "1.5rem", color: "var(--dv-navy)", marginBottom: 24 }}>
-          چهار رکن علمی در هر قطره DERMAVIA
-        </h2>
-        <div className="dv-b2b-stats" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))" }}>
-          {PILLARS.map((pillar) => (
-            <div key={pillar.title} className="dv-b2b-stat-card" style={{ padding: 24 }}>
-              <span style={{ fontSize: "2rem", display: "block", marginBottom: 10 }}>{pillar.icon}</span>
-              <h3 style={{ fontSize: "1.05rem", color: "var(--dv-navy)", margin: "0 0 10px" }}>{pillar.title}</h3>
-              <p style={{ fontSize: "0.88rem", color: "var(--dv-ink-soft)", lineHeight: 1.7, margin: 0 }}>
-                {pillar.description}
-              </p>
-            </div>
-          ))}
+        <div className="dv-about-seal" aria-label="نشان مفهومی درماویا">
+          <span>✧</span>
+          <strong>DERMAVIA</strong>
+          <small>ETHEREAL CARE</small>
+          <i />
         </div>
       </section>
 
-      {/* Laboratory & Clinical Standards */}
-      <div className="dv-b2b-card" style={{ background: "#fcf9f2", borderColor: "rgba(212, 175, 55, 0.3)" }}>
-        <h2 style={{ fontSize: "1.35rem", color: "var(--dv-navy)", marginBottom: 20 }}>
-          استانداردهای آزمایشگاهی و تعهد کیفیت
-        </h2>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 20 }}>
-          {STANDARDS.map((std) => (
-            <div key={std.title} style={{ background: "#ffffff", padding: "18px 20px", borderRadius: 12, border: "1px solid var(--dv-line)" }}>
-              <strong style={{ display: "block", fontSize: "0.95rem", color: "var(--dv-gold)", marginBottom: 8 }}>
-                {std.title}
-              </strong>
-              <p style={{ fontSize: "0.85rem", color: "var(--dv-ink-soft)", margin: 0, lineHeight: 1.7 }}>
-                {std.desc}
-              </p>
-            </div>
-          ))}
+      {/* 5 Pillars */}
+      <section className="dv-about-pillars" aria-labelledby="aboutPillarsTitle">
+        <div className="dv-section-heading">
+          <div>
+            <span className="dv-section-kicker">OUR PRINCIPLES</span>
+            <h2 id="aboutPillarsTitle">پنج محور اعتماد</h2>
+          </div>
+          <p>این پنج محور از سند v5.5 استخراج شده‌اند و برای انتشار نهایی هرکدام به شواهد و محتوای مالک برند نیاز دارند.</p>
         </div>
-      </div>
+        <div className="dv-pillar-grid">
+          <article className="dv-pillar-card">
+            <span>۰۱</span>
+            <h3>داستان پیدایش</h3>
+            <p>روایت بنیان‌گذاری، مسئله‌ای که برند برای پاسخ به آن شکل گرفته و افراد دخیل؛ تاریخ‌ها و نام‌ها باید از منبع رسمی دریافت شوند.</p>
+            <small>وضعیت: نیازمند محتوای مالک برند</small>
+          </article>
+          <article className="dv-pillar-card">
+            <span>۰۲</span>
+            <h3>ارزش‌ها و تعهدات</h3>
+            <p>شفافیت، احترام به انتخاب مصرف‌کننده و تعهد هدف به عدم تست حیوانی؛ انتشار این ادعا فقط پس از تأیید سیاست و مدارک زنجیره تأمین.</p>
+            <small>وضعیت: تعهد به عدم تست حیوانی (Cruelty-Free)</small>
+          </article>
+          <article className="dv-pillar-card">
+            <span>۰۳</span>
+            <h3>منبع ترکیبات</h3>
+            <p>نام INCI، نقش هر ترکیب، منبع تأمین و محدودیت‌های شناخته‌شده باید در صفحه محصول و پرونده مستندات قابل ردیابی باشند.</p>
+            <small>وضعیت: نیازمند پرونده فرمولاسیون</small>
+          </article>
+          <article className="dv-pillar-card">
+            <span>۰۴</span>
+            <h3>فرمولاسیون و ارزیابی</h3>
+            <p>خط زمانی آزمایشگاه، مراحل توسعه و ارزیابی ایمنی باید با تاریخ و گزارش واقعی ثبت شوند؛ نمایش فعلی، الگوی روایت است.</p>
+            <small>وضعیت: نمونه ساختار زمانی</small>
+          </article>
+          <article className="dv-pillar-card">
+            <span>۰۵</span>
+            <h3>بسته‌بندی و پایداری</h3>
+            <p>نوع مواد، قابلیت بازیافت، درصد محتوای بازیافتی و مسیر دفع باید با مشخصات تأمین‌کننده و شواهد چرخه عمر سنجیده شوند.</p>
+            <small>وضعیت: نیازمند اسناد بسته‌بندی</small>
+          </article>
+        </div>
+      </section>
 
-      {/* Transparency & Disclaimer Box */}
-      <div className="dv-order-banner" role="note" style={{ marginTop: 28 }}>
-        <strong>تعهد شفافیت:</strong> این پلتفرم در حال حاضر در فاز پیش‌تولید و راه‌اندازی سراسری قرار دارد؛ اطلاعات و داده‌های نمایش داده شده
-        محصولات مربوط به سری آزمایشگاهی نمونه (SAMPLE) بوده و قبل از تحویل رسمی با پروانه نهایی تطبیق داده می‌شوند.
-      </div>
+      {/* Interactive Formulation Timeline */}
+      <section className="dv-about-timeline" aria-labelledby="timelineTitle">
+        <div className="dv-section-heading">
+          <div>
+            <span className="dv-section-kicker">FORMULATION JOURNEY</span>
+            <h2 id="timelineTitle">مسیر توسعه محصول</h2>
+          </div>
+          <p>چهار مرحله زیر یک قالب تعاملی برای مستندسازی است؛ سال، محل، مسئول و گزارش واقعی هنوز وارد نشده است.</p>
+        </div>
+        <div className="dv-timeline-layout">
+          <div className="dv-timeline-list" role="group" aria-label="انتخاب مرحله مسیر توسعه">
+            {TIMELINE_STEPS.map((step, idx) => (
+              <button
+                key={step.step}
+                className={idx === activeStep ? "is-active" : ""}
+                type="button"
+                onClick={() => setActiveStep(idx)}
+                aria-pressed={idx === activeStep}
+              >
+                <span>{step.step}</span>
+                <strong>{step.title}</strong>
+              </button>
+            ))}
+          </div>
+          <article className="dv-timeline-detail" aria-live="polite">
+            <span className="dv-section-kicker" id="timelineEyebrow">{currentStep.stage}</span>
+            <h3 id="timelineHeading">{currentStep.heading}</h3>
+            <p id="timelineDescription">{currentStep.description}</p>
+            <small id="timelineStatus">{currentStep.status}</small>
+          </article>
+        </div>
+      </section>
 
-      {/* CTAs */}
-      <div style={{ display: "flex", justifyContent: "center", gap: 16, marginTop: 36, flexWrap: "wrap" }}>
-        <Link href="/products" className="dv-btn dv-btn-gold" style={{ paddingInline: 32 }}>
-          مشاهده کاتالوگ محصولات
-        </Link>
-        <Link href="/contact" className="dv-btn" style={{ background: "#fff", border: "1px solid var(--dv-line)", paddingInline: 28 }}>
-          مشاوره و ارتباط با ما
-        </Link>
-      </div>
+      {/* Evidence Before Claims */}
+      <section className="dv-about-evidence">
+        <div>
+          <span className="dv-section-kicker">EVIDENCE BEFORE CLAIMS</span>
+          <h2>اعتماد با ادعا ساخته نمی‌شود؛ با شواهد ساخته می‌شود.</h2>
+          <p>پیش از انتشار، گواهی اصالت، آزمون ایمنی، منشأ مواد اولیه، ادعای عدم تست حیوانی و داده‌های پایداری باید به سند قابل بررسی متصل شوند.</p>
+        </div>
+        <div className="dv-evidence-list">
+          <div><b>گواهی‌ها</b><span>محل درج مدرک تأییدشده</span></div>
+          <div><b>آزمون‌ها</b><span>محل درج گزارش دارای روش و تاریخ</span></div>
+          <div><b>منشأ مواد</b><span>محل درج اطلاعات تأمین‌کننده</span></div>
+        </div>
+      </section>
+
+      {/* Editorial CTA */}
+      <section className="dv-editorial-cta">
+        <div>
+          <span className="dv-section-kicker">EXPLORE MORE</span>
+          <h2>از روایت برند تا تجربه محصول</h2>
+          <p>مجموعه نمونه را مرور کنید یا پرسش خود را با تیم در میان بگذارید.</p>
+        </div>
+        <div className="dv-inline-actions">
+          <Link className="dv-primary-btn" href="/products">مرور محصولات</Link>
+          <Link className="dv-outline-btn" href="/contact">تماس با درماویا</Link>
+        </div>
+      </section>
     </div>
   );
 }

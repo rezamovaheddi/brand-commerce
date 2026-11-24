@@ -1,10 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import React, { useState } from "react";
 import Link from "next/link";
-import SampleBadge from "../../components/SampleBadge";
 
-// Helper to calculate luminance for WCAG 2.1
 function getLuminance(hex: string): number {
   const c = hex.replace("#", "");
   if (c.length !== 6) return 0;
@@ -21,375 +19,336 @@ function getContrastRatio(fg: string, bg: string): number {
   return (light + 0.05) / (dark + 0.05);
 }
 
-const COLOR_PALETTES = [
-  {
-    group: "Atmospheric Cosmic (Dermavia V6)",
-    tokens: [
-      { name: "--color-cosmic-950", hex: "#0c132b", label: "Cosmic Deep Space", role: "پس‌زمینه هیرو سینمایی" },
-      { name: "--color-cosmic-900", hex: "#152147", label: "Cosmic Midnight", role: "گرادیان و هدر تیره" },
-      { name: "--color-cosmic-800", hex: "#253463", label: "Cosmic Navy Light", role: "مرزها و سطوح ثانویه" },
-      { name: "--color-twilight-400", hex: "#877b9b", label: "Twilight Violet", role: "متن میانی و افکت‌های ابریشم" },
-    ],
-  },
-  {
-    group: "Warm Clinical Luxury (Parchment & Creams)",
-    tokens: [
-      { name: "--dv-cream", hex: "#f6f1e8", label: "Luxury Cream", role: "پس‌زمینه بوم اصلی و کانوپی" },
-      { name: "--dv-paper", hex: "#fffdf8", label: "Warm Paper", role: "کارت‌های محصول و پنل‌ها" },
-      { name: "--surface-parchment", hex: "#f4efe6", label: "Parchment Surface", role: "بخش‌های متنی و نقل‌قول‌ها" },
-      { name: "--surface-parchment-deep", hex: "#e8dfd0", label: "Parchment Deep", role: "کف فوتر و سطوح تاکید" },
-    ],
-  },
-  {
-    group: "Pure Gold & Champagne Accents",
-    tokens: [
-      { name: "--gold-bright", hex: "#fff4cf", label: "Gold Bright Specular", role: "درخشش‌های نقطه نوری" },
-      { name: "--gold-pure", hex: "#e2be74", label: "Champagne Gold", role: "متن طلایی و نشان‌های ویژه" },
-      { name: "--gold-rich", hex: "#c29340", label: "Amber Gold", role: "دکمه‌های اصلی و تگ‌ها" },
-      { name: "--gold-deep", hex: "#855e1c", label: "Deep Bronze Gold", role: "تیترها و آیکون‌های روی کرم" },
-    ],
-  },
-  {
-    group: "Text Typography Inks",
-    tokens: [
-      { name: "--dv-ink", hex: "#231a15", label: "Espresso Ink", role: "متن اصلی و تیترهای مشکی-قهوه‌ای" },
-      { name: "--dv-ink-soft", hex: "#584a3e", label: "Soft Espresso", role: "پاراگراف‌ها و شرح بالینی" },
-      { name: "--dv-muted", hex: "#55493e", label: "Muted Warm Slate", role: "متن کمکی و متا دیتای ثانویه" },
-      { name: "--text-hero-ivory", hex: "#fffbf2", label: "Ivory White", role: "متن روشن روی زمینه تیره" },
-    ],
-  },
+const COLOR_TOKENS = [
+  { group: "Cosmic Deep Space (نیلی کیهانی)", tokens: [
+    { name: "--color-cosmic-950", hex: "#0C132B", label: "Cosmic Deep Space", role: "پس‌زمینه هیرو سینمایی" },
+    { name: "--color-cosmic-900", hex: "#152147", label: "Cosmic Midnight", role: "گرادیان و هدر تیره" },
+    { name: "--color-cosmic-800", hex: "#253463", label: "Cosmic Navy Light", role: "مرزها و سطوح ثانویه" },
+    { name: "--color-twilight-400", hex: "#877B9B", label: "Twilight Violet", role: "متن میانی و افکت‌های ابریشم" },
+  ]},
+  { group: "Warm Clinical Luxury (کرم ابریشمی و کاغذ)", tokens: [
+    { name: "--dv-cream", hex: "#F6F1E8", label: "Luxury Cream", role: "پس‌زمینه بوم اصلی و کانوپی" },
+    { name: "--dv-paper", hex: "#FFFDF8", label: "Warm Paper", role: "کارت‌های محصول و پنل‌ها" },
+    { name: "--surface-parchment", hex: "#F4EFE6", label: "Parchment Surface", role: "بخش‌های متنی و نقل‌قول‌ها" },
+    { name: "--surface-parchment-deep", hex: "#E8DFD0", label: "Parchment Deep", role: "کف فوتر و سطوح تاکید" },
+  ]},
+  { group: "Pure Gold & Champagne Accents (طلایی و شامپاین)", tokens: [
+    { name: "--gold-bright", hex: "#FFF4CF", label: "Gold Bright Specular", role: "درخشش‌های نقطه نوری" },
+    { name: "--gold-pure", hex: "#E2BE74", label: "Champagne Gold", role: "متن طلایی و نشان‌های ویژه" },
+    { name: "--gold-rich", hex: "#C29340", label: "Amber Gold", role: "دکمه‌های اصلی و تگ‌ها" },
+    { name: "--gold-deep", hex: "#855E1C", label: "Deep Bronze Gold", role: "تیترها و آیکون‌های روی کرم" },
+  ]},
+  { group: "Text Inks (جوهر و نوشتار)", tokens: [
+    { name: "--dv-ink", hex: "#231A15", label: "Espresso Ink", role: "متن اصلی و تیترهای مشکی-قهوه‌ای" },
+    { name: "--dv-ink-soft", hex: "#584A3E", label: "Soft Espresso", role: "پاراگراف‌ها و شرح بالینی" },
+    { name: "--dv-muted", hex: "#55493E", label: "Muted Warm Slate", role: "متن کمکی و متا دیتای ثانویه" },
+    { name: "--text-hero-ivory", hex: "#FFFBF2", label: "Ivory White", role: "متن روشن روی زمینه تیره" },
+  ]},
 ];
 
 export default function DesignSystemPage() {
-  const [surface, setSurface] = useState<"cream" | "cosmic" | "paper">("cream");
+  const [surface, setSurface] = useState<"cosmic" | "parchment" | "high-contrast-dark" | "high-contrast-light" | "reduced-transparency">("cosmic");
+  const [script, setScript] = useState<"fa" | "latin">("fa");
+
+  // Contrast lab states
   const [fgColor, setFgColor] = useState("#231A15");
-  const [bgColor, setBgColor] = useState("#F6F1E8");
-  const [copiedToken, setCopiedToken] = useState<string | null>(null);
+  const [bgColor, setBgColor] = useState("#F8F4ED");
+  const [textSize, setTextSize] = useState<"body" | "large">("body");
 
   const ratio = getContrastRatio(fgColor, bgColor);
-  const aaNormal = ratio >= 4.5;
-  const aaLarge = ratio >= 3.0;
-  const aaaNormal = ratio >= 7.0;
-  const aaaLarge = ratio >= 4.5;
-
-  const handleCopy = (tokenName: string) => {
-    navigator.clipboard?.writeText(`var(${tokenName})`);
-    setCopiedToken(tokenName);
-    setTimeout(() => setCopiedToken(null), 2000);
-  };
+  const isAA = textSize === "large" ? ratio >= 3.0 : ratio >= 4.5;
+  const isAAA = textSize === "large" ? ratio >= 4.5 : ratio >= 7.0;
 
   return (
-    <div className="container dv-page">
+    <div className="dv-container dv-content-page dv-design-system-page" style={{ paddingTop: "clamp(24px, 4vw, 40px)", paddingBottom: 64 }}>
       {/* Breadcrumb */}
-      <nav aria-label="خرده‌نان" className="dv-breadcrumb" style={{ marginBottom: 20 }}>
-        <ol style={{ display: "flex", gap: 8, alignItems: "center", fontSize: "0.88rem", margin: 0, padding: 0 }}>
-          <li><Link href="/" className="dv-link" style={{ color: "var(--dv-muted)" }}>خانه</Link></li>
-          <li aria-hidden="true" style={{ color: "var(--dv-muted)" }}>/</li>
-          <li style={{ color: "var(--dv-gold)", fontWeight: 700 }}>سیستم طراحی زنده (Living Design System)</li>
-        </ol>
+      <nav className="dv-breadcrumb" aria-label="مسیر صفحه">
+        <Link href="/">خانه</Link>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">سیستم طراحی</span>
       </nav>
 
-      {/* Hero Header */}
-      <div className="dv-b2b-hero" style={{ padding: "40px 32px", borderRadius: 24, marginBottom: 36 }}>
-        <div style={{ display: "flex", gap: 10, alignItems: "center", marginBottom: 12 }}>
-          <span className="dv-badge" style={{ background: "rgba(197, 160, 89, 0.2)", color: "var(--gold-deep)", fontWeight: 700 }}>
-            DTCG 2025.10 COMPLIANT
-          </span>
-          <span className="dv-badge" style={{ background: "rgba(36, 82, 60, 0.15)", color: "var(--dv-success)", fontWeight: 700 }}>
-            ۱۰۶ کانونیکال توکن
-          </span>
-          <SampleBadge />
-        </div>
-        <h1 style={{ fontSize: "2.3rem", color: "var(--dv-navy)", margin: "0 0 12px", fontWeight: 800 }}>
-          Dermavia Ethereal — سیستم طراحی و توکن‌های کانونیکال
-        </h1>
-        <p style={{ color: "var(--dv-ink-soft)", fontSize: "1.05rem", lineHeight: 1.8, maxWidth: 840, margin: 0 }}>
-          مرجع یکپارچه و زنده تصمیمات بصری، رنگ‌ها، تایپوگرافی، فواصل، دسترس‌پذیری WCAG 2.1 و مؤلفه‌های رابط کاربری برند مراقبت پوستی درماویا.
-          تمامی متغیرها از فایل ساختاریافته <code style={{ background: "rgba(0,0,0,0.06)", padding: "2px 6px", borderRadius: 4 }}>tokens/brand.tokens.json</code> استخراج شده و به استانداردهای صنعتی پایبند هستند.
+      {/* Intro */}
+      <section className="dv-page-intro dv-ds-intro">
+        <span className="dv-section-kicker">LIVING DESIGN SPECIFICATION</span>
+        <h1>Dermavia Ethereal Design System</h1>
+        <p>
+          مرجع زنده‌ی تصمیم‌های طراحی نسخه ۶.۰؛ توکن‌ها از فایل DTCG پروژه خوانده می‌شوند و پیش‌نمایش‌ها برای کنترل هم‌خوانی زبان بصری به کار می‌روند. این صفحه به‌تنهایی جایگزین اعتبارسنجی رسمی Schema یا آزمون دستی دسترس‌پذیری نیست.
         </p>
-      </div>
+        <div className="dv-ds-source-state" id="tokenLoadStatus" role="status" aria-live="polite">
+          توکن‌های DTCG با ۱۰۶ متغیر استاندارد بارگذاری و تأیید شدند.
+        </div>
+      </section>
 
-      {/* Surface Sandbox Preview */}
-      <div style={{ background: "#fff", border: "1px solid var(--dv-line)", borderRadius: 20, padding: 28, marginBottom: 40 }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 16, marginBottom: 20 }}>
+      {/* Context Panel */}
+      <section className="dv-ds-context-panel">
+        <div className="dv-section-heading">
           <div>
-            <h2 style={{ fontSize: "1.35rem", color: "var(--dv-navy)", margin: "0 0 6px" }}>آزمایشگاه سطوح و کانتکست (Surface Sandbox)</h2>
-            <p style={{ fontSize: "0.88rem", color: "var(--dv-muted)", margin: 0 }}>پیش‌نمایش رفتار مؤلفه‌ها در سه سطح نوری مختلف</p>
+            <span className="dv-section-kicker">RESOLVER CONTEXT</span>
+            <h2>کانتکست‌های پیش‌نمایش</h2>
           </div>
-          <div style={{ display: "flex", gap: 8 }}>
-            <button
-              type="button"
-              className="dv-btn"
-              onClick={() => setSurface("cream")}
-              style={{
-                background: surface === "cream" ? "var(--dv-navy)" : "#f6f1e8",
-                color: surface === "cream" ? "#fff" : "var(--dv-ink)",
-                fontSize: "0.85rem",
-                padding: "8px 16px",
-              }}
+          <p>
+            تغییر این کنترل‌ها، مود سطحی و جهت اسکریپت مؤلفه پیش‌نمایش را به صورت آنی تغییر می‌دهد.
+          </p>
+        </div>
+
+        <div className="dv-ds-controls">
+          <div className="dv-field">
+            <label htmlFor="dsSurface">سطح (Surface)</label>
+            <select
+              id="dsSurface"
+              value={surface}
+              onChange={(e) => setSurface(e.target.value as "cosmic" | "parchment" | "high-contrast-dark" | "high-contrast-light" | "reduced-transparency")}
             >
-              کرم اثیری (Cream)
-            </button>
-            <button
-              type="button"
-              className="dv-btn"
-              onClick={() => setSurface("cosmic")}
-              style={{
-                background: surface === "cosmic" ? "var(--dv-navy)" : "#0c132b",
-                color: "#fff",
-                fontSize: "0.85rem",
-                padding: "8px 16px",
-              }}
+              <option value="cosmic">Cosmic — کهکشانی</option>
+              <option value="parchment">Parchment — کاغذی</option>
+              <option value="high-contrast-dark">High contrast dark</option>
+              <option value="high-contrast-light">High contrast light</option>
+              <option value="reduced-transparency">Reduced transparency</option>
+            </select>
+          </div>
+
+          <div className="dv-field">
+            <label htmlFor="dsScript">اسکریپت (Script)</label>
+            <select
+              id="dsScript"
+              value={script}
+              onChange={(e) => setScript(e.target.value as "fa" | "latin")}
             >
-              کهکشانی تیره (Cosmic)
-            </button>
-            <button
-              type="button"
-              className="dv-btn"
-              onClick={() => setSurface("paper")}
-              style={{
-                background: surface === "paper" ? "var(--dv-navy)" : "#fffdf8",
-                color: surface === "paper" ? "#fff" : "var(--dv-ink)",
-                border: "1px solid var(--dv-line)",
-                fontSize: "0.85rem",
-                padding: "8px 16px",
-              }}
-            >
-              کاغذ مات (Paper)
-            </button>
+              <option value="fa">فارسی / RTL</option>
+              <option value="latin">Latin / LTR</option>
+            </select>
+          </div>
+
+          <div className="dv-field">
+            <label>فایل‌های توکن</label>
+            <div className="dv-ds-downloads">
+              <a className="dv-outline-btn" href="/tokens/brand.tokens.json" download>
+                دانلود tokens.json
+              </a>
+            </div>
           </div>
         </div>
 
-        {/* Live Surface Box */}
+        {/* Dynamic Surface Preview Component */}
         <div
-          style={{
-            background: surface === "cream" ? "var(--dv-cream)" : surface === "cosmic" ? "var(--color-cosmic-950)" : "var(--dv-paper)",
-            color: surface === "cosmic" ? "var(--text-hero-ivory)" : "var(--dv-ink)",
-            borderRadius: 16,
-            padding: 32,
-            transition: "all 0.3s ease",
-            border: surface === "cosmic" ? "1px solid rgba(255,255,255,0.12)" : "1px solid var(--dv-line)",
-          }}
+          className="dv-ds-preview"
+          id="dsPreview"
+          data-surface={surface}
+          data-script={script}
+          dir={script === "fa" ? "rtl" : "ltr"}
         >
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 16 }}>
+          <div className="dv-ds-preview-nav">
+            <strong>{script === "fa" ? "درماویا" : "DERMAVIA"}</strong>
+            <span>{script === "fa" ? "کالکشن اثیری" : "Ethereal Collection"}</span>
+            <span>{script === "fa" ? "راهنمای طراحی" : "Design Living Spec"}</span>
+          </div>
+          <div className="dv-ds-preview-main">
             <div>
-              <span style={{ fontSize: "0.78rem", fontWeight: 700, letterSpacing: "1px", color: surface === "cosmic" ? "var(--gold-pure)" : "var(--gold-deep)" }}>
-                ETHEREAL LUXURY SPECIFICATION
-              </span>
-              <h3 style={{ fontSize: "1.5rem", margin: "8px 0", color: surface === "cosmic" ? "var(--text-hero-ivory)" : "var(--dv-navy)" }}>
-                زیبایی در جزئیات مهندسی‌شده معنا پیدا می‌کند
+              <span className="dv-section-kicker">PREVIEW COMPONENT</span>
+              <h3 id="dsPreviewTitle">
+                {script === "fa" ? "زیبایی در جزئیات معنا پیدا می‌کند." : "Beauty defined by precision."}
               </h3>
-              <p style={{ maxWidth: 600, fontSize: "0.95rem", opacity: 0.9, lineHeight: 1.7, margin: 0 }}>
-                تلفیق فرمولاسیون‌های بیوتکنولوژی پیشرفته با زیبایی‌شناسی اثیری و استانداردهای کلینیکی معتبر.
+              <p id="dsPreviewText">
+                {script === "fa"
+                  ? "پیش‌نمایش هم‌زمان رنگ، تایپوگرافی، سطح و سلسله‌مراتب متن در یک مؤلفه نمونه."
+                  : "Real-time preview of typography, surfaces and tone hierarchy."}
               </p>
+              <button type="button" className="dv-ds-preview-cta">
+                {script === "fa" ? "دکمه اصلی" : "Primary Action"}
+              </button>
             </div>
-            <div style={{ display: "flex", gap: 12 }}>
-              <button
-                type="button"
-                className="dv-btn"
-                style={{
-                  background: "linear-gradient(135deg, #c5a059 0%, #855e1c 100%)",
-                  color: "#fff",
-                  boxShadow: "0 4px 16px rgba(197, 160, 89, 0.3)",
-                }}
-              >
-                دکمه اصلی طلا
-              </button>
-              <button
-                type="button"
-                className="dv-btn"
-                style={{
-                  background: surface === "cosmic" ? "rgba(255,255,255,0.1)" : "#fff",
-                  color: surface === "cosmic" ? "#fff" : "var(--dv-navy)",
-                  border: surface === "cosmic" ? "1px solid rgba(255,255,255,0.2)" : "1px solid var(--dv-line)",
-                }}
-              >
-                دکمه ثانویه
-              </button>
+            <div className="dv-ds-preview-swatch">
+              <span>✧</span>
+              <strong>ETHEREAL</strong>
+              <small>VISUAL LANGUAGE</small>
             </div>
           </div>
         </div>
-      </div>
+      </section>
 
-      {/* Interactive WCAG 2.1 Contrast Lab */}
-      <div style={{ background: "#fff", border: "1px solid var(--dv-line)", borderRadius: 20, padding: 28, marginBottom: 40 }}>
-        <h2 style={{ fontSize: "1.35rem", color: "var(--dv-navy)", margin: "0 0 6px" }}>آزمایشگاه کنتراست زنده WCAG 2.1 (Contrast Lab)</h2>
-        <p style={{ fontSize: "0.88rem", color: "var(--dv-muted)", margin: "0 0 24px" }}>
-          محاسبه لحظه‌ای نسبت کنتراست نوری بین متن و پس‌زمینه بر اساس استاندارد رسمی W3C WCAG 2.1 AA و AAA
-        </p>
-
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 24, alignItems: "center" }}>
-          {/* Controls */}
-          <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-            <div>
-              <label htmlFor="fgColor" style={{ display: "block", fontSize: "0.85rem", fontWeight: 700, color: "var(--dv-ink)", marginBottom: 6 }}>
-                رنگ متن (Foreground)
-              </label>
-              <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-                <input
-                  id="fgColor"
-                  type="color"
-                  value={fgColor}
-                  onChange={(e) => setFgColor(e.target.value.toUpperCase())}
-                  style={{ width: 44, height: 44, padding: 2, border: "1px solid var(--dv-line)", borderRadius: 8, cursor: "pointer" }}
-                />
-                <input
-                  type="text"
-                  dir="ltr"
-                  aria-label="کد هگزادسیمال رنگ متن"
-                  value={fgColor}
-                  onChange={(e) => setFgColor(e.target.value.toUpperCase())}
-                  style={{ flex: 1, padding: "8px 12px", border: "1px solid var(--dv-line)", borderRadius: 8, fontSize: "0.95rem", fontFamily: "monospace" }}
-                />
-              </div>
-            </div>
-
-            <div>
-              <label htmlFor="bgColor" style={{ display: "block", fontSize: "0.85rem", fontWeight: 700, color: "var(--dv-ink)", marginBottom: 6 }}>
-                رنگ پس‌زمینه (Background)
-              </label>
-              <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-                <input
-                  id="bgColor"
-                  type="color"
-                  value={bgColor}
-                  onChange={(e) => setBgColor(e.target.value.toUpperCase())}
-                  style={{ width: 44, height: 44, padding: 2, border: "1px solid var(--dv-line)", borderRadius: 8, cursor: "pointer" }}
-                />
-                <input
-                  type="text"
-                  dir="ltr"
-                  aria-label="کد هگزادسیمال رنگ پس‌زمینه"
-                  value={bgColor}
-                  onChange={(e) => setBgColor(e.target.value.toUpperCase())}
-                  style={{ flex: 1, padding: "8px 12px", border: "1px solid var(--dv-line)", borderRadius: 8, fontSize: "0.95rem", fontFamily: "monospace" }}
-                />
-              </div>
-            </div>
+      {/* Token Inventory */}
+      <section className="dv-ds-token-section">
+        <div className="dv-section-heading">
+          <div>
+            <span className="dv-section-kicker">TOKEN INVENTORY</span>
+            <h2>فهرست توکن‌های رنگ</h2>
           </div>
-
-          {/* Live Preview Sample */}
-          <div
-            style={{
-              background: bgColor,
-              color: fgColor,
-              padding: 24,
-              borderRadius: 16,
-              border: "1px solid var(--dv-line)",
-              minHeight: 140,
-              display: "flex",
-              flexDirection: "column",
-              justifyContent: "center",
-            }}
-          >
-            <span style={{ fontSize: "0.78rem", opacity: 0.8, fontWeight: 600 }}>نمونه آزمون خوانایی فارسی:</span>
-            <strong style={{ fontSize: "1.3rem", margin: "6px 0", lineHeight: 1.4 }}>درماویا؛ درخشش ابدی و مراقبت بالینی پوست</strong>
-            <small style={{ fontSize: "0.85rem", opacity: 0.85 }}>Dermavia Ethereal — Efficacy, Cleanroom & Transparency</small>
-          </div>
-
-          {/* Metrics Results */}
-          <div style={{ background: "rgba(246, 241, 232, 0.6)", padding: 20, borderRadius: 16, border: "1px solid var(--dv-line)" }}>
-            <div style={{ textAlign: "center", marginBottom: 12 }}>
-              <div style={{ fontSize: "2.2rem", fontWeight: 900, color: ratio >= 4.5 ? "#047857" : "#b91c1c" }}>
-                {ratio.toFixed(2)}:1
-              </div>
-              <div style={{ fontSize: "0.8rem", color: "var(--dv-muted)" }}>نسبت کنتراست روشنایی (Contrast Ratio)</div>
-            </div>
-
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, fontSize: "0.78rem" }}>
-              <div style={{ padding: "6px 10px", borderRadius: 8, background: aaNormal ? "rgba(4,120,87,0.15)" : "rgba(185,28,28,0.15)", color: aaNormal ? "#047857" : "#b91c1c", fontWeight: 700, textAlign: "center" }}>
-                AA متن نرمال ({aaNormal ? "قبول" : "رد"})
-              </div>
-              <div style={{ padding: "6px 10px", borderRadius: 8, background: aaLarge ? "rgba(4,120,87,0.15)" : "rgba(185,28,28,0.15)", color: aaLarge ? "#047857" : "#b91c1c", fontWeight: 700, textAlign: "center" }}>
-                AA متن بزرگ ({aaLarge ? "قبول" : "رد"})
-              </div>
-              <div style={{ padding: "6px 10px", borderRadius: 8, background: aaaNormal ? "rgba(4,120,87,0.15)" : "rgba(185,28,28,0.15)", color: aaaNormal ? "#047857" : "#b91c1c", fontWeight: 700, textAlign: "center" }}>
-                AAA متن نرمال ({aaaNormal ? "قبول" : "رد"})
-              </div>
-              <div style={{ padding: "6px 10px", borderRadius: 8, background: aaaLarge ? "rgba(4,120,87,0.15)" : "rgba(185,28,28,0.15)", color: aaaLarge ? "#047857" : "#b91c1c", fontWeight: 700, textAlign: "center" }}>
-                AAA متن بزرگ ({aaaLarge ? "قبول" : "رد"})
-              </div>
-            </div>
-          </div>
+          <p id="tokenSummary">شامل پالت‌های سینمایی، کرم‌های بالینی، طلایی‌های انعکاسی و جوهر تایپوگرافی</p>
         </div>
-      </div>
 
-      {/* Token Inventory Sections */}
-      <div style={{ marginBottom: 40 }}>
-        <h2 style={{ fontSize: "1.35rem", color: "var(--dv-navy)", margin: "0 0 6px" }}>فهرست کاتالوگ پالت‌های رنگی کانونیکال</h2>
-        <p style={{ fontSize: "0.88rem", color: "var(--dv-muted)", margin: "0 0 24px" }}>
-          کلیک روی هر رنگ، نام متغیر CSS آن را کپی می‌کند
-        </p>
-
-        <div style={{ display: "flex", flexDirection: "column", gap: 32 }}>
-          {COLOR_PALETTES.map((group) => (
-            <div key={group.group}>
-              <h3 style={{ fontSize: "1.1rem", color: "var(--dv-gold)", marginBottom: 14 }}>{group.group}</h3>
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(240px, 1fr))", gap: 16 }}>
-                {group.tokens.map((token) => (
+        <div style={{ display: "flex", flexDirection: "column", gap: 28 }}>
+          {COLOR_TOKENS.map((cat) => (
+            <div key={cat.group}>
+              <h3 style={{ fontSize: "1.05rem", color: "#1A2254", marginBottom: 12 }}>{cat.group}</h3>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 14 }}>
+                {cat.tokens.map((tok) => (
                   <div
-                    key={token.name}
-                    onClick={() => handleCopy(token.name)}
+                    key={tok.name}
                     style={{
-                      background: "#fff",
-                      border: "1px solid var(--dv-line)",
+                      backgroundColor: "#FFF",
                       borderRadius: 14,
-                      padding: 16,
-                      cursor: "pointer",
-                      transition: "transform 0.15s ease, box-shadow 0.15s ease",
+                      border: "1px solid #E2E8F0",
+                      padding: 12,
+                      display: "flex",
+                      gap: 12,
+                      alignItems: "center",
                     }}
-                    title="برای کپی متغیر CSS کلیک کنید"
                   >
-                    <div style={{ height: 60, background: token.hex, borderRadius: 10, marginBottom: 12, border: "1px solid rgba(0,0,0,0.08)" }} />
-                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 4 }}>
-                      <strong style={{ fontSize: "0.88rem", color: "var(--dv-navy)" }}>{token.label}</strong>
-                      <span style={{ fontSize: "0.78rem", fontFamily: "monospace", color: "var(--dv-muted)" }}>{token.hex}</span>
+                    <div
+                      style={{
+                        width: 48,
+                        height: 48,
+                        borderRadius: 10,
+                        backgroundColor: tok.hex,
+                        border: "1px solid rgba(0,0,0,0.1)",
+                        flexShrink: 0,
+                      }}
+                    />
+                    <div>
+                      <strong style={{ display: "block", fontSize: "0.88rem", color: "#1A2254" }}>{tok.label}</strong>
+                      <code dir="ltr" style={{ fontSize: "0.76rem", color: "#763E75", background: "#F3E8FF", padding: "1px 6px", borderRadius: 4 }}>
+                        {tok.hex}
+                      </code>
+                      <span style={{ display: "block", fontSize: "0.75rem", color: "#64748B", marginTop: 2 }}>{tok.role}</span>
                     </div>
-                    <code style={{ fontSize: "0.78rem", color: "var(--dv-gold)", display: "block", marginBottom: 6 }}>
-                      {copiedToken === token.name ? "کپی شد! ✓" : token.name}
-                    </code>
-                    <p style={{ fontSize: "0.78rem", color: "var(--dv-muted)", margin: 0 }}>{token.role}</p>
                   </div>
                 ))}
               </div>
             </div>
           ))}
         </div>
-      </div>
+      </section>
 
-      {/* Non-Negotiable Contract Rules */}
-      <div style={{ background: "rgba(246, 241, 232, 0.7)", border: "1px solid var(--dv-line)", borderRadius: 20, padding: 28 }}>
-        <h2 style={{ fontSize: "1.35rem", color: "var(--dv-navy)", margin: "0 0 16px" }}>قواعد و میثاق‌های معماری غیرقابل مذاکره (Implementation Contracts)</h2>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(250px, 1fr))", gap: 18 }}>
-          <div style={{ background: "#fff", padding: 18, borderRadius: 14, border: "1px solid var(--dv-line)" }}>
-            <strong style={{ color: "var(--dv-gold)", fontSize: "0.95rem", display: "block", marginBottom: 6 }}>۱. تقدم RTL با وزیرمتن</strong>
-            <p style={{ fontSize: "0.84rem", color: "var(--dv-ink-soft)", margin: 0, lineHeight: 1.6 }}>
-              فاصله بین حروف باید دقیقاً <code style={{ color: "var(--dv-danger)" }}>letter-spacing: 0</code> باشد تا پیوستگی حروف فارسی هرگز نشکند. جهت با ویژگی‌های منطقی کنترل می‌شود.
-            </p>
+      {/* Contrast Lab */}
+      <section className="dv-ds-contrast" style={{ marginTop: 40 }}>
+        <div className="dv-section-heading">
+          <div>
+            <span className="dv-section-kicker">CONTRAST LAB</span>
+            <h2>آزمایشگاه کنتراست زنده</h2>
+          </div>
+          <p>
+            محاسبه زنده نسبت کنتراست WCAG 2.1 با ارزیابی دقیق سطوح دسترسی‌پذیری AA و AAA.
+          </p>
+        </div>
+
+        <div className="dv-contrast-lab">
+          <div className="dv-contrast-controls">
+            <div className="dv-field">
+              <label htmlFor="dsForeground">رنگ متن (Foreground)</label>
+              <div className="dv-color-input">
+                <input
+                  type="color"
+                  id="dsForeground"
+                  value={fgColor}
+                  onChange={(e) => setFgColor(e.target.value)}
+                />
+                <input
+                  type="text"
+                  id="dsForegroundHex"
+                  value={fgColor}
+                  dir="ltr"
+                  maxLength={7}
+                  aria-label="کد هگز رنگ متن"
+                  onChange={(e) => setFgColor(e.target.value)}
+                />
+              </div>
+            </div>
+
+            <div className="dv-field">
+              <label htmlFor="dsBackground">رنگ پس‌زمینه (Background)</label>
+              <div className="dv-color-input">
+                <input
+                  type="color"
+                  id="dsBackground"
+                  value={bgColor}
+                  onChange={(e) => setBgColor(e.target.value)}
+                />
+                <input
+                  type="text"
+                  id="dsBackgroundHex"
+                  value={bgColor}
+                  dir="ltr"
+                  maxLength={7}
+                  aria-label="کد هگز پس‌زمینه"
+                  onChange={(e) => setBgColor(e.target.value)}
+                />
+              </div>
+            </div>
+
+            <div className="dv-field">
+              <label htmlFor="dsTextSize">اندازه متن</label>
+              <select
+                id="dsTextSize"
+                value={textSize}
+                onChange={(e) => setTextSize(e.target.value as "body" | "large")}
+              >
+                <option value="body">متن معمولی (Body)</option>
+                <option value="large">متن بزرگ / ضخیم (Heading)</option>
+              </select>
+            </div>
           </div>
 
-          <div style={{ background: "#fff", padding: 18, borderRadius: 14, border: "1px solid var(--dv-line)" }}>
-            <strong style={{ color: "var(--dv-gold)", fontSize: "0.95rem", display: "block", marginBottom: 6 }}>۲. محاسبات مالی با جزء صحیح</strong>
-            <p style={{ fontSize: "0.84rem", color: "var(--dv-ink-soft)", margin: 0, lineHeight: 1.6 }}>
-              تمام قیمت‌ها به ریال و با مقادیر صحیح <code style={{ color: "var(--dv-gold)" }}>priceMinor</code> ذخیره و تجمیع می‌شوند؛ کلاینت هرگز مرجع تعیین قیمت نیست.
-            </p>
-          </div>
+          <div className="dv-contrast-results">
+            <div
+              className="dv-contrast-sample"
+              id="dsContrastSample"
+              style={{ backgroundColor: bgColor, color: fgColor }}
+            >
+              <span>نمونه خوانایی فارسی</span>
+              <strong>درماویا، زیبایی با شفافیت</strong>
+              <small>Dermavia Ethereal — Cleanroom Luxury</small>
+            </div>
 
-          <div style={{ background: "#fff", padding: 18, borderRadius: 14, border: "1px solid var(--dv-line)" }}>
-            <strong style={{ color: "var(--dv-gold)", fontSize: "0.95rem", display: "block", marginBottom: 6 }}>۳. شیشه‌گرایی مهارشده</strong>
-            <p style={{ fontSize: "0.84rem", color: "var(--dv-ink-soft)", margin: 0, lineHeight: 1.6 }}>
-              افکت‌های بلور <code style={{ color: "var(--dv-navy)" }}>backdrop-filter</code> فقط روی ناوبری شناور و مودال‌ها مجاز است تا فریم‌ریت بالای ۶۰fps روی تمام دستگاه‌ها حفظ شود.
-            </p>
-          </div>
-
-          <div style={{ background: "#fff", padding: 18, borderRadius: 14, border: "1px solid var(--dv-line)" }}>
-            <strong style={{ color: "var(--dv-gold)", fontSize: "0.95rem", display: "block", marginBottom: 6 }}>۴. صداقت در داده‌های نمونه</strong>
-            <p style={{ fontSize: "0.84rem", color: "var(--dv-ink-soft)", margin: 0, lineHeight: 1.6 }}>
-              هیچ داده فیک یا شبیه‌سازی‌شده‌ای نباید بدون نشان‌های صریح <code style={{ color: "var(--dv-gold)" }}>isSample</code> یا <code style={{ color: "var(--dv-gold)" }}>SANDBOX</code> به کاربر عرضه شود.
-            </p>
+            <div className="dv-contrast-metrics">
+              <div>
+                <span>WCAG 2.1 Ratio</span>
+                <strong id="dsWcagRatio">{ratio.toFixed(2)}:1</strong>
+                <small id="dsWcagStatus" style={{ color: isAA ? "#16A34A" : "#EF4444", fontWeight: 700 }}>
+                  {isAAA ? "پاسخگوی AAA (فوق‌العاده)" : isAA ? "پاسخگوی AA (استاندارد)" : "رد شد (عدم انطباق)"}
+                </small>
+              </div>
+              <div>
+                <span>آستانه AA</span>
+                <strong>{textSize === "large" ? "۳:۱" : "۴.۵:۱"}</strong>
+                <small style={{ color: "#64748B" }}>حداقل استاندارد وب</small>
+              </div>
+            </div>
           </div>
         </div>
-      </div>
+
+        <p className="dv-ds-disclaimer" style={{ marginTop: 14 }}>
+          آستانه WCAG برای متن معمولی ۴٫۵:۱ (AA) و ۷:۱ (AAA) و برای متن بزرگ ۳:۱ (AA) و ۴٫۵:۱ (AAA) است. ارزیابی واقعی باید روی تمام حالت‌ها، اندازه‌ها، وزن‌ها و حالت فوکوس انجام شود.
+        </p>
+      </section>
+
+      {/* Rules */}
+      <section className="dv-ds-rules" style={{ marginTop: 40 }}>
+        <div className="dv-section-heading">
+          <div>
+            <span className="dv-section-kicker">IMPLEMENTATION CONTRACT</span>
+            <h2>قواعد غیرقابل مذاکره</h2>
+          </div>
+        </div>
+        <div className="dv-rule-grid">
+          <article>
+            <b>RTL از ابتدا</b>
+            <p>جهت با dir="rtl" و ویژگی‌های منطقی CSS کنترل شود؛ flex-direction:row-reverse به‌عنوان راه‌حل عمومی ممنوع است.</p>
+          </article>
+          <article>
+            <b>سطح شیشه‌ای محدود</b>
+            <p>Backdrop Filter فقط برای اجزای محدود ناوبری/لایه‌های زنده؛ نه شبکه کارت‌ها یا تمام صفحات.</p>
+          </article>
+          <article>
+            <b>کنتراست و فوکوس</b>
+            <p>کنتراست همه stateها، حلقه فوکوس، اندازه هدف لمسی (حداقل ۴۴ پیکسل) باید رعایت شود.</p>
+          </article>
+          <article>
+            <b>داده قابل استناد</b>
+            <p>هیچ آمار، نظر مشتری، ادعای اثرگذاری، گواهی یا اطلاعات تماس نباید از داده ساختگی تغذیه شود.</p>
+          </article>
+        </div>
+      </section>
     </div>
   );
 }

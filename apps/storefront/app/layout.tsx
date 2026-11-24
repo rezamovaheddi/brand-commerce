@@ -5,6 +5,10 @@ import CartProvider from "../components/cart/CartProvider";
 import StorefrontShell from "../components/StorefrontShell";
 import "../styles/tokens.css";
 import "../styles/globals.css";
+import "../styles/heritage-v5.css";
+import "../styles/v6-shell-home.css";
+import "../styles/catalog-pages.css";
+import "../styles/content-pages.css";
 import "../styles/catalog.css";
 
 export const metadata: Metadata = {
