@@ -150,6 +150,7 @@ export default function QuickViewModal({
               src={product.image}
               alt={product.title}
               fill
+              priority
               sizes="(max-width: 768px) 80vw, 350px"
               style={{ objectFit: "contain" }}
             />
