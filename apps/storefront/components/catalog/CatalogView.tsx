@@ -9,7 +9,6 @@ import CatalogPagination from "./CatalogPagination";
 import {
   CATALOG_PRODUCTS,
   CATALOG_CATEGORIES,
-  type CatalogProduct,
 } from "../../lib/catalogData";
 import { formatFaNumber } from "../../lib/format";
 
@@ -28,8 +27,8 @@ export default function CatalogView({
   const [selectedCategory, setSelectedCategory] = useState<string | null>(
     initialCategory || null
   );
-  const [selectedBrands, setSelectedBrands] = useState<string[]>(["bioderma"]);
-  const [selectedSkinTypes, setSelectedSkinTypes] = useState<string[]>(["oily"]);
+  const [selectedBrands, setSelectedBrands] = useState<string[]>([]);
+  const [selectedSkinTypes, setSelectedSkinTypes] = useState<string[]>([]);
   const [maxPrice, setMaxPrice] = useState<number>(5000000);
   const [selectedFeatures, setSelectedFeatures] = useState<string[]>([]);
   const [activeSort, setActiveSort] = useState<string>("newest");
@@ -127,19 +126,14 @@ export default function CatalogView({
     activeSort,
   ]);
 
-  // If filtered result is fewer than 6, fallback to all catalog products so the page always looks full and vibrant
-  const displayItems = filteredProducts.length > 0 ? filteredProducts : CATALOG_PRODUCTS;
-  const totalCount = 48; // Preserving the Figma header count "(نمایش ۴۸ محصول)"
-  const totalPages = 12; // Matching the Figma pagination design with page 12
+  const displayItems = filteredProducts;
+  const totalCount = filteredProducts.length;
+  const totalPages = Math.max(1, Math.ceil(totalCount / ITEMS_PER_PAGE));
 
-  // Paginated chunk (wrap around for rich mock display)
+  // Paginated chunk
   const paginatedProducts = useMemo(() => {
-    const startIndex = ((currentPage - 1) * ITEMS_PER_PAGE) % displayItems.length;
-    const items: CatalogProduct[] = [];
-    for (let i = 0; i < ITEMS_PER_PAGE; i++) {
-      items.push(displayItems[(startIndex + i) % displayItems.length]);
-    }
-    return items;
+    const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
+    return displayItems.slice(startIndex, startIndex + ITEMS_PER_PAGE);
   }, [displayItems, currentPage]);
 
   return (

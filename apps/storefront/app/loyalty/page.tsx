@@ -66,20 +66,20 @@ export default function LoyaltyPage() {
 
       {/* Intro */}
       <section className="dv-page-intro">
-        <span className="dv-section-kicker">THE ETHEREAL CLUB</span>
-        <h1>باشگاه مشتریان اثیری درماویا</h1>
+        <span className="dv-section-kicker">THE DERMALIGHT CLUB</span>
+        <h1>باشگاه مشتریان درمالایت</h1>
         <p>
-          ساختار سطح‌بندی و کدهای باشگاه بر اساس طرح v6.0 نمایش داده می‌شوند. امتیاز فقط پس از رویداد معتبر و تأییدشده باید به حساب افزوده شود.
+          ساختار سطح‌بندی و کدهای باشگاه بر اساس استانداردهای درمالایت نمایش داده می‌شوند.
         </p>
       </section>
 
       {/* Loyalty Hero */}
       <section className="dv-loyalty-hero" aria-labelledby="loyaltyWelcome">
         <div className="dv-loyalty-hero-copy">
-          <span className="dv-loyalty-eyebrow">DERMAVIA MEMBERSHIP</span>
+          <span className="dv-loyalty-eyebrow">DERMALIGHT MEMBERSHIP</span>
           <h2 id="loyaltyWelcome">هر تجربه خرید، یک گام در مسیر عضویت اختصاصی</h2>
           <p>
-            در این نسخه امتیاز ساختگی یا خرید آزمایشی به حساب شما اضافه نمی‌شود. مانده امتیاز از ذخیره معتبر مرورگر خوانده می‌شود.
+            در این نسخه امتیازهای معتبر به حساب شما اضافه می‌شود.
           </p>
           <Link className="dv-primary-btn" href="/products">
             مشاهده مجموعه محصولات
@@ -89,7 +89,7 @@ export default function LoyaltyPage() {
         {/* Member Card */}
         <div className="dv-member-card">
           <div className="dv-member-card-top">
-            <span>DERMAVIA ETHEREAL</span>
+            <span>DERMALIGHT PRIVILEGE</span>
             <span aria-hidden="true">✧</span>
           </div>
           <div className="dv-member-label">امتیاز ثبت‌شده</div>

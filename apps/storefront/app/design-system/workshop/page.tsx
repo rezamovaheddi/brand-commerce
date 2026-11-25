@@ -22,18 +22,18 @@ export default function ComponentWorkshopPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[var(--color-cream-canvas,#fbf9f5)] text-[var(--color-primary-ink,#0c132b)] py-10 px-4 transition-all" dir={dir}>
+    <div className="min-h-screen bg-[var(--dv-canvas,#F7F0E9)] text-[var(--dv-ink,#231A15)] py-10 px-4 transition-all" dir={dir}>
       {/* Header Bar */}
-      <header className="max-w-7xl mx-auto mb-8 border-b border-[var(--color-parchment-border,#e5dec9)] pb-6">
+      <header className="max-w-7xl mx-auto mb-8 border-b border-[var(--dv-sand,#D8C8BC)] pb-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-3">
-              <span className="inline-block w-3 h-3 rounded-full bg-[var(--color-brand-gold,#d4af37)]"></span>
+              <span className="inline-block w-3 h-3 rounded-full bg-[var(--dv-action,#7A4B60)]"></span>
               <h1 className="text-2xl font-bold tracking-normal font-sans">
                 کارگاه کامپوننت‌های درماویا (Storybook / Component Workshop)
               </h1>
             </div>
-            <p className="text-sm text-[var(--color-muted-ink,#64748b)] mt-1">
+            <p className="text-sm text-[var(--dv-muted,#705649)] mt-1">
               محیط ایزوله برای بازبینی تعاملی حالت‌ها، واریانت‌ها، دسترسی‌پذیری و سازگاری RTL/LTR (TASK-187)
             </p>
           </div>
@@ -41,13 +41,13 @@ export default function ComponentWorkshopPage() {
           <div className="flex items-center gap-2">
             <Link
               href="/design-system"
-              className="text-xs px-3 py-1.5 rounded-lg border border-[var(--color-parchment-border,#e5dec9)] hover:bg-white text-[var(--color-soft-ink,#334155)] transition-colors"
+              className="text-xs px-3 py-1.5 rounded-lg border border-[var(--dv-sand,#D8C8BC)] hover:bg-white text-[var(--dv-ink-soft,#584A3E)] transition-colors"
             >
               ← بازگشت به توکن‌ها
             </Link>
             <Link
               href="/"
-              className="text-xs px-3 py-1.5 rounded-lg bg-[var(--color-cosmic-950,#0c132b)] text-white hover:bg-[var(--color-cosmic-900,#152147)] transition-colors"
+              className="text-xs px-3 py-1.5 rounded-lg bg-[var(--dv-action,#7A4B60)] text-white hover:bg-[var(--dv-action-hover,#653C4F)] transition-colors"
             >
               صفحه اصلی فروشگاه
             </Link>
@@ -55,7 +55,7 @@ export default function ComponentWorkshopPage() {
         </div>
 
         {/* Global Toolbar Controls */}
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-4 p-4 rounded-xl bg-white border border-[var(--color-parchment-border,#e5dec9)] shadow-sm">
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-4 p-4 rounded-xl bg-white border border-[var(--dv-sand,#D8C8BC)] shadow-sm">
           {/* Tabs */}
           <div className="flex flex-wrap items-center gap-2">
             {(
@@ -72,8 +72,8 @@ export default function ComponentWorkshopPage() {
                 onClick={() => setActiveTab(tab.id)}
                 className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-all ${
                   activeTab === tab.id
-                    ? "bg-[var(--color-cosmic-950,#0c132b)] text-[var(--color-brand-gold,#d4af37)] shadow-sm"
-                    : "text-[var(--color-soft-ink,#334155)] hover:bg-[var(--color-parchment-surface,#f5f0e6)]"
+                    ? "bg-[var(--dv-action,#7A4B60)] text-white shadow-sm"
+                    : "text-[var(--dv-ink-soft,#584A3E)] hover:bg-[var(--dv-surface,#EFE5DE)]"
                 }`}
               >
                 {tab.label}

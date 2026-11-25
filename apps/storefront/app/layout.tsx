@@ -5,11 +5,9 @@ import CartProvider from "../components/cart/CartProvider";
 import StorefrontShell from "../components/StorefrontShell";
 import "../styles/tokens.css";
 import "../styles/globals.css";
-import "../styles/heritage-v5.css";
-import "../styles/v6-shell-home.css";
+import "../styles/catalog.css";
 import "../styles/catalog-pages.css";
 import "../styles/content-pages.css";
-import "../styles/catalog.css";
 
 export const metadata: Metadata = {
   title: "درمالایت | مرجع تخصصی نقد، بررسی و تامین محصولات درموکازمتیک",
@@ -23,7 +21,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="fa" dir="rtl">
-      <body className="font-vazir" style={{ background: "#FFFFFF", color: "#1A2254" }}>
+      <body className="font-vazir">
         <a href="#main" className="skip-link">پرش به محتوای اصلی</a>
         <CartProvider>
           <StorefrontShell>

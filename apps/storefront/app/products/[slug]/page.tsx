@@ -107,10 +107,10 @@ export default async function ProductPage({ params }: ProductPageProps) {
         {/* Copy / Purchase Column */}
         <div className="dv-pdp-copy">
           <span className="dv-section-kicker">PRODUCT DETAIL</span>
-          <h1 id="pdpTitle" style={{ fontSize: "clamp(1.5rem, 2.4vw, 2.1rem)", color: "#1A2254", margin: "6px 0 10px" }}>
+          <h1 id="pdpTitle" style={{ fontSize: "clamp(1.5rem, 2.4vw, 2.1rem)", color: "var(--dv-navy, #172343)", margin: "6px 0 10px" }}>
             {product.nameFa}
           </h1>
-          <p className="dv-pdp-subtitle" dir="ltr" style={{ color: "#763E75", fontWeight: 600, fontSize: "0.95rem", marginBottom: 12 }}>
+          <p className="dv-pdp-subtitle" dir="ltr" style={{ color: "var(--dv-action, #7A4B60)", fontWeight: 600, fontSize: "0.95rem", marginBottom: 12 }}>
             {product.nameEn}
           </p>
 

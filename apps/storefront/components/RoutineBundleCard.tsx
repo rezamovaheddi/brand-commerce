@@ -36,7 +36,7 @@ const BUNDLE_ITEMS: BundleItem[] = [
     sku: "DMV-SUN-50F",
     title: "ضد آفتاب فلوئید مدال اس",
     brand: "ویشی",
-    image: "/images/product_sunscreen.png",
+    image: "/images/catalog/laroche_anthelios.jpeg",
     priceMinor: 2_890_000,
   },
 ];
@@ -80,25 +80,25 @@ export default function RoutineBundleCard() {
         style={{
           maxWidth: 1280,
           margin: "0 auto",
-          background: "linear-gradient(135deg, #FAF5FF 0%, #F1F5F9 100%)",
+          background: "linear-gradient(135deg, #FAF7F3 0%, #F7F0E9 50%, #EFE5DE 100%)",
           borderRadius: 28,
-          border: "1px solid #E9D5FF",
+          border: "1.5px solid var(--dv-sand, #D8C8BC)",
           padding: "clamp(24px, 4vw, 40px)",
-          boxShadow: "0 10px 30px rgba(118, 62, 117, 0.06)",
+          boxShadow: "0 12px 36px rgba(73, 46, 34, 0.05)",
         }}
       >
         <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 16, marginBottom: 24 }}>
           <div>
             <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6 }}>
               <span style={{ fontSize: "1.1rem" }}>✨</span>
-              <span style={{ fontSize: "0.76rem", fontWeight: 800, color: "#763E75", backgroundColor: "#FFFFFF", border: "1px solid #E9D5FF", padding: "3px 10px", borderRadius: 9999 }}>
+              <span style={{ fontSize: "0.76rem", fontWeight: 800, color: "var(--dv-action, #7A4B60)", backgroundColor: "#FFFFFF", border: "1px solid rgba(122, 75, 96, 0.2)", padding: "3px 10px", borderRadius: 9999 }}>
                 هم‌افزایی بالینی فرمولاسیون‌ها
               </span>
             </div>
-            <h2 style={{ fontSize: "clamp(1.2rem, 2.4vw, 1.65rem)", fontWeight: 800, color: "#1A2254" }}>
+            <h2 style={{ fontSize: "clamp(1.2rem, 2.4vw, 1.65rem)", fontWeight: 800, color: "var(--dv-navy, #172343)" }}>
               روتین سه مرحله‌ای ترمیم و محافظت سد دفاعی پوست
             </h2>
-            <p style={{ fontSize: "0.85rem", color: "#64748B", marginTop: 4 }}>
+            <p style={{ fontSize: "0.85rem", color: "var(--dv-muted, #705649)", marginTop: 4 }}>
               ترکیب استاندارد توصیه شده توسط درماتولوژیست‌ها برای نوسازی بافت اپیدرم با ۱۵٪ تخفیف کلینیکی
             </p>
           </div>
@@ -108,7 +108,7 @@ export default function RoutineBundleCard() {
               مجموع جداگانه: {formatPriceMinor(totalRawPrice)}
             </span>
             <div style={{ display: "flex", alignItems: "baseline", gap: 8 }}>
-              <span style={{ fontSize: "1.3rem", fontWeight: 800, color: "#763E75" }}>
+              <span style={{ fontSize: "1.3rem", fontWeight: 800, color: "var(--dv-action, #7A4B60)" }}>
                 {formatPriceMinor(bundlePrice)}
               </span>
               <span style={{ fontSize: "0.74rem", fontWeight: 700, color: "#10B981", backgroundColor: "#D1FAE5", padding: "2px 8px", borderRadius: 6 }}>
@@ -133,12 +133,12 @@ export default function RoutineBundleCard() {
               style={{
                 backgroundColor: "#FFFFFF",
                 borderRadius: 20,
-                border: "1px solid #E2E8F0",
+                border: "1px solid rgba(226, 214, 203, 0.7)",
                 padding: 16,
                 display: "flex",
                 alignItems: "center",
                 gap: 14,
-                boxShadow: "0 2px 8px rgba(0,0,0,0.03)",
+                boxShadow: "0 2px 8px rgba(35, 26, 21, 0.03)",
               }}
             >
               <div style={{ position: "relative", width: 64, height: 74, flexShrink: 0 }}>
@@ -152,16 +152,16 @@ export default function RoutineBundleCard() {
               </div>
 
               <div style={{ flex: 1 }}>
-                <span style={{ fontSize: "0.7rem", fontWeight: 800, color: "#763E75", display: "block", marginBottom: 2 }}>
+                <span style={{ fontSize: "0.7rem", fontWeight: 800, color: "var(--dv-action, #7A4B60)", display: "block", marginBottom: 2 }}>
                   {item.step}
                 </span>
-                <span style={{ fontSize: "0.72rem", color: "#64748B", display: "block" }}>
+                <span style={{ fontSize: "0.72rem", color: "var(--dv-muted, #705649)", display: "block" }}>
                   {item.brand}
                 </span>
-                <h3 style={{ fontSize: "0.84rem", fontWeight: 700, color: "#1A2254", lineHeight: 1.4, margin: "2px 0 4px" }}>
+                <h3 style={{ fontSize: "0.84rem", fontWeight: 700, color: "var(--dv-navy, #172343)", lineHeight: 1.4, margin: "2px 0 4px" }}>
                   {item.title}
                 </h3>
-                <span style={{ fontSize: "0.82rem", fontWeight: 700, color: "#475569" }}>
+                <span style={{ fontSize: "0.82rem", fontWeight: 700, color: "var(--dv-ink, #231A15)" }}>
                   {formatPriceMinor(item.priceMinor)}
                 </span>
               </div>
@@ -178,13 +178,13 @@ export default function RoutineBundleCard() {
             style={{
               padding: "12px 28px",
               borderRadius: 14,
-              background: isAdded ? "#10B981" : "linear-gradient(135deg, #763E75 0%, #1A2254 100%)",
+              background: isAdded ? "#10B981" : "linear-gradient(135deg, var(--dv-action, #7A4B60) 0%, var(--dv-action-hover, #653C4F) 100%)",
               color: "#FFFFFF",
               border: "none",
               fontSize: "0.92rem",
               fontWeight: 700,
               cursor: isAdding ? "not-allowed" : "pointer",
-              boxShadow: "0 8px 24px rgba(118, 62, 117, 0.3)",
+              boxShadow: "0 8px 24px rgba(122, 75, 96, 0.28)",
               display: "flex",
               alignItems: "center",
               gap: 8,

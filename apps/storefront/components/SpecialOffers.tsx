@@ -52,8 +52,8 @@ const SPECIAL_PRODUCTS: SpecialProduct[] = [
     slug: "ethereal-fluid-sunscreen-spf50",
     sku: "DMV-SUN-50F",
     brand: "برند ویشی",
-    title: "کرم ضد آفتاب فاقد چربی مدال اس SPF50",
-    image: "/images/product_sunscreen.png",
+    title: "کرم ضد آفتاب فلوئید فاقد چربی مدال اس SPF50",
+    image: "/images/catalog/isdin_fusion_water.jpeg",
     priceMinor: 2_890_000,
     originalPriceMinor: 3_400_000,
     categoryName: "ضد آفتاب",
@@ -420,50 +420,33 @@ export default function SpecialOffers() {
                 {/* Bottom Action Bar */}
                 <div
                   style={{
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                    paddingTop: 12,
+                    paddingTop: 14,
                     borderTop: "1px solid #F1F5F9",
                   }}
                 >
                   <button
                     type="button"
                     onClick={() => handleAddToCart(item)}
-                    aria-label={`افزودن ${item.title} به سبد`}
+                    disabled={isAdding}
                     style={{
-                      width: 36,
-                      height: 36,
-                      borderRadius: 10,
-                      backgroundColor: isAdding ? "#10B981" : "#F3E8FF",
-                      color: isAdding ? "#FFFFFF" : "#763E75",
+                      width: "100%",
+                      padding: "10px 16px",
+                      borderRadius: 14,
+                      backgroundColor: isAdding ? "#276749" : "#7A4B60",
+                      color: "#FFFFFF",
+                      fontSize: "0.88rem",
+                      fontWeight: 700,
                       border: "none",
+                      cursor: isAdding ? "not-allowed" : "pointer",
                       display: "flex",
                       alignItems: "center",
                       justifyContent: "center",
-                      cursor: "pointer",
-                      fontSize: "1.2rem",
-                      fontWeight: 700,
+                      gap: 8,
+                      boxShadow: "0 4px 14px rgba(122, 75, 96, 0.25)",
                       transition: "all 0.2s ease",
                     }}
                   >
-                    {isAdding ? "✓" : "+"}
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => handleAddToCart(item)}
-                    style={{
-                      background: "transparent",
-                      border: "none",
-                      fontSize: "0.92rem",
-                      fontWeight: 800,
-                      color: "#1A2254",
-                      cursor: "pointer",
-                      padding: 0,
-                    }}
-                  >
-                    {isAdding ? "در حال ثبت..." : "افزودن به سبد ✨"}
+                    {isAdding ? "در حال ثبت سفارش... ✓" : "افزودن به سبد خرید ✨"}
                   </button>
                 </div>
               </TiltCard3D>

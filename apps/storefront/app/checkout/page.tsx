@@ -233,7 +233,7 @@ export default function CheckoutPage() {
           {/* STEP 1: CART REVIEW */}
           {currentStep === 1 && (
             <section id="checkoutStep1" className="dv-checkout-step" aria-labelledby="checkoutStepHeading">
-              <h2 id="checkoutStepHeading" tabIndex={-1} style={{ fontSize: "1.25rem", color: "#1A2254", marginBottom: 14 }}>
+              <h2 id="checkoutStepHeading" tabIndex={-1} style={{ fontSize: "1.25rem", color: "var(--dv-navy, #172343)", marginBottom: 14 }}>
                 بررسی سبد خرید
               </h2>
               <div className="dv-preview-note">
@@ -300,9 +300,9 @@ export default function CheckoutPage() {
                       }}
                     >
                       <div>
-                        <strong style={{ display: "block", color: "#1A2254", fontSize: "0.96rem" }}>{item.name}</strong>
-                        <span style={{ fontSize: "0.82rem", color: "#64748B" }}>{item.volume}</span>
-                        <div style={{ marginTop: 6, fontSize: "0.9rem", color: "#763E75", fontWeight: 700 }}>
+                        <strong style={{ display: "block", color: "var(--dv-navy, #172343)", fontSize: "0.96rem" }}>{item.name}</strong>
+                        <span style={{ fontSize: "0.82rem", color: "var(--dv-muted, #705649)" }}>{item.volume}</span>
+                        <div style={{ marginTop: 6, fontSize: "0.9rem", color: "var(--dv-action, #7A4B60)", fontWeight: 700 }}>
                           {formatPriceMinor(item.priceMinor)}
                         </div>
                       </div>
@@ -380,7 +380,7 @@ export default function CheckoutPage() {
 
               {/* Coupon Disclosure */}
               <details className="dv-coupon-disclosure" id="checkoutCouponDisclosure" style={{ marginTop: 20 }}>
-                <summary style={{ cursor: "pointer", fontWeight: 700, color: "#1A2254" }}>کد تخفیف دارید؟</summary>
+                <summary style={{ cursor: "pointer", fontWeight: 700, color: "var(--dv-navy, #172343)" }}>کد تخفیف دارید؟</summary>
                 <div className="dv-coupon-row" style={{ marginTop: 10 }}>
                   <label className="dv-sr-only" htmlFor="checkoutCouponInput">کد باشگاه مشتریان یا تخفیف</label>
                   <input
@@ -546,7 +546,7 @@ export default function CheckoutPage() {
                 </div>
 
                 <details className="dv-gift-note" style={{ marginTop: 16 }}>
-                  <summary style={{ cursor: "pointer", fontWeight: 600, color: "#1A2254" }}>یادداشت هدیه (اختیاری)</summary>
+                  <summary style={{ cursor: "pointer", fontWeight: 600, color: "var(--dv-navy, #172343)" }}>یادداشت هدیه (اختیاری)</summary>
                   <div className="dv-field" style={{ marginTop: 10 }}>
                     <label htmlFor="giftNote">پیام روی کارت هدیه</label>
                     <textarea
@@ -581,27 +581,27 @@ export default function CheckoutPage() {
           {/* STEP 3: REVIEW & OFFLINE PAYMENT NOTICE */}
           {currentStep === 3 && (
             <section id="checkoutStep3" className="dv-checkout-step" aria-labelledby="checkoutStepHeading">
-              <h2 id="checkoutStepHeading" tabIndex={-1} style={{ fontSize: "1.25rem", color: "#1A2254", marginBottom: 14 }}>
+              <h2 id="checkoutStepHeading" tabIndex={-1} style={{ fontSize: "1.25rem", color: "var(--dv-navy, #172343)", marginBottom: 14 }}>
                 بازبینی نهایی سفارش
               </h2>
               <div className="dv-preview-note">
                 بازبینی نهایی پیش از پرداخت. اطلاعات تماس و نشانی فقط تا زمان بسته‌بودن این صفحه در حافظه موقت هستند.
               </div>
 
-              <div className="dv-review-card" style={{ padding: 16, backgroundColor: "#FFF", borderRadius: 16, border: "1px solid #E2E8F0", marginBottom: 16 }}>
-                <h3 style={{ fontSize: "1rem", color: "#1A2254", marginBottom: 12 }}>اقلام سفارش</h3>
+              <div className="dv-review-card" style={{ padding: 16, backgroundColor: "#FFF", borderRadius: 16, border: "1px solid rgba(226, 214, 203, 0.6)", marginBottom: 16 }}>
+                <h3 style={{ fontSize: "1rem", color: "var(--dv-navy, #172343)", marginBottom: 12 }}>اقلام سفارش</h3>
                 <div id="checkoutReviewItems" className="dv-review-lines">
                   {checkoutItems.map((item) => (
                     <div key={item.id} style={{ display: "flex", justifyContent: "space-between", padding: "6px 0", fontSize: "0.88rem" }}>
                       <span>{item.name} × {formatFaNumber(item.qty)}</span>
-                      <strong style={{ color: "#763E75" }}>{formatPriceMinor(item.priceMinor * item.qty)}</strong>
+                      <strong style={{ color: "var(--dv-action, #7A4B60)" }}>{formatPriceMinor(item.priceMinor * item.qty)}</strong>
                     </div>
                   ))}
                 </div>
               </div>
 
-              <div className="dv-review-card" style={{ padding: 16, backgroundColor: "#FFF", borderRadius: 16, border: "1px solid #E2E8F0", marginBottom: 16 }}>
-                <h3 style={{ fontSize: "1rem", color: "#1A2254", marginBottom: 8 }}>اطلاعات ارسال</h3>
+              <div className="dv-review-card" style={{ padding: 16, backgroundColor: "#FFF", borderRadius: 16, border: "1px solid rgba(226, 214, 203, 0.6)", marginBottom: 16 }}>
+                <h3 style={{ fontSize: "1rem", color: "var(--dv-navy, #172343)", marginBottom: 8 }}>اطلاعات ارسال</h3>
                 <div id="checkoutReviewCustomer" className="dv-review-customer" style={{ fontSize: "0.88rem", lineHeight: 1.8, color: "#64748B" }}>
                   <div><strong>گیرنده:</strong> {guestForm.fullName} ({guestForm.mobile})</div>
                   <div><strong>مقصد:</strong> {guestForm.province}، {guestForm.city}، {guestForm.address}</div>

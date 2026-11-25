@@ -32,8 +32,8 @@ export default function FloatingCompareBar() {
         backdropFilter: "blur(14px)",
         WebkitBackdropFilter: "blur(14px)",
         borderRadius: 22,
-        border: "1px solid rgba(118, 62, 117, 0.25)",
-        boxShadow: "0 16px 36px rgba(26, 34, 84, 0.16), 0 0 0 1px rgba(0, 0, 0, 0.04)",
+        border: "1px solid rgba(122, 75, 96, 0.25)",
+        boxShadow: "0 16px 36px rgba(35, 26, 21, 0.12), 0 0 0 1px rgba(0, 0, 0, 0.04)",
         overflow: "hidden",
         transition: "all 0.3s cubic-bezier(0.16, 1, 0.3, 1)",
       }}
@@ -46,13 +46,13 @@ export default function FloatingCompareBar() {
           alignItems: "center",
           justifyContent: "space-between",
           padding: "8px 16px",
-          backgroundColor: "#F8FAFC",
-          borderBottom: isCollapsed ? "none" : "1px solid #F1F5F9",
+          backgroundColor: "rgba(247, 240, 233, 0.6)",
+          borderBottom: isCollapsed ? "none" : "1px solid rgba(226, 214, 203, 0.6)",
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
           <span style={{ fontSize: "0.95rem" }}>⚖️</span>
-          <span style={{ fontSize: "0.82rem", fontWeight: 700, color: "#1A2254" }}>
+          <span style={{ fontSize: "0.82rem", fontWeight: 700, color: "var(--dv-navy, #172343)" }}>
             میز مقایسه فرمولاسیون
           </span>
           <span
@@ -61,7 +61,7 @@ export default function FloatingCompareBar() {
               fontWeight: 800,
               padding: "1px 7px",
               borderRadius: 9999,
-              backgroundColor: "#763E75",
+              backgroundColor: "var(--dv-action, #7A4B60)",
               color: "#FFFFFF",
             }}
           >

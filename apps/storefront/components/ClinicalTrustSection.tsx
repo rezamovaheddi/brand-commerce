@@ -49,9 +49,9 @@ export default function ClinicalTrustSection() {
       style={{
         width: "100%",
         padding: "clamp(36px, 6vw, 64px) 16px",
-        backgroundColor: "#F8FAFC",
-        borderTop: "1px solid #E2E8F0",
-        borderBottom: "1px solid #E2E8F0",
+        backgroundColor: "rgba(247, 240, 233, 0.45)",
+        borderTop: "1px solid rgba(226, 214, 203, 0.6)",
+        borderBottom: "1px solid rgba(226, 214, 203, 0.6)",
       }}
       dir="rtl"
     >
@@ -61,17 +61,18 @@ export default function ClinicalTrustSection() {
             style={{
               fontSize: "0.78rem",
               fontWeight: 800,
-              padding: "4px 12px",
+              padding: "4px 14px",
               borderRadius: 9999,
-              backgroundColor: "#F3E8FF",
-              color: "#763E75",
+              backgroundColor: "rgba(122, 75, 96, 0.08)",
+              color: "var(--dv-action, #7A4B60)",
               display: "inline-block",
-              marginBottom: 8,
+              marginBottom: 10,
+              border: "1px solid rgba(122, 75, 96, 0.15)",
             }}
           >
             استانداردهای طلایی سلامت و توزیع درموکازمتیک
           </span>
-          <h2 style={{ fontSize: "clamp(1.25rem, 2.5vw, 1.75rem)", fontWeight: 800, color: "#1A2254" }}>
+          <h2 style={{ fontSize: "clamp(1.25rem, 2.5vw, 1.75rem)", fontWeight: 800, color: "var(--dv-navy, #172343)" }}>
             چرا متخصصان پوست به درمالایت اعتماد دارند؟
           </h2>
         </div>
@@ -89,12 +90,12 @@ export default function ClinicalTrustSection() {
               style={{
                 backgroundColor: "#FFFFFF",
                 borderRadius: 20,
-                border: "1px solid #E2E8F0",
+                border: "1px solid rgba(226, 214, 203, 0.6)",
                 padding: "24px 20px",
                 display: "flex",
                 flexDirection: "column",
                 justifyContent: "space-between",
-                boxShadow: "0 4px 16px rgba(0, 0, 0, 0.03)",
+                boxShadow: "0 4px 16px rgba(35, 26, 21, 0.04)",
                 transition: "all 0.25s ease",
               }}
             >
@@ -105,7 +106,7 @@ export default function ClinicalTrustSection() {
                       width: 44,
                       height: 44,
                       borderRadius: 14,
-                      backgroundColor: "#F3E8FF",
+                      backgroundColor: "rgba(195, 138, 163, 0.12)",
                       display: "flex",
                       alignItems: "center",
                       justifyContent: "center",
@@ -118,21 +119,21 @@ export default function ClinicalTrustSection() {
                     style={{
                       fontSize: "0.68rem",
                       fontWeight: 700,
-                      color: "#763E75",
+                      color: "var(--dv-action, #7A4B60)",
                       padding: "2px 8px",
                       borderRadius: 9999,
-                      backgroundColor: "#FAF5FF",
-                      border: "1px solid #F3E8FF",
+                      backgroundColor: "rgba(122, 75, 96, 0.06)",
+                      border: "1px solid rgba(122, 75, 96, 0.12)",
                     }}
                   >
                     {b.badge}
                   </span>
                 </div>
 
-                <h3 style={{ fontSize: "0.92rem", fontWeight: 800, color: "#1A2254", marginBottom: 8 }}>
+                <h3 style={{ fontSize: "0.92rem", fontWeight: 800, color: "var(--dv-ink, #231A15)", marginBottom: 8 }}>
                   {b.title}
                 </h3>
-                <p style={{ fontSize: "0.8rem", color: "#64748B", lineHeight: 1.65 }}>
+                <p style={{ fontSize: "0.8rem", color: "rgba(35, 26, 21, 0.65)", lineHeight: 1.65 }}>
                   {b.description}
                 </p>
               </div>

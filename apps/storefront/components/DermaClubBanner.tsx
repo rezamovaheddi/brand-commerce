@@ -58,16 +58,16 @@ export default function DermaClubBanner() {
       }}
     >
       <div className="container" style={{ maxWidth: "1280px", margin: "0 auto", padding: "0 24px" }}>
-        {/* Purple Banner Container matching Figma */}
+        {/* Purple/Rose Mauve Banner Container matching Warm Clinical Luxury */}
         <div
           style={{
             position: "relative",
-            background: "linear-gradient(135deg, #BA86C5 0%, #A46FBA 50%, #8553A8 100%)",
+            background: "linear-gradient(135deg, #8C566E 0%, #7A4B60 45%, #583344 100%)",
             borderRadius: 36,
             padding: "clamp(36px, 5vw, 64px) clamp(24px, 4vw, 56px)",
             color: "#FFFFFF",
             overflow: "hidden",
-            boxShadow: "0 24px 60px rgba(133, 83, 168, 0.28)",
+            boxShadow: "0 24px 60px rgba(122, 75, 96, 0.28)",
             display: "grid",
             gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))",
             gap: "clamp(32px, 5vw, 56px)",
@@ -142,7 +142,7 @@ export default function DermaClubBanner() {
                   padding: "12px 28px",
                   borderRadius: 14,
                   background: "#FFFFFF",
-                  color: "#7E4FA3",
+                  color: "var(--dv-action, #7A4B60)",
                   fontSize: "0.98rem",
                   fontWeight: 800,
                   textDecoration: "none",

@@ -20,29 +20,23 @@ function getContrastRatio(fg: string, bg: string): number {
 }
 
 const COLOR_TOKENS = [
-  { group: "Cosmic Deep Space (نیلی کیهانی)", tokens: [
-    { name: "--color-cosmic-950", hex: "#0C132B", label: "Cosmic Deep Space", role: "پس‌زمینه هیرو سینمایی" },
-    { name: "--color-cosmic-900", hex: "#152147", label: "Cosmic Midnight", role: "گرادیان و هدر تیره" },
-    { name: "--color-cosmic-800", hex: "#253463", label: "Cosmic Navy Light", role: "مرزها و سطوح ثانویه" },
-    { name: "--color-twilight-400", hex: "#877B9B", label: "Twilight Violet", role: "متن میانی و افکت‌های ابریشم" },
+  { group: "Warm Clinical Luxury (بوم و سطوح اصلی)", tokens: [
+    { name: "--dv-canvas", hex: "#F7F0E9", label: "Canvas Warm Ivory", role: "پس‌زمینه بوم اصلی و صفحات" },
+    { name: "--dv-surface", hex: "#EFE5DE", label: "Surface Soft Cream", role: "سطوح کارت‌ها و سکشن‌ها" },
+    { name: "--dv-paper", hex: "#FAF7F3", label: "Paper Pure White", role: "کارت‌های محصول و پنل‌های متنی" },
+    { name: "--dv-sand", hex: "#D8C8BC", label: "Sand Warm Border", role: "حاشیه‌ها و خطوط تفکیک" },
   ]},
-  { group: "Warm Clinical Luxury (کرم ابریشمی و کاغذ)", tokens: [
-    { name: "--dv-cream", hex: "#F6F1E8", label: "Luxury Cream", role: "پس‌زمینه بوم اصلی و کانوپی" },
-    { name: "--dv-paper", hex: "#FFFDF8", label: "Warm Paper", role: "کارت‌های محصول و پنل‌ها" },
-    { name: "--surface-parchment", hex: "#F4EFE6", label: "Parchment Surface", role: "بخش‌های متنی و نقل‌قول‌ها" },
-    { name: "--surface-parchment-deep", hex: "#E8DFD0", label: "Parchment Deep", role: "کف فوتر و سطوح تاکید" },
+  { group: "Brand Accents & Primary Actions (رنگ‌های اکشن و شاخص)", tokens: [
+    { name: "--dv-action", hex: "#7A4B60", label: "Action Dark Mauve", role: "کلیدهای اصلی اکشن (CTA) با متن سفید" },
+    { name: "--dv-action-hover", hex: "#653C4F", label: "Action Pressed/Hover", role: "حالت فعال و هاور کلیدها" },
+    { name: "--dv-dusty-rose", hex: "#C38AA3", label: "Dusty Rose Accent", role: "نشان‌ها، بج‌ها و سطوح هایلایت" },
+    { name: "--dv-navy", hex: "#172343", label: "Clinical Deep Navy", role: "تیترهای اصلی و تمایز بالینی" },
   ]},
-  { group: "Pure Gold & Champagne Accents (طلایی و شامپاین)", tokens: [
-    { name: "--gold-bright", hex: "#FFF4CF", label: "Gold Bright Specular", role: "درخشش‌های نقطه نوری" },
-    { name: "--gold-pure", hex: "#E2BE74", label: "Champagne Gold", role: "متن طلایی و نشان‌های ویژه" },
-    { name: "--gold-rich", hex: "#C29340", label: "Amber Gold", role: "دکمه‌های اصلی و تگ‌ها" },
-    { name: "--gold-deep", hex: "#855E1C", label: "Deep Bronze Gold", role: "تیترها و آیکون‌های روی کرم" },
-  ]},
-  { group: "Text Inks (جوهر و نوشتار)", tokens: [
-    { name: "--dv-ink", hex: "#231A15", label: "Espresso Ink", role: "متن اصلی و تیترهای مشکی-قهوه‌ای" },
-    { name: "--dv-ink-soft", hex: "#584A3E", label: "Soft Espresso", role: "پاراگراف‌ها و شرح بالینی" },
-    { name: "--dv-muted", hex: "#55493E", label: "Muted Warm Slate", role: "متن کمکی و متا دیتای ثانویه" },
-    { name: "--text-hero-ivory", hex: "#FFFBF2", label: "Ivory White", role: "متن روشن روی زمینه تیره" },
+  { group: "Text Inks (جوهر و نوشتار با کنتراست بالا)", tokens: [
+    { name: "--dv-ink", hex: "#231A15", label: "Espresso Ink Primary", role: "متن اصلی و تیترهای مشکی-قهوه‌ای" },
+    { name: "--dv-ink-soft", hex: "#584A3E", label: "Soft Espresso Text", role: "پاراگراف‌ها و شرح بالینی" },
+    { name: "--dv-muted", hex: "#705649", label: "Muted Warm Slate", role: "متن کمکی و متا دیتای ثانویه" },
+    { name: "--dv-gold", hex: "#6F4A14", label: "Bronze Gold", role: "آیکون‌ها و المان‌های طلایی اصالت" },
   ]},
 ];
 
@@ -180,7 +174,7 @@ export default function DesignSystemPage() {
         <div style={{ display: "flex", flexDirection: "column", gap: 28 }}>
           {COLOR_TOKENS.map((cat) => (
             <div key={cat.group}>
-              <h3 style={{ fontSize: "1.05rem", color: "#1A2254", marginBottom: 12 }}>{cat.group}</h3>
+              <h3 style={{ fontSize: "1.05rem", color: "var(--dv-navy, #172343)", marginBottom: 12 }}>{cat.group}</h3>
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 14 }}>
                 {cat.tokens.map((tok) => (
                   <div
@@ -188,7 +182,7 @@ export default function DesignSystemPage() {
                     style={{
                       backgroundColor: "#FFF",
                       borderRadius: 14,
-                      border: "1px solid #E2E8F0",
+                      border: "1px solid rgba(226, 214, 203, 0.6)",
                       padding: 12,
                       display: "flex",
                       gap: 12,
@@ -206,8 +200,8 @@ export default function DesignSystemPage() {
                       }}
                     />
                     <div>
-                      <strong style={{ display: "block", fontSize: "0.88rem", color: "#1A2254" }}>{tok.label}</strong>
-                      <code dir="ltr" style={{ fontSize: "0.76rem", color: "#763E75", background: "#F3E8FF", padding: "1px 6px", borderRadius: 4 }}>
+                      <strong style={{ display: "block", fontSize: "0.88rem", color: "var(--dv-navy, #172343)" }}>{tok.label}</strong>
+                      <code dir="ltr" style={{ fontSize: "0.76rem", color: "var(--dv-action, #7A4B60)", background: "rgba(122, 75, 96, 0.08)", padding: "1px 6px", borderRadius: 4 }}>
                         {tok.hex}
                       </code>
                       <span style={{ display: "block", fontSize: "0.75rem", color: "#64748B", marginTop: 2 }}>{tok.role}</span>

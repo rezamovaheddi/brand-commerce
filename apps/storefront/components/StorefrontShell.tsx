@@ -3,10 +3,7 @@
 import { useState, useEffect, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import Header from "./Header";
-import CreamCanopy from "./CreamCanopy";
-import StardustCanvas from "./StardustCanvas";
 import CartDrawer from "./CartDrawer";
-import FloatingDock from "./FloatingDock";
 import SkinConsultationModal from "./SkinConsultationModal";
 import { CanopyProvider } from "./CanopyContext";
 import { CompareProvider } from "./CompareContext";
@@ -36,12 +33,6 @@ export default function StorefrontShell({ children }: { children: ReactNode }) {
   return (
     <CanopyProvider>
       <CompareProvider>
-        {/* 2D Canvas Cosmic Particle Stardust Layer (Home Hero only) */}
-        {isHome && <StardustCanvas />}
-
-        {/* 3D Cream Drip Canopy (Home Hero only) */}
-        {isHome && <CreamCanopy />}
-
         {/* Frosted Cream Capsule Header */}
         <Header onOpenConsultation={() => setIsConsultationOpen(true)} />
 
@@ -60,10 +51,7 @@ export default function StorefrontShell({ children }: { children: ReactNode }) {
         {/* Global Slide-over Luxury Cart Drawer */}
         <CartDrawer />
 
-        {/* Floating 4-Button Bottom Dock (Desktop) */}
-        <FloatingDock onOpenConsultation={() => setIsConsultationOpen(true)} />
-
-        {/* Mobile Ergonomic 5-Item Bottom Nav (< 768px) */}
+        {/* Mobile Ergonomic 5-Item Bottom Nav (< 768px only) */}
         <MobileBottomNav />
 
         {/* Floating Formulation Compare Bar (Active when products queued) */}

@@ -16,7 +16,7 @@ const CATEGORIES: CategoryItem[] = [
     name: "مراقبت صورت",
     href: "/products?category=cleansers",
     icon: (
-      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#2563EB" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--dv-action, #7A4B60)" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
         <circle cx="12" cy="12" r="10" />
         <path d="M8 14s1.5 2 4 2 4-2 4-2" />
         <line x1="9" y1="9" x2="9.01" y2="9" strokeWidth="2.6" />
@@ -29,7 +29,7 @@ const CATEGORIES: CategoryItem[] = [
     name: "مراقبت مو",
     href: "/products?category=hair",
     icon: (
-      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#2563EB" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--dv-action, #7A4B60)" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
         <circle cx="6" cy="6" r="3" />
         <circle cx="6" cy="18" r="3" />
         <line x1="20" y1="4" x2="8.12" y2="15.88" />
@@ -43,7 +43,7 @@ const CATEGORIES: CategoryItem[] = [
     name: "بهداشت بدن",
     href: "/products?category=moisturizers",
     icon: (
-      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#2563EB" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--dv-action, #7A4B60)" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
         <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
         <path d="M7.5 12.5h2.2l1.3-2.5 1.8 5 1.4-2.5h2.3" strokeWidth="2" />
       </svg>
@@ -54,7 +54,7 @@ const CATEGORIES: CategoryItem[] = [
     name: "ضد آفتاب",
     href: "/products?category=sunscreens",
     icon: (
-      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#2563EB" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--dv-action, #7A4B60)" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
         <circle cx="12" cy="12" r="4" />
         <path d="M12 2v2" />
         <path d="M12 20v2" />
@@ -72,7 +72,7 @@ const CATEGORIES: CategoryItem[] = [
     name: "سرم‌های درمانی",
     href: "/products?category=serums",
     icon: (
-      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#2563EB" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--dv-action, #7A4B60)" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
         <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" />
       </svg>
     ),
@@ -98,7 +98,7 @@ export default function CategoryGrid() {
             style={{
               fontSize: "clamp(1.6rem, 2.5vw, 2.1rem)",
               fontWeight: 800,
-              color: "#1A2254",
+              color: "var(--dv-navy, #172343)",
               marginBottom: 8,
               letterSpacing: "-0.02em",
             }}
@@ -108,15 +108,15 @@ export default function CategoryGrid() {
           <p
             style={{
               fontSize: "1rem",
-              color: "#64748B",
+              color: "var(--dv-muted, #705649)",
               margin: 0,
             }}
           >
-            براساس نیاز خود جستجو کنید
+            براساس نیاز و روتین پوستی خود انتخاب کنید
           </p>
         </div>
 
-        {/* 5 Larger Sharp-Cornered Category Cards with Richer Blue Tint and Increased Spacing */}
+        {/* 5 Warm Clinical Luxury Category Cards */}
         <div
           style={{
             display: "grid",
@@ -129,9 +129,9 @@ export default function CategoryGrid() {
               key={cat.id}
               href={cat.href}
               style={{
-                backgroundColor: "#E2EEFD",
-                borderRadius: 0,
-                border: "none",
+                backgroundColor: "var(--dv-paper, #FAF7F3)",
+                borderRadius: "var(--dv-radius-card, 22px)",
+                border: "1.5px solid var(--dv-sand, #D8C8BC)",
                 minHeight: "clamp(230px, 26vw, 280px)",
                 padding: "clamp(38px, 4.5vw, 56px) 20px",
                 display: "flex",
@@ -141,17 +141,17 @@ export default function CategoryGrid() {
                 gap: 22,
                 textDecoration: "none",
                 transition: "all 0.28s cubic-bezier(0.16, 1, 0.3, 1)",
-                boxShadow: "0 4px 16px rgba(37, 99, 235, 0.06)",
+                boxShadow: "0 4px 16px rgba(35, 26, 21, 0.04)",
               }}
               onMouseEnter={(e) => {
                 e.currentTarget.style.transform = "translateY(-6px)";
-                e.currentTarget.style.backgroundColor = "#D4E6FC";
-                e.currentTarget.style.boxShadow = "0 18px 40px rgba(37, 99, 235, 0.16)";
+                e.currentTarget.style.borderColor = "var(--dv-action, #7A4B60)";
+                e.currentTarget.style.boxShadow = "0 18px 40px rgba(122, 75, 96, 0.14)";
               }}
               onMouseLeave={(e) => {
                 e.currentTarget.style.transform = "translateY(0)";
-                e.currentTarget.style.backgroundColor = "#E2EEFD";
-                e.currentTarget.style.boxShadow = "0 4px 16px rgba(37, 99, 235, 0.06)";
+                e.currentTarget.style.borderColor = "var(--dv-sand, #D8C8BC)";
+                e.currentTarget.style.boxShadow = "0 4px 16px rgba(35, 26, 21, 0.04)";
               }}
             >
               {/* White Icon Circle Badge */}
@@ -161,10 +161,11 @@ export default function CategoryGrid() {
                   height: 86,
                   borderRadius: "50%",
                   background: "#FFFFFF",
+                  border: "1.5px solid rgba(226, 214, 203, 0.7)",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
-                  boxShadow: "0 6px 20px rgba(37, 99, 235, 0.1)",
+                  boxShadow: "0 6px 20px rgba(122, 75, 96, 0.06)",
                 }}
               >
                 {cat.icon}
@@ -176,7 +177,7 @@ export default function CategoryGrid() {
                   display: "block",
                   fontSize: "clamp(1.1rem, 1.35vw, 1.25rem)",
                   fontWeight: 800,
-                  color: "#1E293B",
+                  color: "var(--dv-navy, #172343)",
                   textAlign: "center",
                   letterSpacing: "-0.01em",
                 }}

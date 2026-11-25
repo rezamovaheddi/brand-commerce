@@ -350,14 +350,14 @@ export default function ContactPage() {
             <div className="dv-dialog-head" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "20px 24px", borderBottom: "1px solid #E2E8F0" }}>
               <div>
                 <span className="dv-section-kicker">INITIAL DISCOVERY</span>
-                <h2 id="consultQuizTitle" style={{ margin: 0, fontSize: "1.2rem", color: "#1A2254" }}>پرسش‌های اولیه مشاوره</h2>
+                <h2 id="consultQuizTitle" style={{ margin: 0, fontSize: "1.2rem", color: "var(--dv-navy, #172343)" }}>پرسش‌های اولیه مشاوره</h2>
               </div>
               <button
                 type="button"
                 className="dv-dialog-close"
                 onClick={() => setIsQuizOpen(false)}
                 aria-label="بستن پرسش‌ها"
-                style={{ background: "none", border: "none", fontSize: "1.2rem", cursor: "pointer", color: "#64748B" }}
+                style={{ background: "none", border: "none", fontSize: "1.2rem", cursor: "pointer", color: "var(--dv-muted, #705649)" }}
               >
                 ✕
               </button>
@@ -365,7 +365,7 @@ export default function ContactPage() {
 
             <form className="dv-dialog-body" id="consultationQuizForm" onSubmit={handleQuizSubmit} style={{ padding: "20px 24px" }}>
               <fieldset style={{ border: "none", padding: 0, marginBottom: 16 }}>
-                <legend style={{ fontWeight: 700, fontSize: "0.95rem", color: "#1A2254", marginBottom: 8 }}>۱. نوع پوست خود را چطور توصیف می‌کنید؟</legend>
+                <legend style={{ fontWeight: 700, fontSize: "0.95rem", color: "var(--dv-navy, #172343)", marginBottom: 8 }}>۱. نوع پوست خود را چطور توصیف می‌کنید؟</legend>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
                   <label><input type="radio" name="skin" value="dry" aria-label="پوست خشک" checked={quizAnswers.skin === "dry"} onChange={(e) => setQuizAnswers((p) => ({ ...p, skin: e.target.value }))} required /> خشک</label>
                   <label><input type="radio" name="skin" value="oily" aria-label="پوست چرب" checked={quizAnswers.skin === "oily"} onChange={(e) => setQuizAnswers((p) => ({ ...p, skin: e.target.value }))} /> چرب</label>
@@ -376,7 +376,7 @@ export default function ContactPage() {
               </fieldset>
 
               <fieldset style={{ border: "none", padding: 0, marginBottom: 16 }}>
-                <legend style={{ fontWeight: 700, fontSize: "0.95rem", color: "#1A2254", marginBottom: 8 }}>۲. مهم‌ترین موضوع گفت‌وگو چیست؟</legend>
+                <legend style={{ fontWeight: 700, fontSize: "0.95rem", color: "var(--dv-navy, #172343)", marginBottom: 8 }}>۲. مهم‌ترین موضوع گفت‌وگو چیست؟</legend>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
                   <label><input type="radio" name="concern" value="hydration" aria-label="دغدغه رطوبت و خشکی" checked={quizAnswers.concern === "hydration"} onChange={(e) => setQuizAnswers((p) => ({ ...p, concern: e.target.value }))} required /> رطوبت و خشکی</label>
                   <label><input type="radio" name="concern" value="texture" aria-label="دغدغه بافت و ظاهر پوست" checked={quizAnswers.concern === "texture"} onChange={(e) => setQuizAnswers((p) => ({ ...p, concern: e.target.value }))} /> بافت و ظاهر پوست</label>
@@ -386,7 +386,7 @@ export default function ContactPage() {
               </fieldset>
 
               <fieldset style={{ border: "none", padding: 0, marginBottom: 16 }}>
-                <legend style={{ fontWeight: 700, fontSize: "0.95rem", color: "#1A2254", marginBottom: 8 }}>۳. آیا حساسیت شناخته‌شده یا ملاحظه خاصی دارید؟</legend>
+                <legend style={{ fontWeight: 700, fontSize: "0.95rem", color: "var(--dv-navy, #172343)", marginBottom: 8 }}>۳. آیا حساسیت شناخته‌شده یا ملاحظه خاصی دارید؟</legend>
                 <div style={{ display: "flex", gap: 16 }}>
                   <label><input type="radio" name="sensitivity" value="yes" aria-label="دارای حساسیت پوستی" checked={quizAnswers.sensitivity === "yes"} onChange={(e) => setQuizAnswers((p) => ({ ...p, sensitivity: e.target.value }))} required /> بله</label>
                   <label><input type="radio" name="sensitivity" value="no" aria-label="بدون حساسیت پوستی" checked={quizAnswers.sensitivity === "no"} onChange={(e) => setQuizAnswers((p) => ({ ...p, sensitivity: e.target.value }))} /> خیر</label>

@@ -54,6 +54,7 @@ export const CATALOG_BRANDS: FilterItem[] = [
   { id: "cerave", name: "سراوه (CeraVe)", nameFa: "سراوه (CeraVe)", count: 9 },
   { id: "ordinary", name: "اوردینری (The Ordinary)", nameFa: "اوردینری (The Ordinary)", count: 16 },
   { id: "isdin", name: "ایزدین (ISDIN)", nameFa: "ایزدین (ISDIN)", count: 8 },
+  { id: "dermalight", name: "درماویا (Dermalight)", nameFa: "درماویا (Dermalight)", count: 10 },
 ];
 
 export const SKIN_TYPES: FilterItem[] = [

@@ -9,13 +9,13 @@ import { formatFaDigits, formatFaNumber, formatPrice } from "../../lib/format";
 type Tab = "orders" | "tickets" | "lookup";
 
 const STATUS_LABELS: Record<string, { label: string; color: string }> = {
-  DRAFT: { label: "پیش‌نویس", color: "var(--dv-gold-antique, #a1782e)" },
-  AWAITING_PAYMENT: { label: "در انتظار پرداخت", color: "var(--dv-gold-primary, #b8860b)" },
-  PAID: { label: "پرداخت‌شده", color: "#2d7a4f" },
+  DRAFT: { label: "پیش‌نویس", color: "var(--dv-muted, #705649)" },
+  AWAITING_PAYMENT: { label: "در انتظار پرداخت", color: "var(--dv-action, #7A4B60)" },
+  PAID: { label: "پرداخت‌شده", color: "var(--dv-success, #276749)" },
   CANCELLED: { label: "لغو شده", color: "#8a2424" },
   REFUNDED: { label: "بازگشت وجه", color: "#6b5282" },
-  SHIPPED: { label: "ارسال‌شده", color: "#1d6f8a" },
-  DELIVERED: { label: "تحویل داده شده", color: "#2d7a4f" },
+  SHIPPED: { label: "ارسال‌شده", color: "var(--dv-navy, #172343)" },
+  DELIVERED: { label: "تحویل داده شده", color: "var(--dv-success, #276749)" },
 };
 
 const TICKET_STATUS_LABELS: Record<string, string> = {
@@ -114,31 +114,31 @@ export default function AccountPage() {
       {/* Header Banner */}
       <section style={{ textAlign: "center", marginBottom: "2.5rem" }}>
         <SampleBadge />
-        <h1 style={{ fontSize: "2rem", color: "var(--dv-forest-deep, #0c1a15)", margin: "0.8rem 0 0.4rem", fontFamily: "var(--font-vazirmatn)" }}>
+        <h1 style={{ fontSize: "2rem", color: "var(--dv-navy, #172343)", margin: "0.8rem 0 0.4rem", fontFamily: "var(--font-vazirmatn)" }}>
           پورتال مشتریان و پیگیری سفارشات
         </h1>
-        <p style={{ color: "var(--dv-neutral-600, #55625c)", maxWidth: "600px", margin: "0 auto", fontSize: "0.95rem" }}>
-          مشاهده تاریخچه سفارشات، رهگیری مرسولات، بررسی تیکت‌های پشتیبانی و اطلاعات کاربری اثیری درماویا.
+        <p style={{ color: "var(--dv-muted, #705649)", maxWidth: "600px", margin: "0 auto", fontSize: "0.95rem" }}>
+          مشاهده تاریخچه سفارشات، رهگیری مرسولات، بررسی تیکت‌های پشتیبانی و اطلاعات کاربری درمالایت.
         </p>
       </section>
 
       {/* Phone Login / Verification Bar */}
       <section
         style={{
-          background: "var(--dv-card-bg, #ffffff)",
-          border: "1px solid var(--dv-border-light, #e3ded5)",
-          borderRadius: "16px",
+          background: "var(--dv-paper, #FAF7F3)",
+          border: "1.5px solid var(--dv-sand, #D8C8BC)",
+          borderRadius: "22px",
           padding: "1.5rem",
           marginBottom: "2rem",
-          boxShadow: "0 4px 20px rgba(0, 0, 0, 0.04)",
+          boxShadow: "0 8px 24px rgba(35, 26, 21, 0.04)",
         }}
       >
         <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "1rem" }}>
           <div>
-            <h2 style={{ fontSize: "1.1rem", margin: "0 0 0.25rem", color: "var(--dv-forest-deep, #0c1a15)" }}>
+            <h2 style={{ fontSize: "1.1rem", margin: "0 0 0.25rem", color: "var(--dv-navy, #172343)" }}>
               {phone ? `ورود با شماره: ${formatFaDigits(phone)}` : "ورود سریع با شماره تلفن همراه"}
             </h2>
-            <p style={{ fontSize: "0.85rem", color: "var(--dv-neutral-600, #55625c)", margin: 0 }}>
+            <p style={{ fontSize: "0.85rem", color: "var(--dv-muted, #705649)", margin: 0 }}>
               {phone
                 ? "سفارش‌ها و تیکت‌های مرتبط با این شماره بارگذاری شده‌اند."
                 : "برای مشاهده سوابق خرید و پیام‌های پشتیبانی، شماره خود را وارد کنید."}
@@ -151,12 +151,13 @@ export default function AccountPage() {
               onClick={handleClearPhone}
               style={{
                 background: "transparent",
-                border: "1px solid var(--dv-border-light, #e3ded5)",
-                borderRadius: "8px",
+                border: "1.5px solid var(--dv-sand, #D8C8BC)",
+                borderRadius: "10px",
                 padding: "0.5rem 1rem",
-                color: "var(--dv-neutral-700, #444)",
+                color: "var(--dv-ink, #231A15)",
                 cursor: "pointer",
                 fontSize: "0.85rem",
+                fontWeight: 600,
               }}
             >
               تغییر شماره / خروج
@@ -171,24 +172,26 @@ export default function AccountPage() {
                 aria-label="شماره تلفن همراه"
                 style={{
                   padding: "0.6rem 1rem",
-                  borderRadius: "8px",
-                  border: "1px solid var(--dv-border-light, #e3ded5)",
+                  borderRadius: "10px",
+                  border: "1.5px solid var(--dv-sand, #D8C8BC)",
                   fontSize: "0.95rem",
                   direction: "ltr",
                   width: "180px",
+                  background: "#FFFFFF",
                 }}
               />
               <button
                 type="submit"
                 style={{
-                  background: "var(--dv-forest-deep, #0c1a15)",
+                  background: "var(--dv-action, #7A4B60)",
                   color: "#ffffff",
                   border: "none",
-                  borderRadius: "8px",
+                  borderRadius: "10px",
                   padding: "0.6rem 1.25rem",
                   fontSize: "0.9rem",
                   cursor: "pointer",
-                  fontWeight: 600,
+                  fontWeight: 700,
+                  boxShadow: "0 4px 12px rgba(122, 75, 96, 0.25)",
                 }}
               >
                 ورود و بازیابی
@@ -199,7 +202,7 @@ export default function AccountPage() {
       </section>
 
       {/* Tabs Navigation */}
-      <div style={{ display: "flex", gap: "0.5rem", borderBottom: "1px solid var(--dv-border-light, #e3ded5)", marginBottom: "2rem" }}>
+      <div style={{ display: "flex", gap: "0.5rem", borderBottom: "1.5px solid var(--dv-sand, #D8C8BC)", marginBottom: "2rem" }}>
         <button
           type="button"
           onClick={() => setActiveTab("orders")}
@@ -207,9 +210,9 @@ export default function AccountPage() {
             padding: "0.75rem 1.5rem",
             background: "transparent",
             border: "none",
-            borderBottom: activeTab === "orders" ? "2px solid var(--dv-gold-primary, #b8860b)" : "2px solid transparent",
-            color: activeTab === "orders" ? "var(--dv-gold-primary, #b8860b)" : "var(--dv-neutral-600, #55625c)",
-            fontWeight: activeTab === "orders" ? 700 : 500,
+            borderBottom: activeTab === "orders" ? "2.5px solid var(--dv-action, #7A4B60)" : "2.5px solid transparent",
+            color: activeTab === "orders" ? "var(--dv-action, #7A4B60)" : "var(--dv-muted, #705649)",
+            fontWeight: activeTab === "orders" ? 800 : 500,
             cursor: "pointer",
             fontSize: "0.95rem",
           }}
@@ -224,9 +227,9 @@ export default function AccountPage() {
             padding: "0.75rem 1.5rem",
             background: "transparent",
             border: "none",
-            borderBottom: activeTab === "tickets" ? "2px solid var(--dv-gold-primary, #b8860b)" : "2px solid transparent",
-            color: activeTab === "tickets" ? "var(--dv-gold-primary, #b8860b)" : "var(--dv-neutral-600, #55625c)",
-            fontWeight: activeTab === "tickets" ? 700 : 500,
+            borderBottom: activeTab === "tickets" ? "2.5px solid var(--dv-action, #7A4B60)" : "2.5px solid transparent",
+            color: activeTab === "tickets" ? "var(--dv-action, #7A4B60)" : "var(--dv-muted, #705649)",
+            fontWeight: activeTab === "tickets" ? 800 : 500,
             cursor: "pointer",
             fontSize: "0.95rem",
           }}
@@ -241,9 +244,9 @@ export default function AccountPage() {
             padding: "0.75rem 1.5rem",
             background: "transparent",
             border: "none",
-            borderBottom: activeTab === "lookup" ? "2px solid var(--dv-gold-primary, #b8860b)" : "2px solid transparent",
-            color: activeTab === "lookup" ? "var(--dv-gold-primary, #b8860b)" : "var(--dv-neutral-600, #55625c)",
-            fontWeight: activeTab === "lookup" ? 700 : 500,
+            borderBottom: activeTab === "lookup" ? "2.5px solid var(--dv-action, #7A4B60)" : "2.5px solid transparent",
+            color: activeTab === "lookup" ? "var(--dv-action, #7A4B60)" : "var(--dv-muted, #705649)",
+            fontWeight: activeTab === "lookup" ? 800 : 500,
             cursor: "pointer",
             fontSize: "0.95rem",
           }}

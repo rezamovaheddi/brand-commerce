@@ -12,7 +12,7 @@ export default function WhyDermatologists() {
         zIndex: 10,
         width: "100%",
         paddingBlock: "clamp(64px, 8vw, 110px)",
-        background: "radial-gradient(circle at 6% 50%, rgba(200, 180, 230, 0.28) 0%, transparent 45%), radial-gradient(circle at 94% 50%, rgba(200, 180, 230, 0.28) 0%, transparent 45%), #FFFFFF",
+        background: "radial-gradient(circle at 6% 50%, rgba(226, 214, 203, 0.35) 0%, transparent 45%), radial-gradient(circle at 94% 50%, rgba(195, 138, 163, 0.12) 0%, transparent 45%), #FFFFFF",
         overflow: "hidden",
       }}
     >
@@ -45,7 +45,7 @@ export default function WhyDermatologists() {
               style={{
                 backgroundColor: "#FFFFFF",
                 borderRadius: 26,
-                border: "2px solid #52278F",
+                border: "1.5px solid var(--dv-sand, #D8C8BC)",
                 padding: "clamp(36px, 4.2vw, 48px) 22px",
                 display: "flex",
                 flexDirection: "column",
@@ -55,15 +55,17 @@ export default function WhyDermatologists() {
                 gap: 16,
                 minHeight: "clamp(220px, 24vw, 270px)",
                 transition: "all 0.25s cubic-bezier(0.16, 1, 0.3, 1)",
-                boxShadow: "0 8px 24px rgba(82, 39, 143, 0.04)",
+                boxShadow: "0 8px 24px rgba(35, 26, 21, 0.04)",
               }}
               onMouseEnter={(e) => {
                 e.currentTarget.style.transform = "translateY(-4px)";
-                e.currentTarget.style.boxShadow = "0 18px 36px rgba(82, 39, 143, 0.12)";
+                e.currentTarget.style.borderColor = "var(--dv-action, #7A4B60)";
+                e.currentTarget.style.boxShadow = "0 18px 36px rgba(122, 75, 96, 0.12)";
               }}
               onMouseLeave={(e) => {
                 e.currentTarget.style.transform = "translateY(0)";
-                e.currentTarget.style.boxShadow = "0 8px 24px rgba(82, 39, 143, 0.04)";
+                e.currentTarget.style.borderColor = "var(--dv-sand, #D8C8BC)";
+                e.currentTarget.style.boxShadow = "0 8px 24px rgba(35, 26, 21, 0.04)";
               }}
             >
               {/* Green Leaf Icon */}
@@ -71,10 +73,10 @@ export default function WhyDermatologists() {
                 <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" />
                 <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
               </svg>
-              <h3 style={{ fontSize: "clamp(1.1rem, 1.35vw, 1.25rem)", fontWeight: 800, color: "#1A2254", margin: 0 }}>
+              <h3 style={{ fontSize: "clamp(1.1rem, 1.35vw, 1.25rem)", fontWeight: 800, color: "var(--dv-navy, #172343)", margin: 0 }}>
                 فرمولاسیون گیاهی
               </h3>
-              <p style={{ fontSize: "clamp(0.82rem, 1vw, 0.88rem)", color: "#64748B", lineHeight: 1.6, margin: 0, maxWidth: "230px" }}>
+              <p style={{ fontSize: "clamp(0.82rem, 1vw, 0.88rem)", color: "var(--dv-muted, #705649)", lineHeight: 1.6, margin: 0, maxWidth: "230px" }}>
                 استفاده از عصاره‌های طبیعی و ارگانیک در تمامی محصولات
               </p>
             </div>
@@ -84,7 +86,7 @@ export default function WhyDermatologists() {
               style={{
                 backgroundColor: "#FFFFFF",
                 borderRadius: 26,
-                border: "2px solid #52278F",
+                border: "1.5px solid var(--dv-sand, #D8C8BC)",
                 padding: "clamp(36px, 4.2vw, 48px) 22px",
                 display: "flex",
                 flexDirection: "column",
@@ -94,26 +96,28 @@ export default function WhyDermatologists() {
                 gap: 16,
                 minHeight: "clamp(220px, 24vw, 270px)",
                 transition: "all 0.25s cubic-bezier(0.16, 1, 0.3, 1)",
-                boxShadow: "0 8px 24px rgba(82, 39, 143, 0.04)",
+                boxShadow: "0 8px 24px rgba(35, 26, 21, 0.04)",
               }}
               onMouseEnter={(e) => {
                 e.currentTarget.style.transform = "translateY(-4px)";
-                e.currentTarget.style.boxShadow = "0 18px 36px rgba(82, 39, 143, 0.12)";
+                e.currentTarget.style.borderColor = "var(--dv-action, #7A4B60)";
+                e.currentTarget.style.boxShadow = "0 18px 36px rgba(122, 75, 96, 0.12)";
               }}
               onMouseLeave={(e) => {
                 e.currentTarget.style.transform = "translateY(0)";
-                e.currentTarget.style.boxShadow = "0 8px 24px rgba(82, 39, 143, 0.04)";
+                e.currentTarget.style.borderColor = "var(--dv-sand, #D8C8BC)";
+                e.currentTarget.style.boxShadow = "0 8px 24px rgba(35, 26, 21, 0.04)";
               }}
             >
               {/* Blue Shield Icon */}
-              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#2563EB" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--dv-action, #7A4B60)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
                 <path d="m9 12 2 2 4-4" />
               </svg>
-              <h3 style={{ fontSize: "clamp(1.1rem, 1.35vw, 1.25rem)", fontWeight: 800, color: "#1A2254", margin: 0 }}>
+              <h3 style={{ fontSize: "clamp(1.1rem, 1.35vw, 1.25rem)", fontWeight: 800, color: "var(--dv-navy, #172343)", margin: 0 }}>
                 ضمانت اصالت
               </h3>
-              <p style={{ fontSize: "clamp(0.82rem, 1vw, 0.88rem)", color: "#64748B", lineHeight: 1.6, margin: 0, maxWidth: "230px" }}>
+              <p style={{ fontSize: "clamp(0.82rem, 1vw, 0.88rem)", color: "var(--dv-muted, #705649)", lineHeight: 1.6, margin: 0, maxWidth: "230px" }}>
                 تضمین ۱۰۰٪ اورجینال بودن تمامی برندهای موجود در سایت
               </p>
             </div>
@@ -126,7 +130,7 @@ export default function WhyDermatologists() {
               style={{
                 backgroundColor: "#FFFFFF",
                 borderRadius: 26,
-                border: "2px solid #52278F",
+                border: "1.5px solid var(--dv-sand, #D8C8BC)",
                 padding: "clamp(26px, 3.2vw, 36px) 20px",
                 display: "flex",
                 flexDirection: "column",
@@ -136,15 +140,17 @@ export default function WhyDermatologists() {
                 gap: 14,
                 minHeight: "clamp(180px, 19vw, 215px)",
                 transition: "all 0.25s cubic-bezier(0.16, 1, 0.3, 1)",
-                boxShadow: "0 8px 24px rgba(82, 39, 143, 0.04)",
+                boxShadow: "0 8px 24px rgba(35, 26, 21, 0.04)",
               }}
               onMouseEnter={(e) => {
                 e.currentTarget.style.transform = "translateY(-4px)";
-                e.currentTarget.style.boxShadow = "0 18px 36px rgba(82, 39, 143, 0.12)";
+                e.currentTarget.style.borderColor = "var(--dv-action, #7A4B60)";
+                e.currentTarget.style.boxShadow = "0 18px 36px rgba(122, 75, 96, 0.12)";
               }}
               onMouseLeave={(e) => {
                 e.currentTarget.style.transform = "translateY(0)";
-                e.currentTarget.style.boxShadow = "0 8px 24px rgba(82, 39, 143, 0.04)";
+                e.currentTarget.style.borderColor = "var(--dv-sand, #D8C8BC)";
+                e.currentTarget.style.boxShadow = "0 8px 24px rgba(35, 26, 21, 0.04)";
               }}
             >
               {/* Orange Rabbit Icon */}
@@ -154,10 +160,10 @@ export default function WhyDermatologists() {
                 <path d="M8.5 11c-2 0-3.5 1.2-4 2.8-.6 1.8.2 3.8 2 4.5 1 .4 2 .2 3-.5l2 1.7c1.5 1.2 3.8 1 5-.5 1-1.2 1-3-.2-4.2l-1.3-1.3c-.8-.8-1.8-1.5-3-1.8" />
                 <circle cx="7.5" cy="13.5" r="0.8" fill="#F97316" />
               </svg>
-              <h3 style={{ fontSize: "clamp(1.05rem, 1.3vw, 1.2rem)", fontWeight: 800, color: "#1A2254", margin: 0 }}>
+              <h3 style={{ fontSize: "clamp(1.05rem, 1.3vw, 1.2rem)", fontWeight: 800, color: "var(--dv-navy, #172343)", margin: 0 }}>
                 بدون تست حیوانی
               </h3>
-              <p style={{ fontSize: "clamp(0.82rem, 1vw, 0.88rem)", color: "#64748B", lineHeight: 1.6, margin: 0, maxWidth: "220px" }}>
+              <p style={{ fontSize: "clamp(0.82rem, 1vw, 0.88rem)", color: "var(--dv-muted, #705649)", lineHeight: 1.6, margin: 0, maxWidth: "220px" }}>
                 حمایت از محیط زیست و احترام به حقوق تمامی حیوانات
               </p>
             </div>
@@ -167,7 +173,7 @@ export default function WhyDermatologists() {
               style={{
                 backgroundColor: "#FFFFFF",
                 borderRadius: 26,
-                border: "2px solid #52278F",
+                border: "1.5px solid var(--dv-sand, #D8C8BC)",
                 padding: "clamp(26px, 3.2vw, 36px) 20px",
                 display: "flex",
                 flexDirection: "column",
@@ -177,19 +183,21 @@ export default function WhyDermatologists() {
                 gap: 14,
                 minHeight: "clamp(180px, 19vw, 215px)",
                 transition: "all 0.25s cubic-bezier(0.16, 1, 0.3, 1)",
-                boxShadow: "0 8px 24px rgba(82, 39, 143, 0.04)",
+                boxShadow: "0 8px 24px rgba(35, 26, 21, 0.04)",
               }}
               onMouseEnter={(e) => {
                 e.currentTarget.style.transform = "translateY(-4px)";
-                e.currentTarget.style.boxShadow = "0 18px 36px rgba(82, 39, 143, 0.12)";
+                e.currentTarget.style.borderColor = "var(--dv-action, #7A4B60)";
+                e.currentTarget.style.boxShadow = "0 18px 36px rgba(122, 75, 96, 0.12)";
               }}
               onMouseLeave={(e) => {
                 e.currentTarget.style.transform = "translateY(0)";
-                e.currentTarget.style.boxShadow = "0 8px 24px rgba(82, 39, 143, 0.04)";
+                e.currentTarget.style.borderColor = "var(--dv-sand, #D8C8BC)";
+                e.currentTarget.style.boxShadow = "0 8px 24px rgba(35, 26, 21, 0.04)";
               }}
             >
               {/* Blue Microscope Icon */}
-              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#2563EB" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--dv-action, #7A4B60)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M6 18h8" />
                 <path d="M3 22h18" />
                 <path d="M14 22a7 7 0 1 0 0-14h-1" />
@@ -197,10 +205,10 @@ export default function WhyDermatologists() {
                 <path d="M9 12a2 2 0 0 1-2-2V6h6v4a2 2 0 0 1-2 2Z" />
                 <path d="M12 6V3a1 1 0 0 0-1-1H9a1 1 0 0 0-1 1v3" />
               </svg>
-              <h3 style={{ fontSize: "clamp(1.05rem, 1.3vw, 1.2rem)", fontWeight: 800, color: "#1A2254", margin: 0 }}>
+              <h3 style={{ fontSize: "clamp(1.05rem, 1.3vw, 1.2rem)", fontWeight: 800, color: "var(--dv-navy, #172343)", margin: 0 }}>
                 پشتوانه علمی
               </h3>
-              <p style={{ fontSize: "clamp(0.82rem, 1vw, 0.88rem)", color: "#64748B", lineHeight: 1.6, margin: 0, maxWidth: "220px" }}>
+              <p style={{ fontSize: "clamp(0.82rem, 1vw, 0.88rem)", color: "var(--dv-muted, #705649)", lineHeight: 1.6, margin: 0, maxWidth: "220px" }}>
                 تولید تحت نظارت دقیق آزمایشگاه‌های پیشرفته اروپایی
               </p>
             </div>
@@ -217,12 +225,12 @@ export default function WhyDermatologists() {
             textAlign: "right",
           }}
         >
-          {/* Main Title with blue highlighted 'درمالایت' and wavy underline */}
+          {/* Main Title with mauve highlighted 'درمالایت' and wavy underline */}
           <h2
             style={{
               fontSize: "clamp(1.8rem, 2.8vw, 2.45rem)",
               fontWeight: 800,
-              color: "#1A2254",
+              color: "var(--dv-navy, #172343)",
               lineHeight: 1.4,
               marginBottom: 20,
               letterSpacing: "-0.02em",
@@ -234,7 +242,7 @@ export default function WhyDermatologists() {
               style={{
                 position: "relative",
                 display: "inline-block",
-                color: "#0284C7",
+                color: "var(--dv-action, #7A4B60)",
                 marginInline: "4px",
               }}
             >
@@ -255,7 +263,7 @@ export default function WhyDermatologists() {
               >
                 <path
                   d="M2 5C6 2.5 10 2.5 14 5C18 7.5 22 7.5 26 5C30 2.5 34 2.5 38 5C42 7.5 46 7.5 50 5C54 2.5 58 2.5 62 5C66 7.5 70 7.5 74 5C78 2.5 82 2.5 86 5C90 7.5 94 7.5 98 5"
-                  stroke="#38BDF8"
+                  stroke="var(--dv-dusty-rose, #C38AA3)"
                   strokeWidth="2.5"
                   strokeLinecap="round"
                 />
@@ -268,7 +276,7 @@ export default function WhyDermatologists() {
           <p
             style={{
               fontSize: "clamp(0.92rem, 1.1vw, 1.02rem)",
-              color: "#5A6A85",
+              color: "var(--dv-muted, #705649)",
               lineHeight: 1.85,
               marginBottom: 32,
               letterSpacing: "-0.01em",
@@ -285,23 +293,23 @@ export default function WhyDermatologists() {
                 display: "inline-block",
                 padding: "13px 32px",
                 borderRadius: 14,
-                background: "#4C248A",
+                background: "var(--dv-action, #7A4B60)",
                 color: "#FFFFFF",
                 fontSize: "0.98rem",
                 fontWeight: 700,
                 textDecoration: "none",
-                boxShadow: "0 8px 24px rgba(76, 36, 138, 0.28)",
+                boxShadow: "0 8px 24px rgba(122, 75, 96, 0.28)",
                 transition: "all 0.2s ease",
               }}
               onMouseEnter={(e) => {
                 e.currentTarget.style.transform = "translateY(-2px)";
-                e.currentTarget.style.boxShadow = "0 12px 28px rgba(76, 36, 138, 0.38)";
-                e.currentTarget.style.background = "#3E1B73";
+                e.currentTarget.style.boxShadow = "0 12px 28px rgba(122, 75, 96, 0.38)";
+                e.currentTarget.style.background = "var(--dv-action-hover, #653C4F)";
               }}
               onMouseLeave={(e) => {
                 e.currentTarget.style.transform = "translateY(0)";
-                e.currentTarget.style.boxShadow = "0 8px 24px rgba(76, 36, 138, 0.28)";
-                e.currentTarget.style.background = "#4C248A";
+                e.currentTarget.style.boxShadow = "0 8px 24px rgba(122, 75, 96, 0.28)";
+                e.currentTarget.style.background = "var(--dv-action, #7A4B60)";
               }}
             >
               بیشتر درباره ما بدانید

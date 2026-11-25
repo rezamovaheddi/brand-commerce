@@ -251,7 +251,7 @@ export default function OrgPortalPage() {
     return (
       <div className="dv-b2b-container">
         <div className="dv-b2b-hero">
-          <h1 className="dv-b2b-header-title">پورتال تجاری و سازمانی DERMAVIA</h1>
+          <h1 className="dv-b2b-header-title">پورتال تجاری و سازمانی درمالایت (DERMALIGHT)</h1>
           <p className="dv-b2b-header-desc">
             درگاه یکپارچه تأمین عمده، فرمولاسیون اختصاصی (OEM) و استعلام قیمت سازمانی.
             اگر مجموعه شما توسط واحد فروش تأیید شده است، کلید دسترسی سازمان را وارد کنید.

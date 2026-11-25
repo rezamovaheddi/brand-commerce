@@ -176,7 +176,7 @@ export default function B2BApplyPage() {
     <div className="dv-b2b-container">
       {/* Header Banner */}
       <div className="dv-b2b-hero">
-        <h1 className="dv-b2b-header-title">پیوستن به شبکه توزیع و نمایندگی DERMAVIA</h1>
+        <h1 className="dv-b2b-header-title">پیوستن به شبکه توزیع و نمایندگی درمالایت (DERMALIGHT)</h1>
         <p className="dv-b2b-header-desc">
           همکاری تخصصی با داروخانه‌ها، کلینیک‌های پوست، گالری‌های بهداشتی لوکس و هتل‌های پنج‌ستاره.
           از شرایط ویژه قیمت‌گذاری عمده، سهمیه تخصیص منظم و مشاوره فرمولاسیون بالینی بهره‌مند شوید.

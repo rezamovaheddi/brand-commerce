@@ -27,9 +27,9 @@ const SAMPLE_PRODUCTS: CompareProduct[] = [
     id: "sp-2",
     slug: "ethereal-fluid-sunscreen-spf50",
     sku: "DMV-SUN-50F",
-    brand: "ویشی",
-    title: "کرم ضد آفتاب فلوئید فاقد چربی مدال اس SPF50",
-    image: "/images/product_sunscreen.png",
+    brand: "ایزدین",
+    title: "ضد آفتاب فیوژن واتر مجیک SPF50 فاقد چربی",
+    image: "/images/catalog/isdin_fusion_water.jpeg",
     priceMinor: 2_890_000,
     categoryName: "ضد آفتاب",
     activeIngredients: "فیلترهای نانومعدنی Mexoryl XL + نیاسینامید + ویتامین E + آب معدنی ویشی",
@@ -118,28 +118,28 @@ export default function ComparePage() {
         <div>
           <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6 }}>
             <span style={{ fontSize: "1.2rem" }}>⚖️</span>
-            <span style={{ fontSize: "0.82rem", fontWeight: 700, color: "#763E75", backgroundColor: "#F3E8FF", padding: "3px 10px", borderRadius: 9999 }}>
+            <span style={{ fontSize: "0.82rem", fontWeight: 700, color: "var(--dv-action, #7A4B60)", backgroundColor: "rgba(122, 75, 96, 0.08)", padding: "3px 10px", borderRadius: 9999, border: "1px solid rgba(122, 75, 96, 0.15)" }}>
               میز آزمایشگاهی درمالایت
             </span>
           </div>
-          <h1 style={{ fontSize: "clamp(1.5rem, 3vw, 2.2rem)", fontWeight: 800, color: "#1A2254" }}>
+          <h1 style={{ fontSize: "clamp(1.5rem, 3vw, 2.2rem)", fontWeight: 800, color: "var(--dv-navy, #172343)" }}>
             مقایسه فرمولاسیون‌ها و ترکیبات فعال
           </h1>
-          <p style={{ fontSize: "0.88rem", color: "#64748B", marginTop: 4 }}>
+          <p style={{ fontSize: "0.88rem", color: "var(--dv-muted, #705649)", marginTop: 4 }}>
             بررسی تخصصی شواهد آزمایشگاهی، درصد مواد مؤثره و سازگاری با سد دفاعی پوست
           </p>
         </div>
 
         {activeProducts.length > 0 && (
           <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-            <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: "0.84rem", fontWeight: 700, color: "#1A2254", cursor: "pointer" }}>
+            <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: "0.84rem", fontWeight: 700, color: "var(--dv-navy, #172343)", cursor: "pointer" }}>
               <input
                 id="highlight-diff-checkbox"
                 type="checkbox"
                 aria-label="برجسته‌سازی تفاوت‌ها"
                 checked={highlightDiff}
                 onChange={(e) => setHighlightDiff(e.target.checked)}
-                style={{ width: 18, height: 18, accentColor: "#763E75", cursor: "pointer" }}
+                style={{ width: 18, height: 18, accentColor: "var(--dv-action, #7A4B60)", cursor: "pointer" }}
               />
               برجسته‌سازی تفاوت‌ها
             </label>
@@ -180,10 +180,10 @@ export default function ComparePage() {
           }}
         >
           <div style={{ fontSize: "3rem" }}>⚖️</div>
-          <h2 style={{ fontSize: "1.2rem", fontWeight: 700, color: "#1A2254" }}>
+          <h2 style={{ fontSize: "1.2rem", fontWeight: 700, color: "var(--dv-navy, #172343)" }}>
             هنوز محصولی را به لیست مقایسه اضافه نکرده‌اید
           </h2>
-          <p style={{ fontSize: "0.88rem", color: "#64748B", maxWidth: 460 }}>
+          <p style={{ fontSize: "0.88rem", color: "var(--dv-muted, #705649)", maxWidth: 460 }}>
             شما می‌توانید در کاتالوگ محصولات یا ویترین صفحه اصلی، روی دکمه «مقایسه» کلیک کنید تا ترکیبات فعال آن را در این جدول به صورت مقایسه‌ای مشاهده نمایید.
           </p>
 
@@ -194,7 +194,7 @@ export default function ComparePage() {
               style={{
                 padding: "10px 20px",
                 borderRadius: 12,
-                backgroundColor: "#763E75",
+                backgroundColor: "var(--dv-action, #7A4B60)",
                 color: "#FFFFFF",
                 border: "none",
                 fontWeight: 700,
@@ -209,9 +209,9 @@ export default function ComparePage() {
               style={{
                 padding: "10px 20px",
                 borderRadius: 12,
-                backgroundColor: "#F1F5F9",
-                color: "#1A2254",
-                border: "1px solid #E2E8F0",
+                backgroundColor: "var(--dv-paper, #FAF7F3)",
+                color: "var(--dv-navy, #172343)",
+                border: "1px solid var(--dv-sand, #D8C8BC)",
                 fontWeight: 700,
                 fontSize: "0.88rem",
                 textDecoration: "none",
@@ -294,11 +294,11 @@ export default function ComparePage() {
                         />
                       </div>
 
-                      <span style={{ fontSize: "0.88rem", fontWeight: 800, color: "#1A2254", lineHeight: 1.4, textAlign: "center" }}>
+                      <span style={{ fontSize: "0.88rem", fontWeight: 800, color: "var(--dv-navy, #172343)", lineHeight: 1.4, textAlign: "center" }}>
                         {p.title}
                       </span>
 
-                      <span style={{ fontSize: "1rem", fontWeight: 800, color: "#763E75" }}>
+                      <span style={{ fontSize: "1rem", fontWeight: 800, color: "var(--dv-action, #7A4B60)" }}>
                         {formatPriceMinor(p.priceMinor)}
                       </span>
 
@@ -309,7 +309,7 @@ export default function ComparePage() {
                           width: "100%",
                           padding: "8px 12px",
                           borderRadius: 10,
-                          backgroundColor: addedSku === p.sku ? "#10B981" : "#763E75",
+                          backgroundColor: addedSku === p.sku ? "#10B981" : "var(--dv-action, #7A4B60)",
                           color: "#FFFFFF",
                           border: "none",
                           fontSize: "0.78rem",
@@ -333,8 +333,8 @@ export default function ComparePage() {
                   <tr
                     key={row.key}
                     style={{
-                      borderBottom: "1px solid #F1F5F9",
-                      backgroundColor: isRowHighlighted ? "#FEF3C7" : idx % 2 === 0 ? "#FFFFFF" : "#F8FAFC",
+                      borderBottom: "1px solid rgba(226, 214, 203, 0.6)",
+                      backgroundColor: isRowHighlighted ? "#FEF3C7" : idx % 2 === 0 ? "#FFFFFF" : "#FAF7F3",
                       transition: "background-color 0.2s ease",
                     }}
                   >
@@ -343,7 +343,7 @@ export default function ComparePage() {
                         padding: "16px 18px",
                         fontWeight: 700,
                         fontSize: "0.82rem",
-                        color: "#1A2254",
+                        color: "var(--dv-navy, #172343)",
                         borderRight: isRowHighlighted ? "3px solid #D97706" : "none",
                       }}
                     >

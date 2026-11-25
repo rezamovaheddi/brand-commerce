@@ -73,7 +73,7 @@ export default function RecentlyViewed({ excludeId, limit = 5 }: RecentlyViewedP
         width: "100%",
         padding: "clamp(24px, 4vw, 44px) 16px",
         backgroundColor: "#FFFFFF",
-        borderTop: "1px solid #F1F5F9",
+        borderTop: "1px solid rgba(226, 214, 203, 0.6)",
       }}
       dir="rtl"
     >
@@ -88,7 +88,7 @@ export default function RecentlyViewed({ excludeId, limit = 5 }: RecentlyViewedP
         >
           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
             <span style={{ fontSize: "1.1rem" }}>🕒</span>
-            <h3 style={{ fontSize: "1.05rem", fontWeight: 800, color: "#1A2254" }}>
+            <h3 style={{ fontSize: "1.05rem", fontWeight: 800, color: "var(--dv-navy, #172343)" }}>
               بازدید‌های اخیر شما
             </h3>
           </div>
@@ -103,7 +103,7 @@ export default function RecentlyViewed({ excludeId, limit = 5 }: RecentlyViewedP
               background: "none",
               border: "none",
               fontSize: "0.76rem",
-              color: "#94A3B8",
+              color: "var(--dv-muted, #705649)",
               cursor: "pointer",
             }}
           >
@@ -126,9 +126,9 @@ export default function RecentlyViewed({ excludeId, limit = 5 }: RecentlyViewedP
               style={{
                 textDecoration: "none",
                 color: "inherit",
-                backgroundColor: "#F8FAFC",
+                backgroundColor: "var(--dv-paper, #FAF7F3)",
                 borderRadius: 18,
-                border: "1px solid #E2E8F0",
+                border: "1px solid rgba(226, 214, 203, 0.7)",
                 padding: 14,
                 display: "flex",
                 flexDirection: "column",
@@ -150,7 +150,7 @@ export default function RecentlyViewed({ excludeId, limit = 5 }: RecentlyViewedP
                 style={{
                   fontSize: "0.7rem",
                   fontWeight: 700,
-                  color: "#763E75",
+                  color: "var(--dv-action, #7A4B60)",
                   marginBottom: 4,
                   alignSelf: "flex-start",
                 }}
@@ -162,7 +162,7 @@ export default function RecentlyViewed({ excludeId, limit = 5 }: RecentlyViewedP
                 style={{
                   fontSize: "0.82rem",
                   fontWeight: 700,
-                  color: "#1A2254",
+                  color: "var(--dv-navy, #172343)",
                   lineHeight: 1.4,
                   textAlign: "right",
                   width: "100%",
@@ -176,7 +176,7 @@ export default function RecentlyViewed({ excludeId, limit = 5 }: RecentlyViewedP
                 style={{
                   fontSize: "0.92rem",
                   fontWeight: 800,
-                  color: "#763E75",
+                  color: "var(--dv-action, #7A4B60)",
                   alignSelf: "flex-start",
                   marginTop: "auto",
                 }}

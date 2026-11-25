@@ -136,10 +136,10 @@ export default function DermaBotChatWidget() {
             width: 56,
             height: 56,
             borderRadius: "50%",
-            background: "linear-gradient(135deg, #763E75 0%, #1A2254 100%)",
+            background: "linear-gradient(135deg, var(--dv-action, #7A4B60) 0%, var(--dv-navy, #172343) 100%)",
             color: "#FFFFFF",
             border: "2px solid rgba(255, 255, 255, 0.8)",
-            boxShadow: "0 10px 30px rgba(118, 62, 117, 0.4), 0 0 0 1px rgba(0, 0, 0, 0.05)",
+            boxShadow: "0 10px 30px rgba(122, 75, 96, 0.35), 0 0 0 1px rgba(0, 0, 0, 0.05)",
             cursor: "pointer",
             display: "flex",
             alignItems: "center",
@@ -215,7 +215,7 @@ export default function DermaBotChatWidget() {
           <div
             style={{
               padding: "16px 20px",
-              background: "linear-gradient(135deg, #763E75 0%, #1A2254 100%)",
+              background: "linear-gradient(135deg, var(--dv-action, #7A4B60) 0%, var(--dv-navy, #172343) 100%)",
               color: "#FFFFFF",
               display: "flex",
               alignItems: "center",
@@ -291,12 +291,12 @@ export default function DermaBotChatWidget() {
                   style={{
                     padding: "10px 14px",
                     borderRadius: 16,
-                    backgroundColor: m.sender === "user" ? "#763E75" : "#FFFFFF",
-                    color: m.sender === "user" ? "#FFFFFF" : "#1A2254",
+                    backgroundColor: m.sender === "user" ? "var(--dv-action, #7A4B60)" : "#FFFFFF",
+                    color: m.sender === "user" ? "#FFFFFF" : "var(--dv-ink, #231A15)",
                     fontSize: "0.86rem",
                     lineHeight: 1.6,
-                    border: m.sender === "user" ? "none" : "1px solid #E2E8F0",
-                    boxShadow: m.sender === "user" ? "0 4px 12px rgba(118, 62, 117, 0.25)" : "0 2px 6px rgba(0,0,0,0.02)",
+                    border: m.sender === "user" ? "none" : "1px solid rgba(226, 214, 203, 0.6)",
+                    boxShadow: m.sender === "user" ? "0 4px 12px rgba(122, 75, 96, 0.25)" : "0 2px 6px rgba(0,0,0,0.02)",
                   }}
                 >
                   {m.text}
@@ -307,7 +307,7 @@ export default function DermaBotChatWidget() {
                   <div
                     style={{
                       backgroundColor: "#FFFFFF",
-                      border: "1px solid #E2E8F0",
+                      border: "1px solid rgba(226, 214, 203, 0.6)",
                       borderRadius: 14,
                       padding: 10,
                       display: "flex",
@@ -316,21 +316,21 @@ export default function DermaBotChatWidget() {
                       boxShadow: "0 4px 12px rgba(0,0,0,0.04)",
                     }}
                   >
-                    <span style={{ fontSize: "0.72rem", color: "#763E75", fontWeight: 700 }}>
+                    <span style={{ fontSize: "0.72rem", color: "var(--dv-action, #7A4B60)", fontWeight: 700 }}>
                       پیشنهاد فرمولاسیون اختصاصی:
                     </span>
-                    <span style={{ fontSize: "0.84rem", fontWeight: 700, color: "#1A2254" }}>
+                    <span style={{ fontSize: "0.84rem", fontWeight: 700, color: "var(--dv-ink, #231A15)" }}>
                       {m.recommendation.title}
                     </span>
                     <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginTop: 4 }}>
-                      <span style={{ fontSize: "0.82rem", fontWeight: 800, color: "#763E75" }}>
+                      <span style={{ fontSize: "0.82rem", fontWeight: 800, color: "var(--dv-action, #7A4B60)" }}>
                         {m.recommendation.price}
                       </span>
                       <button
                         type="button"
                         onClick={() => handleAddRecommended(m.recommendation!.sku)}
                         style={{
-                          background: "#763E75",
+                          background: "var(--dv-action, #7A4B60)",
                           color: "#FFFFFF",
                           border: "none",
                           borderRadius: 8,

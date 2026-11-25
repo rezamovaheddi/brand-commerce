@@ -4447,8 +4447,8 @@ button[aria-disabled="true"],
 
 .dv-b2b-hero {
   margin-bottom: 32px;
-  background: linear-gradient(135deg, rgba(255, 253, 248, 0.95) 0%, rgba(246, 241, 232, 0.9) 100%);
-  border: 1px solid rgba(212, 175, 55, 0.25);
+  background: linear-gradient(135deg, var(--dv-paper, #FAF7F3) 0%, var(--dv-canvas, #F7F0E9) 55%, var(--dv-surface, #EFE5DE) 100%);
+  border: 1.5px solid var(--dv-sand, #D8C8BC);
   border-radius: var(--dv-radius-card);
   padding: 28px 32px;
   box-shadow: 0 10px 30px rgba(35, 26, 21, 0.05);
@@ -4463,7 +4463,7 @@ button[aria-disabled="true"],
   right: 0;
   width: 4px;
   height: 100%;
-  background: var(--dv-gold);
+  background: var(--dv-action, #7A4B60);
 }
 
 .dv-b2b-header-title {
@@ -4502,8 +4502,8 @@ button[aria-disabled="true"],
 
 .dv-b2b-stat-card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 8px 20px rgba(212, 175, 55, 0.12);
-  border-color: rgba(212, 175, 55, 0.4);
+  box-shadow: 0 8px 20px rgba(122, 75, 96, 0.12);
+  border-color: var(--dv-action, #7A4B60);
 }
 
 .dv-b2b-stat-num {
@@ -4558,8 +4558,8 @@ button[aria-disabled="true"],
 
 .dv-b2b-choice-card.is-active,
 .dv-b2b-choice-card:hover {
-  border-color: var(--dv-gold);
-  background: rgba(212, 175, 55, 0.08);
+  border-color: var(--dv-action, #7A4B60);
+  background: rgba(122, 75, 96, 0.06);
 }
 
 /* Quote Revisions & Attachment List */
@@ -4621,10 +4621,10 @@ button[aria-disabled="true"],
   overflow: hidden;
 }
 
-.dv-admin-kpi.accent-gold { border-top: 3px solid var(--dv-gold); }
-.dv-admin-kpi.accent-navy { border-top: 3px solid var(--dv-navy); }
-.dv-admin-kpi.accent-green { border-top: 3px solid #10b981; }
-.dv-admin-kpi.accent-purple { border-top: 3px solid #8b5cf6; }
+.dv-admin-kpi.accent-gold { border-top: 3px solid var(--dv-gold, #C29340); }
+.dv-admin-kpi.accent-navy { border-top: 3px solid var(--dv-navy, #172343); }
+.dv-admin-kpi.accent-green { border-top: 3px solid var(--dv-success, #276749); }
+.dv-admin-kpi.accent-purple { border-top: 3px solid var(--dv-action, #7A4B60); }
 
 .dv-admin-tabs-nav {
   display: flex;
@@ -4810,26 +4810,34 @@ button[aria-disabled="true"],
   justify-content: space-between;
   padding: 7px clamp(12px, 2vw, 22px);
   border-radius: 9999px;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.58) 0%, rgba(253, 248, 255, 0.38) 50%, rgba(255, 255, 255, 0.48) 100%);
+  background: rgba(255, 255, 255, 0.95);
   backdrop-filter: blur(28px) saturate(210%);
   -webkit-backdrop-filter: blur(28px) saturate(210%);
-  border: 1px solid rgba(255, 255, 255, 0.75);
+  border: 1px solid rgba(226, 232, 240, 0.9);
   box-shadow: 
-    0 18px 45px rgba(118, 62, 117, 0.09),
+    0 18px 45px rgba(26, 34, 84, 0.08),
     0 2px 10px rgba(0, 0, 0, 0.02),
-    inset 0 1.5px 1.5px 0 rgba(255, 255, 255, 0.95),
-    inset 0 -1.5px 2px 0 rgba(118, 62, 117, 0.05);
+    inset 0 1.5px 1.5px 0 rgba(255, 255, 255, 0.95);
   transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .dermalight-liquid-navbar.is-scrolled {
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.75) 0%, rgba(253, 248, 255, 0.55) 50%, rgba(255, 255, 255, 0.68) 100%);
-  border-color: rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.98);
+  border-color: rgba(226, 232, 240, 1);
   box-shadow: 
-    0 22px 50px rgba(118, 62, 117, 0.15),
-    0 4px 14px rgba(0, 0, 0, 0.04),
-    inset 0 1.5px 1.5px 0 #FFFFFF,
-    inset 0 -1.5px 2px 0 rgba(118, 62, 117, 0.05);
+    0 22px 50px rgba(26, 34, 84, 0.12),
+    0 4px 14px rgba(0, 0, 0, 0.04);
+}
+
+/* Mobile Bottom Navigation - Strictly hidden on desktop, visible only on <= 768px */
+.mobile-bottom-nav {
+  display: none !important;
+}
+
+@media (max-width: 768px) {
+  .mobile-bottom-nav {
+    display: block !important;
+  }
 }
 
 /* Glassy Links Pill Track */
@@ -4860,17 +4868,17 @@ button[aria-disabled="true"],
 }
 
 .dermalight-nav-link:hover {
-  color: #763E75;
-  background: rgba(255, 255, 255, 0.6);
-  box-shadow: 0 2px 8px rgba(118, 62, 117, 0.08);
+  color: var(--dv-action, #7A4B60);
+  background: rgba(255, 255, 255, 0.7);
+  box-shadow: 0 2px 8px rgba(122, 75, 96, 0.08);
 }
 
 .dermalight-nav-link.is-active {
   background: #FFFFFF;
-  color: #763E75;
+  color: var(--dv-action, #7A4B60);
   font-weight: 800;
   box-shadow: 
-    0 4px 18px rgba(118, 62, 117, 0.18),
+    0 4px 18px rgba(122, 75, 96, 0.16),
     inset 0 1px 0 #FFFFFF;
 }
 
@@ -4882,10 +4890,10 @@ button[aria-disabled="true"],
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #34254D;
+  color: var(--dv-ink, #231A15);
   border: 1px solid rgba(255, 255, 255, 0.75);
   cursor: pointer;
-  background: rgba(255, 255, 255, 0.45);
+  background: rgba(255, 255, 255, 0.55);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03), inset 0 1.5px 1px rgba(255, 255, 255, 0.9);
@@ -4895,10 +4903,10 @@ button[aria-disabled="true"],
 
 .dermalight-glass-btn:hover {
   background: #FFFFFF;
-  color: #763E75;
+  color: var(--dv-action, #7A4B60);
   border-color: #FFFFFF;
   transform: translateY(-1.5px);
-  box-shadow: 0 6px 18px rgba(118, 62, 117, 0.16), inset 0 1px 0 #FFFFFF;
+  box-shadow: 0 6px 18px rgba(122, 75, 96, 0.16), inset 0 1px 0 #FFFFFF;
 }
 
 /* Luxury Cart Capsule */
@@ -4908,14 +4916,14 @@ button[aria-disabled="true"],
   gap: 8px;
   padding: 8px 18px;
   border-radius: 9999px;
-  background: linear-gradient(135deg, #763E75 0%, #572870 100%);
+  background: linear-gradient(135deg, var(--dv-action, #7A4B60) 0%, var(--dv-action-hover, #653C4F) 100%);
   border: 1px solid rgba(255, 255, 255, 0.35);
   color: #FFFFFF;
   font-weight: 700;
   font-size: 0.9rem;
   cursor: pointer;
   box-shadow: 
-    0 8px 24px rgba(118, 62, 117, 0.35),
+    0 8px 24px rgba(122, 75, 96, 0.30),
     inset 0 1px 1px rgba(255, 255, 255, 0.5);
   transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -4923,8 +4931,8 @@ button[aria-disabled="true"],
 .dermalight-cart-pill:hover {
   transform: translateY(-2px);
   box-shadow: 
-    0 12px 30px rgba(118, 62, 117, 0.45),
+    0 12px 30px rgba(122, 75, 96, 0.40),
     inset 0 1px 1.5px rgba(255, 255, 255, 0.7);
-  background: linear-gradient(135deg, #874686 0%, #5E2777 100%);
+  background: linear-gradient(135deg, #8C566E 0%, #653C4F 100%);
 }
 

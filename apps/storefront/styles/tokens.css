@@ -1,65 +1,73 @@
-/* DERMAVIA ETHEREAL V6 — design tokens.
-   Single source of truth for the storefront: every other stylesheet must
-   consume these variables instead of hard-coded values. Values are ported
-   verbatim from the V6 commerce shell palette. */
+/* BRAND COMMERCE PLATFORM — WARM CLINICAL LUXURY DESIGN TOKENS
+   Source of Truth: UI_UX_MASTER_PROMPT_FA.md & DTCG 2025.10 Specification
+   Palette: Canvas #F7F0E9, Surface #EFE5DE, Paper #FAF7F3, Ink #492E22,
+   Action #7A4B60, Dusty Rose #C38AA3, Sand #D8C8BC, Navy #172343 */
 
 :root {
-  --dv-ink: #231a15;
-  --dv-ink-soft: #584a3e;
-  --dv-muted: #55493e;
-  --dv-navy: #172343;
-  --dv-navy-2: #26365d;
-  --dv-gold: #6f4a14;
-  --dv-gold-light: #e9cb8a;
-  --dv-cream: #f6f1e8;
-  --dv-paper: #fffdf8;
-  --dv-line: rgba(70, 52, 31, .14);
-  --dv-danger: #8d2e28;
-  --dv-success: #24523c;
+  /* Warm Clinical Luxury Core Surfaces */
+  --dv-canvas: #F7F0E9;
+  --dv-surface: #EFE5DE;
+  --dv-paper: #FAF7F3;
+  --dv-white: #FFFFFF;
+
+  /* Typography / Inks (high contrast on warm backgrounds) */
+  --dv-ink: #231A15;
+  --dv-ink-cocoa: #492E22;
+  --dv-ink-soft: #584A3E;
+  --dv-muted: #705649;
+  --dv-text-secondary: #55493E;
+
+  /* Brand Accents & Actions */
   --dv-action: #7A4B60;
   --dv-action-hover: #653C4F;
   --dv-dusty-rose: #C38AA3;
-  --dv-shadow: 0 16px 40px rgba(28, 25, 19, .08);
-  --dv-focus: 0 0 0 3px rgba(154, 107, 34, .3);
+  --dv-rose-mid: #DDA7BE;
+  --dv-blush: #E5C8D5;
+  --dv-rose-mist: #F2DDE6;
+  --dv-taupe: #A58A79;
+  --dv-sand: #D8C8BC;
+  --dv-line: rgba(70, 52, 31, 0.14);
+
+  /* Clinical Depth Accents */
+  --dv-navy: #172343;
+  --dv-navy-2: #26365D;
+  --dv-navy-subtle: rgba(23, 35, 67, 0.06);
+
+  /* Gold & Champagne Highlights */
+  --dv-gold: #6F4A14;
+  --dv-gold-rich: #C29340;
+  --dv-gold-pure: #E2BE74;
+  --dv-gold-bright: #FFF4CF;
+  --dv-gold-light: #E9CB8A;
+
+  /* Semantic Feedback States */
+  --dv-success: #276749;
+  --dv-success-bg: #EFF8F3;
+  --dv-warning: #8A5A14;
+  --dv-warning-bg: #FFF9ED;
+  --dv-danger: #A12B2B;
+  --dv-danger-bg: #FDF2F2;
+
+  /* Elevation, Radius & Layout */
+  --dv-radius-sm: 8px;
   --dv-radius-card: 18px;
   --dv-radius-panel: 26px;
   --dv-radius-pill: 9999px;
+  --dv-shadow-sm: 0 4px 14px rgba(35, 26, 21, 0.04);
+  --dv-shadow: 0 16px 40px rgba(35, 26, 21, 0.07);
+  --dv-shadow-lg: 0 24px 60px rgba(35, 26, 21, 0.10);
+  --dv-focus: 0 0 0 3px rgba(122, 75, 96, 0.25);
   --dv-content: 1240px;
   --dv-touch: 44px;
-  --dv-ease: cubic-bezier(.22, 1, .36, 1);
+  --dv-ease: cubic-bezier(0.16, 1, 0.3, 1);
 
-  /* Brand background hint: subtle radial cream -> parchment (#f6f1e8 -> #efe8dc). */
-  --dv-bg-gradient: radial-gradient(140% 100% at 50% 0%, #f6f1e8 0%, #efe8dc 100%);
+  /* Ambient Gradients */
+  --dv-bg-gradient: radial-gradient(140% 100% at 50% 0%, #FAF7F3 0%, #F7F0E9 40%, #EFE8DC 100%);
+  --dv-card-gradient: linear-gradient(145deg, #FFFFFF 0%, #FAF7F3 100%);
+  --dv-action-gradient: linear-gradient(135deg, #7A4B60 0%, #653C4F 100%);
 
-  /* Atmospheric & Luxury Ethereal Palette (Dermavia V6) */
-  --color-cosmic-950: #0c132b;
-  --color-cosmic-900: #152147;
-  --color-cosmic-800: #253463;
-  --color-cosmic-600: #4c5280;
-  --color-twilight-400: #877b9b;
-  --color-horizon-200: #dfc2aa;
-  --color-horizon-100: #edd6c0;
-
-  --text-hero-ivory: #fffbf2;
-  --text-hero-champagne: #f4d996;
-  --text-hero-muted: #e5dfee;
-  --text-bronze-active: #7d5618;
-  --text-espresso: #231a15;
-  --text-espresso-soft: #4e4037;
-
-  --surface-nav-cream: rgba(246, 241, 232, 0.90);
-  --surface-cart-scrim: rgba(15, 22, 46, 0.80);
-  --surface-card-inner: rgba(255, 250, 242, 0.08);
-  --surface-pill-glass: rgba(20, 28, 56, 0.56);
-  --surface-parchment: #f4efe6;
-  --surface-parchment-deep: #e8dfd0;
-  --surface-checkout: #f8f4ed;
-
-  --gold-bright: #fff4cf;
-  --gold-pure: #e2be74;
-  --gold-rich: #c29340;
-  --gold-deep: #855e1c;
-
+  /* Navigation & Blur */
+  --surface-nav-cream: rgba(250, 247, 243, 0.94);
   --glass-blur-nav: 16px;
   --glass-blur-panel: 20px;
   --glass-blur-pill: 10px;
