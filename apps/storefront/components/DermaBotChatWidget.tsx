@@ -66,6 +66,17 @@ export default function DermaBotChatWidget() {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, isTyping]);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setIsOpen(false);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen]);
+
   const handleSend = (text: string) => {
     const query = text.trim();
     if (!query) return;
@@ -117,6 +128,7 @@ export default function DermaBotChatWidget() {
     <>
       {/* Floating Action Trigger Button */}
       <div
+        className="dv-floating-chat-trigger"
         style={{
           position: "fixed",
           bottom: 24,
@@ -164,6 +176,7 @@ export default function DermaBotChatWidget() {
 
         {!isOpen && (
           <div
+            className="dv-floating-chat-label"
             onClick={() => setIsOpen(true)}
             style={{
               cursor: "pointer",
@@ -191,6 +204,7 @@ export default function DermaBotChatWidget() {
       {/* Floating Chat Drawer Window */}
       {isOpen && (
         <div
+          className="dv-floating-chat-window"
           role="dialog"
           aria-label="پنجره مشاوره هوشمند درمالایت"
           style={{

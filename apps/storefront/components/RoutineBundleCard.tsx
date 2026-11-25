@@ -41,6 +41,28 @@ const BUNDLE_ITEMS: BundleItem[] = [
   },
 ];
 
+function SparkleIcon({ color = "currentColor", size = 16 }: { color?: string; size?: number }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke={color}
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z" />
+      <path d="M5 3v4" />
+      <path d="M19 17v4" />
+      <path d="M3 5h4" />
+      <path d="M17 19h4" />
+    </svg>
+  );
+}
+
 export default function RoutineBundleCard() {
   const [isAdding, setIsAdding] = useState(false);
   const [isAdded, setIsAdded] = useState(false);
@@ -80,7 +102,7 @@ export default function RoutineBundleCard() {
         style={{
           maxWidth: 1280,
           margin: "0 auto",
-          background: "linear-gradient(135deg, #FAF7F3 0%, #F7F0E9 50%, #EFE5DE 100%)",
+          background: "linear-gradient(135deg, var(--dv-paper, #FAF7F3) 0%, var(--dv-canvas, #F7F0E9) 50%, var(--dv-surface, #EFE5DE) 100%)",
           borderRadius: 28,
           border: "1.5px solid var(--dv-sand, #D8C8BC)",
           padding: "clamp(24px, 4vw, 40px)",
@@ -90,12 +112,24 @@ export default function RoutineBundleCard() {
         <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 16, marginBottom: 24 }}>
           <div>
             <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6 }}>
-              <span style={{ fontSize: "1.1rem" }}>✨</span>
-              <span style={{ fontSize: "0.76rem", fontWeight: 800, color: "var(--dv-action, #7A4B60)", backgroundColor: "#FFFFFF", border: "1px solid rgba(122, 75, 96, 0.2)", padding: "3px 10px", borderRadius: 9999 }}>
+              <span
+                style={{
+                  width: 28,
+                  height: 28,
+                  borderRadius: 9999,
+                  backgroundColor: "var(--dv-rose-mist, #F2DDE6)",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                <SparkleIcon color="var(--dv-action, #7A4B60)" size={16} />
+              </span>
+              <span style={{ fontSize: "0.76rem", fontWeight: 800, color: "var(--dv-action, #7A4B60)", backgroundColor: "#FFFFFF", border: "1px solid var(--dv-sand, #D8C8BC)", padding: "3px 10px", borderRadius: 9999 }}>
                 هم‌افزایی بالینی فرمولاسیون‌ها
               </span>
             </div>
-            <h2 style={{ fontSize: "clamp(1.2rem, 2.4vw, 1.65rem)", fontWeight: 800, color: "var(--dv-navy, #172343)" }}>
+            <h2 style={{ fontSize: "clamp(1.2rem, 2.4vw, 1.65rem)", fontWeight: 800, color: "var(--dv-navy, #172343)", letterSpacing: 0 }}>
               روتین سه مرحله‌ای ترمیم و محافظت سد دفاعی پوست
             </h2>
             <p style={{ fontSize: "0.85rem", color: "var(--dv-muted, #705649)", marginTop: 4 }}>
@@ -104,14 +138,14 @@ export default function RoutineBundleCard() {
           </div>
 
           <div style={{ textAlign: "left" }}>
-            <span style={{ display: "block", fontSize: "0.78rem", color: "#94A3B8", textDecoration: "line-through" }}>
+            <span style={{ display: "block", fontSize: "0.78rem", color: "var(--dv-muted, #705649)", textDecoration: "line-through" }}>
               مجموع جداگانه: {formatPriceMinor(totalRawPrice)}
             </span>
             <div style={{ display: "flex", alignItems: "baseline", gap: 8 }}>
               <span style={{ fontSize: "1.3rem", fontWeight: 800, color: "var(--dv-action, #7A4B60)" }}>
                 {formatPriceMinor(bundlePrice)}
               </span>
-              <span style={{ fontSize: "0.74rem", fontWeight: 700, color: "#10B981", backgroundColor: "#D1FAE5", padding: "2px 8px", borderRadius: 6 }}>
+              <span style={{ fontSize: "0.74rem", fontWeight: 700, color: "var(--dv-success, #276749)", backgroundColor: "var(--dv-success-bg, #EFF8F3)", padding: "2px 8px", borderRadius: 6 }}>
                 ۱۵٪ تخفیف پکیج
               </span>
             </div>
@@ -133,7 +167,7 @@ export default function RoutineBundleCard() {
               style={{
                 backgroundColor: "#FFFFFF",
                 borderRadius: 20,
-                border: "1px solid rgba(226, 214, 203, 0.7)",
+                border: "1px solid var(--dv-sand, #D8C8BC)",
                 padding: 16,
                 display: "flex",
                 alignItems: "center",
@@ -158,7 +192,7 @@ export default function RoutineBundleCard() {
                 <span style={{ fontSize: "0.72rem", color: "var(--dv-muted, #705649)", display: "block" }}>
                   {item.brand}
                 </span>
-                <h3 style={{ fontSize: "0.84rem", fontWeight: 700, color: "var(--dv-navy, #172343)", lineHeight: 1.4, margin: "2px 0 4px" }}>
+                <h3 style={{ fontSize: "0.84rem", fontWeight: 700, color: "var(--dv-navy, #172343)", lineHeight: 1.4, margin: "2px 0 4px", letterSpacing: 0 }}>
                   {item.title}
                 </h3>
                 <span style={{ fontSize: "0.82rem", fontWeight: 700, color: "var(--dv-ink, #231A15)" }}>
@@ -176,22 +210,31 @@ export default function RoutineBundleCard() {
             onClick={handleAddBundle}
             disabled={isAdding}
             style={{
+              minHeight: 46,
               padding: "12px 28px",
               borderRadius: 14,
-              background: isAdded ? "#10B981" : "linear-gradient(135deg, var(--dv-action, #7A4B60) 0%, var(--dv-action-hover, #653C4F) 100%)",
+              background: isAdded ? "var(--dv-success, #276749)" : "linear-gradient(135deg, var(--dv-action, #7A4B60) 0%, var(--dv-action-hover, #653C4F) 100%)",
               color: "#FFFFFF",
               border: "none",
               fontSize: "0.92rem",
               fontWeight: 700,
+              letterSpacing: 0,
               cursor: isAdding ? "not-allowed" : "pointer",
               boxShadow: "0 8px 24px rgba(122, 75, 96, 0.28)",
-              display: "flex",
+              display: "inline-flex",
               alignItems: "center",
               gap: 8,
               transition: "all 0.2s ease",
             }}
           >
-            {isAdded ? "پکیج کامل به سبد خرید اضافه شد ✓" : "خرید پکیج ۳ مرحله‌ای با تخفیف ویژه ✨"}
+            {isAdded ? (
+              <span>پکیج کامل به سبد خرید اضافه شد ✓</span>
+            ) : (
+              <>
+                <span>خرید پکیج ۳ مرحله‌ای با تخفیف ویژه</span>
+                <SparkleIcon color="#FFFFFF" size={16} />
+              </>
+            )}
           </button>
         </div>
       </div>

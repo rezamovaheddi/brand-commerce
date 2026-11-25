@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import type { Product } from "@bc/contracts";
 import PriceTag from "../../../components/PriceTag";
 import ProductMediaIllustration from "../../../components/ProductMediaIllustration";
+import RecentlyViewed from "../../../components/RecentlyViewed";
 import VariantAddToCart, {
   type VariantOption,
 } from "../../../components/cart/VariantAddToCart";
@@ -21,14 +22,14 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
     const product = await getProduct(slug);
     if (product) {
       return {
-        title: `${product.nameFa} | DERMAVIA`,
+        title: `${product.nameFa} | درمالایت | DERMALIGHT`,
         description: product.descriptionFa ?? undefined,
       };
     }
   } catch {
     // 404 or API failure — fall through
   }
-  return { title: "محصول | DERMAVIA" };
+  return { title: "محصول | درمالایت | DERMALIGHT" };
 }
 
 export default async function ProductPage({ params }: ProductPageProps) {
@@ -91,13 +92,13 @@ export default async function ProductPage({ params }: ProductPageProps) {
       <section className="dv-pdp-layout" aria-labelledby="pdpTitle" style={{ marginBottom: 48 }}>
         {/* Visual Column */}
         <div className="dv-pdp-visual">
-          <div className="dv-pdp-image" id="pdpMainImage" style={{ position: "relative", minHeight: 380, display: "flex", alignItems: "center", justifyContent: "center", background: "#F8FAFC", borderRadius: 24, padding: 24 }}>
+          <div className="dv-pdp-image" id="pdpMainImage" style={{ position: "relative", minHeight: 380, display: "flex", alignItems: "center", justifyContent: "center", background: "var(--dv-paper, #FAF7F3)", borderRadius: 24, padding: 24 }}>
             <ProductMediaIllustration product={product} size="pdp" className="pdp-bottle-svg" />
-            <div className="dv-image-caption" style={{ position: "absolute", bottom: 12, right: 16, fontSize: "0.72rem", color: "#64748B" }}>
+            <div className="dv-image-caption" style={{ position: "absolute", bottom: 12, right: 16, fontSize: "0.72rem", color: "var(--dv-muted, #705649)" }}>
               عکاسی استاندارد Cleanroom و نورپردازی استودیویی
             </div>
           </div>
-          <div style={{ display: "flex", gap: 12, marginTop: 14, flexWrap: "wrap", fontSize: "0.82rem", color: "#64748B" }}>
+          <div style={{ display: "flex", gap: 12, marginTop: 14, flexWrap: "wrap", fontSize: "0.82rem", color: "var(--dv-muted, #705649)" }}>
             <span>🌿 مواد اولیه ارگانیک</span>
             <span>🧪 گرید دارویی Cleanroom</span>
             <span>✨ ضمانت بازگشت ۷ روزه</span>
@@ -127,7 +128,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
                 "در حال استعلام"
               )}
             </strong>
-            <span style={{ fontSize: "0.78rem", color: "#64748B" }}>
+            <span style={{ fontSize: "0.78rem", color: "var(--dv-muted, #705649)" }}>
               {totalStock > 0 ? `✓ موجود در انبار: ${formatFaNumber(totalStock)} عدد` : "اتمام موجودی در انبار"}
             </span>
           </div>
@@ -135,7 +136,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
           <div className="dv-variant-panel" style={{ marginBottom: 20 }}>
             <strong>حجم و مشخصات بسته‌بندی</strong>
             <div className="dv-variant-static" style={{ display: "flex", gap: 8, marginTop: 8 }}>
-              <span style={{ padding: "6px 14px", borderRadius: 8, background: "#F1F5F9", border: "1px solid #CBD5E1", fontSize: "0.85rem", fontWeight: 700 }}>
+              <span style={{ padding: "6px 14px", borderRadius: 8, background: "var(--dv-surface, #EFE5DE)", border: "1px solid var(--dv-sand, #D8C8BC)", fontSize: "0.85rem", fontWeight: 700 }}>
                 ۵۰ میلی‌لیتر (شیشه مقاوم در برابر UV)
               </span>
             </div>
@@ -150,7 +151,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
             )}
           </div>
 
-          <ul className="dv-pdp-state-list" style={{ lineHeight: 1.8, fontSize: "0.82rem", color: "#64748B", paddingRight: 16 }}>
+          <ul className="dv-pdp-state-list" style={{ lineHeight: 1.8, fontSize: "0.82rem", color: "var(--dv-muted, #705649)", paddingRight: 16 }}>
             <li>ارسال اکسپرس در شهر تهران کمتر از ۲۴ ساعت و پست پیشتاز سراسری.</li>
             <li>شناسه قانونی اصالت غذا و دارو (TTAC) و تضمین زنجیره سرد دارویی.</li>
             <li>۷ روز مهلت بررسی کالا و بازگشت در صورت پلمپ بودن.</li>
@@ -185,10 +186,10 @@ export default async function ProductPage({ params }: ProductPageProps) {
 
           <details id="section-inci">
             <summary>ترکیبات کامل (INCI)</summary>
-            <div className="dv-inci-line" dir="ltr" style={{ fontFamily: "monospace", fontSize: "0.82rem", color: "#334155", lineHeight: 1.7, background: "#F8FAFC", padding: 12, borderRadius: 8 }}>
+            <div className="dv-inci-line" dir="ltr" style={{ fontFamily: "monospace", fontSize: "0.82rem", color: "var(--dv-ink-soft, #584A3E)", lineHeight: 1.7, background: "var(--dv-surface, #EFE5DE)", padding: 12, borderRadius: 8 }}>
               Aqua (Purified Water), Sodium Hyaluronate (Multi-molecular), Panthenol (Pro-Vitamin B5), Niacinamide (Vitamin B3), Madecassoside, Centella Asiatica Extract, Tocopherol (Vitamin E), Glycerin, Phenoxyethanol.
             </div>
-            <p style={{ marginTop: 8, fontSize: "0.8rem", color: "#64748B" }}>
+            <p style={{ marginTop: 8, fontSize: "0.8rem", color: "var(--dv-muted, #705649)" }}>
               فاقد پارابن، اسانس‌های مصنوعی، الکل دناتوره و روغن‌های معدنی مسدودکننده منافذ (Non-Comedogenic).
             </p>
           </details>
@@ -226,6 +227,9 @@ export default async function ProductPage({ params }: ProductPageProps) {
           <a href="#section-faq">پرسش‌ها</a>
         </nav>
       </section>
+
+      {/* Recently Viewed Products */}
+      <RecentlyViewed excludeId={product.id} />
 
       {/* Mobile Sticky Buy Bar */}
       <div className="dv-mobile-buybar">

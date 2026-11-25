@@ -25,7 +25,7 @@
 @layer base {
   * { box-sizing: border-box; }
   html { color-scheme: light; scroll-behavior: smooth; scroll-padding-block-start: 104px; }
-  body { margin: 0; min-height: 100vh; background: var(--dv-cream); color: var(--dv-ink); font-family: Vazirmatn, Tahoma, sans-serif; line-height: 1.7; }
+  body { margin: 0; min-height: 100vh; background: var(--dv-canvas, #F7F0E9); color: var(--dv-ink); font-family: var(--font-vazir), 'Vazirmatn RD UI FD', 'Vazirmatn', Tahoma, sans-serif; line-height: 1.7; }
   body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(ellipse at 84% 0%, rgba(233,203,138,.2), transparent 38%), radial-gradient(ellipse at 5% 45%, rgba(23,35,67,.045), transparent 32%); }
   a { color: inherit; text-decoration: none; }
   button, input, select { font: inherit; }
@@ -137,7 +137,7 @@
   .dv-pdp-sections { display: grid; grid-template-columns: minmax(0,1fr) 230px; gap: 35px; border-top: 1px solid var(--dv-line); padding-block: 30px; }
   .dv-pdp-toc { position: sticky; inset-block-start: 115px; align-self: start; display: grid; gap: 8px; }
   .dv-pdp-toc a { display: flex; align-items: center; min-width: 44px; min-height: 44px; padding: 8px 10px; border-radius: 10px; color: var(--dv-muted); font-size: .78rem; }
-  .dv-pdp-toc a:hover { background: #fff8eb; color: var(--dv-gold); }
+  .dv-pdp-toc a:hover { background: var(--dv-rose-mist, #F2DDE6); color: var(--dv-action, #7A4B60); }
   .dv-pdp-content { display: grid; gap: 12px; min-width: 0; }
   .dv-pdp-content details { padding: 16px 18px; background: var(--dv-paper); border: 1px solid var(--dv-line); border-radius: 17px; scroll-margin-block-start: 110px; }
   .dv-pdp-content summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; font-weight: 850; color: var(--dv-navy); }
@@ -145,13 +145,13 @@
   .dv-inci-line { padding: 12px; border-radius: 12px; background: #f8f2e8; color: var(--dv-ink-soft); font-size: .8rem; overflow-wrap: anywhere; }
   .dv-mobile-buybar { display: none; }
   .dv-zoom-dialog { width: min(700px, calc(100vw - 30px)); border: 1px solid var(--dv-line); border-radius: 24px; padding: 18px; margin: auto; background: var(--dv-paper); color: var(--dv-ink); }
-  .dv-zoom-dialog::backdrop { background: rgba(12,19,43,.68); }
+  .dv-zoom-dialog::backdrop { background: rgba(23,35,67,.55); }
   .dv-zoom-dialog .dv-product-svg { width: min(80%,360px); height: min(65vh,470px); display: block; margin: 0 auto; }
 }
 
 @layer dialogs {
   .dv-dialog { width: min(440px, 94vw); max-width: 100vw; max-height: min(88dvh,780px); padding: 0; border: 1px solid rgba(154,107,34,.22); border-radius: 24px; background: var(--dv-paper); color: var(--dv-ink); box-shadow: 0 28px 90px rgba(5,10,24,.38); }
-  .dv-dialog::backdrop { background: rgba(10,16,34,.54); }
+  .dv-dialog::backdrop { background: rgba(23,35,67,.55); }
   .dv-dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 15px; padding: 18px 20px; border-bottom: 1px solid var(--dv-line); }
   .dv-dialog-head h2 { margin: 0; font-size: 1.05rem; color: var(--dv-navy); }
   .dv-dialog-body { max-height: calc(88dvh - 75px); overflow: auto; padding: 16px 20px 20px; display: grid; gap: 13px; }
@@ -217,7 +217,7 @@
     .dv-pdp-image .dv-product-svg { width: 88%; height: 285px; }
     .dv-pdp-sections { grid-template-columns: minmax(0,1fr); gap: 12px; padding-block-end: 90px; }
     .dv-pdp-toc { display: none; }
-    .dv-mobile-buybar { position: fixed; display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 9px; align-items: center; inset-inline: 9px; inset-block-end: max(9px,env(safe-area-inset-bottom)); z-index: 55; padding: 9px; border-radius: 20px; background: #fffdf8; border: 1px solid rgba(154,107,34,.25); box-shadow: 0 14px 40px rgba(23,35,67,.2); }
+    .dv-mobile-buybar { position: fixed; display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 9px; align-items: center; inset-inline: 9px; inset-block-end: 78px; z-index: 55; padding: 9px; border-radius: 20px; background: #fffdf8; border: 1px solid rgba(154,107,34,.25); box-shadow: 0 14px 40px rgba(23,35,67,.2); }
     .dv-mobile-buybar small { display: block; color: var(--dv-muted); font-size: .65rem; }
     .dv-mobile-buybar strong { display: block; color: #5d4218; font-size: .78rem; white-space: nowrap; }
     .dv-mobile-buybar .dv-primary-btn { min-height: 44px; padding-inline: 15px; font-size: .78rem; }

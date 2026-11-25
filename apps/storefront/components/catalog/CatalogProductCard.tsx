@@ -3,9 +3,16 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import type { CatalogProduct } from "../../lib/catalogData";
+import {
+  CATALOG_CATEGORIES,
+  SKIN_TYPES,
+  SPECIAL_FEATURES,
+  type CatalogProduct,
+} from "../../lib/catalogData";
 import { formatFaNumber } from "../../lib/format";
 import { useCart } from "../cart/CartProvider";
+import { useCompare } from "../CompareContext";
+import { recordViewedProduct } from "../RecentlyViewed";
 
 interface CatalogProductCardProps {
   product: CatalogProduct;
@@ -13,9 +20,59 @@ interface CatalogProductCardProps {
 
 export default function CatalogProductCard({ product }: CatalogProductCardProps) {
   const { add, openDrawer } = useCart();
+  const { addProduct, removeProduct, isInCompare } = useCompare();
   const [isWishlist, setIsWishlist] = useState(false);
   const [isAdding, setIsAdding] = useState(false);
   const [copiedShare, setCopiedShare] = useState(false);
+
+  const inCompare = isInCompare(product.id);
+  const categoryNameFa =
+    CATALOG_CATEGORIES.find((cat) => cat.id === product.category)?.nameFa ??
+    product.category;
+  const productSku = product.id.toUpperCase();
+
+  const handleRecordViewed = () => {
+    recordViewedProduct({
+      id: product.id,
+      slug: product.slug,
+      sku: productSku,
+      title: product.title,
+      brand: product.brand,
+      image: product.image,
+      priceMinor: product.price * 10,
+      categoryName: categoryNameFa,
+    });
+  };
+
+  const handleToggleCompare = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (inCompare) {
+      removeProduct(product.id);
+    } else {
+      addProduct({
+        id: product.id,
+        slug: product.slug,
+        sku: productSku,
+        title: product.title,
+        brand: product.brand,
+        image: product.image,
+        priceMinor: product.price * 10,
+        categoryName: categoryNameFa,
+        activeIngredients:
+          product.specialFeatures
+            .map((f) => SPECIAL_FEATURES.find((sf) => sf.id === f)?.nameFa ?? f)
+            .join("، ") || "فرمولاسیون بالینی",
+        targetSkin:
+          product.skinTypes
+            .map((s) => SKIN_TYPES.find((st) => st.id === s)?.nameFa ?? s)
+            .join("، ") || "انواع پوست",
+        texture: "فرمولاسیون تخصصی درماتولوژی",
+        phLevel: "۵.۵ (متعادل با سد پوستی)",
+        volume: "استاندارد",
+      });
+    }
+  };
 
   const handleAddToCart = async (e: React.MouseEvent) => {
     e.preventDefault();
@@ -62,7 +119,7 @@ export default function CatalogProductCard({ product }: CatalogProductCardProps)
           )}
         </div>
 
-        {/* Action buttons on top-left (Wishlist & Share) */}
+        {/* Action buttons on top-left (Wishlist, Compare & Share) */}
         <div className="dv-floating-actions">
           <button
             type="button"
@@ -71,8 +128,25 @@ export default function CatalogProductCard({ product }: CatalogProductCardProps)
             aria-label="افزودن به لیست علاقه‌مندی‌ها"
             title="افزودن به علاقه‌مندی‌ها"
           >
-            <svg width="20" height="20" viewBox="0 0 24 24" fill={isWishlist ? "#EF4444" : "none"} stroke={isWishlist ? "#EF4444" : "currentColor"} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill={isWishlist ? "var(--dv-danger, #A12B2B)" : "none"} stroke={isWishlist ? "var(--dv-danger, #A12B2B)" : "currentColor"} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
               <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
+            </svg>
+          </button>
+
+          <button
+            type="button"
+            className={`dv-circle-btn ${inCompare ? "is-active" : ""}`}
+            onClick={handleToggleCompare}
+            aria-label={inCompare ? "حذف از مقایسه محصول" : "افزودن به مقایسه محصول"}
+            aria-pressed={inCompare}
+            title={inCompare ? "حذف از مقایسه" : "مقایسه محصول"}
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z" />
+              <path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z" />
+              <path d="M7 21h10" />
+              <path d="M12 3v18" />
+              <path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2" />
             </svg>
           </button>
 
@@ -85,7 +159,7 @@ export default function CatalogProductCard({ product }: CatalogProductCardProps)
               title={copiedShare ? "لینک کپی شد!" : "اشتراک‌گذاری"}
             >
               {copiedShare ? (
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#22C55E" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--dv-success, #276749)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                   <polyline points="20 6 9 17 4 12" />
                 </svg>
               ) : (
@@ -102,7 +176,11 @@ export default function CatalogProductCard({ product }: CatalogProductCardProps)
         </div>
 
         {/* Product Media */}
-        <Link href={`/products/${product.slug}`} style={{ width: "100%", height: "100%", display: "block" }}>
+        <Link
+          href={`/products/${product.slug}`}
+          onClick={handleRecordViewed}
+          style={{ width: "100%", height: "100%", display: "block" }}
+        >
           <Image
             src={product.image}
             alt={product.title}
@@ -118,7 +196,11 @@ export default function CatalogProductCard({ product }: CatalogProductCardProps)
       <div className="dv-card-body">
         <span className="dv-card-brand">{product.brand}</span>
         <h3 className="dv-card-title">
-          <Link href={`/products/${product.slug}`} style={{ textDecoration: "none", color: "inherit" }}>
+          <Link
+            href={`/products/${product.slug}`}
+            onClick={handleRecordViewed}
+            style={{ textDecoration: "none", color: "inherit" }}
+          >
             {product.title}
           </Link>
         </h3>

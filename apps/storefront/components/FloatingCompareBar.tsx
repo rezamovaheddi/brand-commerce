@@ -19,6 +19,7 @@ export default function FloatingCompareBar() {
 
   return (
     <aside
+      className="dv-floating-compare-bar"
       aria-label="نوار مقایسه سریع فرمولاسیون‌ها"
       style={{
         position: "fixed",
@@ -82,6 +83,9 @@ export default function FloatingCompareBar() {
               color: "var(--dv-muted, #705649)",
               cursor: "pointer",
               padding: "4px 6px",
+              minHeight: 36,
+              display: "inline-flex",
+              alignItems: "center",
             }}
           >
             پاک کردن
@@ -99,6 +103,9 @@ export default function FloatingCompareBar() {
               color: "var(--dv-ink-soft, #584A3E)",
               cursor: "pointer",
               padding: "4px 6px",
+              minHeight: 36,
+              display: "inline-flex",
+              alignItems: "center",
             }}
           >
             {isCollapsed ? "▲ باز کردن" : "▼ جمع کردن"}

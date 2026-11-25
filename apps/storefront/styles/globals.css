@@ -2614,7 +2614,7 @@ button[aria-disabled="true"],
 .consult-modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(12, 19, 43, 0.65);
+  background: rgba(23, 35, 67, 0.55);
   z-index: 95;
   display: flex;
   align-items: center;
@@ -2626,10 +2626,10 @@ button[aria-disabled="true"],
 
 .consult-modal-panel {
   width: min(600px, 96vw);
-  background: #fffdfa;
+  background: var(--dv-paper, #FAF7F3);
   border-radius: var(--dv-radius-panel);
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-  border: 1px solid rgba(255, 255, 255, 0.8);
+  border: 1.5px solid var(--dv-sand, #D8C8BC);
   overflow: hidden;
   max-height: 90vh;
   display: flex;
@@ -2648,7 +2648,7 @@ button[aria-disabled="true"],
 .consult-modal-badge {
   font-size: 0.72rem;
   font-weight: 700;
-  color: var(--dv-gold);
+  color: var(--dv-action, #7A4B60);
   display: block;
 }
 
@@ -2659,10 +2659,11 @@ button[aria-disabled="true"],
 }
 
 .consult-close-btn {
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
-  background: rgba(111, 74, 20, 0.1);
+  background: var(--dv-rose-mist, #F2DDE6);
+  color: var(--dv-action, #7A4B60);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2705,13 +2706,13 @@ button[aria-disabled="true"],
 }
 
 .consult-option-card.is-selected {
-  border-color: var(--dv-gold);
-  background: rgba(194, 147, 64, 0.1);
+  border-color: var(--dv-action, #7A4B60);
+  background: var(--dv-rose-mist, #F2DDE6);
 }
 
 .consult-opt-check {
   font-size: 1.2rem;
-  color: var(--dv-gold);
+  color: var(--dv-action, #7A4B60);
 }
 
 .consult-option-card strong {
@@ -4837,6 +4838,28 @@ button[aria-disabled="true"],
 @media (max-width: 768px) {
   .mobile-bottom-nav {
     display: block !important;
+  }
+
+  .dv-floating-chat-trigger {
+    bottom: 84px !important;
+    left: 14px !important;
+  }
+
+  .dv-floating-chat-label {
+    display: none !important;
+  }
+
+  .dv-floating-chat-window {
+    bottom: 148px !important;
+    left: 12px !important;
+    right: 12px !important;
+    width: auto !important;
+    max-width: none !important;
+  }
+
+  .dv-floating-compare-bar {
+    bottom: 82px !important;
+    z-index: 92 !important;
   }
 }
 

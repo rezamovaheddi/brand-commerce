@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useCart } from "./cart/CartProvider";
 
@@ -31,28 +31,28 @@ const RECOMMENDATIONS: Record<string, {
   routineStep: string;
 }> = {
   antiaging: {
-    name: "سرم ویتامین C اتیریال (حجم ۳۰ml)",
+    name: "سرم ویتامین C درمالایت (حجم ۳۰ml)",
     slug: "ethereal-vitamin-c-serum",
     variantId: "cl_sample_v_3", // Fallback to first available or mapped variant
     reason: "بهترین انتخاب برای تحریک کلاژن‌سازی، کاهش لک‌های اکسیداتیو و بازیابی خاصیت ارتجاعی پوست.",
     routineStep: "مرحله ۲: سرم درمانی پس از شست‌وشو",
   },
   hydration: {
-    name: "سرم هیالورونیک اسید اتیریال (حجم ۳۰ml)",
+    name: "سرم هیالورونیک اسید درمالایت (حجم ۳۰ml)",
     slug: "ethereal-hyaluronic-serum",
     variantId: "cl_sample_v_4",
     reason: "نفوذ به لایه‌های عمقی اپیدرم برای حفظ هیدراتاسیون ۲۴ ساعته بدون ایجاد چربی مازاد.",
     routineStep: "مرحله ۲: سرم آبرسان روزانه",
   },
   brightening: {
-    name: "سرم ویتامین C اتیریال (حجم ۳۰ml)",
+    name: "سرم ویتامین C درمالایت (حجم ۳۰ml)",
     slug: "ethereal-vitamin-c-serum",
     variantId: "cl_sample_v_3",
     reason: "مهار ملانین اضافی و شفافیت خیره‌کننده با آنتی‌اکسیدان‌های بیولوژیک باکیفیت.",
     routineStep: "مرحله ۲: سرم درمانی روزانه",
   },
   barrier: {
-    name: "شیر پاک‌کننده خامه‌ای اتیریال (حجم ۲۰۰ml)",
+    name: "شیر پاک‌کننده خامه‌ای درمالایت (حجم ۲۰۰ml)",
     slug: "ethereal-cream-cleanser",
     variantId: "cl_sample_v_2",
     reason: "پاکسازی فوق‌ملایم چربی‌ها همراه با روغن جوجوبا که چربی‌های حیاتی پوست را تخریب نمی‌کند.",
@@ -66,6 +66,17 @@ export default function SkinConsultationModal({ isOpen, onClose }: SkinConsultat
   const [selectedConcern, setSelectedConcern] = useState<string>("antiaging");
   const [step, setStep] = useState<number>(1);
   const [adding, setAdding] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        onClose();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
@@ -150,7 +161,20 @@ export default function SkinConsultationModal({ isOpen, onClose }: SkinConsultat
                   ← بازگشت
                 </button>
                 <button type="button" className="dv-btn consult-next-btn" onClick={() => setStep(3)}>
-                  مشاهده نتیجه تشخیص هوشمند ✨
+                  <span>مشاهده نتیجه تشخیص هوشمند</span>
+                  <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z" />
+                  </svg>
                 </button>
               </div>
             </div>

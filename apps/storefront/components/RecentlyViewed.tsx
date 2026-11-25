@@ -73,7 +73,7 @@ export default function RecentlyViewed({ excludeId, limit = 5 }: RecentlyViewedP
         width: "100%",
         padding: "clamp(24px, 4vw, 44px) 16px",
         backgroundColor: "#FFFFFF",
-        borderTop: "1px solid rgba(226, 214, 203, 0.6)",
+        borderTop: "1px solid var(--dv-sand, #D8C8BC)",
       }}
       dir="rtl"
     >
@@ -87,8 +87,21 @@ export default function RecentlyViewed({ excludeId, limit = 5 }: RecentlyViewedP
           }}
         >
           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-            <span style={{ fontSize: "1.1rem" }}>🕒</span>
-            <h3 style={{ fontSize: "1.05rem", fontWeight: 800, color: "var(--dv-navy, #172343)" }}>
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="var(--dv-action, #7A4B60)"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="10" />
+              <polyline points="12 6 12 12 16 14" />
+            </svg>
+            <h3 style={{ fontSize: "1.05rem", fontWeight: 800, color: "var(--dv-navy, #172343)", letterSpacing: 0 }}>
               بازدید‌های اخیر شما
             </h3>
           </div>
@@ -105,6 +118,11 @@ export default function RecentlyViewed({ excludeId, limit = 5 }: RecentlyViewedP
               fontSize: "0.76rem",
               color: "var(--dv-muted, #705649)",
               cursor: "pointer",
+              minHeight: 44,
+              padding: "0 8px",
+              display: "inline-flex",
+              alignItems: "center",
+              letterSpacing: 0,
             }}
           >
             پاک کردن سابقه
@@ -128,7 +146,7 @@ export default function RecentlyViewed({ excludeId, limit = 5 }: RecentlyViewedP
                 color: "inherit",
                 backgroundColor: "var(--dv-paper, #FAF7F3)",
                 borderRadius: 18,
-                border: "1px solid rgba(226, 214, 203, 0.7)",
+                border: "1px solid var(--dv-sand, #D8C8BC)",
                 padding: 14,
                 display: "flex",
                 flexDirection: "column",
@@ -167,6 +185,7 @@ export default function RecentlyViewed({ excludeId, limit = 5 }: RecentlyViewedP
                   textAlign: "right",
                   width: "100%",
                   marginBottom: 8,
+                  letterSpacing: 0,
                 }}
               >
                 {item.title}
