@@ -98,10 +98,29 @@ export default async function ProductPage({ params }: ProductPageProps) {
               عکاسی استاندارد Cleanroom و نورپردازی استودیویی
             </div>
           </div>
-          <div style={{ display: "flex", gap: 12, marginTop: 14, flexWrap: "wrap", fontSize: "0.82rem", color: "var(--dv-muted, #705649)" }}>
-            <span>🌿 مواد اولیه ارگانیک</span>
-            <span>🧪 گرید دارویی Cleanroom</span>
-            <span>✨ ضمانت بازگشت ۷ روزه</span>
+          <div style={{ display: "flex", gap: 14, marginTop: 14, flexWrap: "wrap", fontSize: "0.82rem", color: "var(--dv-muted, #705649)" }}>
+            <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+              <svg aria-hidden="true" width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="var(--dv-action, #7A4B60)" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round">
+                <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" />
+                <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
+              </svg>
+              مواد اولیه ارگانیک
+            </span>
+            <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+              <svg aria-hidden="true" width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="var(--dv-action, #7A4B60)" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round">
+                <path d="M9 3h6" />
+                <path d="M10 3v5.4a2 2 0 0 1-.42 1.23L5.2 15.2A3 3 0 0 0 7.56 20h8.88a3 3 0 0 0 2.36-4.8l-4.38-5.57A2 2 0 0 1 14 8.4V3" />
+                <path d="M7.5 15h9" />
+              </svg>
+              گرید دارویی Cleanroom
+            </span>
+            <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+              <svg aria-hidden="true" width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="var(--dv-action, #7A4B60)" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" />
+                <path d="m9 12 2 2 4-4" />
+              </svg>
+              ضمانت بازگشت ۷ روزه
+            </span>
           </div>
         </div>
 
@@ -128,8 +147,17 @@ export default async function ProductPage({ params }: ProductPageProps) {
                 "در حال استعلام"
               )}
             </strong>
-            <span style={{ fontSize: "0.78rem", color: "var(--dv-muted, #705649)" }}>
-              {totalStock > 0 ? `✓ موجود در انبار: ${formatFaNumber(totalStock)} عدد` : "اتمام موجودی در انبار"}
+            <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: "0.78rem", color: totalStock > 0 ? "var(--dv-muted, #705649)" : "var(--dv-danger, #A12B2B)" }}>
+              {totalStock > 0 ? (
+                <>
+                  <svg aria-hidden="true" width={14} height={14} viewBox="0 0 24 24" fill="none" stroke="var(--dv-success, #276749)" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M20 6 9 17l-5-5" />
+                  </svg>
+                  {`موجود در انبار: ${formatFaNumber(totalStock)} عدد`}
+                </>
+              ) : (
+                "اتمام موجودی در انبار"
+              )}
             </span>
           </div>
 

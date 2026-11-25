@@ -117,8 +117,27 @@ export default function ComparePage() {
       <div style={{ marginBottom: 32, display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 16 }}>
         <div>
           <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6 }}>
-            <span style={{ fontSize: "1.2rem" }}>⚖️</span>
-            <span style={{ fontSize: "0.82rem", fontWeight: 700, color: "var(--dv-action, #7A4B60)", backgroundColor: "var(--dv-rose-mist, #F2DDE6)", padding: "4px 12px", borderRadius: 9999, border: "1px solid var(--dv-dusty-rose, #C38AA3)" }}>
+            <span
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 6,
+                fontSize: "0.82rem",
+                fontWeight: 700,
+                color: "var(--dv-action, #7A4B60)",
+                backgroundColor: "var(--dv-rose-mist, #F2DDE6)",
+                padding: "4px 12px",
+                borderRadius: 9999,
+                border: "1px solid var(--dv-dusty-rose, #C38AA3)",
+              }}
+            >
+              <svg aria-hidden="true" width={15} height={15} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round">
+                <path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z" />
+                <path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z" />
+                <path d="M7 21h10" />
+                <path d="M12 3v18" />
+                <path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2" />
+              </svg>
               میز آزمایشگاهی درمالایت
             </span>
           </div>
@@ -180,7 +199,28 @@ export default function ComparePage() {
             gap: 16,
           }}
         >
-          <div style={{ fontSize: "3rem" }}>⚖️</div>
+          <div
+            aria-hidden="true"
+            style={{
+              width: 64,
+              height: 64,
+              borderRadius: "50%",
+              backgroundColor: "var(--dv-surface, #EFE5DE)",
+              border: "1px solid var(--dv-sand, #D8C8BC)",
+              color: "var(--dv-action, #7A4B60)",
+              display: "inline-flex",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            <svg aria-hidden="true" width={30} height={30} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round">
+              <path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z" />
+              <path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z" />
+              <path d="M7 21h10" />
+              <path d="M12 3v18" />
+              <path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2" />
+            </svg>
+          </div>
           <h2 style={{ fontSize: "1.2rem", fontWeight: 700, color: "var(--dv-navy, #172343)" }}>
             هنوز محصولی را به لیست مقایسه اضافه نکرده‌اید
           </h2>
@@ -195,6 +235,9 @@ export default function ComparePage() {
               style={{
                 padding: "10px 20px",
                 minHeight: 44,
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 8,
                 borderRadius: 12,
                 backgroundColor: "var(--dv-action, #7A4B60)",
                 color: "#FFFFFF",
@@ -204,7 +247,13 @@ export default function ComparePage() {
                 cursor: "pointer",
               }}
             >
-              بارگذاری ۴ محصول نمونه برای مقایسه ✨
+              <svg aria-hidden="true" width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round">
+                <rect width={7} height={7} x={3} y={3} rx={1} />
+                <rect width={7} height={7} x={14} y={3} rx={1} />
+                <rect width={7} height={7} x={14} y={14} rx={1} />
+                <rect width={7} height={7} x={3} y={14} rx={1} />
+              </svg>
+              بارگذاری ۴ محصول نمونه برای مقایسه
             </button>
             <Link
               href="/products"
@@ -286,7 +335,10 @@ export default function ComparePage() {
                           justifyContent: "center",
                         }}
                       >
-                        ✕
+                        <svg aria-hidden="true" width={14} height={14} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M18 6 6 18" />
+                          <path d="m6 6 12 12" />
+                        </svg>
                       </button>
 
                       <div style={{ position: "relative", width: 90, height: 110 }}>
@@ -313,6 +365,10 @@ export default function ComparePage() {
                         style={{
                           width: "100%",
                           minHeight: 44,
+                          display: "inline-flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          gap: 6,
                           padding: "8px 14px",
                           borderRadius: 12,
                           backgroundColor: addedSku === p.sku ? "var(--dv-success, #276749)" : "var(--dv-action, #7A4B60)",
@@ -324,7 +380,16 @@ export default function ComparePage() {
                           transition: "background 0.2s ease",
                         }}
                       >
-                        {addedSku === p.sku ? "اضافه شد ✓" : "افزودن به سبد"}
+                        {addedSku === p.sku ? (
+                          <>
+                            <svg aria-hidden="true" width={15} height={15} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+                              <path d="M20 6 9 17l-5-5" />
+                            </svg>
+                            اضافه شد
+                          </>
+                        ) : (
+                          "افزودن به سبد"
+                        )}
                       </button>
                     </div>
                   </th>

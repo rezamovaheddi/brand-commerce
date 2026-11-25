@@ -310,27 +310,25 @@ def main():
         "domains": {k: len(v) for k, v in domains_dict.items()}
     }
 
-    # Save graphify-out/graph.json
-    out_dir = ROOT_DIR / "graphify-out"
+    # Save graphify-out/graph.json (confined strictly within ROOT_DIR)
+    base_root = ROOT_DIR.resolve()
+    out_dir = (base_root / "graphify-out").resolve()
+    if not out_dir.is_relative_to(base_root):
+        raise ValueError(f"Output directory escapes repository root: {out_dir}")
     out_dir.mkdir(parents=True, exist_ok=True)
-    graph_json_path = out_dir / "graph.json"
-    with open(graph_json_path, "w", encoding="utf-8") as f:
-        json.dump(data_payload, f, ensure_ascii=False, indent=2)
+    graph_json_path = (out_dir / "graph.json").resolve()
+    if not graph_json_path.is_relative_to(out_dir):
+        raise ValueError(f"Graph JSON path escapes output directory: {graph_json_path}")
+    graph_json_path.write_text(json.dumps(data_payload, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"Saved graph JSON: {graph_json_path}")
 
-    # Generate HTML Dashboard
+    # Generate HTML Dashboard inside ROOT_DIR
     html_content = generate_html_dashboard(data_payload, metrics)
-    
-    html_path1 = ROOT_DIR / "brand_arch_graph.html"
+    html_path1 = (base_root / "brand_arch_graph.html").resolve()
+    if not html_path1.is_relative_to(base_root):
+        raise ValueError(f"Dashboard HTML path escapes repository root: {html_path1}")
     html_path1.write_text(html_content, encoding="utf-8")
     print(f"Generated Dashboard in repo: {html_path1}")
-
-    desktop_path = Path.home() / "Desktop" / "brand_arch_graph.html"
-    try:
-        desktop_path.write_text(html_content, encoding="utf-8")
-        print(f"Generated Dashboard on Desktop: {desktop_path}")
-    except Exception as ex:
-        print(f"Desktop write note: {ex}")
 
 def generate_html_dashboard(data_payload, metrics):
     data_json = json.dumps(data_payload, ensure_ascii=False)

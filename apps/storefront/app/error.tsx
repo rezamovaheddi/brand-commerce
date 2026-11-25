@@ -34,19 +34,33 @@ export default function ErrorPage({ error, reset }: ErrorPageProps) {
         <span
           aria-hidden="true"
           style={{
-            fontSize: "2.5rem",
             display: "inline-flex",
             alignItems: "center",
             justifyContent: "center",
             width: 64,
             height: 64,
             borderRadius: "50%",
-            background: "var(--dv-warning-bg, #FFF9ED)",
-            border: "1px solid rgba(138, 90, 20, 0.2)",
+            background: "var(--dv-danger-bg, #FDF2F2)",
+            border: "1px solid rgba(161, 43, 43, 0.22)",
+            color: "var(--dv-danger, #A12B2B)",
             marginBottom: 18,
           }}
         >
-          ⚠️
+          <svg
+            aria-hidden="true"
+            width={28}
+            height={28}
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={1.7}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
+            <path d="M12 9v4" />
+            <path d="M12 17h.01" />
+          </svg>
         </span>
 
         <h1

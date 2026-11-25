@@ -63,7 +63,7 @@ export default function AboutPage() {
       {/* Hero */}
       <section className="dv-about-hero">
         <div className="dv-about-copy">
-          <span className="dv-section-kicker">THE ETHEREAL PHILOSOPHY</span>
+          <span className="dv-section-kicker">THE DERMALIGHT PHILOSOPHY</span>
           <h1>زیباییِ تجربه، با شفافیت در جزئیات</h1>
           <p>
             این صفحه چارچوب روایت برند را بر اساس معماری پیشنهادی درمالایت نشان می‌دهد. تاریخچه، اشخاص، محل تولید و گواهی‌ها تا زمان دریافت اسناد رسمی به‌عنوان واقعیت قطعی معرفی نمی‌شوند.
@@ -75,7 +75,7 @@ export default function AboutPage() {
         <div className="dv-about-seal" aria-label="نشان مفهومی درمالایت">
           <span>✧</span>
           <strong>DERMALIGHT</strong>
-          <small>ETHEREAL CARE</small>
+          <small>DERMALIGHT CLINICAL</small>
           <i />
         </div>
       </section>

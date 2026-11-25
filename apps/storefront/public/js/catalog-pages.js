@@ -93,6 +93,17 @@
     const viewBox = type === "jar" ? "20 32 200 178" : "35 12 170 312";
     return `<svg class="dv-product-svg" viewBox="${viewBox}" role="img" aria-label="تصویر برداری مفهومی محصول" xmlns="http://www.w3.org/2000/svg">${defs}${shape}</svg>`;
   }
+  function renderProductArt(target, type, prefix="product") {
+    if (!target) return;
+    const safeType = (type === "serum" || type === "jar") ? type : "pump";
+    const parsed = new DOMParser().parseFromString(productArt(safeType, prefix), "image/svg+xml");
+    const svg = parsed.documentElement;
+    if (svg && svg.nodeName.toLowerCase() === "svg") {
+      target.replaceChildren(document.importNode(svg, true));
+    } else {
+      target.replaceChildren();
+    }
+  }
   function toast(message) {
     const stack = document.querySelector("[data-toast-stack]");
     if (!stack) return;
@@ -114,7 +125,7 @@
     for (const item of state.cart) {
       const p = productById.get(item.id); if (!p) continue;
       const row = document.createElement("article"); row.className = "dv-cart-row";
-      const art = document.createElement("div"); art.className = "dv-cart-row-art"; art.innerHTML = productArt(p.type, `cart-${p.id}`);
+      const art = document.createElement("div"); art.className = "dv-cart-row-art"; renderProductArt(art, p.type, `cart-${p.id}`);
       const info = document.createElement("div");
       const name = document.createElement("div"); name.className = "dv-cart-row-title"; name.textContent = p.name;
       const meta = document.createElement("div"); meta.className = "dv-cart-row-meta"; meta.textContent = `${p.volume} • قیمت نمونه ${money(p.price * item.qty)}`;
@@ -168,7 +179,7 @@
     const wish = event.target.closest("[data-wishlist]"); if (wish) toggleWishlist(wish.dataset.wishlist);
     const zoom = event.target.closest("[data-zoom-product]"); if (zoom) {
       const p = productById.get(zoom.dataset.zoomProduct); const target = document.querySelector("[data-zoom-content]");
-      if (p && target) { target.replaceChildren(); const wrap = document.createElement("div"); wrap.innerHTML = productArt(p.type, `zoom-${p.id}`); target.append(wrap); document.getElementById("globalZoomDialog")?.showModal(); }
+      if (p && target) { target.replaceChildren(); const wrap = document.createElement("div"); renderProductArt(wrap, p.type, `zoom-${p.id}`); target.append(wrap); document.getElementById("globalZoomDialog")?.showModal(); }
     }
   });
   document.querySelectorAll("dialog").forEach((dialog) => dialog.addEventListener("click", (event) => {
@@ -254,7 +265,7 @@
     } else {
       const cards = filtered.map((p) => {
         const card = document.createElement("article"); card.className = "dv-product-card";
-        const art = document.createElement("div"); art.className = "dv-card-art"; art.innerHTML = productArt(p.type, `card-${p.id}`);
+        const art = document.createElement("div"); art.className = "dv-card-art"; renderProductArt(art, p.type, `card-${p.id}`);
         const body = document.createElement("div"); body.className = "dv-product-card-body";
         const category = document.createElement("span"); category.className = "dv-section-kicker"; category.textContent = ({serum:"سرم نمونه",cream:"کرم نمونه",essence:"اسانس نمونه"})[p.category];
         const title = document.createElement("h3"); title.textContent = p.name;
@@ -376,7 +387,7 @@
   function renderCheckoutCartLine(item, saved = false) {
     const product = productById.get(item.id); if (!product) return null;
     const row = document.createElement("article"); row.className = "dv-checkout-item";
-    const art = document.createElement("div"); art.className = "dv-checkout-item-art"; art.innerHTML = productArt(product.type, `${saved ? "saved" : "checkout"}-${product.id}`);
+    const art = document.createElement("div"); art.className = "dv-checkout-item-art"; renderProductArt(art, product.type, `${saved ? "saved" : "checkout"}-${product.id}`);
     const body = document.createElement("div"); body.className = "dv-checkout-item-body";
     const name = document.createElement("strong"); name.textContent = product.name;
     const detail = document.createElement("span"); detail.textContent = `${product.volume} • قیمت واحد نمونه ${money(product.price)}`;
@@ -596,7 +607,7 @@
     document.getElementById("pdpVolume").textContent = p.volume;
     document.getElementById("pdpDescription").textContent = p.description;
     document.getElementById("detailOverview").textContent = p.description;
-    const art = document.getElementById("pdpArt"); art.innerHTML = productArt(p.type,`pdp-${p.id}`);
+    const art = document.getElementById("pdpArt"); renderProductArt(art, p.type, `pdp-${p.id}`);
     const add = () => addToCart(p.id);
     document.getElementById("pdpAddToCart").addEventListener("click",add);
     document.getElementById("mobilePdpAdd").addEventListener("click",add);

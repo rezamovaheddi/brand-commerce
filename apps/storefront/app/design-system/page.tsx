@@ -134,7 +134,7 @@ export default function DesignSystemPage() {
         >
           <div className="dv-ds-preview-nav">
             <strong>{script === "fa" ? "درمالایت" : "DERMALIGHT"}</strong>
-            <span>{script === "fa" ? "کالکشن اثیری" : "Ethereal Collection"}</span>
+            <span>{script === "fa" ? "کلکسیون تخصصی درمالایت" : "DERMALIGHT Clinical"}</span>
             <span>{script === "fa" ? "راهنمای طراحی" : "Design Living Spec"}</span>
           </div>
           <div className="dv-ds-preview-main">
@@ -154,7 +154,7 @@ export default function DesignSystemPage() {
             </div>
             <div className="dv-ds-preview-swatch">
               <span>✧</span>
-              <strong>ETHEREAL</strong>
+              <strong>DERMALIGHT</strong>
               <small>VISUAL LANGUAGE</small>
             </div>
           </div>

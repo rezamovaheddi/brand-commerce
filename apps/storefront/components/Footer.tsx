@@ -29,7 +29,25 @@ export default function Footer() {
           }}
         >
           <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-            <span style={{ fontSize: "1.8rem" }}>🌿</span>
+            <span
+              style={{
+                width: 44,
+                height: 44,
+                borderRadius: 12,
+                background: "var(--dv-surface, #EFE5DE)",
+                border: "1px solid var(--dv-sand, #D8C8BC)",
+                color: "var(--dv-action, #7A4B60)",
+                display: "inline-flex",
+                alignItems: "center",
+                justifyContent: "center",
+                flexShrink: 0,
+              }}
+            >
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" />
+                <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
+              </svg>
+            </span>
             <div>
               <strong style={{ display: "block", fontSize: "0.95rem", color: "var(--dv-navy, #172343)", letterSpacing: 0 }}>فرمولاسیون گیاهی و بالینی</strong>
               <span style={{ fontSize: "0.8rem", color: "var(--dv-muted, #705649)", letterSpacing: 0 }}>فاقد پارابن، سولفات و عطرهای مصنوعی</span>
@@ -37,7 +55,29 @@ export default function Footer() {
           </div>
 
           <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-            <span style={{ fontSize: "1.8rem" }}>🔬</span>
+            <span
+              style={{
+                width: 44,
+                height: 44,
+                borderRadius: 12,
+                background: "var(--dv-surface, #EFE5DE)",
+                border: "1px solid var(--dv-sand, #D8C8BC)",
+                color: "var(--dv-navy, #172343)",
+                display: "inline-flex",
+                alignItems: "center",
+                justifyContent: "center",
+                flexShrink: 0,
+              }}
+            >
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M6 18h8" />
+                <path d="M3 22h18" />
+                <path d="M14 22a7 7 0 1 0 0-14h-1" />
+                <path d="M9 14h2" />
+                <path d="M9 12a2 2 0 0 1-2-2V6h6v4a2 2 0 0 1-2 2Z" />
+                <path d="M12 6V3a1 1 0 0 0-1-1H9a1 1 0 0 0-1 1v3" />
+              </svg>
+            </span>
             <div>
               <strong style={{ display: "block", fontSize: "0.95rem", color: "var(--dv-navy, #172343)", letterSpacing: 0 }}>تأییدیه تست درماتولوژیک</strong>
               <span style={{ fontSize: "0.8rem", color: "var(--dv-muted, #705649)", letterSpacing: 0 }}>غیرکومدون‌زا و مناسب حساس‌ترین پوست‌ها</span>
@@ -45,7 +85,29 @@ export default function Footer() {
           </div>
 
           <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-            <span style={{ fontSize: "1.8rem" }}>❄️</span>
+            <span
+              style={{
+                width: 44,
+                height: 44,
+                borderRadius: 12,
+                background: "var(--dv-surface, #EFE5DE)",
+                border: "1px solid var(--dv-sand, #D8C8BC)",
+                color: "var(--dv-navy, #172343)",
+                display: "inline-flex",
+                alignItems: "center",
+                justifyContent: "center",
+                flexShrink: 0,
+              }}
+            >
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <line x1="2" x2="22" y1="12" y2="12" />
+                <line x1="12" x2="12" y1="2" y2="22" />
+                <path d="m20 16-4-4 4-4" />
+                <path d="m4 8 4 4-4 4" />
+                <path d="m16 4-4 4-4-4" />
+                <path d="m8 20 4-4 4 4" />
+              </svg>
+            </span>
             <div>
               <strong style={{ display: "block", fontSize: "0.95rem", color: "var(--dv-navy, #172343)", letterSpacing: 0 }}>حفظ زنجیره سرد و کیفیت</strong>
               <span style={{ fontSize: "0.8rem", color: "var(--dv-muted, #705649)", letterSpacing: 0 }}>انبارداری استاندارد و ارسال با کنترل دما</span>
@@ -53,7 +115,25 @@ export default function Footer() {
           </div>
 
           <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-            <span style={{ fontSize: "1.8rem" }}>✨</span>
+            <span
+              style={{
+                width: 44,
+                height: 44,
+                borderRadius: 12,
+                background: "var(--dv-surface, #EFE5DE)",
+                border: "1px solid var(--dv-sand, #D8C8BC)",
+                color: "var(--dv-action, #7A4B60)",
+                display: "inline-flex",
+                alignItems: "center",
+                justifyContent: "center",
+                flexShrink: 0,
+              }}
+            >
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" />
+                <path d="m9 12 2 2 4-4" />
+              </svg>
+            </span>
             <div>
               <strong style={{ display: "block", fontSize: "0.95rem", color: "var(--dv-navy, #172343)", letterSpacing: 0 }}>ضمانت اصالت و بچ نامبر</strong>
               <span style={{ fontSize: "0.8rem", color: "var(--dv-muted, #705649)", letterSpacing: 0 }}>رهگیری داسیه بهداشتی و برچسب اصالت TTAC</span>
@@ -240,14 +320,40 @@ export default function Footer() {
             </h4>
             <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
               <div style={{ display: "flex", alignItems: "flex-start", gap: 10 }}>
-                <span style={{ color: "var(--dv-action, #7A4B60)", fontSize: "1.1rem" }}>📍</span>
+                <span
+                  style={{
+                    color: "var(--dv-action, #7A4B60)",
+                    display: "inline-flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    flexShrink: 0,
+                    marginTop: 2,
+                  }}
+                >
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+                    <circle cx="12" cy="10" r="3" />
+                  </svg>
+                </span>
                 <span style={{ fontSize: "0.88rem", color: "var(--dv-muted, #705649)", lineHeight: 1.6, letterSpacing: 0 }}>
                   تهران، خیابان ولیعصر، نرسیده به پارک ساعی، برج سرو ساعی، طبقه ۸
                 </span>
               </div>
 
               <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                <span style={{ color: "var(--dv-action, #7A4B60)", fontSize: "1.1rem" }}>📞</span>
+                <span
+                  style={{
+                    color: "var(--dv-action, #7A4B60)",
+                    display: "inline-flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    flexShrink: 0,
+                  }}
+                >
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+                  </svg>
+                </span>
                 <a
                   href="tel:02188990022"
                   style={{
@@ -262,7 +368,20 @@ export default function Footer() {
               </div>
 
               <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                <span style={{ color: "var(--dv-action, #7A4B60)", fontSize: "1.1rem" }}>✉️</span>
+                <span
+                  style={{
+                    color: "var(--dv-action, #7A4B60)",
+                    display: "inline-flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    flexShrink: 0,
+                  }}
+                >
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <rect width="20" height="16" x="2" y="4" rx="2" />
+                    <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                  </svg>
+                </span>
                 <a
                   href="mailto:info@dermalight.ir"
                   style={{ color: "var(--dv-ink-soft, #584A3E)", fontSize: "0.88rem", direction: "ltr" }}
@@ -294,7 +413,7 @@ export default function Footer() {
               letterSpacing: 0,
             }}
           >
-            © ۱۴۰۳ تمامی حقوق مادی و معنوی متعلق به درمالایت (Dermalight) است.
+            © ۱۴۰۳ تمامی حقوق مادی و معنوی متعلق به درمالایت (DERMALIGHT) است.
           </span>
 
           {/* Trust Badges */}
