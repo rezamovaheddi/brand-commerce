@@ -250,14 +250,13 @@ export default function CatalogBookSection() {
 
     const ctx = gsap.context(() => {
       gsap.from(stageRef.current, {
-        y: 44,
-        opacity: 0,
-        duration: 0.75,
-        ease: "power3.out",
-        clearProps: "transform,opacity",
+        y: 18,
+        duration: 0.45,
+        ease: "power2.out",
+        clearProps: "transform",
         scrollTrigger: {
           trigger: sectionRef.current,
-          start: "top 82%",
+          start: "top 94%",
           once: true,
         },
       });
