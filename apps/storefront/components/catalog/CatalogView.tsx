@@ -192,14 +192,14 @@ export default function CatalogView({
             {displayItems.length === 0 ? (
               <div
                 style={{
-                  background: "#FFFFFF",
-                  borderRadius: 32,
+                  background: "var(--dv-paper, #FAF7F3)",
+                  borderRadius: 24,
                   padding: "60px 24px",
                   textAlign: "center",
-                  border: "1px solid #F1F5F9",
+                  border: "1px solid var(--dv-sand, #D8C8BC)",
                 }}
               >
-                <p style={{ fontSize: "1.1rem", color: "#64748B", marginBottom: 16 }}>
+                <p style={{ fontSize: "1.1rem", color: "var(--dv-muted, #705649)", marginBottom: 16 }}>
                   محصولی با فیلترهای انتخابی یافت نشد.
                 </p>
                 <button

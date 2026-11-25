@@ -46,7 +46,7 @@ export default function DesignSystemPage() {
 
   // Contrast lab states
   const [fgColor, setFgColor] = useState("#231A15");
-  const [bgColor, setBgColor] = useState("#F8F4ED");
+  const [bgColor, setBgColor] = useState("#F7F0E9");
   const [textSize, setTextSize] = useState<"body" | "large">("body");
 
   const ratio = getContrastRatio(fgColor, bgColor);
@@ -65,7 +65,7 @@ export default function DesignSystemPage() {
       {/* Intro */}
       <section className="dv-page-intro dv-ds-intro">
         <span className="dv-section-kicker">LIVING DESIGN SPECIFICATION</span>
-        <h1>Dermavia Ethereal Design System</h1>
+        <h1>Dermalight Warm Clinical Luxury Design System</h1>
         <p>
           مرجع زنده‌ی تصمیم‌های طراحی نسخه ۶.۰؛ توکن‌ها از فایل DTCG پروژه خوانده می‌شوند و پیش‌نمایش‌ها برای کنترل هم‌خوانی زبان بصری به کار می‌روند. این صفحه به‌تنهایی جایگزین اعتبارسنجی رسمی Schema یا آزمون دستی دسترس‌پذیری نیست.
         </p>
@@ -133,7 +133,7 @@ export default function DesignSystemPage() {
           dir={script === "fa" ? "rtl" : "ltr"}
         >
           <div className="dv-ds-preview-nav">
-            <strong>{script === "fa" ? "درماویا" : "DERMAVIA"}</strong>
+            <strong>{script === "fa" ? "درمالایت" : "DERMALIGHT"}</strong>
             <span>{script === "fa" ? "کالکشن اثیری" : "Ethereal Collection"}</span>
             <span>{script === "fa" ? "راهنمای طراحی" : "Design Living Spec"}</span>
           </div>
@@ -180,10 +180,10 @@ export default function DesignSystemPage() {
                   <div
                     key={tok.name}
                     style={{
-                      backgroundColor: "#FFF",
-                      borderRadius: 14,
-                      border: "1px solid rgba(226, 214, 203, 0.6)",
-                      padding: 12,
+                      backgroundColor: "var(--dv-paper, #FAF7F3)",
+                      borderRadius: 16,
+                      border: "1px solid var(--dv-sand, #D8C8BC)",
+                      padding: 14,
                       display: "flex",
                       gap: 12,
                       alignItems: "center",
@@ -195,16 +195,16 @@ export default function DesignSystemPage() {
                         height: 48,
                         borderRadius: 10,
                         backgroundColor: tok.hex,
-                        border: "1px solid rgba(0,0,0,0.1)",
+                        border: "1px solid var(--dv-line, rgba(70, 52, 31, 0.14))",
                         flexShrink: 0,
                       }}
                     />
                     <div>
                       <strong style={{ display: "block", fontSize: "0.88rem", color: "var(--dv-navy, #172343)" }}>{tok.label}</strong>
-                      <code dir="ltr" style={{ fontSize: "0.76rem", color: "var(--dv-action, #7A4B60)", background: "rgba(122, 75, 96, 0.08)", padding: "1px 6px", borderRadius: 4 }}>
+                      <code dir="ltr" style={{ fontSize: "0.76rem", color: "var(--dv-action, #7A4B60)", background: "var(--dv-rose-mist, #F2DDE6)", padding: "1px 6px", borderRadius: 4 }}>
                         {tok.hex}
                       </code>
-                      <span style={{ display: "block", fontSize: "0.75rem", color: "#64748B", marginTop: 2 }}>{tok.role}</span>
+                      <span style={{ display: "block", fontSize: "0.75rem", color: "var(--dv-muted, #705649)", marginTop: 2 }}>{tok.role}</span>
                     </div>
                   </div>
                 ))}
@@ -290,22 +290,22 @@ export default function DesignSystemPage() {
               style={{ backgroundColor: bgColor, color: fgColor }}
             >
               <span>نمونه خوانایی فارسی</span>
-              <strong>درماویا، زیبایی با شفافیت</strong>
-              <small>Dermavia Ethereal — Cleanroom Luxury</small>
+              <strong>درمالایت، زیبایی با شفافیت</strong>
+              <small>Dermalight — Warm Clinical Luxury</small>
             </div>
 
             <div className="dv-contrast-metrics">
               <div>
                 <span>WCAG 2.1 Ratio</span>
                 <strong id="dsWcagRatio">{ratio.toFixed(2)}:1</strong>
-                <small id="dsWcagStatus" style={{ color: isAA ? "#16A34A" : "#EF4444", fontWeight: 700 }}>
+                <small id="dsWcagStatus" style={{ color: isAA ? "var(--dv-success, #276749)" : "var(--dv-danger, #A12B2B)", fontWeight: 700 }}>
                   {isAAA ? "پاسخگوی AAA (فوق‌العاده)" : isAA ? "پاسخگوی AA (استاندارد)" : "رد شد (عدم انطباق)"}
                 </small>
               </div>
               <div>
                 <span>آستانه AA</span>
                 <strong>{textSize === "large" ? "۳:۱" : "۴.۵:۱"}</strong>
-                <small style={{ color: "#64748B" }}>حداقل استاندارد وب</small>
+                <small style={{ color: "var(--dv-muted, #705649)" }}>حداقل استاندارد وب</small>
               </div>
             </div>
           </div>

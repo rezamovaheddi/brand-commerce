@@ -111,7 +111,7 @@ export default function Header({ onOpenConsultation: _onOpenConsultation }: Head
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
               aria-label="باز کردن منوی موبایل"
             >
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#34254D" strokeWidth="2.2" strokeLinecap="round">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--dv-navy, #172343)" strokeWidth="2.2" strokeLinecap="round">
                 <line x1="3" y1="12" x2="21" y2="12" />
                 <line x1="3" y1="6" x2="21" y2="6" />
                 <line x1="3" y1="18" x2="21" y2="18" />
@@ -163,12 +163,12 @@ export default function Header({ onOpenConsultation: _onOpenConsultation }: Head
                     top: "calc(100% + 14px)",
                     left: 0,
                     width: 320,
-                    background: "rgba(255, 255, 255, 0.88)",
+                    background: "rgba(250, 247, 243, 0.94)",
                     backdropFilter: "blur(24px)",
                     WebkitBackdropFilter: "blur(24px)",
                     borderRadius: 20,
-                    boxShadow: "0 20px 48px rgba(118, 62, 117, 0.16)",
-                    border: "1px solid rgba(255, 255, 255, 0.8)",
+                    boxShadow: "0 20px 48px rgba(122, 75, 96, 0.16)",
+                    border: "1px solid var(--dv-sand, #D8C8BC)",
                     padding: 14,
                     zIndex: 200,
                   }}
@@ -184,8 +184,10 @@ export default function Header({ onOpenConsultation: _onOpenConsultation }: Head
                         width: "100%",
                         padding: "10px 14px",
                         borderRadius: 12,
-                        border: "1px solid #CBD5E1",
+                        border: "1px solid var(--dv-sand, #D8C8BC)",
                         fontSize: "0.88rem",
+                        letterSpacing: 0,
+                        color: "var(--dv-ink, #231A15)",
                         outline: "none",
                         fontFamily: "inherit",
                         background: "#FFFFFF",
@@ -193,7 +195,7 @@ export default function Header({ onOpenConsultation: _onOpenConsultation }: Head
                     />
                   </div>
                   {isSearching && (
-                    <div style={{ padding: "12px 6px", fontSize: "0.82rem", color: "#64748B", textAlign: "center" }}>
+                    <div style={{ padding: "12px 6px", fontSize: "0.82rem", color: "var(--dv-muted, #705649)", textAlign: "center", letterSpacing: 0 }}>
                       در حال جستجو...
                     </div>
                   )}
@@ -209,11 +211,12 @@ export default function Header({ onOpenConsultation: _onOpenConsultation }: Head
                               padding: "9px 12px",
                               borderRadius: 10,
                               fontSize: "0.88rem",
-                              color: "#1E293B",
+                              letterSpacing: 0,
+                              color: "var(--dv-ink, #231A15)",
                               textDecoration: "none",
                               transition: "background 0.15s",
                             }}
-                            onMouseEnter={(e) => (e.currentTarget.style.background = "#F1F5F9")}
+                            onMouseEnter={(e) => (e.currentTarget.style.background = "var(--dv-surface, #EFE5DE)")}
                             onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}
                           >
                             {item.nameFa}
@@ -256,7 +259,7 @@ export default function Header({ onOpenConsultation: _onOpenConsultation }: Head
                   width: 6,
                   height: 6,
                   borderRadius: "50%",
-                  backgroundColor: "#763E75",
+                  backgroundColor: "var(--dv-action, #7A4B60)",
                 }}
               />
             </Link>
@@ -284,7 +287,7 @@ export default function Header({ onOpenConsultation: _onOpenConsultation }: Head
                     width: 18,
                     height: 18,
                     borderRadius: "50%",
-                    backgroundColor: "#763E75",
+                    backgroundColor: "var(--dv-action, #7A4B60)",
                     color: "#FFFFFF",
                     fontSize: "0.68rem",
                     fontWeight: 800,
@@ -327,11 +330,11 @@ export default function Header({ onOpenConsultation: _onOpenConsultation }: Head
               left: 20,
               right: 20,
               padding: "20px 24px",
-              background: "rgba(255, 255, 255, 0.95)",
+              background: "rgba(250, 247, 243, 0.96)",
               backdropFilter: "blur(24px)",
               borderRadius: 24,
-              boxShadow: "0 24px 60px rgba(26, 34, 84, 0.18)",
-              border: "1px solid rgba(226, 232, 240, 0.8)",
+              boxShadow: "0 24px 60px rgba(23, 35, 67, 0.18)",
+              border: "1px solid var(--dv-sand, #D8C8BC)",
               display: "flex",
               flexDirection: "column",
               gap: 12,
@@ -346,13 +349,14 @@ export default function Header({ onOpenConsultation: _onOpenConsultation }: Head
                 style={{
                   fontSize: "1rem",
                   fontWeight: 600,
-                  color: "#1A2254",
+                  letterSpacing: 0,
+                  color: "var(--dv-navy, #172343)",
                   padding: "10px 14px",
                   borderRadius: 12,
                   textDecoration: "none",
                   transition: "background 0.2s",
                 }}
-                onMouseEnter={(e) => (e.currentTarget.style.background = "#F1F5F9")}
+                onMouseEnter={(e) => (e.currentTarget.style.background = "var(--dv-surface, #EFE5DE)")}
                 onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}
               >
                 {link.label}

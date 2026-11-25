@@ -190,11 +190,11 @@ export default function SupportPage() {
     <div className="dv-b2b-container">
       {/* Hero */}
       <div className="dv-b2b-hero" style={{ textAlign: "center", padding: "44px 24px" }}>
-        <span className="dv-badge" style={{ background: "rgba(197, 160, 89, 0.2)", color: "var(--gold-deep)", fontWeight: 700, marginBottom: 12 }}>
+        <span className="dv-badge" style={{ background: "var(--dv-rose-mist, #F2DDE6)", color: "var(--dv-action, #7A4B60)", border: "1px solid var(--dv-dusty-rose, #C38AA3)", fontWeight: 700, marginBottom: 12 }}>
           HUMAN CLINICAL SUPPORT
         </span>
         <h1 className="dv-b2b-header-title" style={{ fontSize: "2.2rem", margin: "0 0 14px", fontWeight: 800 }}>
-          مرکز پشتیبانی و ارتباط با مشتریان DERMAVIA
+          مرکز پشتیبانی و ارتباط با مشتریان DERMALIGHT
         </h1>
         <p className="dv-b2b-header-desc" style={{ maxWidth: 780, margin: "0 auto 24px", lineHeight: 1.8 }}>
           پاسخگویی انسانی، بدون ربات‌های خودکار. برای پیگیری سفارش، مشاوره اختصاصی پوست، گزارش عوارض یا سؤالات فروش تیکت ثبت نمایید؛ کارشناسان بالینی در اسرع وقت پاسخگوی شما خواهند بود.
@@ -202,15 +202,15 @@ export default function SupportPage() {
 
         {/* Quick Trust Badges */}
         <div style={{ display: "flex", justifyContent: "center", flexWrap: "wrap", gap: 14 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 6, background: "#fff", padding: "8px 14px", borderRadius: 9999, border: "1px solid var(--dv-line)", fontSize: "0.82rem", color: "var(--dv-ink)" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 6, background: "var(--dv-paper, #FAF7F3)", padding: "8px 16px", borderRadius: 9999, border: "1px solid var(--dv-sand, #D8C8BC)", fontSize: "0.82rem", color: "var(--dv-ink, #231A15)" }}>
             <span>⚡</span>
             <span>پاسخگویی تضمینی کمتر از ۲۴ ساعت</span>
           </div>
-          <div style={{ display: "flex", alignItems: "center", gap: 6, background: "#fff", padding: "8px 14px", borderRadius: 9999, border: "1px solid var(--dv-line)", fontSize: "0.82rem", color: "var(--dv-ink)" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 6, background: "var(--dv-paper, #FAF7F3)", padding: "8px 16px", borderRadius: 9999, border: "1px solid var(--dv-sand, #D8C8BC)", fontSize: "0.82rem", color: "var(--dv-ink, #231A15)" }}>
             <span>🔬</span>
             <span>مشاوران رسمی درماتولوژی</span>
           </div>
-          <div style={{ display: "flex", alignItems: "center", gap: 6, background: "#fff", padding: "8px 14px", borderRadius: 9999, border: "1px solid var(--dv-line)", fontSize: "0.82rem", color: "var(--dv-ink)" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 6, background: "var(--dv-paper, #FAF7F3)", padding: "8px 16px", borderRadius: 9999, border: "1px solid var(--dv-sand, #D8C8BC)", fontSize: "0.82rem", color: "var(--dv-ink, #231A15)" }}>
             <span>🛡️</span>
             <span>پیگیری سریع بدون نیاز به لاگین</span>
           </div>
@@ -264,21 +264,21 @@ export default function SupportPage() {
       {tab === "ticket" ? (
         <div className="dv-b2b-card" style={{ maxWidth: 700, margin: "0 auto" }}>
           {newTicketCreated ? (
-            <div style={{ background: "#ecfdf5", border: "1px solid #a7f3d0", borderRadius: 16, padding: 32, textAlign: "center" }}>
-              <div style={{ fontSize: "2.4rem", marginBottom: 8 }}>✓</div>
-              <h2 style={{ color: "#065f46", margin: "0 0 10px", fontSize: "1.5rem" }}>تیکت شما با موفقیت ثبت شد</h2>
-              <p style={{ color: "#047857", fontSize: "0.95rem", lineHeight: 1.7, maxWidth: 520, margin: "0 auto 20px" }}>
+            <div style={{ background: "var(--dv-success-bg, #EFF8F3)", border: "1px solid rgba(39, 103, 73, 0.3)", borderRadius: 18, padding: 32, textAlign: "center" }}>
+              <div style={{ fontSize: "2.4rem", marginBottom: 8, color: "var(--dv-success, #276749)" }}>✓</div>
+              <h2 style={{ color: "var(--dv-success, #276749)", margin: "0 0 10px", fontSize: "1.5rem" }}>تیکت شما با موفقیت ثبت شد</h2>
+              <p style={{ color: "var(--dv-ink-soft, #584A3E)", fontSize: "0.95rem", lineHeight: 1.7, maxWidth: 520, margin: "0 auto 20px" }}>
                 شناسه پیگیری زیر به درخواست شما تخصیص یافت. لطفاً این شناسه را یادداشت فرمایید تا در هر زمان بتوانید پاسخ کارشناسان را در بخش «پیگیری تیکت» مشاهده نمایید.
               </p>
               
-              <div style={{ display: "inline-flex", alignItems: "center", gap: 10, background: "#fff", border: "1px solid #10b981", borderRadius: 12, padding: "10px 18px", marginBottom: 24 }}>
-                <span style={{ fontSize: "0.85rem", color: "var(--dv-muted)" }}>شناسه پیگیری:</span>
-                <code dir="ltr" style={{ fontSize: "1.1rem", fontWeight: 800, color: "var(--dv-navy)" }}>{newTicketCreated.id}</code>
+              <div style={{ display: "inline-flex", alignItems: "center", gap: 10, background: "#fff", border: "1px solid rgba(39, 103, 73, 0.3)", borderRadius: 12, padding: "10px 18px", marginBottom: 24 }}>
+                <span style={{ fontSize: "0.85rem", color: "var(--dv-muted, #705649)" }}>شناسه پیگیری:</span>
+                <code dir="ltr" style={{ fontSize: "1.1rem", fontWeight: 800, color: "var(--dv-navy, #172343)" }}>{newTicketCreated.id}</code>
                 <button
                   type="button"
                   className="dv-btn"
                   onClick={() => handleCopyTicketId(newTicketCreated.id)}
-                  style={{ background: "#f0fdf4", border: "1px solid #10b981", padding: "4px 10px", fontSize: "0.8rem", color: "#047857" }}
+                  style={{ background: "var(--dv-success-bg, #EFF8F3)", border: "1px solid rgba(39, 103, 73, 0.3)", padding: "6px 12px", fontSize: "0.8rem", color: "var(--dv-success, #276749)", minHeight: 36 }}
                 >
                   {copiedId ? "کپی شد! ✓" : "کپی شناسه"}
                 </button>
@@ -394,12 +394,12 @@ export default function SupportPage() {
         <div className="dv-b2b-card" style={{ maxWidth: 650, margin: "0 auto" }}>
           <h2>درخواست مشاوره رایگان با کارشناس پوست</h2>
           <p className="dv-muted" style={{ fontSize: "0.88rem", marginBottom: 20 }}>
-            اگر برای انتخاب روتین مناسب نوع پوست خود مردد هستید، شماره تماس خود را ثبت کنید تا مشاوران درماویا ظرف ۲۴ ساعت با شما تماس بگیرند.
+            اگر برای انتخاب روتین مناسب نوع پوست خود مردد هستید، شماره تماس خود را ثبت کنید تا مشاوران درمالایت ظرف ۲۴ ساعت با شما تماس بگیرند.
           </p>
 
           {createdLead ? (
-            <div style={{ background: "#ecfdf5", border: "1px solid #a7f3d0", borderRadius: 12, padding: 24, textAlign: "center" }}>
-              <h3 style={{ color: "#065f46", margin: "0 0 10px" }}>✓ درخواست مشاوره شما با موفقیت ثبت شد</h3>
+            <div style={{ background: "var(--dv-success-bg, #EFF8F3)", border: "1px solid rgba(39, 103, 73, 0.3)", borderRadius: 16, padding: 28, textAlign: "center" }}>
+              <h3 style={{ color: "var(--dv-success, #276749)", margin: "0 0 10px" }}>✓ درخواست مشاوره شما با موفقیت ثبت شد</h3>
               <p className="dv-muted" style={{ fontSize: "0.9rem" }}>
                 کارشناسان پوست در اولین فرصت با شماره اعلامی تماس خواهند گرفت.
               </p>
@@ -497,26 +497,26 @@ export default function SupportPage() {
               type="button"
               className="dv-link"
               onClick={() => void handleTrack("cmwrg2dba0007ezwkvzzaxmj1")}
-              style={{ fontSize: "0.82rem", color: "var(--dv-gold)", background: "none", border: "none", cursor: "pointer", padding: 0 }}
+              style={{ fontSize: "0.84rem", color: "var(--dv-action, #7A4B60)", fontWeight: 600, background: "none", border: "none", cursor: "pointer", padding: 0 }}
             >
               ✧ مشاهده نمونه گفت‌وگوی فعال (شناسه تستی cmwrg2dba0007ezwkvzzaxmj1)
             </button>
           </div>
 
           {ticket !== null ? (
-            <div style={{ background: "#fcf9f2", border: "1px solid rgba(212, 175, 55, 0.35)", borderRadius: 14, padding: 22 }}>
+            <div style={{ background: "var(--dv-paper, #FAF7F3)", border: "1px solid var(--dv-sand, #D8C8BC)", borderRadius: 18, padding: 24 }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10, marginBottom: 16 }}>
                 <div>
-                  <h3 style={{ margin: "0 0 6px", color: "var(--dv-navy)", fontSize: "1.15rem", fontWeight: 800 }}>
+                  <h3 style={{ margin: "0 0 6px", color: "var(--dv-navy, #172343)", fontSize: "1.15rem", fontWeight: 800 }}>
                     {ticket.subject || "تیکت پشتیبانی"}
                   </h3>
-                  <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: "0.84rem", color: "var(--dv-muted)" }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: "0.84rem", color: "var(--dv-muted, #705649)" }}>
                     <span>دسته‌بندی: <strong>{CATEGORY_LABELS[ticket.category]?.label ?? ticket.category}</strong></span>
                     <span>•</span>
-                    <span>شناسه: <code dir="ltr" style={{ color: "var(--dv-navy)" }}>{ticket.id}</code></span>
+                    <span>شناسه: <code dir="ltr" style={{ color: "var(--dv-navy, #172343)" }}>{ticket.id}</code></span>
                   </div>
                 </div>
-                <span className="dv-badge" style={{ background: "var(--dv-navy)", color: "#fffaf0", padding: "6px 12px", fontSize: "0.85rem", fontWeight: 700 }}>
+                <span className="dv-badge" style={{ background: "var(--dv-navy, #172343)", color: "#FFFFFF", padding: "6px 14px", fontSize: "0.85rem", fontWeight: 700 }}>
                   {STATUS_LABELS[ticket.status] ?? ticket.status}
                 </span>
               </div>
@@ -531,25 +531,25 @@ export default function SupportPage() {
                       style={{
                         alignSelf: isAgent ? "flex-start" : "flex-end",
                         maxWidth: "85%",
-                        background: isAgent ? "#ffffff" : "linear-gradient(135deg, #fbf7ee 0%, #f6efe0 100%)",
-                        border: isAgent ? "1px solid var(--dv-line)" : "1px solid rgba(197, 160, 89, 0.4)",
+                        background: isAgent ? "#ffffff" : "var(--dv-surface, #EFE5DE)",
+                        border: isAgent ? "1px solid var(--dv-sand, #D8C8BC)" : "1px solid var(--dv-dusty-rose, #C38AA3)",
                         borderRadius: 16,
                         padding: "14px 18px",
-                        boxShadow: "0 3px 12px rgba(0,0,0,0.04)",
+                        boxShadow: "var(--dv-shadow-sm, 0 4px 14px rgba(35, 26, 21, 0.04))",
                       }}
                     >
                       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 14, marginBottom: 6, fontSize: "0.8rem" }}>
                         <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
                           <span>{isAgent ? "🔬" : "👤"}</span>
-                          <strong style={{ color: isAgent ? "#047857" : "var(--dv-navy)" }}>
-                            {isAgent ? "کارشناس بالینی Dermavia" : "شما (کاربر)"}
+                          <strong style={{ color: isAgent ? "var(--dv-success, #276749)" : "var(--dv-navy, #172343)" }}>
+                            {isAgent ? "کارشناس بالینی درمالایت" : "شما (کاربر)"}
                           </strong>
                         </div>
                         <span className="dv-muted" style={{ fontSize: "0.75rem" }}>
                           {new Date(msg.createdAt).toLocaleTimeString("fa-IR", { hour: "2-digit", minute: "2-digit" })}
                         </span>
                       </div>
-                      <p style={{ margin: 0, fontSize: "0.92rem", color: "var(--dv-ink)", lineHeight: 1.8 }}>
+                      <p style={{ margin: 0, fontSize: "0.92rem", color: "var(--dv-ink, #231A15)", lineHeight: 1.8 }}>
                         {msg.body}
                       </p>
                     </div>
@@ -559,7 +559,7 @@ export default function SupportPage() {
 
               {/* Reply Box */}
               {canReply ? (
-                <div style={{ marginTop: 22, paddingTop: 18, borderTop: "1px solid rgba(212, 175, 55, 0.25)" }}>
+                <div style={{ marginTop: 22, paddingTop: 18, borderTop: "1px solid var(--dv-sand, #D8C8BC)" }}>
                   <label htmlFor="sup-reply" style={{ display: "block", fontWeight: 700, fontSize: "0.9rem", marginBottom: 8, color: "var(--dv-navy)" }}>
                     ارسال پاسخ تکمیلی به کارشناس:
                   </label>
@@ -595,11 +595,11 @@ export default function SupportPage() {
       ) : null}
 
       {/* Common FAQ Accordion Section */}
-      <div style={{ maxWidth: 750, margin: "48px auto 0", background: "#fff", border: "1px solid var(--dv-line)", borderRadius: 20, padding: 32 }}>
-        <h2 style={{ fontSize: "1.35rem", color: "var(--dv-navy)", margin: "0 0 8px", fontWeight: 800 }}>
+      <div style={{ maxWidth: 750, margin: "48px auto 0", background: "var(--dv-paper, #FAF7F3)", border: "1px solid var(--dv-sand, #D8C8BC)", borderRadius: 22, padding: 32 }}>
+        <h2 style={{ fontSize: "1.35rem", color: "var(--dv-navy, #172343)", margin: "0 0 8px", fontWeight: 800 }}>
           پرسش‌های متداول مشتریان (FAQ)
         </h2>
-        <p style={{ fontSize: "0.88rem", color: "var(--dv-muted)", margin: "0 0 24px" }}>
+        <p style={{ fontSize: "0.88rem", color: "var(--dv-muted, #705649)", margin: "0 0 24px" }}>
           پاسخ سریع به سؤالات پرتکرار پیرامون سفارشات، اصالت و شرایط بازگشت کالا
         </p>
 
@@ -610,8 +610,8 @@ export default function SupportPage() {
               <div
                 key={faq.q}
                 style={{
-                  border: "1px solid var(--dv-line)",
-                  borderRadius: 12,
+                  border: "1px solid var(--dv-sand, #D8C8BC)",
+                  borderRadius: 14,
                   overflow: "hidden",
                   transition: "border-color 0.2s ease",
                 }}
@@ -621,15 +621,18 @@ export default function SupportPage() {
                   onClick={() => setExpandedFaq(isOpen ? null : index)}
                   style={{
                     width: "100%",
+                    minHeight: 48,
                     display: "flex",
                     justifyContent: "space-between",
                     alignItems: "center",
                     padding: "16px 18px",
-                    background: isOpen ? "rgba(246, 241, 232, 0.4)" : "#fff",
+                    background: isOpen ? "var(--dv-surface, #EFE5DE)" : "#FFFFFF",
+                    border: "none",
+                    cursor: "pointer",
                     textAlign: "right",
                     fontWeight: 700,
                     fontSize: "0.95rem",
-                    color: "var(--dv-navy)",
+                    color: "var(--dv-navy, #172343)",
                   }}
                 >
                   <span>{faq.q}</span>
@@ -638,7 +641,7 @@ export default function SupportPage() {
                   </span>
                 </button>
                 {isOpen ? (
-                  <div style={{ padding: "14px 18px", fontSize: "0.9rem", color: "var(--dv-ink-soft)", lineHeight: 1.8, background: "#faf8f4", borderTop: "1px solid var(--dv-line)" }}>
+                  <div style={{ padding: "16px 18px", fontSize: "0.9rem", color: "var(--dv-ink-soft, #584A3E)", lineHeight: 1.8, background: "var(--dv-canvas, #F7F0E9)", borderTop: "1px solid var(--dv-sand, #D8C8BC)" }}>
                     {faq.a}
                   </div>
                 ) : null}

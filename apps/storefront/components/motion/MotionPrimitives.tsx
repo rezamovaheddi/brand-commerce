@@ -51,20 +51,12 @@ export function MotionSection({
 }: MotionSectionProps) {
   const prefersReduced = useReducedMotion();
 
-  if (prefersReduced) {
-    return (
-      <div id={id} className={className}>
-        {children}
-      </div>
-    );
-  }
-
   return (
     <motion.div
       id={id}
       className={className}
-      initial={{ opacity: 0, y: 24 }}
-      whileInView={{ opacity: 1, y: 0 }}
+      initial={prefersReduced ? false : { opacity: 0, y: 24 }}
+      whileInView={prefersReduced ? undefined : { opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.12 }}
       transition={{ duration: 0.55, delay, ease: EASE_SMOOTH }}
     >
@@ -87,16 +79,12 @@ export function MotionStaggerGrid({
 }: MotionStaggerGridProps) {
   const prefersReduced = useReducedMotion();
 
-  if (prefersReduced) {
-    return <div className={className}>{children}</div>;
-  }
-
   return (
     <motion.div
       className={className}
       variants={staggerContainerVariants}
-      initial="hidden"
-      whileInView="visible"
+      initial={prefersReduced ? false : "hidden"}
+      whileInView={prefersReduced ? undefined : "visible"}
       viewport={{ once: true, amount: 0.1 }}
     >
       {children}
@@ -122,21 +110,13 @@ export function MotionHoverCard({
 }: MotionHoverCardProps) {
   const prefersReduced = useReducedMotion();
 
-  if (prefersReduced) {
-    return (
-      <div className={className} onClick={onClick}>
-        {children}
-      </div>
-    );
-  }
-
   return (
     <motion.div
       className={className}
       onClick={onClick}
       variants={staggerItemVariants}
-      whileHover={{ y: lift, transition: { duration: 0.22, ease: "easeOut" } }}
-      whileTap={{ scale: 0.985 }}
+      whileHover={prefersReduced ? undefined : { y: lift, transition: { duration: 0.22, ease: "easeOut" } }}
+      whileTap={prefersReduced ? undefined : { scale: 0.985 }}
       style={{ height: "100%" }}
     >
       {children}
@@ -159,7 +139,7 @@ export function MotionNumberCounter({
   formatter = (n) => n.toLocaleString("fa-IR"),
 }: MotionNumberCounterProps) {
   const prefersReduced = useReducedMotion();
-  const [display, setDisplay] = useState<number>(prefersReduced ? value : 0);
+  const [display, setDisplay] = useState<number>(0);
   const displayRef = useRef<number>(display);
 
   useEffect(() => {

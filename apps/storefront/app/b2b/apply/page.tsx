@@ -119,7 +119,7 @@ export default function B2BApplyPage() {
   };
 
   const renderDocPanel = (application: B2BApplication): React.ReactNode => (
-    <div style={{ background: "#fdfbf7", border: "1px solid var(--dv-line)", borderRadius: 12, padding: 18, marginBlock: 16 }}>
+    <div style={{ background: "var(--dv-paper, #FAF7F3)", border: "1px solid var(--dv-sand, #D8C8BC)", borderRadius: 16, padding: 20, marginBlock: 16 }}>
       <h4 style={{ margin: "0 0 10px", color: "var(--dv-navy)", fontSize: "0.95rem" }}>
         مدارک و پروانه‌های بارگذاری‌شده ({application.attachments.length}/3)
       </h4>
@@ -194,7 +194,7 @@ export default function B2BApplyPage() {
           <div className="dv-b2b-stat-label">ارسال همراه با سرتیفیکیت آنالیز و داسیه بهداشتی</div>
         </div>
         <div className="dv-b2b-stat-card">
-          <div className="dv-b2b-stat-num" style={{ fontSize: "1.2rem", color: "#047857" }}>پکیج تستر و آموزش</div>
+          <div className="dv-b2b-stat-num" style={{ fontSize: "1.2rem", color: "var(--dv-success, #276749)" }}>پکیج تستر و آموزش</div>
           <div className="dv-b2b-stat-label">ارسال استندهای لوکس فروشگاهی و نمونه‌های بالینی</div>
         </div>
       </div>
@@ -207,8 +207,8 @@ export default function B2BApplyPage() {
         </p>
 
         {created !== null ? (
-          <div style={{ background: "#ecfdf5", border: "1px solid #a7f3d0", borderRadius: 12, padding: 24, textAlign: "center" }}>
-            <h3 style={{ color: "#065f46", margin: "0 0 10px" }}>✓ درخواست همکاری با موفقیت ثبت شد</h3>
+          <div style={{ background: "var(--dv-success-bg, #EFF8F3)", border: "1px solid rgba(39, 103, 73, 0.3)", borderRadius: 16, padding: 28, textAlign: "center" }}>
+            <h3 style={{ color: "var(--dv-success, #276749)", margin: "0 0 10px" }}>✓ درخواست همکاری با موفقیت ثبت شد</h3>
             <p style={{ fontSize: "1.05rem", margin: "0 0 8px" }}>
               شناسه پیگیری اختصاصی: <strong dir="ltr" style={{ color: "var(--dv-navy)" }}>{created.id}</strong>
             </p>
@@ -310,7 +310,7 @@ export default function B2BApplyPage() {
           شناسه پیگیری پرونده خود را وارد کنید تا وضعیت بررسی و یادداشت‌های کارشناس بازرگانی را مشاهده فرمایید.
         </p>
 
-        <div style={{ display: "flex", gap: 10, maxWidth: 500, marginBottom: 12 }}>
+        <div style={{ display: "flex", gap: 10, maxWidth: 500, marginBottom: 12, flexWrap: "wrap" }}>
           <input
             type="text"
             dir="ltr"
@@ -319,6 +319,7 @@ export default function B2BApplyPage() {
             placeholder="شناسه پیگیری (مثال: cmw...)"
             value={trackId}
             onChange={(event) => setTrackId(event.target.value)}
+            style={{ flex: "1 1 260px" }}
           />
           <button type="button" className="dv-btn dv-btn-gold" onClick={() => void handleTrack()} disabled={busy}>
             استعلام
@@ -345,14 +346,14 @@ export default function B2BApplyPage() {
                 }
               })();
             }}
-            style={{ fontSize: "0.82rem", color: "var(--dv-gold)", background: "none", border: "none", cursor: "pointer", padding: 0 }}
+            style={{ fontSize: "0.84rem", color: "var(--dv-action, #7A4B60)", fontWeight: 600, background: "none", border: "none", cursor: "pointer", padding: 0 }}
           >
             ✧ مشاهده نمونه پرونده فعال و مدارک پیوست (شناسه تستی cmwreuvgp...)
           </button>
         </div>
 
         {tracked !== null ? (
-          <div style={{ background: "#fcf9f2", border: "1px solid rgba(212, 175, 55, 0.3)", borderRadius: 12, padding: 20 }}>
+          <div style={{ background: "var(--dv-paper, #FAF7F3)", border: "1px solid var(--dv-sand, #D8C8BC)", borderRadius: 16, padding: 22 }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
               <strong>متقاضی: {tracked.orgName} ({tracked.contactName})</strong>
               <span className="dv-badge" style={{ background: "var(--dv-navy)", color: "#fff" }}>

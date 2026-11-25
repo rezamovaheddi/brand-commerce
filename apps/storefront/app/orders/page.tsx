@@ -16,7 +16,7 @@ export default function OrdersIndexPage() {
   };
 
   return (
-    <main
+    <div
       className="orders-lookup-page"
       style={{
         padding: "4rem 1.5rem",
@@ -118,6 +118,6 @@ export default function OrdersIndexPage() {
           </Link>
         </div>
       </section>
-    </main>
+    </div>
   );
 }

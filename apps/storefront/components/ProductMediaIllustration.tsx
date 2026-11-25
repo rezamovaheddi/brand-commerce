@@ -68,7 +68,7 @@ export default function ProductMediaIllustration({
           <rect x="60" y="52" width="160" height="4" rx="2" fill="#ffffff" opacity="0.45" />
           {/* Clinical Brand Typography */}
           <text x="140" y="152" textAnchor="middle" fill="#5a3d13" fontFamily="Vazirmatn, sans-serif" fontSize="15" fontWeight="800">
-            DERMAVIA
+            DERMALIGHT
           </text>
           <text x="140" y="172" textAnchor="middle" fill="#755220" fontFamily="system-ui, sans-serif" fontSize="9" letterSpacing="2">
             BARRIER REPAIR
@@ -113,7 +113,7 @@ export default function ProductMediaIllustration({
           <rect x="80" y="88" width="10" height="216" rx="5" fill="#ffffff" opacity="0.65" />
           {/* Clinical Typography */}
           <text x="120" y="170" textAnchor="middle" fill="#5a3d13" fontFamily="Vazirmatn, sans-serif" fontSize="13" fontWeight="800">
-            DERMAVIA
+            DERMALIGHT
           </text>
           <text x="120" y="190" textAnchor="middle" fill="#755220" fontFamily="system-ui, sans-serif" fontSize="8" letterSpacing="1.5">
             PURIFYING BOTANICAL
@@ -162,7 +162,7 @@ export default function ProductMediaIllustration({
         <rect x="74" y="96" width="12" height="184" rx="6" fill="#ffffff" opacity="0.65" />
         {/* Clinical Brand Typography */}
         <text x="120" y="165" textAnchor="middle" fill="#5a3d13" fontFamily="Vazirmatn, sans-serif" fontSize="13" fontWeight="800">
-          DERMAVIA
+          DERMALIGHT
         </text>
         <text x="120" y="184" textAnchor="middle" fill="#6d4f24" fontFamily="system-ui, sans-serif" fontSize="8" letterSpacing="1.5">
           ETHEREAL V6
@@ -227,7 +227,7 @@ export default function ProductMediaIllustration({
       <path d="M12 10H22V14H12V10Z" fill="#1c1913" />
       <rect x="20" y="14" width="20" height="10" fill="url(#cardPumpGold)" />
       <rect x="12" y="24" width="36" height="98" rx="8" fill="#ffffff" stroke="rgba(212, 175, 55, 0.4)" strokeWidth="1.5" />
-      <rect x="15" y="44" width="30" height="74" rx="5" fill="#f8fafc" opacity="0.9" />
+      <rect x="15" y="44" width="30" height="74" rx="5" fill="#FAF7F3" opacity="0.9" />
       <path d="M16 30V114" stroke="#ffffff" strokeWidth="2" strokeLinecap="round" opacity="0.6" />
     </svg>
   );

@@ -33,11 +33,12 @@ export default function DermalightLogo({
           width: iconSize,
           height: iconSize,
           borderRadius: "50%",
-          background: "linear-gradient(135deg, #763E75 0%, #572870 100%)",
+          background:
+            "linear-gradient(135deg, var(--dv-action, #7A4B60) 0%, var(--dv-action-hover, #653C4F) 100%)",
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          boxShadow: "0 4px 14px rgba(118, 62, 117, 0.32)",
+          boxShadow: "0 4px 14px rgba(122, 75, 96, 0.30)",
           flexShrink: 0,
           position: "relative",
         }}
@@ -69,8 +70,8 @@ export default function DermalightLogo({
           style={{
             fontSize: textSize,
             fontWeight: 800,
-            color: "#1A2254",
-            letterSpacing: "-0.03em",
+            color: "var(--dv-navy, #172343)",
+            letterSpacing: "0",
             fontFamily: "var(--font-vazir), Vazirmatn, sans-serif",
           }}
         >

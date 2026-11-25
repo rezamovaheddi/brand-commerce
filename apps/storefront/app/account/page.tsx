@@ -12,8 +12,8 @@ const STATUS_LABELS: Record<string, { label: string; color: string }> = {
   DRAFT: { label: "پیش‌نویس", color: "var(--dv-muted, #705649)" },
   AWAITING_PAYMENT: { label: "در انتظار پرداخت", color: "var(--dv-action, #7A4B60)" },
   PAID: { label: "پرداخت‌شده", color: "var(--dv-success, #276749)" },
-  CANCELLED: { label: "لغو شده", color: "#8a2424" },
-  REFUNDED: { label: "بازگشت وجه", color: "#6b5282" },
+  CANCELLED: { label: "لغو شده", color: "var(--dv-danger, #A12B2B)" },
+  REFUNDED: { label: "بازگشت وجه", color: "var(--dv-action, #7A4B60)" },
   SHIPPED: { label: "ارسال‌شده", color: "var(--dv-navy, #172343)" },
   DELIVERED: { label: "تحویل داده شده", color: "var(--dv-success, #276749)" },
 };
@@ -110,7 +110,7 @@ export default function AccountPage() {
   };
 
   return (
-    <main className="account-page" style={{ padding: "3rem 1.5rem", maxWidth: "1100px", margin: "0 auto", direction: "rtl" }}>
+    <div className="account-page" style={{ padding: "3rem 1.5rem", maxWidth: "1100px", margin: "0 auto", direction: "rtl" }}>
       {/* Header Banner */}
       <section style={{ textAlign: "center", marginBottom: "2.5rem" }}>
         <SampleBadge />
@@ -150,10 +150,11 @@ export default function AccountPage() {
               type="button"
               onClick={handleClearPhone}
               style={{
-                background: "transparent",
+                background: "#FFFFFF",
                 border: "1.5px solid var(--dv-sand, #D8C8BC)",
-                borderRadius: "10px",
-                padding: "0.5rem 1rem",
+                borderRadius: "12px",
+                padding: "0.6rem 1.25rem",
+                minHeight: 44,
                 color: "var(--dv-ink, #231A15)",
                 cursor: "pointer",
                 fontSize: "0.85rem",
@@ -163,7 +164,7 @@ export default function AccountPage() {
               تغییر شماره / خروج
             </button>
           ) : (
-            <form onSubmit={handlePhoneSubmit} style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
+            <form onSubmit={handlePhoneSubmit} style={{ display: "flex", gap: "0.65rem", flexWrap: "wrap" }}>
               <input
                 type="tel"
                 value={inputPhone}
@@ -171,13 +172,15 @@ export default function AccountPage() {
                 placeholder="مثلاً ۰۹۱۲۳۴۵۶۷۸۹"
                 aria-label="شماره تلفن همراه"
                 style={{
-                  padding: "0.6rem 1rem",
-                  borderRadius: "10px",
+                  padding: "0.65rem 1rem",
+                  minHeight: 44,
+                  borderRadius: "12px",
                   border: "1.5px solid var(--dv-sand, #D8C8BC)",
                   fontSize: "0.95rem",
                   direction: "ltr",
-                  width: "180px",
+                  width: "190px",
                   background: "#FFFFFF",
+                  color: "var(--dv-ink, #231A15)",
                 }}
               />
               <button
@@ -186,12 +189,13 @@ export default function AccountPage() {
                   background: "var(--dv-action, #7A4B60)",
                   color: "#ffffff",
                   border: "none",
-                  borderRadius: "10px",
-                  padding: "0.6rem 1.25rem",
+                  borderRadius: "12px",
+                  padding: "0.65rem 1.35rem",
+                  minHeight: 44,
                   fontSize: "0.9rem",
                   cursor: "pointer",
                   fontWeight: 700,
-                  boxShadow: "0 4px 12px rgba(122, 75, 96, 0.25)",
+                  boxShadow: "0 4px 12px rgba(122, 75, 96, 0.22)",
                 }}
               >
                 ورود و بازیابی
@@ -202,12 +206,13 @@ export default function AccountPage() {
       </section>
 
       {/* Tabs Navigation */}
-      <div style={{ display: "flex", gap: "0.5rem", borderBottom: "1.5px solid var(--dv-sand, #D8C8BC)", marginBottom: "2rem" }}>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem", borderBottom: "1.5px solid var(--dv-sand, #D8C8BC)", marginBottom: "2rem" }}>
         <button
           type="button"
           onClick={() => setActiveTab("orders")}
           style={{
             padding: "0.75rem 1.5rem",
+            minHeight: 44,
             background: "transparent",
             border: "none",
             borderBottom: activeTab === "orders" ? "2.5px solid var(--dv-action, #7A4B60)" : "2.5px solid transparent",
@@ -225,6 +230,7 @@ export default function AccountPage() {
           onClick={() => setActiveTab("tickets")}
           style={{
             padding: "0.75rem 1.5rem",
+            minHeight: 44,
             background: "transparent",
             border: "none",
             borderBottom: activeTab === "tickets" ? "2.5px solid var(--dv-action, #7A4B60)" : "2.5px solid transparent",
@@ -242,6 +248,7 @@ export default function AccountPage() {
           onClick={() => setActiveTab("lookup")}
           style={{
             padding: "0.75rem 1.5rem",
+            minHeight: 44,
             background: "transparent",
             border: "none",
             borderBottom: activeTab === "lookup" ? "2.5px solid var(--dv-action, #7A4B60)" : "2.5px solid transparent",
@@ -259,11 +266,11 @@ export default function AccountPage() {
       {activeTab === "orders" && (
         <section>
           {loadingOrders ? (
-            <div style={{ textAlign: "center", padding: "3rem", color: "var(--dv-neutral-600, #666)" }}>
+            <div style={{ textAlign: "center", padding: "3rem", color: "var(--dv-muted, #705649)" }}>
               در حال فراخوانی اطلاعات سفارش‌ها…
             </div>
           ) : ordersError ? (
-            <div style={{ padding: "1.5rem", background: "#fdf2f2", color: "#991b1b", borderRadius: "12px", textAlign: "center" }}>
+            <div style={{ padding: "1.5rem", background: "var(--dv-danger-bg, #FDF2F2)", color: "var(--dv-danger, #A12B2B)", border: "1px solid rgba(161, 43, 43, 0.2)", borderRadius: "16px", textAlign: "center" }}>
               {ordersError}
             </div>
           ) : orders.length === 0 ? (
@@ -271,20 +278,20 @@ export default function AccountPage() {
               style={{
                 textAlign: "center",
                 padding: "3.5rem 1.5rem",
-                background: "var(--dv-card-bg, #ffffff)",
-                border: "1px dashed var(--dv-border-light, #e3ded5)",
-                borderRadius: "16px",
+                background: "var(--dv-paper, #FAF7F3)",
+                border: "1.5px dashed var(--dv-sand, #D8C8BC)",
+                borderRadius: "22px",
               }}
             >
-              <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" style={{ margin: "0 auto 1rem", color: "var(--dv-gold-antique, #a1782e)" }}>
+              <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" style={{ margin: "0 auto 1rem", color: "var(--dv-gold-rich, #C29340)" }}>
                 <circle cx="9" cy="20" r="1.5" />
                 <circle cx="18" cy="20" r="1.5" />
                 <path d="M2 3h3l2.4 11.2a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 2-1.5L22 7H6" />
               </svg>
-              <h3 style={{ fontSize: "1.2rem", margin: "0 0 0.5rem", color: "var(--dv-forest-deep, #0c1a15)" }}>
+              <h3 style={{ fontSize: "1.2rem", margin: "0 0 0.5rem", color: "var(--dv-navy, #172343)" }}>
                 {phone ? "سفارشی برای این شماره ثبت نشده است" : "شماره تماس خود را وارد نکرده‌اید"}
               </h3>
-              <p style={{ color: "var(--dv-neutral-600, #666)", fontSize: "0.9rem", maxWidth: "450px", margin: "0 auto 1.5rem" }}>
+              <p style={{ color: "var(--dv-muted, #705649)", fontSize: "0.9rem", maxWidth: "450px", margin: "0 auto 1.5rem" }}>
                 {phone
                   ? "می‌توانید کاتالوگ محصولات اثیری ما را مرور کرده و سفارش جدیدی ثبت کنید."
                   : "از بخش بالای صفحه شماره موبایل خود را وارد نمایید یا سفارش را با شناسه اختصاصی رهگیری کنید."}
@@ -292,61 +299,64 @@ export default function AccountPage() {
               <Link
                 href="/products"
                 style={{
-                  display: "inline-block",
-                  background: "var(--dv-forest-deep, #0c1a15)",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  minHeight: 44,
+                  background: "var(--dv-action, #7A4B60)",
                   color: "#ffffff",
                   padding: "0.75rem 1.75rem",
-                  borderRadius: "10px",
+                  borderRadius: "12px",
                   textDecoration: "none",
-                  fontWeight: 600,
+                  fontWeight: 700,
                   fontSize: "0.9rem",
                 }}
               >
-                مشاهده محصولات درماویا
+                مشاهده محصولات درمالایت
               </Link>
             </div>
           ) : (
             <div style={{ display: "grid", gap: "1rem" }}>
               {orders.map((order) => {
-                const statusMeta = STATUS_LABELS[order.status] || { label: order.status, color: "#666" };
+                const statusMeta = STATUS_LABELS[order.status] || { label: order.status, color: "var(--dv-muted, #705649)" };
                 return (
                   <article
                     key={order.id}
                     style={{
-                      background: "var(--dv-card-bg, #ffffff)",
-                      border: "1px solid var(--dv-border-light, #e3ded5)",
-                      borderRadius: "14px",
-                      padding: "1.5rem",
+                      background: "var(--dv-paper, #FAF7F3)",
+                      border: "1px solid var(--dv-sand, #D8C8BC)",
+                      borderRadius: "18px",
+                      padding: "1.5rem 1.75rem",
                       display: "flex",
                       flexWrap: "wrap",
                       alignItems: "center",
                       justifyContent: "space-between",
                       gap: "1.5rem",
-                      boxShadow: "0 2px 10px rgba(0,0,0,0.02)",
+                      boxShadow: "var(--dv-shadow-sm, 0 4px 14px rgba(35, 26, 21, 0.04))",
                     }}
                   >
                     <div>
                       <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", marginBottom: "0.5rem" }}>
-                        <span style={{ fontSize: "0.9rem", fontWeight: 700, color: "var(--dv-forest-deep, #0c1a15)" }}>
+                        <span style={{ fontSize: "0.95rem", fontWeight: 700, color: "var(--dv-navy, #172343)" }}>
                           سفارش #{order.id.slice(-8)}
                         </span>
                         <span
                           style={{
                             fontSize: "0.75rem",
-                            padding: "0.2rem 0.6rem",
-                            borderRadius: "12px",
-                            background: "rgba(0,0,0,0.04)",
+                            padding: "0.25rem 0.7rem",
+                            borderRadius: "9999px",
+                            background: "var(--dv-surface, #EFE5DE)",
+                            border: "1px solid var(--dv-line, rgba(70, 52, 31, 0.14))",
                             color: statusMeta.color,
-                            fontWeight: 600,
+                            fontWeight: 700,
                           }}
                         >
                           {statusMeta.label}
                         </span>
                       </div>
-                      <p style={{ margin: "0 0 0.35rem", fontSize: "0.85rem", color: "var(--dv-neutral-600, #666)" }}>
+                      <p style={{ margin: "0 0 0.35rem", fontSize: "0.86rem", color: "var(--dv-ink-soft, #584A3E)" }}>
                         تعداد اقلام: {formatFaNumber(order.itemCount)} قلم کالا | تحویل‌گیرنده: {order.address.fullName} ({order.address.city})
                       </p>
-                      <p style={{ margin: 0, fontSize: "0.95rem", fontWeight: 600, color: "var(--dv-forest-deep, #0c1a15)" }}>
+                      <p style={{ margin: 0, fontSize: "0.95rem", fontWeight: 700, color: "var(--dv-navy, #172343)" }}>
                         مبلغ سفارش: {formatPrice(order.subtotalMinor)}
                       </p>
                     </div>
@@ -355,14 +365,16 @@ export default function AccountPage() {
                       <Link
                         href={`/orders/${order.id}`}
                         style={{
-                          display: "inline-block",
-                          background: "var(--dv-forest-deep, #0c1a15)",
+                          display: "inline-flex",
+                          alignItems: "center",
+                          minHeight: 44,
+                          background: "var(--dv-action, #7A4B60)",
                           color: "#ffffff",
-                          padding: "0.6rem 1.25rem",
-                          borderRadius: "8px",
+                          padding: "0.6rem 1.35rem",
+                          borderRadius: "12px",
                           textDecoration: "none",
                           fontSize: "0.85rem",
-                          fontWeight: 600,
+                          fontWeight: 700,
                         }}
                       >
                         رهگیری و فاکتور
@@ -379,21 +391,23 @@ export default function AccountPage() {
       {/* Tab 2: Tickets */}
       {activeTab === "tickets" && (
         <section>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1.5rem" }}>
-            <h2 style={{ fontSize: "1.2rem", margin: 0, color: "var(--dv-forest-deep, #0c1a15)" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "1rem", marginBottom: "1.5rem" }}>
+            <h2 style={{ fontSize: "1.2rem", margin: 0, color: "var(--dv-navy, #172343)" }}>
               پیام‌ها و تیکت‌های پشتیبانی
             </h2>
             <Link
               href="/support"
               style={{
-                display: "inline-block",
-                background: "var(--dv-forest-deep, #0c1a15)",
+                display: "inline-flex",
+                alignItems: "center",
+                minHeight: 44,
+                background: "var(--dv-action, #7A4B60)",
                 color: "#ffffff",
-                padding: "0.5rem 1rem",
-                borderRadius: "8px",
+                padding: "0.55rem 1.2rem",
+                borderRadius: "12px",
                 textDecoration: "none",
                 fontSize: "0.85rem",
-                fontWeight: 600,
+                fontWeight: 700,
               }}
             >
               + ثبت تیکت جدید
@@ -401,7 +415,7 @@ export default function AccountPage() {
           </div>
 
           {loadingTickets ? (
-            <div style={{ textAlign: "center", padding: "3rem", color: "var(--dv-neutral-600, #666)" }}>
+            <div style={{ textAlign: "center", padding: "3rem", color: "var(--dv-muted, #705649)" }}>
               در حال دریافت تیکت‌های پشتیبانی…
             </div>
           ) : tickets.length === 0 ? (
@@ -409,25 +423,27 @@ export default function AccountPage() {
               style={{
                 textAlign: "center",
                 padding: "3rem 1.5rem",
-                background: "var(--dv-card-bg, #ffffff)",
-                border: "1px dashed var(--dv-border-light, #e3ded5)",
-                borderRadius: "16px",
+                background: "var(--dv-paper, #FAF7F3)",
+                border: "1.5px dashed var(--dv-sand, #D8C8BC)",
+                borderRadius: "22px",
               }}
             >
-              <p style={{ color: "var(--dv-neutral-600, #666)", margin: "0 0 1rem" }}>
+              <p style={{ color: "var(--dv-muted, #705649)", margin: "0 0 1rem" }}>
                 هیچ پیام یا تیکت فعالی با این شماره ثبت نشده است.
               </p>
               <Link
                 href="/support"
                 style={{
-                  display: "inline-block",
-                  background: "var(--dv-forest-deep, #0c1a15)",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  minHeight: 44,
+                  background: "var(--dv-action, #7A4B60)",
                   color: "#ffffff",
-                  padding: "0.6rem 1.25rem",
-                  borderRadius: "8px",
+                  padding: "0.65rem 1.35rem",
+                  borderRadius: "12px",
                   textDecoration: "none",
                   fontSize: "0.85rem",
-                  fontWeight: 600,
+                  fontWeight: 700,
                 }}
               >
                 تماس با واحد پشتیبانی و مشاوره
@@ -439,36 +455,37 @@ export default function AccountPage() {
                 <article
                   key={t.id}
                   style={{
-                    background: "var(--dv-card-bg, #ffffff)",
-                    border: "1px solid var(--dv-border-light, #e3ded5)",
-                    borderRadius: "14px",
-                    padding: "1.25rem 1.5rem",
+                    background: "var(--dv-paper, #FAF7F3)",
+                    border: "1px solid var(--dv-sand, #D8C8BC)",
+                    borderRadius: "18px",
+                    padding: "1.35rem 1.65rem",
                     display: "flex",
                     flexWrap: "wrap",
                     alignItems: "center",
                     justifyContent: "space-between",
                     gap: "1rem",
+                    boxShadow: "var(--dv-shadow-sm, 0 4px 14px rgba(35, 26, 21, 0.04))",
                   }}
                 >
                   <div>
-                    <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", marginBottom: "0.35rem" }}>
-                      <span style={{ fontWeight: 700, color: "var(--dv-forest-deep, #0c1a15)" }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: "0.6rem", marginBottom: "0.35rem" }}>
+                      <span style={{ fontWeight: 700, color: "var(--dv-navy, #172343)" }}>
                         {t.subject || "بدون عنوان"}
                       </span>
                       <span
                         style={{
                           fontSize: "0.75rem",
-                          padding: "0.15rem 0.5rem",
-                          borderRadius: "10px",
-                          background: t.status === "CLOSED" ? "#eee" : "#e6f4ea",
-                          color: t.status === "CLOSED" ? "#666" : "#137333",
-                          fontWeight: 600,
+                          padding: "0.2rem 0.65rem",
+                          borderRadius: "9999px",
+                          background: t.status === "CLOSED" ? "var(--dv-surface, #EFE5DE)" : "var(--dv-success-bg, #EFF8F3)",
+                          color: t.status === "CLOSED" ? "var(--dv-muted, #705649)" : "var(--dv-success, #276749)",
+                          fontWeight: 700,
                         }}
                       >
                         {TICKET_STATUS_LABELS[t.status] || t.status}
                       </span>
                     </div>
-                    <p style={{ margin: 0, fontSize: "0.85rem", color: "var(--dv-neutral-600, #666)" }}>
+                    <p style={{ margin: 0, fontSize: "0.85rem", color: "var(--dv-muted, #705649)" }}>
                       شناسه: {t.id} | پیام‌ها: {formatFaNumber(t.messages.length)}
                     </p>
                   </div>
@@ -476,13 +493,16 @@ export default function AccountPage() {
                   <Link
                     href={`/support?ticket=${t.id}`}
                     style={{
-                      background: "transparent",
-                      border: "1px solid var(--dv-border-light, #e3ded5)",
-                      borderRadius: "8px",
-                      padding: "0.5rem 1rem",
+                      display: "inline-flex",
+                      alignItems: "center",
+                      minHeight: 44,
+                      background: "#FFFFFF",
+                      border: "1px solid var(--dv-sand, #D8C8BC)",
+                      borderRadius: "12px",
+                      padding: "0.55rem 1.15rem",
                       fontSize: "0.85rem",
                       textDecoration: "none",
-                      color: "var(--dv-forest-deep, #0c1a15)",
+                      color: "var(--dv-navy, #172343)",
                       fontWeight: 600,
                     }}
                   >
@@ -499,19 +519,20 @@ export default function AccountPage() {
       {activeTab === "lookup" && (
         <section
           style={{
-            background: "var(--dv-card-bg, #ffffff)",
-            border: "1px solid var(--dv-border-light, #e3ded5)",
-            borderRadius: "16px",
-            padding: "2rem",
+            background: "var(--dv-paper, #FAF7F3)",
+            border: "1.5px solid var(--dv-sand, #D8C8BC)",
+            borderRadius: "22px",
+            padding: "2.25rem",
             maxWidth: "600px",
             margin: "0 auto",
             textAlign: "center",
+            boxShadow: "var(--dv-shadow-sm, 0 4px 14px rgba(35, 26, 21, 0.04))",
           }}
         >
-          <h2 style={{ fontSize: "1.25rem", color: "var(--dv-forest-deep, #0c1a15)", margin: "0 0 0.5rem" }}>
+          <h2 style={{ fontSize: "1.25rem", color: "var(--dv-navy, #172343)", margin: "0 0 0.5rem" }}>
             رهگیری مستقیم مرسوله و فاکتور
           </h2>
-          <p style={{ fontSize: "0.9rem", color: "var(--dv-neutral-600, #666)", marginBottom: "1.5rem" }}>
+          <p style={{ fontSize: "0.9rem", color: "var(--dv-muted, #705649)", marginBottom: "1.5rem" }}>
             اگر کد پیگیری یا شناسه سفارش خود را در اختیار دارید، آن را وارد کنید تا مستقیم به صفحه رهگیری هدایت شوید.
           </p>
 
@@ -523,7 +544,7 @@ export default function AccountPage() {
                 window.location.href = `/orders/${encodeURIComponent(id)}`;
               }
             }}
-            style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", justifyContent: "center" }}
+            style={{ display: "flex", gap: "0.65rem", flexWrap: "wrap", justifyContent: "center" }}
           >
             <input
               type="text"
@@ -532,23 +553,27 @@ export default function AccountPage() {
               placeholder="مثلاً ord_... یا شناسه پیگیری"
               style={{
                 padding: "0.75rem 1rem",
-                borderRadius: "8px",
-                border: "1px solid var(--dv-border-light, #e3ded5)",
+                minHeight: 44,
+                borderRadius: "12px",
+                border: "1.5px solid var(--dv-sand, #D8C8BC)",
                 fontSize: "0.95rem",
                 direction: "ltr",
                 width: "260px",
+                background: "#FFFFFF",
+                color: "var(--dv-ink, #231A15)",
               }}
             />
             <button
               type="submit"
               style={{
-                background: "var(--dv-forest-deep, #0c1a15)",
+                background: "var(--dv-action, #7A4B60)",
                 color: "#ffffff",
                 border: "none",
-                borderRadius: "8px",
+                borderRadius: "12px",
                 padding: "0.75rem 1.5rem",
+                minHeight: 44,
                 fontSize: "0.9rem",
-                fontWeight: 600,
+                fontWeight: 700,
                 cursor: "pointer",
               }}
             >
@@ -557,6 +582,6 @@ export default function AccountPage() {
           </form>
         </section>
       )}
-    </main>
+    </div>
   );
 }

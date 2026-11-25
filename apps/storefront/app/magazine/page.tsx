@@ -143,7 +143,7 @@ export default function MagazinePage() {
       {/* Intro */}
       <section className="dv-page-intro">
         <span className="dv-section-kicker">EDITORIAL & SKINCARE SCIENCE</span>
-        <h1>مجله مراقبت و علم پوست درماویا</h1>
+        <h1>مجله مراقبت و علم پوست درمالایت</h1>
         <p>
           مقالاتی برای شناخت دقیق‌تر، تصمیم‌گیری آگاهانه و مراقبت اصولی از پوست. این مطالب آموزشی هستند و جایگزین تشخیص یا درمان تخصصی نیستند.
         </p>
@@ -176,14 +176,14 @@ export default function MagazinePage() {
             key={article.id}
             className="dv-article-card"
             style={{
-              backgroundColor: "#FFFDF8",
-              borderRadius: 20,
-              border: "1px solid #E2E8F0",
-              padding: 24,
+              backgroundColor: "var(--dv-paper, #FAF7F3)",
+              borderRadius: 22,
+              border: "1px solid var(--dv-sand, #D8C8BC)",
+              padding: 26,
               display: "flex",
               flexDirection: "column",
               justifyContent: "space-between",
-              boxShadow: "0 4px 14px rgba(0,0,0,0.03)",
+              boxShadow: "var(--dv-shadow-sm, 0 4px 14px rgba(35, 26, 21, 0.04))",
             }}
           >
             <div>
@@ -196,7 +196,7 @@ export default function MagazinePage() {
               <h2 style={{ fontSize: "1.18rem", fontWeight: 700, color: "var(--dv-navy, #172343)", marginBottom: 10, lineHeight: 1.5 }}>
                 {article.title}
               </h2>
-              <p style={{ fontSize: "0.88rem", color: "#64748B", lineHeight: 1.7, marginBottom: 20 }}>
+              <p style={{ fontSize: "0.88rem", color: "var(--dv-ink-soft, #584A3E)", lineHeight: 1.7, marginBottom: 20 }}>
                 {article.summary}
               </p>
             </div>
@@ -228,7 +228,7 @@ export default function MagazinePage() {
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            backgroundColor: "rgba(12, 19, 43, 0.65)",
+            backgroundColor: "rgba(23, 35, 67, 0.55)",
             backdropFilter: "blur(8px)",
             padding: 16,
           }}
@@ -241,13 +241,13 @@ export default function MagazinePage() {
               maxWidth: 720,
               maxHeight: "90vh",
               overflowY: "auto",
-              backgroundColor: "#FFFDF8",
+              backgroundColor: "var(--dv-paper, #FAF7F3)",
               borderRadius: 24,
-              border: "1px solid #E2E8F0",
-              boxShadow: "0 24px 60px rgba(0,0,0,0.25)",
+              border: "1px solid var(--dv-sand, #D8C8BC)",
+              boxShadow: "var(--dv-shadow-lg, 0 24px 60px rgba(35, 26, 21, 0.14))",
             }}
           >
-            <div className="dv-dialog-head" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "20px 24px", borderBottom: "1px solid rgba(226, 214, 203, 0.6)" }}>
+            <div className="dv-dialog-head" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "20px 24px", borderBottom: "1px solid var(--dv-sand, #D8C8BC)" }}>
               <div>
                 <span className="dv-section-kicker">{readingArticle.category}</span>
                 <h2 id="articleDialogTitle" style={{ margin: 0, fontSize: "1.2rem", color: "var(--dv-navy, #172343)" }}>
@@ -259,7 +259,7 @@ export default function MagazinePage() {
                 className="dv-dialog-close"
                 onClick={() => setReadingArticle(null)}
                 aria-label="بستن مقاله"
-                style={{ background: "none", border: "none", fontSize: "1.2rem", cursor: "pointer", color: "var(--dv-muted, #705649)" }}
+                style={{ background: "none", border: "none", fontSize: "1.2rem", cursor: "pointer", color: "var(--dv-muted, #705649)", minWidth: 44, minHeight: 44, display: "inline-flex", alignItems: "center", justifyContent: "center" }}
               >
                 ✕
               </button>
@@ -269,7 +269,7 @@ export default function MagazinePage() {
               <div style={{ display: "flex", alignItems: "center", gap: 10, color: "var(--dv-muted, #705649)", fontSize: "0.82rem", marginBottom: 20 }}>
                 <span>مدت مطالعه: {formatFaNumber(readingArticle.minutes)} دقیقه</span>
                 <span>•</span>
-                <span>تحریریه علمی درماویا</span>
+                <span>تحریریه علمی درمالایت</span>
               </div>
 
               {readingArticle.body.map(([heading, text], idx) => (
@@ -285,7 +285,7 @@ export default function MagazinePage() {
 
               {/* Shoppable Products Card */}
               {readingArticle.products.length > 0 && (
-                <div style={{ marginTop: 28, paddingTop: 20, borderTop: "1px solid rgba(226, 214, 203, 0.6)" }}>
+                <div style={{ marginTop: 28, paddingTop: 20, borderTop: "1px solid var(--dv-sand, #D8C8BC)" }}>
                   <span className="dv-section-kicker">SHOPPABLE ROUTINE</span>
                   <h4 style={{ fontSize: "0.95rem", color: "var(--dv-navy, #172343)", marginBottom: 12 }}>محصولات اشاره‌شده در این مقاله:</h4>
                   <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 14 }}>
@@ -294,25 +294,25 @@ export default function MagazinePage() {
                         key={p.id}
                         className="dv-shoppable-card"
                         style={{
-                          backgroundColor: "var(--dv-paper, #FAF7F3)",
-                          border: "1px solid rgba(226, 214, 203, 0.6)",
-                          borderRadius: 14,
-                          padding: 14,
+                          backgroundColor: "#FFFFFF",
+                          border: "1px solid var(--dv-sand, #D8C8BC)",
+                          borderRadius: 16,
+                          padding: 16,
                           display: "flex",
                           flexDirection: "column",
                           gap: 6,
                         }}
                       >
                         <strong style={{ fontSize: "0.9rem", color: "var(--dv-navy, #172343)" }}>{p.name}</strong>
-                        <span style={{ fontSize: "0.8rem", color: "#64748B" }}>{p.volume} • کیفیت گرید دارویی</span>
+                        <span style={{ fontSize: "0.8rem", color: "var(--dv-muted, #705649)" }}>{p.volume} • کیفیت گرید دارویی</span>
                         <div style={{ display: "flex", gap: 8, marginTop: 6 }}>
-                          <Link href={`/products/${p.slug}`} className="dv-outline-btn" style={{ fontSize: "0.76rem", padding: "4px 10px" }}>
+                          <Link href={`/products/${p.slug}`} className="dv-outline-btn" style={{ fontSize: "0.78rem", padding: "6px 12px" }}>
                             مشاهده محصول
                           </Link>
                           <button
                             type="button"
                             className="dv-primary-btn"
-                            style={{ fontSize: "0.76rem", padding: "4px 10px" }}
+                            style={{ fontSize: "0.78rem", padding: "6px 12px" }}
                             onClick={() => {
                               openDrawer();
                             }}

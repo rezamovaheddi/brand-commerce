@@ -263,7 +263,7 @@ export default function ContactPage() {
             </div>
             <div className="dv-contact-channel">
               <span>ایمیل</span>
-              <strong>care@dermavia.ir</strong>
+              <strong>care@dermalight.ir</strong>
             </div>
             <div className="dv-contact-channel">
               <span>ساعات پاسخ‌گویی</span>
@@ -329,7 +329,7 @@ export default function ContactPage() {
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            backgroundColor: "rgba(12, 19, 43, 0.65)",
+            backgroundColor: "rgba(23, 35, 67, 0.55)",
             backdropFilter: "blur(8px)",
             padding: 16,
           }}
@@ -340,14 +340,14 @@ export default function ContactPage() {
               display: "block",
               width: "100%",
               maxWidth: 580,
-              backgroundColor: "#FFFDF8",
+              backgroundColor: "var(--dv-paper, #FAF7F3)",
               borderRadius: 24,
-              border: "1px solid #E2E8F0",
-              boxShadow: "0 24px 60px rgba(0,0,0,0.2)",
+              border: "1px solid var(--dv-sand, #D8C8BC)",
+              boxShadow: "var(--dv-shadow-lg, 0 24px 60px rgba(35, 26, 21, 0.14))",
               overflow: "hidden",
             }}
           >
-            <div className="dv-dialog-head" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "20px 24px", borderBottom: "1px solid #E2E8F0" }}>
+            <div className="dv-dialog-head" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "20px 24px", borderBottom: "1px solid var(--dv-sand, #D8C8BC)" }}>
               <div>
                 <span className="dv-section-kicker">INITIAL DISCOVERY</span>
                 <h2 id="consultQuizTitle" style={{ margin: 0, fontSize: "1.2rem", color: "var(--dv-navy, #172343)" }}>پرسش‌های اولیه مشاوره</h2>
@@ -357,13 +357,13 @@ export default function ContactPage() {
                 className="dv-dialog-close"
                 onClick={() => setIsQuizOpen(false)}
                 aria-label="بستن پرسش‌ها"
-                style={{ background: "none", border: "none", fontSize: "1.2rem", cursor: "pointer", color: "var(--dv-muted, #705649)" }}
+                style={{ background: "none", border: "none", fontSize: "1.2rem", cursor: "pointer", color: "var(--dv-muted, #705649)", minWidth: 44, minHeight: 44, display: "inline-flex", alignItems: "center", justifyContent: "center" }}
               >
                 ✕
               </button>
             </div>
 
-            <form className="dv-dialog-body" id="consultationQuizForm" onSubmit={handleQuizSubmit} style={{ padding: "20px 24px" }}>
+            <form className="dv-dialog-body" id="consultationQuizForm" onSubmit={handleQuizSubmit} style={{ padding: "24px 28px" }}>
               <fieldset style={{ border: "none", padding: 0, marginBottom: 16 }}>
                 <legend style={{ fontWeight: 700, fontSize: "0.95rem", color: "var(--dv-navy, #172343)", marginBottom: 8 }}>۱. نوع پوست خود را چطور توصیف می‌کنید؟</legend>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
@@ -404,7 +404,7 @@ export default function ContactPage() {
                 </div>
               )}
 
-              <p className="dv-editorial-disclaimer" style={{ fontSize: "0.76rem", color: "#94A3B8", marginTop: 12, lineHeight: 1.6 }}>
+              <p className="dv-editorial-disclaimer" style={{ fontSize: "0.78rem", color: "var(--dv-muted, #705649)", marginTop: 12, lineHeight: 1.6 }}>
                 این پرسش‌ها تشخیص پزشکی نیستند و پاسخ‌ها در سرور ذخیره یا برای تشخیص خودکار پوست استفاده نمی‌شوند.
               </p>
             </form>

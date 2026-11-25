@@ -1,11 +1,21 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import Link from "next/link";
 import SampleBadge from "../../../components/SampleBadge";
 import PriceTag from "../../../components/PriceTag";
 
 type ComponentTab = "buttons" | "badges" | "pricing" | "timeline" | "cards";
+
+const cardBox: CSSProperties = {
+  background: "#FFFFFF",
+  border: "1.5px solid var(--dv-sand, #D8C8BC)",
+  borderRadius: 16,
+  padding: 20,
+  display: "flex",
+  flexDirection: "column",
+  gap: 12,
+};
 
 export default function ComponentWorkshopPage() {
   const [activeTab, setActiveTab] = useState<ComponentTab>("buttons");
@@ -15,39 +25,107 @@ export default function ComponentWorkshopPage() {
   const [btnLoading, setBtnLoading] = useState<boolean>(false);
   const [btnDisabled, setBtnDisabled] = useState<boolean>(false);
 
-  const viewportWidths = {
-    mobile: "max-w-[390px]",
-    tablet: "max-w-[768px]",
-    desktop: "max-w-[1200px]",
+  const viewportMaxWidths: Record<"mobile" | "tablet" | "desktop", string> = {
+    mobile: "390px",
+    tablet: "768px",
+    desktop: "1200px",
   };
 
   return (
-    <div className="min-h-screen bg-[var(--dv-canvas,#F7F0E9)] text-[var(--dv-ink,#231A15)] py-10 px-4 transition-all" dir={dir}>
+    <div
+      className="dv-container dv-content-page"
+      style={{
+        paddingBlock: "36px 80px",
+        color: "var(--dv-ink, #231A15)",
+      }}
+      dir={dir}
+    >
       {/* Header Bar */}
-      <header className="max-w-7xl mx-auto mb-8 border-b border-[var(--dv-sand,#D8C8BC)] pb-6">
-        <div className="flex flex-wrap items-center justify-between gap-4">
+      <header
+        style={{
+          borderBottom: "1.5px solid var(--dv-sand, #D8C8BC)",
+          paddingBottom: 24,
+          marginBottom: 28,
+        }}
+      >
+        <div
+          style={{
+            display: "flex",
+            flexWrap: "wrap",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: 16,
+          }}
+        >
           <div>
-            <div className="flex items-center gap-3">
-              <span className="inline-block w-3 h-3 rounded-full bg-[var(--dv-action,#7A4B60)]"></span>
-              <h1 className="text-2xl font-bold tracking-normal font-sans">
-                کارگاه کامپوننت‌های درماویا (Storybook / Component Workshop)
+            <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+              <span
+                style={{
+                  display: "inline-block",
+                  width: 12,
+                  height: 12,
+                  borderRadius: "50%",
+                  background: "var(--dv-action, #7A4B60)",
+                }}
+              />
+              <h1
+                style={{
+                  fontSize: "clamp(1.35rem, 2.2vw, 1.85rem)",
+                  fontWeight: 800,
+                  margin: 0,
+                  color: "var(--dv-navy, #172343)",
+                  letterSpacing: 0,
+                }}
+              >
+                کارگاه کامپوننت‌های درمالایت (Storybook / Component Workshop)
               </h1>
             </div>
-            <p className="text-sm text-[var(--dv-muted,#705649)] mt-1">
+            <p
+              style={{
+                fontSize: "0.9rem",
+                color: "var(--dv-muted, #705649)",
+                margin: "6px 0 0",
+              }}
+            >
               محیط ایزوله برای بازبینی تعاملی حالت‌ها، واریانت‌ها، دسترسی‌پذیری و سازگاری RTL/LTR (TASK-187)
             </p>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
             <Link
               href="/design-system"
-              className="text-xs px-3 py-1.5 rounded-lg border border-[var(--dv-sand,#D8C8BC)] hover:bg-white text-[var(--dv-ink-soft,#584A3E)] transition-colors"
+              className="dv-outline-btn"
+              style={{
+                minHeight: 44,
+                display: "inline-flex",
+                alignItems: "center",
+                padding: "8px 16px",
+                borderRadius: 12,
+                border: "1.5px solid var(--dv-sand, #D8C8BC)",
+                background: "var(--dv-paper, #FAF7F3)",
+                color: "var(--dv-ink-soft, #584A3E)",
+                fontSize: "0.85rem",
+                fontWeight: 600,
+                textDecoration: "none",
+              }}
             >
               ← بازگشت به توکن‌ها
             </Link>
             <Link
               href="/"
-              className="text-xs px-3 py-1.5 rounded-lg bg-[var(--dv-action,#7A4B60)] text-white hover:bg-[var(--dv-action-hover,#653C4F)] transition-colors"
+              className="dv-primary-btn"
+              style={{
+                minHeight: 44,
+                display: "inline-flex",
+                alignItems: "center",
+                padding: "8px 18px",
+                borderRadius: 12,
+                background: "var(--dv-action, #7A4B60)",
+                color: "#FFFFFF",
+                fontSize: "0.85rem",
+                fontWeight: 700,
+                textDecoration: "none",
+              }}
             >
               صفحه اصلی فروشگاه
             </Link>
@@ -55,9 +133,23 @@ export default function ComponentWorkshopPage() {
         </div>
 
         {/* Global Toolbar Controls */}
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-4 p-4 rounded-xl bg-white border border-[var(--dv-sand,#D8C8BC)] shadow-sm">
+        <div
+          style={{
+            marginTop: 24,
+            display: "flex",
+            flexWrap: "wrap",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: 16,
+            padding: 16,
+            borderRadius: 18,
+            background: "#FFFFFF",
+            border: "1.5px solid var(--dv-sand, #D8C8BC)",
+            boxShadow: "var(--dv-shadow-sm, 0 4px 14px rgba(35, 26, 21, 0.04))",
+          }}
+        >
           {/* Tabs */}
-          <div className="flex flex-wrap items-center gap-2">
+          <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8 }}>
             {(
               [
                 { id: "buttons", label: "دکمه‌ها (Buttons)" },
@@ -66,179 +158,342 @@ export default function ComponentWorkshopPage() {
                 { id: "timeline", label: "تایم‌لاین سفارش (Timeline)" },
                 { id: "cards", label: "کارت محصولات (Product Cards)" },
               ] as const
-            ).map((tab) => (
-              <button
-                key={tab.id}
-                onClick={() => setActiveTab(tab.id)}
-                className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-all ${
-                  activeTab === tab.id
-                    ? "bg-[var(--dv-action,#7A4B60)] text-white shadow-sm"
-                    : "text-[var(--dv-ink-soft,#584A3E)] hover:bg-[var(--dv-surface,#EFE5DE)]"
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
+            ).map((tab) => {
+              const isActive = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setActiveTab(tab.id)}
+                  style={{
+                    minHeight: 44,
+                    padding: "8px 16px",
+                    fontSize: "0.84rem",
+                    fontWeight: isActive ? 700 : 600,
+                    borderRadius: 12,
+                    border: isActive
+                      ? "1.5px solid var(--dv-action, #7A4B60)"
+                      : "1.5px solid transparent",
+                    background: isActive
+                      ? "var(--dv-action, #7A4B60)"
+                      : "var(--dv-paper, #FAF7F3)",
+                    color: isActive ? "#FFFFFF" : "var(--dv-ink-soft, #584A3E)",
+                    cursor: "pointer",
+                    transition: "all 0.2s ease",
+                  }}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
           </div>
 
           {/* Environmental Controls */}
-          <div className="flex items-center gap-3 text-xs">
-            {/* RTL / LTR Toggle */}
+          <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 12 }}>
             <button
+              type="button"
               onClick={() => setDir(dir === "rtl" ? "ltr" : "rtl")}
-              className="px-2.5 py-1.5 rounded-lg border border-[var(--color-parchment-border,#e5dec9)] bg-white hover:bg-[var(--color-parchment-surface,#f5f0e6)] font-mono"
               aria-label="تغییر جهت نمایش RTL یا LTR"
+              style={{
+                minHeight: 44,
+                padding: "8px 14px",
+                borderRadius: 12,
+                border: "1.5px solid var(--dv-sand, #D8C8BC)",
+                background: "#FFFFFF",
+                color: "var(--dv-ink, #231A15)",
+                fontSize: "0.82rem",
+                fontWeight: 700,
+                fontFamily: "monospace",
+                cursor: "pointer",
+              }}
             >
               جهت: {dir.toUpperCase()}
             </button>
 
-            {/* Viewport Resizer */}
-            <div className="flex items-center border border-[var(--color-parchment-border,#e5dec9)] rounded-lg overflow-hidden">
-              {(["mobile", "tablet", "desktop"] as const).map((vp) => (
-                <button
-                  key={vp}
-                  onClick={() => setViewport(vp)}
-                  className={`px-2 py-1 text-[11px] capitalize ${
-                    viewport === vp
-                      ? "bg-[var(--color-brand-gold,#d4af37)] text-[var(--color-cosmic-950,#0c132b)] font-bold"
-                      : "bg-white text-[var(--color-soft-ink,#334155)] hover:bg-slate-50"
-                  }`}
-                >
-                  {vp}
-                </button>
-              ))}
+            <div
+              style={{
+                display: "inline-flex",
+                border: "1.5px solid var(--dv-sand, #D8C8BC)",
+                borderRadius: 12,
+                overflow: "hidden",
+              }}
+            >
+              {(["mobile", "tablet", "desktop"] as const).map((vp) => {
+                const selected = viewport === vp;
+                return (
+                  <button
+                    key={vp}
+                    type="button"
+                    onClick={() => setViewport(vp)}
+                    style={{
+                      minHeight: 44,
+                      padding: "8px 14px",
+                      fontSize: "0.8rem",
+                      fontWeight: selected ? 700 : 500,
+                      textTransform: "capitalize",
+                      border: "none",
+                      background: selected ? "var(--dv-action, #7A4B60)" : "#FFFFFF",
+                      color: selected ? "#FFFFFF" : "var(--dv-ink-soft, #584A3E)",
+                      cursor: "pointer",
+                    }}
+                  >
+                    {vp}
+                  </button>
+                );
+              })}
             </div>
 
-            {/* Touch Target Overlay Inspector */}
-            <label className="flex items-center gap-1.5 cursor-pointer select-none">
+            <label
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 8,
+                cursor: "pointer",
+                minHeight: 44,
+                paddingInline: 8,
+                fontSize: "0.82rem",
+                color: "var(--dv-ink-soft, #584A3E)",
+                fontWeight: 600,
+              }}
+            >
               <input
                 type="checkbox"
                 aria-label="نمایش خطوط محدوده لمسی 44 پیکسل"
                 checked={showTouchTargets}
                 onChange={(e) => setShowTouchTargets(e.target.checked)}
-                className="rounded text-[var(--color-brand-gold,#d4af37)] focus:ring-0"
+                style={{ width: 18, height: 18, accentColor: "var(--dv-action, #7A4B60)" }}
               />
-              <span className="text-[11px] text-[var(--color-soft-ink,#334155)]">اهداف لمسی 44px</span>
+              <span>اهداف لمسی 44px</span>
             </label>
           </div>
         </div>
       </header>
 
-      {/* Main Canvas with Simulated Viewport Container */}
-      <main className="max-w-7xl mx-auto flex justify-center">
+      {/* Canvas with Simulated Viewport Container (no nested <main>) */}
+      <div style={{ display: "flex", justifyContent: "center" }}>
         <div
-          className={`w-full ${viewportWidths[viewport]} bg-white border border-[var(--color-parchment-border,#e5dec9)] rounded-2xl p-6 shadow-md transition-all duration-300`}
+          style={{
+            width: "100%",
+            maxWidth: viewportMaxWidths[viewport],
+            background: "var(--dv-paper, #FAF7F3)",
+            border: "1.5px solid var(--dv-sand, #D8C8BC)",
+            borderRadius: 22,
+            padding: "clamp(20px, 3vw, 32px)",
+            boxShadow: "var(--dv-shadow, 0 16px 40px rgba(35, 26, 21, 0.07))",
+            transition: "max-width 0.3s ease",
+          }}
         >
           {/* TAB 1: BUTTONS */}
           {activeTab === "buttons" && (
-            <section className="space-y-6">
-              <div className="flex items-center justify-between border-b pb-3">
-                <h2 className="text-lg font-bold">داستان‌های دکمه (Button Stories)</h2>
-                <div className="flex items-center gap-2 text-xs">
-                  <label className="flex items-center gap-1 cursor-pointer">
+            <section style={{ display: "flex", flexDirection: "column", gap: 20 }}>
+              <div
+                style={{
+                  display: "flex",
+                  flexWrap: "wrap",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  gap: 12,
+                  borderBottom: "1px solid var(--dv-sand, #D8C8BC)",
+                  paddingBottom: 14,
+                }}
+              >
+                <h2 style={{ fontSize: "1.15rem", fontWeight: 800, color: "var(--dv-navy, #172343)", margin: 0 }}>
+                  داستان‌های دکمه (Button Stories)
+                </h2>
+                <div style={{ display: "flex", alignItems: "center", gap: 16, fontSize: "0.84rem" }}>
+                  <label style={{ display: "inline-flex", alignItems: "center", gap: 6, cursor: "pointer" }}>
                     <input
                       type="checkbox"
                       aria-label="غیرفعال‌سازی دکمه نمونه"
                       checked={btnDisabled}
                       onChange={(e) => setBtnDisabled(e.target.checked)}
-                      className="rounded"
+                      style={{ width: 17, height: 17, accentColor: "var(--dv-action, #7A4B60)" }}
                     />
                     <span>غیرفعال (Disabled)</span>
                   </label>
-                  <label className="flex items-center gap-1 cursor-pointer">
+                  <label style={{ display: "inline-flex", alignItems: "center", gap: 6, cursor: "pointer" }}>
                     <input
                       type="checkbox"
                       aria-label="حالت بارگذاری دکمه نمونه"
                       checked={btnLoading}
                       onChange={(e) => setBtnLoading(e.target.checked)}
-                      className="rounded"
+                      style={{ width: 17, height: 17, accentColor: "var(--dv-action, #7A4B60)" }}
                     />
                     <span>در حال بارگذاری (Loading)</span>
                   </label>
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {/* Primary Gold Action */}
-                <div className="p-4 rounded-xl border border-slate-100 bg-slate-50 space-y-2">
-                  <span className="text-xs font-semibold text-slate-500">واریانت: Primary Gold (CTA اصلی)</span>
-                  <div className="relative inline-block">
+              <div
+                style={{
+                  display: "grid",
+                  gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))",
+                  gap: 16,
+                }}
+              >
+                {/* Primary Mauve Action */}
+                <div style={cardBox}>
+                  <span style={{ fontSize: "0.8rem", fontWeight: 700, color: "var(--dv-muted, #705649)" }}>
+                    واریانت: Primary Mauve (CTA اصلی)
+                  </span>
+                  <div style={{ position: "relative", display: "inline-block", width: "fit-content" }}>
                     <button
+                      type="button"
                       disabled={btnDisabled || btnLoading}
-                      className={`min-h-[44px] min-w-[44px] px-6 py-2.5 rounded-xl font-medium text-sm transition-all shadow-sm ${
-                        btnDisabled
-                          ? "bg-slate-200 text-slate-400 cursor-not-allowed"
-                          : "bg-[var(--color-brand-gold,#d4af37)] text-[var(--color-cosmic-950,#0c132b)] hover:bg-[#b8952b] active:scale-[0.98]"
-                      }`}
-                      aria-label="افزودن محصول به سبد خرید درماویا"
+                      aria-label="افزودن محصول به سبد خرید درمالایت"
+                      style={{
+                        minHeight: 44,
+                        minWidth: 44,
+                        padding: "10px 24px",
+                        borderRadius: 14,
+                        border: "none",
+                        fontSize: "0.9rem",
+                        fontWeight: 700,
+                        background: btnDisabled
+                          ? "var(--dv-surface, #EFE5DE)"
+                          : "var(--dv-action, #7A4B60)",
+                        color: btnDisabled ? "var(--dv-muted, #705649)" : "#FFFFFF",
+                        cursor: btnDisabled || btnLoading ? "not-allowed" : "pointer",
+                      }}
                     >
                       {btnLoading ? "در حال پردازش..." : "افزودن به سبد خرید"}
                     </button>
                     {showTouchTargets && (
-                      <span className="absolute inset-0 border-2 border-emerald-500 pointer-events-none rounded-xl"></span>
+                      <span
+                        style={{
+                          position: "absolute",
+                          inset: 0,
+                          border: "2px dashed var(--dv-success, #276749)",
+                          borderRadius: 14,
+                          pointerEvents: "none",
+                        }}
+                      />
                     )}
                   </div>
                 </div>
 
-                {/* Cosmic Hero Button */}
-                <div className="p-4 rounded-xl border border-slate-100 bg-slate-50 space-y-2">
-                  <span className="text-xs font-semibold text-slate-500">واریانت: Cosmic Deep (تیره هیرو)</span>
-                  <div className="relative inline-block">
+                {/* Clinical Navy Button */}
+                <div style={cardBox}>
+                  <span style={{ fontSize: "0.8rem", fontWeight: 700, color: "var(--dv-muted, #705649)" }}>
+                    واریانت: Clinical Deep Navy (تیره بالینی)
+                  </span>
+                  <div style={{ position: "relative", display: "inline-block", width: "fit-content" }}>
                     <button
+                      type="button"
                       disabled={btnDisabled || btnLoading}
-                      className={`min-h-[44px] min-w-[44px] px-6 py-2.5 rounded-xl font-medium text-sm transition-all shadow-sm ${
-                        btnDisabled
-                          ? "bg-slate-200 text-slate-400 cursor-not-allowed"
-                          : "bg-[var(--color-cosmic-950,#0c132b)] text-white hover:bg-[var(--color-cosmic-900,#152147)] active:scale-[0.98]"
-                      }`}
-                      aria-label="مشاهده کاتالوگ تخصصی محصولات درماویا"
+                      aria-label="مشاهده کاتالوگ تخصصی محصولات درمالایت"
+                      style={{
+                        minHeight: 44,
+                        minWidth: 44,
+                        padding: "10px 24px",
+                        borderRadius: 14,
+                        border: "none",
+                        fontSize: "0.9rem",
+                        fontWeight: 700,
+                        background: btnDisabled
+                          ? "var(--dv-surface, #EFE5DE)"
+                          : "var(--dv-navy, #172343)",
+                        color: btnDisabled ? "var(--dv-muted, #705649)" : "#FFFFFF",
+                        cursor: btnDisabled || btnLoading ? "not-allowed" : "pointer",
+                      }}
                     >
                       {btnLoading ? "در حال اتصال..." : "مشاهده کاتالوگ تخصصی"}
                     </button>
                     {showTouchTargets && (
-                      <span className="absolute inset-0 border-2 border-emerald-500 pointer-events-none rounded-xl"></span>
+                      <span
+                        style={{
+                          position: "absolute",
+                          inset: 0,
+                          border: "2px dashed var(--dv-success, #276749)",
+                          borderRadius: 14,
+                          pointerEvents: "none",
+                        }}
+                      />
                     )}
                   </div>
                 </div>
 
-                {/* Outline Ivory */}
-                <div className="p-4 rounded-xl border border-slate-100 bg-slate-50 space-y-2">
-                  <span className="text-xs font-semibold text-slate-500">واریانت: Outline Parchment (ثانویه)</span>
-                  <div className="relative inline-block">
+                {/* Outline Sand */}
+                <div style={cardBox}>
+                  <span style={{ fontSize: "0.8rem", fontWeight: 700, color: "var(--dv-muted, #705649)" }}>
+                    واریانت: Outline Sand (ثانویه)
+                  </span>
+                  <div style={{ position: "relative", display: "inline-block", width: "fit-content" }}>
                     <button
+                      type="button"
                       disabled={btnDisabled || btnLoading}
-                      className={`min-h-[44px] min-w-[44px] px-6 py-2.5 rounded-xl font-medium text-sm border transition-all ${
-                        btnDisabled
-                          ? "border-slate-200 text-slate-300 cursor-not-allowed"
-                          : "border-[var(--color-parchment-border,#e5dec9)] text-[var(--color-primary-ink,#0c132b)] hover:bg-white"
-                      }`}
                       aria-label="درخواست سمپل رایگان پزشکی"
+                      style={{
+                        minHeight: 44,
+                        minWidth: 44,
+                        padding: "10px 24px",
+                        borderRadius: 14,
+                        border: "1.5px solid var(--dv-sand, #D8C8BC)",
+                        fontSize: "0.9rem",
+                        fontWeight: 700,
+                        background: "#FFFFFF",
+                        color: btnDisabled
+                          ? "var(--dv-muted, #705649)"
+                          : "var(--dv-ink, #231A15)",
+                        opacity: btnDisabled ? 0.6 : 1,
+                        cursor: btnDisabled || btnLoading ? "not-allowed" : "pointer",
+                      }}
                     >
                       درخواست سمپل پزشکی
                     </button>
                     {showTouchTargets && (
-                      <span className="absolute inset-0 border-2 border-emerald-500 pointer-events-none rounded-xl"></span>
+                      <span
+                        style={{
+                          position: "absolute",
+                          inset: 0,
+                          border: "2px dashed var(--dv-success, #276749)",
+                          borderRadius: 14,
+                          pointerEvents: "none",
+                        }}
+                      />
                     )}
                   </div>
                 </div>
 
                 {/* Destructive Danger */}
-                <div className="p-4 rounded-xl border border-slate-100 bg-slate-50 space-y-2">
-                  <span className="text-xs font-semibold text-slate-500">واریانت: Destructive (حذف آیتم)</span>
-                  <div className="relative inline-block">
+                <div style={cardBox}>
+                  <span style={{ fontSize: "0.8rem", fontWeight: 700, color: "var(--dv-muted, #705649)" }}>
+                    واریانت: Destructive (حذف آیتم)
+                  </span>
+                  <div style={{ position: "relative", display: "inline-block", width: "fit-content" }}>
                     <button
+                      type="button"
                       disabled={btnDisabled || btnLoading}
-                      className={`min-h-[44px] min-w-[44px] px-6 py-2.5 rounded-xl font-medium text-sm transition-all ${
-                        btnDisabled
-                          ? "bg-slate-100 text-slate-300 cursor-not-allowed"
-                          : "bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200"
-                      }`}
                       aria-label="حذف سفارش از سبد خرید"
+                      style={{
+                        minHeight: 44,
+                        minWidth: 44,
+                        padding: "10px 24px",
+                        borderRadius: 14,
+                        border: "1.5px solid rgba(161, 43, 43, 0.28)",
+                        fontSize: "0.9rem",
+                        fontWeight: 700,
+                        background: btnDisabled
+                          ? "var(--dv-surface, #EFE5DE)"
+                          : "var(--dv-danger-bg, #FDF2F2)",
+                        color: btnDisabled
+                          ? "var(--dv-muted, #705649)"
+                          : "var(--dv-danger, #A12B2B)",
+                        cursor: btnDisabled || btnLoading ? "not-allowed" : "pointer",
+                      }}
                     >
                       حذف از سبد خرید
                     </button>
                     {showTouchTargets && (
-                      <span className="absolute inset-0 border-2 border-emerald-500 pointer-events-none rounded-xl"></span>
+                      <span
+                        style={{
+                          position: "absolute",
+                          inset: 0,
+                          border: "2px dashed var(--dv-success, #276749)",
+                          borderRadius: 14,
+                          pointerEvents: "none",
+                        }}
+                      />
                     )}
                   </div>
                 </div>
@@ -248,48 +503,136 @@ export default function ComponentWorkshopPage() {
 
           {/* TAB 2: BADGES */}
           {activeTab === "badges" && (
-            <section className="space-y-6">
-              <div className="border-b pb-3">
-                <h2 className="text-lg font-bold">داستان‌های بج و وضعیت (Badge & Status Stories)</h2>
-                <p className="text-xs text-slate-500">بج‌های معتبر فرمولاسیون، سمپل و چرخه سفارش</p>
+            <section style={{ display: "flex", flexDirection: "column", gap: 20 }}>
+              <div style={{ borderBottom: "1px solid var(--dv-sand, #D8C8BC)", paddingBottom: 14 }}>
+                <h2 style={{ fontSize: "1.15rem", fontWeight: 800, color: "var(--dv-navy, #172343)", margin: 0 }}>
+                  داستان‌های بج و وضعیت (Badge & Status Stories)
+                </h2>
+                <p style={{ fontSize: "0.84rem", color: "var(--dv-muted, #705649)", margin: "4px 0 0" }}>
+                  بج‌های معتبر فرمولاسیون، سمپل و چرخه سفارش
+                </p>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-                <div className="p-4 rounded-xl border border-slate-100 bg-slate-50 space-y-2 text-center">
-                  <span className="text-xs font-semibold text-slate-500 block">بج سمپل بالینی</span>
+              <div
+                style={{
+                  display: "grid",
+                  gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))",
+                  gap: 16,
+                }}
+              >
+                <div style={{ ...cardBox, alignItems: "center", textAlign: "center" }}>
+                  <span style={{ fontSize: "0.8rem", fontWeight: 700, color: "var(--dv-muted, #705649)" }}>
+                    بج سمپل بالینی
+                  </span>
                   <SampleBadge />
                 </div>
-                <div className="p-4 rounded-xl border border-slate-100 bg-slate-50 space-y-2 text-center">
-                  <span className="text-xs font-semibold text-slate-500 block">بج فول‌سایز اورجینال</span>
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-indigo-50 text-indigo-800 border border-indigo-200">
+
+                <div style={{ ...cardBox, alignItems: "center", textAlign: "center" }}>
+                  <span style={{ fontSize: "0.8rem", fontWeight: 700, color: "var(--dv-muted, #705649)" }}>
+                    بج فول‌سایز اورجینال
+                  </span>
+                  <span
+                    style={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: 6,
+                      padding: "6px 14px",
+                      borderRadius: 9999,
+                      fontSize: "0.78rem",
+                      fontWeight: 700,
+                      background: "var(--dv-navy-subtle, rgba(23,35,67,0.06))",
+                      color: "var(--dv-navy, #172343)",
+                      border: "1px solid rgba(23,35,67,0.2)",
+                    }}
+                  >
                     محصول کامل ۵۰ میلی‌لیتر
                   </span>
                 </div>
-                <div className="p-4 rounded-xl border border-slate-100 bg-slate-50 space-y-2 text-center">
-                  <span className="text-xs font-semibold text-slate-500 block">بج تایید داروسازی</span>
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-800 border border-emerald-200">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+
+                <div style={{ ...cardBox, alignItems: "center", textAlign: "center" }}>
+                  <span style={{ fontSize: "0.8rem", fontWeight: 700, color: "var(--dv-muted, #705649)" }}>
+                    بج تایید داروسازی
+                  </span>
+                  <span
+                    style={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: 6,
+                      padding: "6px 14px",
+                      borderRadius: 9999,
+                      fontSize: "0.78rem",
+                      fontWeight: 700,
+                      background: "var(--dv-success-bg, #EFF8F3)",
+                      color: "var(--dv-success, #276749)",
+                      border: "1px solid rgba(39,103,73,0.25)",
+                    }}
+                  >
                     تاییدیه درماتولوژی
                   </span>
                 </div>
-                <div className="p-4 rounded-xl border border-slate-100 bg-slate-50 space-y-2 text-center">
-                  <span className="text-xs font-semibold text-slate-500 block">بج سفارش در انتظار پرداخت</span>
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200">
-                    <span className="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+
+                <div style={{ ...cardBox, alignItems: "center", textAlign: "center" }}>
+                  <span style={{ fontSize: "0.8rem", fontWeight: 700, color: "var(--dv-muted, #705649)" }}>
+                    بج سفارش در انتظار پرداخت
+                  </span>
+                  <span
+                    style={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: 6,
+                      padding: "6px 14px",
+                      borderRadius: 9999,
+                      fontSize: "0.78rem",
+                      fontWeight: 700,
+                      background: "var(--dv-warning-bg, #FFF9ED)",
+                      color: "var(--dv-warning, #8A5A14)",
+                      border: "1px solid rgba(194,147,64,0.4)",
+                    }}
+                  >
                     در انتظار پرداخت
                   </span>
                 </div>
-                <div className="p-4 rounded-xl border border-slate-100 bg-slate-50 space-y-2 text-center">
-                  <span className="text-xs font-semibold text-slate-500 block">بج ارسال زنجیره سرد</span>
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-cyan-50 text-cyan-800 border border-cyan-200">
-                    <span className="w-1.5 h-1.5 rounded-full bg-cyan-500"></span>
+
+                <div style={{ ...cardBox, alignItems: "center", textAlign: "center" }}>
+                  <span style={{ fontSize: "0.8rem", fontWeight: 700, color: "var(--dv-muted, #705649)" }}>
+                    بج ارسال زنجیره سرد
+                  </span>
+                  <span
+                    style={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: 6,
+                      padding: "6px 14px",
+                      borderRadius: 9999,
+                      fontSize: "0.78rem",
+                      fontWeight: 700,
+                      background: "var(--dv-surface, #EFE5DE)",
+                      color: "var(--dv-navy, #172343)",
+                      border: "1px solid var(--dv-sand, #D8C8BC)",
+                    }}
+                  >
                     زنجیره سرد 2-8°C
                   </span>
                 </div>
-                <div className="p-4 rounded-xl border border-slate-100 bg-slate-50 space-y-2 text-center">
-                  <span className="text-xs font-semibold text-slate-500 block">بج انقضای لات فعال</span>
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-purple-50 text-purple-800 border border-purple-200">
-                    <span className="w-1.5 h-1.5 rounded-full bg-purple-500"></span>
+
+                <div style={{ ...cardBox, alignItems: "center", textAlign: "center" }}>
+                  <span style={{ fontSize: "0.8rem", fontWeight: 700, color: "var(--dv-muted, #705649)" }}>
+                    بج انقضای لات فعال
+                  </span>
+                  <span
+                    style={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: 6,
+                      padding: "6px 14px",
+                      borderRadius: 9999,
+                      fontSize: "0.78rem",
+                      fontWeight: 700,
+                      background: "var(--dv-rose-mist, #F2DDE6)",
+                      color: "var(--dv-action, #7A4B60)",
+                      border: "1px solid var(--dv-dusty-rose, #C38AA3)",
+                    }}
+                  >
                     انقضا: 2028-04
                   </span>
                 </div>
@@ -299,25 +642,57 @@ export default function ComponentWorkshopPage() {
 
           {/* TAB 3: PRICING */}
           {activeTab === "pricing" && (
-            <section className="space-y-6">
-              <div className="border-b pb-3">
-                <h2 className="text-lg font-bold">داستان‌های قیمت ریالی (Integer Minor Currency Stories)</h2>
-                <p className="text-xs text-slate-500">
+            <section style={{ display: "flex", flexDirection: "column", gap: 20 }}>
+              <div style={{ borderBottom: "1px solid var(--dv-sand, #D8C8BC)", paddingBottom: 14 }}>
+                <h2 style={{ fontSize: "1.15rem", fontWeight: 800, color: "var(--dv-navy, #172343)", margin: 0 }}>
+                  داستان‌های قیمت ریالی (Integer Minor Currency Stories)
+                </h2>
+                <p style={{ fontSize: "0.84rem", color: "var(--dv-muted, #705649)", margin: "4px 0 0" }}>
                   نمایش مقادیر ریالی با رعایت عدم استفاده از ممیز و پشتیبانی از تخفیف‌های استاندارد
                 </p>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="p-4 rounded-xl border border-slate-100 bg-slate-50 space-y-2">
-                  <span className="text-xs font-semibold text-slate-500 block">قیمت ساده (18,500,000 ریال)</span>
+              <div
+                style={{
+                  display: "grid",
+                  gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))",
+                  gap: 16,
+                }}
+              >
+                <div style={cardBox}>
+                  <span style={{ fontSize: "0.8rem", fontWeight: 700, color: "var(--dv-muted, #705649)" }}>
+                    قیمت ساده (۱۸٬۵۰۰٬۰۰۰ ریال)
+                  </span>
                   <PriceTag priceMinor={18500000} currency="IRR" />
                 </div>
-                <div className="p-4 rounded-xl border border-slate-100 bg-slate-50 space-y-2">
-                  <span className="text-xs font-semibold text-slate-500 block">قیمت تخفیف‌دار تخصصی B2B</span>
-                  <div className="flex items-center gap-3">
+
+                <div style={cardBox}>
+                  <span style={{ fontSize: "0.8rem", fontWeight: 700, color: "var(--dv-muted, #705649)" }}>
+                    قیمت تخفیف‌دار تخصصی B2B
+                  </span>
+                  <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
                     <PriceTag priceMinor={14500000} currency="IRR" />
-                    <span className="text-xs text-slate-400 line-through">19,000,000 ریال</span>
-                    <span className="text-xs px-2 py-0.5 rounded bg-rose-100 text-rose-700 font-bold">24% تخفیف</span>
+                    <span
+                      style={{
+                        fontSize: "0.82rem",
+                        color: "var(--dv-muted, #705649)",
+                        textDecoration: "line-through",
+                      }}
+                    >
+                      ۱۹٬۰۰۰٬۰۰۰ ریال
+                    </span>
+                    <span
+                      style={{
+                        fontSize: "0.78rem",
+                        padding: "4px 10px",
+                        borderRadius: 8,
+                        background: "var(--dv-rose-mist, #F2DDE6)",
+                        color: "var(--dv-action, #7A4B60)",
+                        fontWeight: 700,
+                      }}
+                    >
+                      ۲۴٪ تخفیف
+                    </span>
                   </div>
                 </div>
               </div>
@@ -326,72 +701,181 @@ export default function ComponentWorkshopPage() {
 
           {/* TAB 4: TIMELINE */}
           {activeTab === "timeline" && (
-            <section className="space-y-6">
-              <div className="border-b pb-3">
-                <h2 className="text-lg font-bold">تایم‌لاین چرخه حیات سفارش (Order State Machine Timeline)</h2>
-                <p className="text-xs text-slate-500">وضعیت‌های DRAFT → PENDING_PAYMENT → PAID → PROCESSING → SHIPPED</p>
+            <section style={{ display: "flex", flexDirection: "column", gap: 20 }}>
+              <div style={{ borderBottom: "1px solid var(--dv-sand, #D8C8BC)", paddingBottom: 14 }}>
+                <h2 style={{ fontSize: "1.15rem", fontWeight: 800, color: "var(--dv-navy, #172343)", margin: 0 }}>
+                  تایم‌لاین چرخه حیات سفارش (Order State Machine Timeline)
+                </h2>
+                <p style={{ fontSize: "0.84rem", color: "var(--dv-muted, #705649)", margin: "4px 0 0" }}>
+                  وضعیت‌های DRAFT ← PENDING_PAYMENT ← PAID ← PROCESSING ← SHIPPED
+                </p>
               </div>
 
-              <div className="p-4 rounded-xl border border-slate-100 bg-slate-50">
-                <ol className="relative border-s border-slate-200 space-y-6 ms-3">
-                  <li className="ms-6">
-                    <span className="absolute -start-3 flex items-center justify-center w-6 h-6 bg-emerald-500 text-white rounded-full ring-4 ring-white text-xs">
-                      ✓
+              <div style={cardBox}>
+                {[
+                  {
+                    badge: "✓",
+                    bg: "var(--dv-success, #276749)",
+                    color: "#FFFFFF",
+                    title: "ثبت سفارش و صدور پیش‌فاکتور (DRAFT)",
+                    desc: "سفارش #ORD-2026-001 با موفقیت در سیستم ثبت گردید.",
+                    muted: false,
+                  },
+                  {
+                    badge: "✓",
+                    bg: "var(--dv-success, #276749)",
+                    color: "#FFFFFF",
+                    title: "پرداخت تاییدشده (PAID)",
+                    desc: "تراکنش بانکی از درگاه زرین‌پال تایید شد و شناسه ارجاع ثبت گردید.",
+                    muted: false,
+                  },
+                  {
+                    badge: "●",
+                    bg: "var(--dv-gold-rich, #C29340)",
+                    color: "#FFFFFF",
+                    title: "آماده‌سازی در انبار تمیز (PROCESSING)",
+                    desc: "لات نامبر بررسی و بسته‌بندی در شرایط کنترل دما آغاز شد.",
+                    muted: false,
+                  },
+                  {
+                    badge: "۴",
+                    bg: "var(--dv-surface, #EFE5DE)",
+                    color: "var(--dv-ink-soft, #584A3E)",
+                    title: "تحویل به پست ویژه دارویی (SHIPPED)",
+                    desc: "تحویل به ناوگان حمل تخصصی با کد پیگیری پستی.",
+                    muted: true,
+                  },
+                ].map((step) => (
+                  <div
+                    key={step.title}
+                    style={{
+                      display: "flex",
+                      alignItems: "flex-start",
+                      gap: 14,
+                      opacity: step.muted ? 0.6 : 1,
+                    }}
+                  >
+                    <span
+                      style={{
+                        width: 28,
+                        height: 28,
+                        borderRadius: "50%",
+                        background: step.bg,
+                        color: step.color,
+                        display: "inline-flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        fontWeight: 800,
+                        fontSize: "0.8rem",
+                        flexShrink: 0,
+                      }}
+                    >
+                      {step.badge}
                     </span>
-                    <h3 className="font-semibold text-sm">ثبت سفارش و صدور پیش‌فاکتور (DRAFT)</h3>
-                    <p className="text-xs text-slate-500">سفارش #ORD-2026-001 با موفقیت در سیستم ثبت گردید.</p>
-                  </li>
-                  <li className="ms-6">
-                    <span className="absolute -start-3 flex items-center justify-center w-6 h-6 bg-emerald-500 text-white rounded-full ring-4 ring-white text-xs">
-                      ✓
-                    </span>
-                    <h3 className="font-semibold text-sm">پرداخت تاییدشده (PAID)</h3>
-                    <p className="text-xs text-slate-500">تراکنش بانکی از درگاه زرین‌پال تایید شد و شناسه ارجاع ثبت گردید.</p>
-                  </li>
-                  <li className="ms-6">
-                    <span className="absolute -start-3 flex items-center justify-center w-6 h-6 bg-amber-500 text-white rounded-full ring-4 ring-white text-xs">
-                      ●
-                    </span>
-                    <h3 className="font-semibold text-sm">آماده‌سازی در انبار تمیز (PROCESSING)</h3>
-                    <p className="text-xs text-slate-500">لات نامبر بررسی و بسته‌بندی در شرایط کنترل دما آغاز شد.</p>
-                  </li>
-                  <li className="ms-6 opacity-50">
-                    <span className="absolute -start-3 flex items-center justify-center w-6 h-6 bg-slate-200 text-slate-600 rounded-full ring-4 ring-white text-xs">
-                      4
-                    </span>
-                    <h3 className="font-semibold text-sm">تحویل به پست ویژه دارویی (SHIPPED)</h3>
-                    <p className="text-xs text-slate-500">تحویل به ناوگان حمل تخصصی با کد پیگیری پستی.</p>
-                  </li>
-                </ol>
+                    <div>
+                      <h3 style={{ margin: 0, fontSize: "0.95rem", fontWeight: 700, color: "var(--dv-navy, #172343)" }}>
+                        {step.title}
+                      </h3>
+                      <p style={{ margin: "3px 0 0", fontSize: "0.82rem", color: "var(--dv-muted, #705649)" }}>
+                        {step.desc}
+                      </p>
+                    </div>
+                  </div>
+                ))}
               </div>
             </section>
           )}
 
           {/* TAB 5: CARDS */}
           {activeTab === "cards" && (
-            <section className="space-y-6">
-              <div className="border-b pb-3">
-                <h2 className="text-lg font-bold">کارت محصول درماویا (Product Card Story)</h2>
-                <p className="text-xs text-slate-500">نمایش کارت استاندارد فروشگاهی با توکن‌های DTCG و بج‌های پویا</p>
+            <section style={{ display: "flex", flexDirection: "column", gap: 20 }}>
+              <div style={{ borderBottom: "1px solid var(--dv-sand, #D8C8BC)", paddingBottom: 14 }}>
+                <h2 style={{ fontSize: "1.15rem", fontWeight: 800, color: "var(--dv-navy, #172343)", margin: 0 }}>
+                  کارت محصول درمالایت (Product Card Story)
+                </h2>
+                <p style={{ fontSize: "0.84rem", color: "var(--dv-muted, #705649)", margin: "4px 0 0" }}>
+                  نمایش کارت استاندارد فروشگاهی با توکن‌های DTCG و بج‌های پویا
+                </p>
               </div>
 
-              <div className="max-w-sm mx-auto rounded-2xl border border-[var(--color-parchment-border,#e5dec9)] bg-white p-5 shadow-sm space-y-4">
-                <div className="h-44 bg-[var(--color-cream-canvas,#fbf9f5)] rounded-xl flex items-center justify-center border border-slate-100">
-                  <span className="text-3xl text-[var(--color-brand-gold,#d4af37)]">✦</span>
+              <div
+                style={{
+                  maxWidth: 380,
+                  margin: "0 auto",
+                  width: "100%",
+                  borderRadius: 22,
+                  border: "1.5px solid var(--dv-sand, #D8C8BC)",
+                  background: "#FFFFFF",
+                  padding: 20,
+                  boxShadow: "var(--dv-shadow-sm, 0 4px 14px rgba(35, 26, 21, 0.04))",
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: 14,
+                }}
+              >
+                <div
+                  style={{
+                    height: 170,
+                    background: "var(--dv-canvas, #F7F0E9)",
+                    borderRadius: 16,
+                    border: "1px solid var(--dv-sand, #D8C8BC)",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
+                >
+                  <span style={{ fontSize: "2.2rem", color: "var(--dv-gold-rich, #C29340)" }}>✦</span>
                 </div>
-                <div className="space-y-1">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs text-amber-800 bg-amber-50 px-2 py-0.5 rounded font-mono">سرم نیاسینامید 10%</span>
+
+                <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+                    <span
+                      style={{
+                        fontSize: "0.75rem",
+                        color: "var(--dv-warning, #8A5A14)",
+                        background: "var(--dv-warning-bg, #FFF9ED)",
+                        padding: "4px 10px",
+                        borderRadius: 8,
+                        fontWeight: 700,
+                      }}
+                    >
+                      سرم نیاسینامید ۱۰٪
+                    </span>
                     <SampleBadge />
                   </div>
-                  <h3 className="font-bold text-base">سرم بازسازی‌کننده و تقویت‌کننده سد دفاعی پوست</h3>
-                  <p className="text-xs text-slate-500">فرمولاسیون علمی با زینک PCA و کمپلکس هیالورونیک اسید</p>
+                  <h3 style={{ margin: "4px 0 0", fontSize: "1rem", fontWeight: 800, color: "var(--dv-navy, #172343)" }}>
+                    سرم بازسازی‌کننده و تقویت‌کننده سد دفاعی پوست
+                  </h3>
+                  <p style={{ margin: 0, fontSize: "0.84rem", color: "var(--dv-ink-soft, #584A3E)", lineHeight: 1.7 }}>
+                    فرمولاسیون علمی با زینک PCA و کمپلکس هیالورونیک اسید
+                  </p>
                 </div>
-                <div className="flex items-center justify-between pt-2 border-t">
+
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    paddingTop: 14,
+                    borderTop: "1px solid var(--dv-sand, #D8C8BC)",
+                  }}
+                >
                   <PriceTag priceMinor={18500000} currency="IRR" />
                   <button
-                    className="min-h-[44px] min-w-[44px] px-4 py-2 rounded-xl bg-[var(--color-cosmic-950,#0c132b)] text-white text-xs font-semibold hover:bg-[var(--color-cosmic-900,#152147)]"
+                    type="button"
                     aria-label="خرید سرم نیاسینامید"
+                    style={{
+                      minHeight: 44,
+                      minWidth: 44,
+                      padding: "8px 18px",
+                      borderRadius: 12,
+                      border: "none",
+                      background: "var(--dv-action, #7A4B60)",
+                      color: "#FFFFFF",
+                      fontSize: "0.85rem",
+                      fontWeight: 700,
+                      cursor: "pointer",
+                    }}
                   >
                     خرید سریع
                   </button>
@@ -400,7 +884,7 @@ export default function ComponentWorkshopPage() {
             </section>
           )}
         </div>
-      </main>
+      </div>
     </div>
   );
 }

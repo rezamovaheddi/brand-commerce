@@ -118,7 +118,7 @@ export default function ComparePage() {
         <div>
           <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6 }}>
             <span style={{ fontSize: "1.2rem" }}>⚖️</span>
-            <span style={{ fontSize: "0.82rem", fontWeight: 700, color: "var(--dv-action, #7A4B60)", backgroundColor: "rgba(122, 75, 96, 0.08)", padding: "3px 10px", borderRadius: 9999, border: "1px solid rgba(122, 75, 96, 0.15)" }}>
+            <span style={{ fontSize: "0.82rem", fontWeight: 700, color: "var(--dv-action, #7A4B60)", backgroundColor: "var(--dv-rose-mist, #F2DDE6)", padding: "4px 12px", borderRadius: 9999, border: "1px solid var(--dv-dusty-rose, #C38AA3)" }}>
               میز آزمایشگاهی درمالایت
             </span>
           </div>
@@ -148,12 +148,13 @@ export default function ComparePage() {
               type="button"
               onClick={clearCompare}
               style={{
-                background: "#F1F5F9",
-                border: "1px solid #E2E8F0",
-                color: "#64748B",
-                borderRadius: 10,
-                padding: "8px 14px",
-                fontSize: "0.8rem",
+                background: "var(--dv-surface, #EFE5DE)",
+                border: "1px solid var(--dv-sand, #D8C8BC)",
+                color: "var(--dv-ink-soft, #584A3E)",
+                borderRadius: 12,
+                padding: "8px 16px",
+                minHeight: 44,
+                fontSize: "0.82rem",
                 fontWeight: 600,
                 cursor: "pointer",
               }}
@@ -168,8 +169,8 @@ export default function ComparePage() {
       {activeProducts.length === 0 ? (
         <div
           style={{
-            backgroundColor: "#FFFFFF",
-            border: "2px dashed #CBD5E1",
+            backgroundColor: "var(--dv-paper, #FAF7F3)",
+            border: "2px dashed var(--dv-sand, #D8C8BC)",
             borderRadius: 24,
             padding: "60px 24px",
             textAlign: "center",
@@ -193,6 +194,7 @@ export default function ComparePage() {
               onClick={handleLoadSample}
               style={{
                 padding: "10px 20px",
+                minHeight: 44,
                 borderRadius: 12,
                 backgroundColor: "var(--dv-action, #7A4B60)",
                 color: "#FFFFFF",
@@ -208,8 +210,11 @@ export default function ComparePage() {
               href="/products"
               style={{
                 padding: "10px 20px",
+                minHeight: 44,
+                display: "inline-flex",
+                alignItems: "center",
                 borderRadius: 12,
-                backgroundColor: "var(--dv-paper, #FAF7F3)",
+                backgroundColor: "#FFFFFF",
                 color: "var(--dv-navy, #172343)",
                 border: "1px solid var(--dv-sand, #D8C8BC)",
                 fontWeight: 700,
@@ -227,23 +232,23 @@ export default function ComparePage() {
           style={{
             backgroundColor: "#FFFFFF",
             borderRadius: 24,
-            border: "1px solid #E2E8F0",
-            boxShadow: "0 10px 30px rgba(0, 0, 0, 0.04)",
+            border: "1px solid var(--dv-sand, #D8C8BC)",
+            boxShadow: "var(--dv-shadow, 0 16px 40px rgba(35, 26, 21, 0.07))",
             overflowX: "auto",
           }}
         >
           <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 700 }}>
             <thead>
-              <tr style={{ borderBottom: "2px solid #F1F5F9" }}>
+              <tr style={{ borderBottom: "2px solid var(--dv-sand, #D8C8BC)" }}>
                 <th
                   style={{
-                    padding: "20px 16px",
+                    padding: "20px 18px",
                     textAlign: "right",
                     width: 200,
-                    color: "#64748B",
-                    fontSize: "0.82rem",
+                    color: "var(--dv-muted, #705649)",
+                    fontSize: "0.84rem",
                     fontWeight: 700,
-                    backgroundColor: "#F8FAFC",
+                    backgroundColor: "var(--dv-paper, #FAF7F3)",
                   }}
                 >
                   مشخصه بالینی
@@ -254,7 +259,7 @@ export default function ComparePage() {
                     style={{
                       padding: 20,
                       textAlign: "center",
-                      borderRight: "1px solid #F1F5F9",
+                      borderRight: "1px solid var(--dv-line, rgba(70, 52, 31, 0.14))",
                       verticalAlign: "top",
                       width: `calc((100% - 200px) / ${activeProducts.length})`,
                     }}
@@ -268,13 +273,13 @@ export default function ComparePage() {
                           position: "absolute",
                           top: 0,
                           left: 0,
-                          background: "#FEE2E2",
-                          color: "#EF4444",
-                          border: "none",
+                          background: "var(--dv-danger-bg, #FDF2F2)",
+                          color: "var(--dv-danger, #A12B2B)",
+                          border: "1px solid rgba(161, 43, 43, 0.2)",
                           borderRadius: "50%",
-                          width: 24,
-                          height: 24,
-                          fontSize: "0.75rem",
+                          width: 30,
+                          height: 30,
+                          fontSize: "0.78rem",
                           cursor: "pointer",
                           display: "flex",
                           alignItems: "center",
@@ -307,12 +312,13 @@ export default function ComparePage() {
                         onClick={() => handleAddToCart(p)}
                         style={{
                           width: "100%",
-                          padding: "8px 12px",
-                          borderRadius: 10,
-                          backgroundColor: addedSku === p.sku ? "#10B981" : "var(--dv-action, #7A4B60)",
+                          minHeight: 44,
+                          padding: "8px 14px",
+                          borderRadius: 12,
+                          backgroundColor: addedSku === p.sku ? "var(--dv-success, #276749)" : "var(--dv-action, #7A4B60)",
                           color: "#FFFFFF",
                           border: "none",
-                          fontSize: "0.78rem",
+                          fontSize: "0.82rem",
                           fontWeight: 700,
                           cursor: "pointer",
                           transition: "background 0.2s ease",
@@ -333,8 +339,8 @@ export default function ComparePage() {
                   <tr
                     key={row.key}
                     style={{
-                      borderBottom: "1px solid rgba(226, 214, 203, 0.6)",
-                      backgroundColor: isRowHighlighted ? "#FEF3C7" : idx % 2 === 0 ? "#FFFFFF" : "#FAF7F3",
+                      borderBottom: "1px solid var(--dv-line, rgba(70, 52, 31, 0.14))",
+                      backgroundColor: isRowHighlighted ? "var(--dv-warning-bg, #FFF9ED)" : idx % 2 === 0 ? "#FFFFFF" : "var(--dv-paper, #FAF7F3)",
                       transition: "background-color 0.2s ease",
                     }}
                   >
@@ -342,9 +348,9 @@ export default function ComparePage() {
                       style={{
                         padding: "16px 18px",
                         fontWeight: 700,
-                        fontSize: "0.82rem",
+                        fontSize: "0.84rem",
                         color: "var(--dv-navy, #172343)",
-                        borderRight: isRowHighlighted ? "3px solid #D97706" : "none",
+                        borderRight: isRowHighlighted ? "3px solid var(--dv-gold-rich, #C29340)" : "none",
                       }}
                     >
                       {row.label}
@@ -354,11 +360,11 @@ export default function ComparePage() {
                         key={p.id}
                         style={{
                           padding: "16px 18px",
-                          fontSize: "0.82rem",
-                          color: "#334155",
+                          fontSize: "0.84rem",
+                          color: "var(--dv-ink-soft, #584A3E)",
                           lineHeight: 1.6,
                           textAlign: "center",
-                          borderRight: "1px solid #F1F5F9",
+                          borderRight: "1px solid var(--dv-line, rgba(70, 52, 31, 0.14))",
                           fontWeight: row.key === "brand" ? 700 : 500,
                         }}
                       >

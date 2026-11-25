@@ -57,7 +57,7 @@ export default function AboutPage() {
       <nav className="dv-breadcrumb" aria-label="مسیر صفحه">
         <Link href="/">خانه</Link>
         <span aria-hidden="true">/</span>
-        <span aria-current="page">درباره درماویا</span>
+        <span aria-current="page">درباره درمالایت</span>
       </nav>
 
       {/* Hero */}
@@ -66,15 +66,15 @@ export default function AboutPage() {
           <span className="dv-section-kicker">THE ETHEREAL PHILOSOPHY</span>
           <h1>زیباییِ تجربه، با شفافیت در جزئیات</h1>
           <p>
-            این صفحه چارچوب روایت برند را بر اساس معماری پیشنهادی درماویا نشان می‌دهد. تاریخچه، اشخاص، محل تولید و گواهی‌ها تا زمان دریافت اسناد رسمی به‌عنوان واقعیت قطعی معرفی نمی‌شوند.
+            این صفحه چارچوب روایت برند را بر اساس معماری پیشنهادی درمالایت نشان می‌دهد. تاریخچه، اشخاص، محل تولید و گواهی‌ها تا زمان دریافت اسناد رسمی به‌عنوان واقعیت قطعی معرفی نمی‌شوند.
           </p>
           <Link className="dv-primary-btn" href="/design-system">
             مشاهده نظام طراحی
           </Link>
         </div>
-        <div className="dv-about-seal" aria-label="نشان مفهومی درماویا">
+        <div className="dv-about-seal" aria-label="نشان مفهومی درمالایت">
           <span>✧</span>
-          <strong>DERMAVIA</strong>
+          <strong>DERMALIGHT</strong>
           <small>ETHEREAL CARE</small>
           <i />
         </div>
@@ -179,7 +179,7 @@ export default function AboutPage() {
         </div>
         <div className="dv-inline-actions">
           <Link className="dv-primary-btn" href="/products">مرور محصولات</Link>
-          <Link className="dv-outline-btn" href="/contact">تماس با درماویا</Link>
+          <Link className="dv-outline-btn" href="/contact">تماس با درمالایت</Link>
         </div>
       </section>
     </div>

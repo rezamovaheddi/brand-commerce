@@ -289,7 +289,7 @@ export default function OrgPortalPage() {
               onClick={() => {
                 setKeyInput("dvorg_fa16962f6d0d398f3c00207c4026f4db");
               }}
-              style={{ fontSize: "0.82rem", color: "var(--dv-gold)", background: "none", border: "none", cursor: "pointer", padding: 0 }}
+              style={{ fontSize: "0.84rem", color: "var(--dv-action, #7A4B60)", fontWeight: 600, background: "none", border: "none", cursor: "pointer", padding: 0 }}
             >
               ✧ ورود نمونه با کلید سازمانی تستی (شرکت پخش سلامت پویا)
             </button>
@@ -325,16 +325,16 @@ export default function OrgPortalPage() {
           <div>
             <h1 className="dv-b2b-header-title">
               {me.organizationName}
-              {me.isSample ? <span className="dv-badge" style={{ fontSize: "0.75rem", background: "#fef3c7", color: "#92400e" }}>حساب نمونه</span> : null}
+              {me.isSample ? <span className="dv-badge" style={{ fontSize: "0.75rem", background: "var(--dv-warning-bg, #FFF9ED)", color: "var(--dv-warning, #8A5A14)", border: "1px solid rgba(138, 90, 20, 0.25)", marginInlineStart: 8 }}>حساب نمونه</span> : null}
             </h1>
             <p className="dv-b2b-header-desc">
               نماینده: <strong>{me.memberName}</strong> | سمت و دسترسی:{" "}
-              <span className="dv-badge" style={{ background: "#ecfdf5", color: "#065f46", fontWeight: 700 }}>
+              <span className="dv-badge" style={{ background: "var(--dv-success-bg, #EFF8F3)", color: "var(--dv-success, #276749)", border: "1px solid rgba(39, 103, 73, 0.25)", fontWeight: 700 }}>
                 {ROLE_LABELS[me.role] ?? me.role}
               </span>
             </p>
           </div>
-          <button type="button" className="dv-btn" onClick={handleLogout} style={{ background: "#fff", border: "1px solid var(--dv-line)" }}>
+          <button type="button" className="dv-btn" onClick={handleLogout} style={{ background: "var(--dv-paper, #FAF7F3)", border: "1px solid var(--dv-sand, #D8C8BC)", color: "var(--dv-ink, #231A15)", minHeight: 44 }}>
             خروج از حساب
           </button>
         </div>
@@ -347,23 +347,23 @@ export default function OrgPortalPage() {
           <div className="dv-b2b-stat-label">کل درخواست‌های استعلام (RFQ)</div>
         </div>
         <div className="dv-b2b-stat-card">
-          <div className="dv-b2b-stat-num" style={{ color: "#047857" }}>{activeQuotesCount}</div>
+          <div className="dv-b2b-stat-num" style={{ color: "var(--dv-success, #276749)" }}>{activeQuotesCount}</div>
           <div className="dv-b2b-stat-label">پیش‌فاکتورهای آماده پذیرش</div>
         </div>
         <div className="dv-b2b-stat-card">
-          <div className="dv-b2b-stat-num" style={{ color: "var(--dv-gold)" }}>{acceptedQuotesCount}</div>
+          <div className="dv-b2b-stat-num" style={{ color: "var(--dv-gold, #6F4A14)" }}>{acceptedQuotesCount}</div>
           <div className="dv-b2b-stat-label">سفارش‌های نهایی شده</div>
         </div>
         <div className="dv-b2b-stat-card">
-          <div className="dv-b2b-stat-num" style={{ fontSize: "1.2rem", color: "var(--dv-navy)" }}>سطح طلایی B2B</div>
+          <div className="dv-b2b-stat-num" style={{ fontSize: "1.2rem", color: "var(--dv-navy, #172343)" }}>سطح طلایی B2B</div>
           <div className="dv-b2b-stat-label">تخفیف حجمی سازمانی فعال</div>
         </div>
       </div>
 
       {acceptedOrder !== null ? (
-        <div className="dv-b2b-card" style={{ background: "#ecfdf5", borderColor: "#a7f3d0" }} role="status">
-          <h3 style={{ color: "#065f46", margin: 0 }}>✓ پیش‌فاکتور با موفقیت پذیرفته شد و سفارش ثبت گردید</h3>
-          <p style={{ margin: "8px 0 16px", color: "#047857" }}>
+        <div className="dv-b2b-card" style={{ background: "var(--dv-success-bg, #EFF8F3)", borderColor: "rgba(39, 103, 73, 0.3)" }} role="status">
+          <h3 style={{ color: "var(--dv-success, #276749)", margin: 0 }}>✓ پیش‌فاکتور با موفقیت پذیرفته شد و سفارش ثبت گردید</h3>
+          <p style={{ margin: "8px 0 16px", color: "var(--dv-ink-soft, #584A3E)" }}>
             کد رهگیری سفارش: <strong dir="ltr">{acceptedOrder}</strong>
           </p>
           <Link href={`/orders/${acceptedOrder}`} className="dv-btn dv-btn-gold">
@@ -407,7 +407,7 @@ export default function OrgPortalPage() {
 
             <div className="dv-checkout-field">
               <label className="dv-checkout-label">دسته‌بندی تأمین کالا</label>
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginBottom: 14 }}>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 12, marginBottom: 14 }}>
                 <div
                   className={`dv-b2b-choice-card ${form.itemKind === "CATALOG" ? "is-active" : ""}`}
                   onClick={() => setForm({ ...form, itemKind: "CATALOG" })}
@@ -421,7 +421,7 @@ export default function OrgPortalPage() {
                   />
                   <div>
                     <strong style={{ display: "block", fontSize: "0.95rem" }}>محصولات کاتالوگ جاری</strong>
-                    <span className="dv-muted" style={{ fontSize: "0.8rem" }}>سفارش عمده سرم‌ها و کرم‌های استاندارد Dermavia</span>
+                    <span className="dv-muted" style={{ fontSize: "0.8rem" }}>سفارش عمده سرم‌ها و کرم‌های استاندارد درمالایت</span>
                   </div>
                 </div>
 
@@ -544,8 +544,8 @@ export default function OrgPortalPage() {
           </form>
         </section>
       ) : (
-        <div className="dv-b2b-card" style={{ background: "#fef3c7", borderColor: "#fde68a" }}>
-          <p style={{ margin: 0, color: "#92400e", fontSize: "0.9rem" }}>
+        <div className="dv-b2b-card" style={{ background: "var(--dv-warning-bg, #FFF9ED)", borderColor: "rgba(138, 90, 20, 0.25)" }}>
+          <p style={{ margin: 0, color: "var(--dv-warning, #8A5A14)", fontSize: "0.9rem" }}>
             دسترسی شما در وضعیت «حساب‌دار» قرار دارد. شما می‌توانید پیش‌فاکتورها، گزارش‌های مالی و فاکتورها را مشاهده کنید، اما ثبت سفارش توسط خریدار سازمان انجام می‌شود.
           </p>
         </div>
@@ -585,22 +585,22 @@ export default function OrgPortalPage() {
                     </span>
                   </div>
 
-                  <div style={{ background: "#fdfbf7", padding: "14px 18px", borderRadius: 10, border: "1px solid var(--dv-line)", marginBottom: 16 }}>
+                  <div style={{ background: "var(--dv-paper, #FAF7F3)", padding: "16px 20px", borderRadius: 14, border: "1px solid var(--dv-sand, #D8C8BC)", marginBottom: 16 }}>
                     <p style={{ margin: "0 0 6px", fontWeight: 600 }}>اقلام مورد استعلام:</p>
                     <ul style={{ margin: 0, paddingRight: 20 }}>
                       {rfq.items.map((item, idx) => (
-                        <li key={idx} style={{ fontSize: "0.9rem", color: "var(--dv-ink-soft)", marginBlock: 4 }}>
+                        <li key={idx} style={{ fontSize: "0.9rem", color: "var(--dv-ink-soft, #584A3E)", marginBlock: 4 }}>
                           <strong>{item.productName}</strong> — تیراژ: {item.quantity} عدد
                           {item.itemKind === "OEM" ? (
-                            <span className="dv-badge" style={{ marginRight: 8, background: "#ede9fe", color: "#6d28d9" }}>
+                            <span className="dv-badge" style={{ marginRight: 8, background: "var(--dv-rose-mist, #F2DDE6)", color: "var(--dv-action, #7A4B60)", border: "1px solid var(--dv-dusty-rose, #C38AA3)" }}>
                               فرمولاسیون اختصاصی (OEM)
                             </span>
                           ) : (
-                            <span className="dv-badge" style={{ marginRight: 8, background: "#e0f2fe", color: "#0369a1" }}>
+                            <span className="dv-badge" style={{ marginRight: 8, background: "var(--dv-navy-subtle, rgba(23, 35, 67, 0.08))", color: "var(--dv-navy, #172343)" }}>
                               کاتالوگ رسمی
                             </span>
                           )}
-                          {item.specNote ? <p style={{ fontSize: "0.82rem", margin: "4px 0 0", color: "var(--dv-muted)" }}>مشخصات: {item.specNote}</p> : null}
+                          {item.specNote ? <p style={{ fontSize: "0.82rem", margin: "4px 0 0", color: "var(--dv-muted, #705649)" }}>مشخصات: {item.specNote}</p> : null}
                         </li>
                       ))}
                     </ul>
@@ -658,13 +658,13 @@ export default function OrgPortalPage() {
 
                   {/* Quote Details & Revision Timeline */}
                   {quote !== null ? (
-                    <div style={{ background: "#fcf9f2", border: "1px solid rgba(212, 175, 55, 0.35)", borderRadius: 12, padding: 20 }}>
+                    <div style={{ background: "var(--dv-paper, #FAF7F3)", border: "1px solid var(--dv-sand, #D8C8BC)", borderRadius: 16, padding: 22 }}>
                       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
                         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                          <span className="dv-badge" style={{ background: "var(--dv-gold)", color: "#1c1913", fontWeight: 800 }}>
+                          <span className="dv-badge" style={{ background: "var(--dv-gold-pure, #E2BE74)", color: "var(--dv-ink, #231A15)", fontWeight: 800 }}>
                             پیش‌فاکتور رسمی {QUOTE_STATUS_LABELS[quote.status] ?? quote.status}
                           </span>
-                          <span style={{ fontSize: "0.85rem", color: "var(--dv-muted)" }}>
+                          <span style={{ fontSize: "0.85rem", color: "var(--dv-muted, #705649)" }}>
                             مهلت اعتبار: <strong dir="ltr">{new Date(quote.validUntil).toLocaleDateString("fa-IR")}</strong>
                           </span>
                         </div>
@@ -673,10 +673,10 @@ export default function OrgPortalPage() {
                       {latest !== null ? (
                         <div className="dv-quote-revision-item">
                           <div className="dv-quote-revision-header">
-                            <span style={{ fontWeight: 700, color: "var(--dv-navy)" }}>
+                            <span style={{ fontWeight: 700, color: "var(--dv-navy, #172343)" }}>
                               نسخه شماره {latest.revisionNo}
                             </span>
-                            <span className="dv-badge" style={{ background: "#e0f2fe", color: "#0369a1" }}>قیمت‌گذاری شرکتی</span>
+                            <span className="dv-badge" style={{ background: "var(--dv-navy-subtle, rgba(23, 35, 67, 0.08))", color: "var(--dv-navy, #172343)" }}>قیمت‌گذاری شرکتی</span>
                           </div>
 
                           <div style={{ display: "flex", flexDirection: "column", gap: 6, marginBottom: 12 }}>
@@ -688,14 +688,14 @@ export default function OrgPortalPage() {
                             ))}
                           </div>
 
-                          <div style={{ borderTop: "1px solid rgba(212, 175, 55, 0.2)", paddingTop: 10, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                          <div style={{ borderTop: "1px solid var(--dv-sand, #D8C8BC)", paddingTop: 10, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                             <span style={{ fontWeight: 800 }}>مبلغ کل پیش‌فاکتور:</span>
-                            <span style={{ fontSize: "1.2rem", fontWeight: 800, color: "var(--dv-navy)" }}>
+                            <span style={{ fontSize: "1.2rem", fontWeight: 800, color: "var(--dv-navy, #172343)" }}>
                               {formatPrice(latest.subtotalMinor, latest.currency)}
                             </span>
                           </div>
 
-                          <div style={{ display: "flex", gap: 20, marginTop: 10, fontSize: "0.85rem", color: "var(--dv-muted)" }}>
+                          <div style={{ display: "flex", gap: 20, marginTop: 10, fontSize: "0.85rem", color: "var(--dv-muted, #705649)" }}>
                             {latest.leadTimeDays ? <span>⏱ زمان تحویل: {latest.leadTimeDays} روز کاری</span> : null}
                             {latest.paymentTerms ? <span>💳 نحوه تسویه: {latest.paymentTerms}</span> : null}
                           </div>
@@ -704,7 +704,7 @@ export default function OrgPortalPage() {
 
                       {/* Quote Acceptance Form */}
                       {canAccept ? (
-                        <div style={{ marginTop: 20, background: "#ffffff", padding: 18, borderRadius: 10, border: "1px solid var(--dv-line)" }}>
+                        <div style={{ marginTop: 20, background: "#ffffff", padding: 22, borderRadius: 16, border: "1px solid var(--dv-sand, #D8C8BC)" }}>
                           <h4 style={{ margin: "0 0 12px", color: "var(--dv-navy)" }}>
                             تأیید پیش‌فاکتور و ثبت آدرس تحویل محموله
                           </h4>
@@ -770,7 +770,7 @@ export default function OrgPortalPage() {
                       ) : null}
                     </div>
                   ) : (
-                    <div style={{ background: "#f8fafc", padding: 12, borderRadius: 8, color: "var(--dv-muted)", fontSize: "0.88rem" }}>
+                    <div style={{ background: "var(--dv-surface, #EFE5DE)", padding: "14px 18px", borderRadius: 12, color: "var(--dv-ink-soft, #584A3E)", fontSize: "0.88rem" }}>
                       ⏳ استعلام در حال بررسی واحد فنی و بازرگانی است — پیش‌فاکتور قیمت پس از تعیین تخفیف سازمانی صادر خواهد شد.
                     </div>
                   )}

@@ -38,7 +38,16 @@ export default function StorefrontShell({ children }: { children: ReactNode }) {
 
         {/* Global Preview Banner Strip on Content/Commerce Pages */}
         {!isHome && (
-          <div className="dv-preview-strip" style={{ position: "relative", zIndex: 20, marginTop: "clamp(80px, 9vw, 98px)", textAlign: "center" }}>
+          <div
+            className="dv-preview-strip"
+            style={{
+              position: "relative",
+              zIndex: 20,
+              marginTop: "clamp(80px, 9vw, 98px)",
+              textAlign: "center",
+              letterSpacing: 0,
+            }}
+          >
             نسخه پیش‌نمایش — محتوای برند، ادعاهای محصول، اطلاعات علمی و کانال‌های تماس باید با اسناد رسمی تأیید شوند.
           </div>
         )}

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useCart } from "./cart/CartProvider";
 import { formatFaNumber, formatPriceMinor } from "../lib/format";
 
-// Business thresholds from Dermavia specification (values in IRR minor units)
+// Business thresholds from Dermalight specification (values in IRR minor units)
 const FREE_SHIPPING_THRESHOLD_IRR = 25_000_000; // 2,500,000 Toman
 const FREE_GIFT_THRESHOLD_IRR = 45_000_000;     // 4,500,000 Toman
 
@@ -69,7 +69,7 @@ export default function CartDrawer() {
         {/* Drawer Header */}
         <div className="cart-drawer-header">
           <div className="cart-drawer-header-title">
-            <h2 id="cartDrawerTitle">سبد خرید لوکس</h2>
+            <h2 id="cartDrawerTitle" style={{ letterSpacing: 0 }}>سبد خرید لوکس</h2>
             <span className="cart-drawer-count">
               {cart?.itemCount ? `${formatFaNumber(cart.itemCount)} محصول انتخابی` : "سبد خالی است"}
             </span>

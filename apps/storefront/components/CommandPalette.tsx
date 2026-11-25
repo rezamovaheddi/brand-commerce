@@ -216,7 +216,7 @@ export default function CommandPalette() {
         paddingTop: "clamp(40px, 12vh, 120px)",
         paddingLeft: 16,
         paddingRight: 16,
-        backgroundColor: "rgba(15, 23, 42, 0.55)",
+        backgroundColor: "rgba(23, 35, 67, 0.52)",
         backdropFilter: "blur(12px)",
         WebkitBackdropFilter: "blur(12px)",
       }}
@@ -226,10 +226,10 @@ export default function CommandPalette() {
         style={{
           width: "100%",
           maxWidth: 640,
-          backgroundColor: "#FFFFFF",
+          backgroundColor: "var(--dv-paper, #FAF7F3)",
           borderRadius: 24,
-          border: "1px solid #E2E8F0",
-          boxShadow: "0 25px 60px -15px rgba(26, 34, 84, 0.25), 0 0 0 1px rgba(0, 0, 0, 0.05)",
+          border: "1px solid var(--dv-sand, #D8C8BC)",
+          boxShadow: "0 25px 60px -15px rgba(23, 35, 67, 0.25), 0 0 0 1px rgba(70, 52, 31, 0.08)",
           overflow: "hidden",
           display: "flex",
           flexDirection: "column",
@@ -243,11 +243,11 @@ export default function CommandPalette() {
             display: "flex",
             alignItems: "center",
             padding: "16px 20px",
-            borderBottom: "1px solid #F1F5F9",
+            borderBottom: "1px solid var(--dv-line, rgba(70, 52, 31, 0.14))",
             gap: 12,
           }}
         >
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#763E75" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--dv-action, #7A4B60)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
             <circle cx="11" cy="11" r="8" />
             <line x1="21" y1="21" x2="16.65" y2="16.65" />
           </svg>
@@ -267,7 +267,8 @@ export default function CommandPalette() {
               outline: "none",
               fontSize: "0.95rem",
               fontWeight: 600,
-              color: "#1A2254",
+              letterSpacing: 0,
+              color: "var(--dv-ink, #231A15)",
               background: "transparent",
               fontFamily: "var(--font-vazir), Vazirmatn, sans-serif",
             }}
@@ -277,11 +278,11 @@ export default function CommandPalette() {
             style={{
               padding: "3px 8px",
               borderRadius: 6,
-              background: "#F1F5F9",
-              border: "1px solid #E2E8F0",
+              background: "var(--dv-surface, #EFE5DE)",
+              border: "1px solid var(--dv-sand, #D8C8BC)",
               fontSize: "0.72rem",
               fontWeight: 700,
-              color: "#64748B",
+              color: "var(--dv-muted, #705649)",
             }}
           >
             ESC
@@ -294,9 +295,12 @@ export default function CommandPalette() {
             style={{
               background: "none",
               border: "none",
+              borderRadius: "50%",
+              width: 36,
+              height: 36,
               cursor: "pointer",
               padding: 4,
-              color: "#94A3B8",
+              color: "var(--dv-muted, #705649)",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
@@ -318,7 +322,7 @@ export default function CommandPalette() {
           }}
         >
           {filteredItems.length === 0 ? (
-            <div style={{ padding: "36px 16px", textAlign: "center", color: "#64748B", fontSize: "0.9rem" }}>
+            <div style={{ padding: "36px 16px", textAlign: "center", color: "var(--dv-muted, #705649)", fontSize: "0.9rem", letterSpacing: 0 }}>
               نتیجه‌ای برای جستجوی شما یافت نشد. می‌توانید نام بیماری، نوع پوست یا ترکیب فعال مورد نظر را جستجو کنید.
             </div>
           ) : (
@@ -336,8 +340,8 @@ export default function CommandPalette() {
                     padding: "10px 14px",
                     borderRadius: 14,
                     cursor: "pointer",
-                    backgroundColor: isSelected ? "#F8FAFC" : "transparent",
-                    border: isSelected ? "1px solid #E2E8F0" : "1px solid transparent",
+                    backgroundColor: isSelected ? "var(--dv-surface, #EFE5DE)" : "transparent",
+                    border: isSelected ? "1px solid var(--dv-sand, #D8C8BC)" : "1px solid transparent",
                     transition: "all 0.15s ease",
                   }}
                 >
@@ -347,7 +351,8 @@ export default function CommandPalette() {
                         style={{
                           fontSize: "0.88rem",
                           fontWeight: 700,
-                          color: isSelected ? "#763E75" : "#1A2254",
+                          letterSpacing: 0,
+                          color: isSelected ? "var(--dv-action, #7A4B60)" : "var(--dv-navy, #172343)",
                         }}
                       >
                         {item.title}
@@ -357,22 +362,23 @@ export default function CommandPalette() {
                           style={{
                             fontSize: "0.7rem",
                             fontWeight: 700,
+                            letterSpacing: 0,
                             padding: "2px 7px",
                             borderRadius: 9999,
-                            backgroundColor: "#F3E8FF",
-                            color: "#763E75",
+                            backgroundColor: "var(--dv-rose-mist, #F2DDE6)",
+                            color: "var(--dv-action, #7A4B60)",
                           }}
                         >
                           {item.badge}
                         </span>
                       )}
                     </div>
-                    <span style={{ fontSize: "0.78rem", color: "#64748B", lineHeight: 1.4 }}>
+                    <span style={{ fontSize: "0.78rem", color: "var(--dv-ink-soft, #584A3E)", lineHeight: 1.4, letterSpacing: 0 }}>
                       {item.subtitle}
                     </span>
                   </div>
 
-                  <span style={{ fontSize: "0.72rem", color: "#94A3B8", fontWeight: 600 }}>
+                  <span style={{ fontSize: "0.72rem", color: "var(--dv-muted, #705649)", fontWeight: 600, letterSpacing: 0 }}>
                     {item.category}
                   </span>
                 </div>
@@ -385,27 +391,28 @@ export default function CommandPalette() {
         <div
           style={{
             padding: "10px 20px",
-            background: "#F8FAFC",
-            borderTop: "1px solid #F1F5F9",
+            background: "var(--dv-surface, #EFE5DE)",
+            borderTop: "1px solid var(--dv-line, rgba(70, 52, 31, 0.14))",
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
             fontSize: "0.75rem",
-            color: "#64748B",
+            color: "var(--dv-muted, #705649)",
             fontWeight: 600,
+            letterSpacing: 0,
           }}
         >
           <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
             <span>
-              <kbd style={{ padding: "2px 5px", borderRadius: 4, background: "#FFFFFF", border: "1px solid #E2E8F0", marginRight: 4 }}>↵</kbd>
+              <kbd style={{ padding: "2px 5px", borderRadius: 4, background: "var(--dv-paper, #FAF7F3)", border: "1px solid var(--dv-sand, #D8C8BC)", marginRight: 4 }}>↵</kbd>
               ورود
             </span>
             <span>
-              <kbd style={{ padding: "2px 5px", borderRadius: 4, background: "#FFFFFF", border: "1px solid #E2E8F0", marginRight: 4 }}>↑↓</kbd>
+              <kbd style={{ padding: "2px 5px", borderRadius: 4, background: "var(--dv-paper, #FAF7F3)", border: "1px solid var(--dv-sand, #D8C8BC)", marginRight: 4 }}>↑↓</kbd>
               پیمایش
             </span>
           </div>
-          <span style={{ color: "#763E75", fontWeight: 700 }}>
+          <span style={{ color: "var(--dv-action, #7A4B60)", fontWeight: 700, letterSpacing: 0 }}>
             درمالایت • جستجوی هوشمند فرمولاسیون
           </span>
         </div>

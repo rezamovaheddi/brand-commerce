@@ -167,21 +167,22 @@ export default function DermaBotChatWidget() {
             onClick={() => setIsOpen(true)}
             style={{
               cursor: "pointer",
-              background: "#FFFFFF",
-              padding: "7px 14px",
+              background: "var(--dv-paper, #FAF7F3)",
+              padding: "8px 14px",
               borderRadius: 20,
-              boxShadow: "0 6px 20px rgba(0, 0, 0, 0.08)",
-              border: "1px solid #E2E8F0",
+              boxShadow: "0 6px 20px rgba(35, 26, 21, 0.1)",
+              border: "1px solid var(--dv-sand, #D8C8BC)",
               fontSize: "0.82rem",
               fontWeight: 700,
-              color: "#1A2254",
+              letterSpacing: 0,
+              color: "var(--dv-navy, #172343)",
               display: "flex",
               alignItems: "center",
               gap: 6,
             }}
             dir="rtl"
           >
-            <span style={{ color: "#763E75" }}>✨</span>
+            <span style={{ color: "var(--dv-action, #7A4B60)" }}>✨</span>
             <span>مشاور هوشمند پوست</span>
           </div>
         )}
@@ -199,10 +200,10 @@ export default function DermaBotChatWidget() {
             width: "calc(100vw - 48px)",
             maxWidth: 380,
             height: "min(520px, calc(100vh - 120px))",
-            backgroundColor: "#FFFFFF",
+            backgroundColor: "var(--dv-paper, #FAF7F3)",
             borderRadius: 24,
-            border: "1px solid #E2E8F0",
-            boxShadow: "0 25px 50px -12px rgba(26, 34, 84, 0.25), 0 0 0 1px rgba(0,0,0,0.04)",
+            border: "1px solid var(--dv-sand, #D8C8BC)",
+            boxShadow: "0 25px 50px -12px rgba(23, 35, 67, 0.25), 0 0 0 1px rgba(70, 52, 31, 0.06)",
             display: "flex",
             flexDirection: "column",
             overflow: "hidden",
@@ -238,10 +239,10 @@ export default function DermaBotChatWidget() {
                 🔬
               </div>
               <div>
-                <span style={{ fontWeight: 800, fontSize: "0.95rem", display: "block" }}>
+                <span style={{ fontWeight: 800, fontSize: "0.95rem", display: "block", letterSpacing: 0 }}>
                   مشاور درموکازمتیک درمالایت
                 </span>
-                <span style={{ fontSize: "0.72rem", opacity: 0.85 }}>
+                <span style={{ fontSize: "0.72rem", opacity: 0.85, letterSpacing: 0 }}>
                   پاسخگویی بر پایه فارماکوپه و شواهد بالینی
                 </span>
               </div>
@@ -273,7 +274,7 @@ export default function DermaBotChatWidget() {
               display: "flex",
               flexDirection: "column",
               gap: 12,
-              background: "#F8FAFC",
+              background: "var(--dv-canvas, #F7F0E9)",
             }}
           >
             {messages.map((m) => (
@@ -295,8 +296,9 @@ export default function DermaBotChatWidget() {
                     color: m.sender === "user" ? "#FFFFFF" : "var(--dv-ink, #231A15)",
                     fontSize: "0.86rem",
                     lineHeight: 1.6,
-                    border: m.sender === "user" ? "none" : "1px solid rgba(226, 214, 203, 0.6)",
-                    boxShadow: m.sender === "user" ? "0 4px 12px rgba(122, 75, 96, 0.25)" : "0 2px 6px rgba(0,0,0,0.02)",
+                    letterSpacing: 0,
+                    border: m.sender === "user" ? "none" : "1px solid var(--dv-sand, #D8C8BC)",
+                    boxShadow: m.sender === "user" ? "0 4px 12px rgba(122, 75, 96, 0.25)" : "0 2px 6px rgba(35, 26, 21, 0.03)",
                   }}
                 >
                   {m.text}
@@ -307,23 +309,23 @@ export default function DermaBotChatWidget() {
                   <div
                     style={{
                       backgroundColor: "#FFFFFF",
-                      border: "1px solid rgba(226, 214, 203, 0.6)",
+                      border: "1px solid var(--dv-sand, #D8C8BC)",
                       borderRadius: 14,
                       padding: 10,
                       display: "flex",
                       flexDirection: "column",
                       gap: 6,
-                      boxShadow: "0 4px 12px rgba(0,0,0,0.04)",
+                      boxShadow: "0 4px 12px rgba(35, 26, 21, 0.05)",
                     }}
                   >
-                    <span style={{ fontSize: "0.72rem", color: "var(--dv-action, #7A4B60)", fontWeight: 700 }}>
+                    <span style={{ fontSize: "0.72rem", color: "var(--dv-action, #7A4B60)", fontWeight: 700, letterSpacing: 0 }}>
                       پیشنهاد فرمولاسیون اختصاصی:
                     </span>
-                    <span style={{ fontSize: "0.84rem", fontWeight: 700, color: "var(--dv-ink, #231A15)" }}>
+                    <span style={{ fontSize: "0.84rem", fontWeight: 700, color: "var(--dv-ink, #231A15)", letterSpacing: 0 }}>
                       {m.recommendation.title}
                     </span>
                     <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginTop: 4 }}>
-                      <span style={{ fontSize: "0.82rem", fontWeight: 800, color: "var(--dv-action, #7A4B60)" }}>
+                      <span style={{ fontSize: "0.82rem", fontWeight: 800, color: "var(--dv-action, #7A4B60)", letterSpacing: 0 }}>
                         {m.recommendation.price}
                       </span>
                       <button
@@ -333,10 +335,11 @@ export default function DermaBotChatWidget() {
                           background: "var(--dv-action, #7A4B60)",
                           color: "#FFFFFF",
                           border: "none",
-                          borderRadius: 8,
-                          padding: "5px 12px",
+                          borderRadius: 10,
+                          padding: "6px 12px",
                           fontSize: "0.78rem",
                           fontWeight: 700,
+                          letterSpacing: 0,
                           cursor: "pointer",
                         }}
                       >
@@ -353,11 +356,12 @@ export default function DermaBotChatWidget() {
                 style={{
                   alignSelf: "flex-end",
                   background: "#FFFFFF",
-                  border: "1px solid #E2E8F0",
+                  border: "1px solid var(--dv-sand, #D8C8BC)",
                   padding: "8px 14px",
                   borderRadius: 14,
                   fontSize: "0.8rem",
-                  color: "#64748B",
+                  letterSpacing: 0,
+                  color: "var(--dv-muted, #705649)",
                   display: "flex",
                   alignItems: "center",
                   gap: 6,
@@ -373,78 +377,39 @@ export default function DermaBotChatWidget() {
           <div
             style={{
               padding: "8px 12px",
-              background: "#FFFFFF",
-              borderTop: "1px solid #F1F5F9",
+              background: "var(--dv-paper, #FAF7F3)",
+              borderTop: "1px solid var(--dv-line, rgba(70, 52, 31, 0.14))",
               display: "flex",
               gap: 6,
               overflowX: "auto",
               whiteSpace: "nowrap",
             }}
           >
-            <button
-              type="button"
-              onClick={() => handleSend("تشخیص سد دفاعی و نوع پوست")}
-              style={{
-                background: "#F8FAFC",
-                border: "1px solid #E2E8F0",
-                borderRadius: 9999,
-                padding: "4px 10px",
-                fontSize: "0.72rem",
-                color: "#1A2254",
-                cursor: "pointer",
-                fontWeight: 600,
-              }}
-            >
-              💧 سد دفاعی و خشکی
-            </button>
-            <button
-              type="button"
-              onClick={() => handleSend("بهترین روتین ضد لک و نیاسینامید")}
-              style={{
-                background: "#F8FAFC",
-                border: "1px solid #E2E8F0",
-                borderRadius: 9999,
-                padding: "4px 10px",
-                fontSize: "0.72rem",
-                color: "#1A2254",
-                cursor: "pointer",
-                fontWeight: 600,
-              }}
-            >
-              ✨ رفع لک و تیرگی
-            </button>
-            <button
-              type="button"
-              onClick={() => handleSend("ضدآفتاب سبک فاقد چربی")}
-              style={{
-                background: "#F8FAFC",
-                border: "1px solid #E2E8F0",
-                borderRadius: 9999,
-                padding: "4px 10px",
-                fontSize: "0.72rem",
-                color: "#1A2254",
-                cursor: "pointer",
-                fontWeight: 600,
-              }}
-            >
-              ☀️ ضدآفتاب بدون چربی
-            </button>
-            <button
-              type="button"
-              onClick={() => handleSend("استعلام خرید عمده داروخانه‌ها و B2B")}
-              style={{
-                background: "#F8FAFC",
-                border: "1px solid #E2E8F0",
-                borderRadius: 9999,
-                padding: "4px 10px",
-                fontSize: "0.72rem",
-                color: "#1A2254",
-                cursor: "pointer",
-                fontWeight: 600,
-              }}
-            >
-              📦 سفارش عمده B2B
-            </button>
+            {[
+              { query: "تشخیص سد دفاعی و نوع پوست", label: "💧 سد دفاعی و خشکی" },
+              { query: "بهترین روتین ضد لک و نیاسینامید", label: "✨ رفع لک و تیرگی" },
+              { query: "ضدآفتاب سبک فاقد چربی", label: "☀️ ضدآفتاب بدون چربی" },
+              { query: "استعلام خرید عمده داروخانه‌ها و B2B", label: "📦 سفارش عمده B2B" },
+            ].map((chip) => (
+              <button
+                key={chip.label}
+                type="button"
+                onClick={() => handleSend(chip.query)}
+                style={{
+                  background: "var(--dv-surface, #EFE5DE)",
+                  border: "1px solid var(--dv-sand, #D8C8BC)",
+                  borderRadius: 9999,
+                  padding: "5px 11px",
+                  fontSize: "0.72rem",
+                  letterSpacing: 0,
+                  color: "var(--dv-navy, #172343)",
+                  cursor: "pointer",
+                  fontWeight: 600,
+                }}
+              >
+                {chip.label}
+              </button>
+            ))}
           </div>
 
           {/* Input field */}
@@ -455,8 +420,8 @@ export default function DermaBotChatWidget() {
             }}
             style={{
               padding: "10px 14px",
-              background: "#FFFFFF",
-              borderTop: "1px solid #E2E8F0",
+              background: "var(--dv-paper, #FAF7F3)",
+              borderTop: "1px solid var(--dv-sand, #D8C8BC)",
               display: "flex",
               alignItems: "center",
               gap: 8,
@@ -472,20 +437,23 @@ export default function DermaBotChatWidget() {
                 border: "none",
                 outline: "none",
                 fontSize: "0.85rem",
+                letterSpacing: 0,
+                background: "transparent",
                 fontFamily: "var(--font-vazir), Vazirmatn, sans-serif",
-                color: "#1A2254",
+                color: "var(--dv-ink, #231A15)",
               }}
             />
             <button
               type="submit"
               disabled={!input.trim()}
+              aria-label="ارسال پیام"
               style={{
-                background: input.trim() ? "#763E75" : "#E2E8F0",
+                background: input.trim() ? "var(--dv-action, #7A4B60)" : "var(--dv-sand, #D8C8BC)",
                 color: "#FFFFFF",
                 border: "none",
                 borderRadius: 10,
-                width: 36,
-                height: 36,
+                width: 40,
+                height: 40,
                 cursor: input.trim() ? "pointer" : "not-allowed",
                 display: "flex",
                 alignItems: "center",

@@ -28,12 +28,12 @@ export default function FloatingCompareBar() {
         zIndex: 88,
         width: "calc(100vw - 32px)",
         maxWidth: 620,
-        backgroundColor: "rgba(255, 255, 255, 0.95)",
+        backgroundColor: "rgba(250, 247, 243, 0.96)",
         backdropFilter: "blur(14px)",
         WebkitBackdropFilter: "blur(14px)",
         borderRadius: 22,
-        border: "1px solid rgba(122, 75, 96, 0.25)",
-        boxShadow: "0 16px 36px rgba(35, 26, 21, 0.12), 0 0 0 1px rgba(0, 0, 0, 0.04)",
+        border: "1px solid var(--dv-sand, #D8C8BC)",
+        boxShadow: "0 16px 36px rgba(35, 26, 21, 0.12), 0 0 0 1px rgba(70, 52, 31, 0.05)",
         overflow: "hidden",
         transition: "all 0.3s cubic-bezier(0.16, 1, 0.3, 1)",
       }}
@@ -46,19 +46,20 @@ export default function FloatingCompareBar() {
           alignItems: "center",
           justifyContent: "space-between",
           padding: "8px 16px",
-          backgroundColor: "rgba(247, 240, 233, 0.6)",
-          borderBottom: isCollapsed ? "none" : "1px solid rgba(226, 214, 203, 0.6)",
+          backgroundColor: "var(--dv-surface, #EFE5DE)",
+          borderBottom: isCollapsed ? "none" : "1px solid var(--dv-line, rgba(70, 52, 31, 0.14))",
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
           <span style={{ fontSize: "0.95rem" }}>⚖️</span>
-          <span style={{ fontSize: "0.82rem", fontWeight: 700, color: "var(--dv-navy, #172343)" }}>
+          <span style={{ fontSize: "0.82rem", fontWeight: 700, color: "var(--dv-navy, #172343)", letterSpacing: 0 }}>
             میز مقایسه فرمولاسیون
           </span>
           <span
             style={{
               fontSize: "0.72rem",
               fontWeight: 800,
+              letterSpacing: 0,
               padding: "1px 7px",
               borderRadius: 9999,
               backgroundColor: "var(--dv-action, #7A4B60)",
@@ -77,8 +78,10 @@ export default function FloatingCompareBar() {
               background: "none",
               border: "none",
               fontSize: "0.72rem",
-              color: "#94A3B8",
+              letterSpacing: 0,
+              color: "var(--dv-muted, #705649)",
               cursor: "pointer",
+              padding: "4px 6px",
             }}
           >
             پاک کردن
@@ -92,9 +95,10 @@ export default function FloatingCompareBar() {
               background: "none",
               border: "none",
               fontSize: "0.8rem",
-              color: "#64748B",
+              letterSpacing: 0,
+              color: "var(--dv-ink-soft, #584A3E)",
               cursor: "pointer",
-              padding: "2px 6px",
+              padding: "4px 6px",
             }}
           >
             {isCollapsed ? "▲ باز کردن" : "▼ جمع کردن"}
@@ -123,7 +127,7 @@ export default function FloatingCompareBar() {
                   width: 48,
                   height: 48,
                   borderRadius: 12,
-                  border: "1px solid #E2E8F0",
+                  border: "1px solid var(--dv-sand, #D8C8BC)",
                   backgroundColor: "#FFFFFF",
                   display: "flex",
                   alignItems: "center",
@@ -150,7 +154,7 @@ export default function FloatingCompareBar() {
                     width: 18,
                     height: 18,
                     borderRadius: "50%",
-                    background: "#EF4444",
+                    background: "var(--dv-danger, #A12B2B)",
                     color: "#FFFFFF",
                     border: "none",
                     fontSize: "0.65rem",
@@ -172,11 +176,11 @@ export default function FloatingCompareBar() {
                   width: 48,
                   height: 48,
                   borderRadius: 12,
-                  border: "1px dashed #CBD5E1",
+                  border: "1px dashed var(--dv-sand, #D8C8BC)",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
-                  color: "#94A3B8",
+                  color: "var(--dv-muted, #705649)",
                   fontSize: "0.75rem",
                   flexShrink: 0,
                 }}
@@ -190,15 +194,19 @@ export default function FloatingCompareBar() {
           <Link
             href="/compare"
             style={{
-              padding: "9px 18px",
-              borderRadius: 12,
-              background: "linear-gradient(135deg, #763E75 0%, #1A2254 100%)",
+              padding: "10px 18px",
+              minHeight: 44,
+              display: "inline-flex",
+              alignItems: "center",
+              borderRadius: 14,
+              background: "linear-gradient(135deg, var(--dv-action, #7A4B60) 0%, var(--dv-navy, #172343) 100%)",
               color: "#FFFFFF",
               fontSize: "0.82rem",
               fontWeight: 700,
+              letterSpacing: 0,
               whiteSpace: "nowrap",
               textDecoration: "none",
-              boxShadow: "0 4px 12px rgba(118, 62, 117, 0.25)",
+              boxShadow: "0 4px 12px rgba(122, 75, 96, 0.25)",
             }}
           >
             مشاهده جدول مقایسه ←

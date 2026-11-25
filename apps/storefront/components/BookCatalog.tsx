@@ -64,7 +64,7 @@ export default function BookCatalog() {
         num: "۰۵",
         title: "باشگاه مشتریان اثیری",
         subtitle: "امتیازهای ماندگار و دسترسی ویژه به فرمولاسیون‌های اختصاصی",
-        desc: "با هر خرید از بوتیک درماویا، به ازای هر ۱۰۰ هزار تومان، ۱۰ امتیاز دریافت کنید و سطوح عضویت مروارید، طلایی و اثیری VIP را بازگشایی نمایید.",
+        desc: "با هر خرید از بوتیک درمالایت، به ازای هر ۱۰۰ هزار تومان، ۱۰ امتیاز دریافت کنید و سطوح عضویت مروارید، طلایی و اثیری VIP را بازگشایی نمایید.",
         specs: ["سطح مروارید: ۵٪ تخفیف و ارسال رایگان بالای ۲ م", "سطح طلایی: ۱۰٪ تخفیف و نمونه هدیه در هر خرید", "سطح VIP: مشاوره ماهانه و پکیج اختصاصی"],
         priceMinor: 0,
         variantId: "",
@@ -72,9 +72,9 @@ export default function BookCatalog() {
       },
       leftPage: {
         num: "۰۶",
-        title: "منشور اصالت و شفافیت درماویا",
+        title: "منشور اصالت و شفافیت درمالایت",
         subtitle: "تعهد علمی بدون ادعاهای اثبات‌نشده",
-        desc: "تمامی محصولات درماویا فاقد پارابن، سولفات‌های خشن، رنگ‌های مصنوعی و تست حیوانی هستند. ما به شفافیت کامل در فهرست ترکیبات (INCI) پایبندیم.",
+        desc: "تمامی محصولات درمالایت فاقد پارابن، سولفات‌های خشن، رنگ‌های مصنوعی و تست حیوانی هستند. ما به شفافیت کامل در فهرست ترکیبات (INCI) پایبندیم.",
         specs: ["گواهی ایمنی مواد اولیه", "فرمولاسیون سازگار با میکروبیوم طبیعی", "تضمین سلامت و کیفیت بسته‌بندی"],
         priceMinor: 0,
         variantId: "",
@@ -126,7 +126,7 @@ export default function BookCatalog() {
         {/* Section Header */}
         <div className="book-catalog-header">
           <span className="book-catalog-badge">کاتالوگ تعاملی RTL</span>
-          <h2 id="catalogTitle">روایت مکتوب درماویا</h2>
+          <h2 id="catalogTitle">روایت مکتوب درمالایت</h2>
           <p>ورق بزنید، ترکیبات علمی را کشف کنید و محصول مورد نظر را انتخاب نمایید</p>
         </div>
 
@@ -181,7 +181,7 @@ export default function BookCatalog() {
                 )}
 
                 <div className="book-page-num">
-                  <span>درماویا</span>
+                  <span>درمالایت</span>
                   <span className="dv-num">{spread.rightPage.num}</span>
                 </div>
               </div>
@@ -223,7 +223,7 @@ export default function BookCatalog() {
                 )}
 
                 <div className="book-page-num">
-                  <span>درماویا</span>
+                  <span>درمالایت</span>
                   <span className="dv-num">{spread.leftPage.num}</span>
                 </div>
               </div>

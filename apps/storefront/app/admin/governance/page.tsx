@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import Link from "next/link";
 
 type LifecycleState = "DRAFT" | "UNDER_REVIEW" | "APPROVED" | "PUBLISHED" | "EXPIRED" | "RECALLED";
@@ -53,6 +53,39 @@ const INITIAL_CLAIMS: ClinicalClaim[] = [
   },
 ];
 
+const STATE_STYLES: Record<LifecycleState, CSSProperties> = {
+  DRAFT: {
+    background: "var(--dv-surface, #EFE5DE)",
+    color: "var(--dv-ink-soft, #584A3E)",
+    border: "1px solid var(--dv-sand, #D8C8BC)",
+  },
+  UNDER_REVIEW: {
+    background: "var(--dv-warning-bg, #FFF9ED)",
+    color: "var(--dv-warning, #8A5A14)",
+    border: "1px solid rgba(194, 147, 64, 0.45)",
+  },
+  APPROVED: {
+    background: "var(--dv-success-bg, #EFF8F3)",
+    color: "var(--dv-success, #276749)",
+    border: "1px solid rgba(39, 103, 73, 0.35)",
+  },
+  PUBLISHED: {
+    background: "var(--dv-navy-subtle, rgba(23, 35, 67, 0.08))",
+    color: "var(--dv-navy, #172343)",
+    border: "1px solid rgba(23, 35, 67, 0.25)",
+  },
+  EXPIRED: {
+    background: "var(--dv-rose-mist, #F2DDE6)",
+    color: "var(--dv-action, #7A4B60)",
+    border: "1px solid var(--dv-dusty-rose, #C38AA3)",
+  },
+  RECALLED: {
+    background: "var(--dv-danger-bg, #FDF2F2)",
+    color: "var(--dv-danger, #A12B2B)",
+    border: "1px solid rgba(161, 43, 43, 0.35)",
+  },
+};
+
 export default function CmsGovernancePage() {
   const [claims, setClaims] = useState<ClinicalClaim[]>(INITIAL_CLAIMS);
   const [selectedClaim, setSelectedClaim] = useState<ClinicalClaim>(INITIAL_CLAIMS[0]);
@@ -73,179 +106,414 @@ export default function CmsGovernancePage() {
     setTimeout(() => setFeedbackMsg(""), 4000);
   };
 
-  const stateColors: Record<LifecycleState, string> = {
-    DRAFT: "bg-slate-100 text-slate-700 border-slate-300",
-    UNDER_REVIEW: "bg-amber-50 text-amber-800 border-amber-300",
-    APPROVED: "bg-emerald-50 text-emerald-800 border-emerald-300",
-    PUBLISHED: "bg-blue-50 text-blue-800 border-blue-300",
-    EXPIRED: "bg-purple-50 text-purple-800 border-purple-300",
-    RECALLED: "bg-rose-50 text-rose-800 border-rose-300",
-  };
-
   return (
-    <div className="min-h-screen bg-[var(--color-cream-canvas,#fbf9f5)] text-[var(--color-primary-ink,#0c132b)] py-10 px-4" dir="rtl">
-      <header className="max-w-7xl mx-auto mb-8 border-b border-[var(--color-parchment-border,#e5dec9)] pb-6">
-        <div className="flex flex-wrap items-center justify-between gap-4">
+    <div
+      className="dv-b2b-container"
+      style={{ color: "var(--dv-ink, #231A15)" }}
+      dir="rtl"
+    >
+      <header
+        style={{
+          marginBottom: 28,
+          borderBottom: "1.5px solid var(--dv-sand, #D8C8BC)",
+          paddingBottom: 22,
+        }}
+      >
+        <div
+          style={{
+            display: "flex",
+            flexWrap: "wrap",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: 16,
+          }}
+        >
           <div>
-            <div className="flex items-center gap-3">
-              <span className="inline-block w-3 h-3 rounded-full bg-[var(--color-brand-gold,#d4af37)]"></span>
-              <h1 className="text-2xl font-bold tracking-normal font-sans">
+            <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+              <span
+                style={{
+                  display: "inline-block",
+                  width: 12,
+                  height: 12,
+                  borderRadius: "50%",
+                  background: "var(--dv-action, #7A4B60)",
+                }}
+              />
+              <h1
+                style={{
+                  fontSize: "clamp(1.35rem, 2.2vw, 1.8rem)",
+                  fontWeight: 800,
+                  margin: 0,
+                  color: "var(--dv-navy, #172343)",
+                  letterSpacing: 0,
+                }}
+              >
                 حاکمیت ادعاهای بالینی، انقضا و فراخوان دارویی (CMS Governance)
               </h1>
             </div>
-            <p className="text-sm text-[var(--color-muted-ink,#64748b)] mt-1">
+            <p style={{ fontSize: "0.9rem", color: "var(--dv-muted, #705649)", margin: "6px 0 0" }}>
               چرخه حیات ۶ مرحله‌ای محتوا، بازبینی شواهد بالینی، انقضای بچ‌ها و مکانیزم فراخوان دارویی (TASK-170)
             </p>
           </div>
 
-          <div className="flex items-center gap-2">
-            <Link
-              href="/admin"
-              className="text-xs px-3 py-1.5 rounded-lg border border-[var(--color-parchment-border,#e5dec9)] hover:bg-white text-[var(--color-soft-ink,#334155)] transition-colors"
-            >
-              ← بازگشت به کنسول ادمین
-            </Link>
-          </div>
+          <Link
+            href="/admin"
+            style={{
+              minHeight: 44,
+              display: "inline-flex",
+              alignItems: "center",
+              padding: "8px 18px",
+              borderRadius: 12,
+              border: "1.5px solid var(--dv-sand, #D8C8BC)",
+              background: "var(--dv-paper, #FAF7F3)",
+              color: "var(--dv-ink-soft, #584A3E)",
+              fontSize: "0.85rem",
+              fontWeight: 700,
+              textDecoration: "none",
+            }}
+          >
+            ← بازگشت به کنسول ادمین
+          </Link>
         </div>
 
         {feedbackMsg && (
-          <div className="mt-4 p-3 bg-emerald-50 border border-emerald-300 text-emerald-800 rounded-xl text-xs flex items-center justify-between">
-            <span>✓ {feedbackMsg}</span>
+          <div
+            role="status"
+            style={{
+              marginTop: 16,
+              padding: "12px 16px",
+              borderRadius: 12,
+              background: "var(--dv-success-bg, #EFF8F3)",
+              border: "1px solid rgba(39, 103, 73, 0.35)",
+              color: "var(--dv-success, #276749)",
+              fontSize: "0.86rem",
+              fontWeight: 700,
+            }}
+          >
+            ✓ {feedbackMsg}
           </div>
         )}
       </header>
 
-      <main className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Left Col: Claims List */}
-        <section className="bg-white border border-[var(--color-parchment-border,#e5dec9)] rounded-2xl p-5 shadow-sm space-y-4">
-          <h2 className="text-base font-bold pb-2 border-b">فهرست ادعاها و بچ‌های فرمولاسیون</h2>
-          <div className="space-y-3">
-            {claims.map((c) => (
-              <button
-                key={c.id}
-                onClick={() => setSelectedClaim(c)}
-                aria-label={`انتخاب ادعای بالینی ${c.claimTitle}`}
-                className={`w-full text-start p-3.5 rounded-xl border transition-all ${
-                  selectedClaim.id === c.id
-                    ? "border-[var(--color-brand-gold,#d4af37)] bg-[var(--color-cream-canvas,#fbf9f5)] shadow-sm"
-                    : "border-slate-100 hover:border-slate-300 bg-white"
-                }`}
-              >
-                <div className="flex items-center justify-between mb-1">
-                  <span className="text-[11px] font-mono text-slate-500">{c.id}</span>
-                  <span className={`text-[11px] font-medium px-2 py-0.5 rounded-full border ${stateColors[c.state]}`}>
-                    {c.state}
-                  </span>
-                </div>
-                <h3 className="font-semibold text-xs leading-5 line-clamp-2">{c.claimTitle}</h3>
-                <p className="text-[11px] text-slate-500 mt-1">{c.formulation}</p>
-                <div className="mt-2 flex items-center justify-between text-[11px] text-slate-400">
-                  <span>بچ: {c.batchNumber}</span>
-                  {c.coldChainRequired && (
-                    <span className="text-cyan-700 bg-cyan-50 px-1.5 py-0.5 rounded">❄ زنجیره سرد</span>
-                  )}
-                </div>
-              </button>
-            ))}
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))",
+          gap: 24,
+          alignItems: "start",
+        }}
+      >
+        {/* Claims List */}
+        <section className="dv-b2b-card" style={{ marginBottom: 0 }}>
+          <h2
+            style={{
+              fontSize: "1.05rem",
+              fontWeight: 800,
+              color: "var(--dv-navy, #172343)",
+              paddingBottom: 12,
+              borderBottom: "1px solid var(--dv-sand, #D8C8BC)",
+              marginBottom: 16,
+            }}
+          >
+            فهرست ادعاها و بچ‌های فرمولاسیون
+          </h2>
+
+          <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+            {claims.map((c) => {
+              const selected = selectedClaim.id === c.id;
+              return (
+                <button
+                  key={c.id}
+                  type="button"
+                  onClick={() => setSelectedClaim(c)}
+                  aria-label={`انتخاب ادعای بالینی ${c.claimTitle}`}
+                  style={{
+                    width: "100%",
+                    textAlign: "start",
+                    padding: 16,
+                    borderRadius: 14,
+                    border: selected
+                      ? "1.5px solid var(--dv-action, #7A4B60)"
+                      : "1.5px solid var(--dv-sand, #D8C8BC)",
+                    background: selected ? "#FFFFFF" : "var(--dv-paper, #FAF7F3)",
+                    boxShadow: selected ? "var(--dv-shadow-sm, 0 4px 14px rgba(35, 26, 21, 0.04))" : "none",
+                    cursor: "pointer",
+                    transition: "all 0.2s ease",
+                  }}
+                >
+                  <div
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                      marginBottom: 8,
+                    }}
+                  >
+                    <span style={{ fontSize: "0.75rem", fontFamily: "monospace", color: "var(--dv-muted, #705649)" }}>
+                      {c.id}
+                    </span>
+                    <span
+                      style={{
+                        ...STATE_STYLES[c.state],
+                        fontSize: "0.74rem",
+                        fontWeight: 700,
+                        padding: "3px 10px",
+                        borderRadius: 9999,
+                      }}
+                    >
+                      {c.state}
+                    </span>
+                  </div>
+                  <h3 style={{ margin: "0 0 6px", fontSize: "0.9rem", fontWeight: 700, color: "var(--dv-navy, #172343)" }}>
+                    {c.claimTitle}
+                  </h3>
+                  <p style={{ margin: 0, fontSize: "0.8rem", color: "var(--dv-ink-soft, #584A3E)" }}>
+                    {c.formulation}
+                  </p>
+                  <div
+                    style={{
+                      marginTop: 10,
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                      fontSize: "0.75rem",
+                      color: "var(--dv-muted, #705649)",
+                    }}
+                  >
+                    <span>بچ: {c.batchNumber}</span>
+                    {c.coldChainRequired && (
+                      <span
+                        style={{
+                          color: "var(--dv-navy, #172343)",
+                          background: "var(--dv-surface, #EFE5DE)",
+                          border: "1px solid var(--dv-sand, #D8C8BC)",
+                          padding: "2px 8px",
+                          borderRadius: 8,
+                          fontWeight: 600,
+                        }}
+                      >
+                        ❄ زنجیره سرد
+                      </span>
+                    )}
+                  </div>
+                </button>
+              );
+            })}
           </div>
         </section>
 
-        {/* Right Col (2 cols): Detail, Lifecycle Stepper & Actions */}
-        <section className="lg:col-span-2 bg-white border border-[var(--color-parchment-border,#e5dec9)] rounded-2xl p-6 shadow-sm space-y-6">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b pb-4">
+        {/* Detail, Lifecycle Stepper & Actions */}
+        <section className="dv-b2b-card" style={{ marginBottom: 0 }}>
+          <div
+            style={{
+              display: "flex",
+              flexWrap: "wrap",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: 12,
+              borderBottom: "1px solid var(--dv-sand, #D8C8BC)",
+              paddingBottom: 16,
+              marginBottom: 20,
+            }}
+          >
             <div>
-              <span className="text-xs font-mono text-slate-400">{selectedClaim.id} — لات {selectedClaim.batchNumber}</span>
-              <h2 className="text-lg font-bold mt-0.5">{selectedClaim.claimTitle}</h2>
+              <span style={{ fontSize: "0.8rem", fontFamily: "monospace", color: "var(--dv-muted, #705649)" }}>
+                {selectedClaim.id} — لات {selectedClaim.batchNumber}
+              </span>
+              <h2 style={{ margin: "4px 0 0", fontSize: "1.15rem", fontWeight: 800, color: "var(--dv-navy, #172343)" }}>
+                {selectedClaim.claimTitle}
+              </h2>
             </div>
-            <span className={`text-xs font-bold px-3 py-1 rounded-full border ${stateColors[selectedClaim.state]}`}>
+            <span
+              style={{
+                ...STATE_STYLES[selectedClaim.state],
+                fontSize: "0.8rem",
+                fontWeight: 800,
+                padding: "5px 14px",
+                borderRadius: 9999,
+              }}
+            >
               وضعیت فعلی: {selectedClaim.state}
             </span>
           </div>
 
           {/* 6-State Lifecycle Stepper */}
-          <div className="space-y-2">
-            <span className="text-xs font-semibold text-slate-500">مراحل چرخه حیات محتوا (Content Lifecycle Pipeline)</span>
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2 text-center text-xs">
-              {(["DRAFT", "UNDER_REVIEW", "APPROVED", "PUBLISHED", "EXPIRED", "RECALLED"] as const).map((st) => (
-                <div
-                  key={st}
-                  className={`p-2 rounded-xl border ${
-                    selectedClaim.state === st
-                      ? "border-[var(--color-brand-gold,#d4af37)] bg-amber-50 font-bold text-amber-900"
-                      : "border-slate-100 bg-slate-50 text-slate-400"
-                  }`}
-                >
-                  {st}
-                </div>
-              ))}
+          <div style={{ marginBottom: 20 }}>
+            <span style={{ display: "block", fontSize: "0.82rem", fontWeight: 700, color: "var(--dv-muted, #705649)", marginBottom: 10 }}>
+              مراحل چرخه حیات محتوا (Content Lifecycle Pipeline)
+            </span>
+            <div
+              style={{
+                display: "grid",
+                gridTemplateColumns: "repeat(auto-fit, minmax(110px, 1fr))",
+                gap: 8,
+                textAlign: "center",
+                fontSize: "0.75rem",
+              }}
+            >
+              {(["DRAFT", "UNDER_REVIEW", "APPROVED", "PUBLISHED", "EXPIRED", "RECALLED"] as const).map((st) => {
+                const isCurrent = selectedClaim.state === st;
+                return (
+                  <div
+                    key={st}
+                    style={{
+                      padding: "10px 8px",
+                      borderRadius: 12,
+                      border: isCurrent
+                        ? "1.5px solid var(--dv-action, #7A4B60)"
+                        : "1px solid var(--dv-sand, #D8C8BC)",
+                      background: isCurrent ? "var(--dv-rose-mist, #F2DDE6)" : "var(--dv-canvas, #F7F0E9)",
+                      color: isCurrent ? "var(--dv-action, #7A4B60)" : "var(--dv-muted, #705649)",
+                      fontWeight: isCurrent ? 800 : 600,
+                    }}
+                  >
+                    {st}
+                  </div>
+                );
+              })}
             </div>
           </div>
 
           {/* Evidence Details */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-xl bg-slate-50 border border-slate-100 text-xs space-y-2 sm:space-y-0">
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
+              gap: 16,
+              padding: 18,
+              borderRadius: 16,
+              background: "var(--dv-paper, #FAF7F3)",
+              border: "1px solid var(--dv-sand, #D8C8BC)",
+              fontSize: "0.84rem",
+              marginBottom: 20,
+            }}
+          >
             <div>
-              <span className="font-semibold text-slate-500 block">شواهد بالینی / مجوز رگولاتوری:</span>
-              <span className="text-slate-800 font-mono mt-0.5 block">{selectedClaim.evidenceRef}</span>
+              <span style={{ display: "block", fontWeight: 700, color: "var(--dv-muted, #705649)", marginBottom: 4 }}>
+                شواهد بالینی / مجوز رگولاتوری:
+              </span>
+              <span style={{ color: "var(--dv-ink, #231A15)", fontFamily: "monospace" }}>
+                {selectedClaim.evidenceRef}
+              </span>
             </div>
             <div>
-              <span className="font-semibold text-slate-500 block">مالک و بازبین علمی:</span>
-              <span className="text-slate-800 mt-0.5 block">{selectedClaim.owner}</span>
+              <span style={{ display: "block", fontWeight: 700, color: "var(--dv-muted, #705649)", marginBottom: 4 }}>
+                مالک و بازبین علمی:
+              </span>
+              <span style={{ color: "var(--dv-ink, #231A15)" }}>{selectedClaim.owner}</span>
             </div>
-            <div className="sm:pt-2">
-              <span className="font-semibold text-slate-500 block">تاریخ انقضای فرمولاسیون:</span>
-              <span className="text-slate-800 font-mono mt-0.5 block">{selectedClaim.expiryDate}</span>
+            <div>
+              <span style={{ display: "block", fontWeight: 700, color: "var(--dv-muted, #705649)", marginBottom: 4 }}>
+                تاریخ انقضای فرمولاسیون:
+              </span>
+              <span style={{ color: "var(--dv-ink, #231A15)", fontFamily: "monospace" }}>
+                {selectedClaim.expiryDate}
+              </span>
             </div>
-            <div className="sm:pt-2">
-              <span className="font-semibold text-slate-500 block">شرایط نگهداری و انبار:</span>
-              <span className="text-slate-800 mt-0.5 block">
+            <div>
+              <span style={{ display: "block", fontWeight: 700, color: "var(--dv-muted, #705649)", marginBottom: 4 }}>
+                شرایط نگهداری و انبار:
+              </span>
+              <span style={{ color: "var(--dv-ink, #231A15)" }}>
                 {selectedClaim.coldChainRequired ? "زنجیره سرد دارویی (۲ تا ۸ درجه سلسیوس)" : "دمای محیط کنترل‌شده (< ۲۵°C)"}
               </span>
             </div>
           </div>
 
           {/* Actions Bar */}
-          <div className="space-y-3 pt-4 border-t">
-            <span className="text-xs font-semibold text-slate-500 block">اقدامات حاکمیتی و تغییر وضعیت:</span>
-            <div className="flex flex-wrap gap-2.5">
+          <div style={{ paddingTop: 16, borderTop: "1px solid var(--dv-sand, #D8C8BC)" }}>
+            <span style={{ display: "block", fontSize: "0.82rem", fontWeight: 700, color: "var(--dv-muted, #705649)", marginBottom: 12 }}>
+              اقدامات حاکمیتی و تغییر وضعیت:
+            </span>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
               <button
+                type="button"
                 onClick={() => updateClaimState(selectedClaim.id, "UNDER_REVIEW")}
                 aria-label="ارسال برای بازبینی علمی"
-                className="min-h-[44px] min-w-[44px] px-4 py-2 rounded-xl text-xs font-medium border border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100"
+                style={{
+                  ...STATE_STYLES.UNDER_REVIEW,
+                  minHeight: 44,
+                  padding: "8px 16px",
+                  borderRadius: 12,
+                  fontSize: "0.82rem",
+                  fontWeight: 700,
+                  cursor: "pointer",
+                }}
               >
                 ارسال به بازبینی علمی (Review)
               </button>
               <button
+                type="button"
                 onClick={() => updateClaimState(selectedClaim.id, "APPROVED")}
                 aria-label="تایید بالینی و امضای رگولاتوری"
-                className="min-h-[44px] min-w-[44px] px-4 py-2 rounded-xl text-xs font-medium border border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100"
+                style={{
+                  ...STATE_STYLES.APPROVED,
+                  minHeight: 44,
+                  padding: "8px 16px",
+                  borderRadius: 12,
+                  fontSize: "0.82rem",
+                  fontWeight: 700,
+                  cursor: "pointer",
+                }}
               >
                 تایید بالینی (Approve)
               </button>
               <button
+                type="button"
                 onClick={() => updateClaimState(selectedClaim.id, "PUBLISHED")}
                 aria-label="انتشار زنده در استورفرانت"
-                className="min-h-[44px] min-w-[44px] px-4 py-2 rounded-xl text-xs font-medium bg-[var(--color-cosmic-950,#0c132b)] text-white hover:bg-[var(--color-cosmic-900,#152147)]"
+                style={{
+                  minHeight: 44,
+                  padding: "8px 18px",
+                  borderRadius: 12,
+                  border: "none",
+                  background: "var(--dv-action, #7A4B60)",
+                  color: "#FFFFFF",
+                  fontSize: "0.82rem",
+                  fontWeight: 700,
+                  cursor: "pointer",
+                }}
               >
                 انتشار در کاتالوگ (Publish)
               </button>
               <button
+                type="button"
                 onClick={() => updateClaimState(selectedClaim.id, "EXPIRED")}
                 aria-label="علامت‌گذاری انقضای بچ فرمولاسیون"
-                className="min-h-[44px] min-w-[44px] px-4 py-2 rounded-xl text-xs font-medium border border-purple-300 bg-purple-50 text-purple-800 hover:bg-purple-100"
+                style={{
+                  ...STATE_STYLES.EXPIRED,
+                  minHeight: 44,
+                  padding: "8px 16px",
+                  borderRadius: 12,
+                  fontSize: "0.82rem",
+                  fontWeight: 700,
+                  cursor: "pointer",
+                }}
               >
                 ثبت انقضا (Expire)
               </button>
               <button
+                type="button"
                 onClick={() => updateClaimState(selectedClaim.id, "RECALLED")}
                 aria-label="فراخوان فوری دارویی و توقف فروش"
-                className="min-h-[44px] min-w-[44px] px-4 py-2 rounded-xl text-xs font-medium bg-rose-600 text-white hover:bg-rose-700 shadow-sm"
+                style={{
+                  minHeight: 44,
+                  padding: "8px 16px",
+                  borderRadius: 12,
+                  border: "none",
+                  background: "var(--dv-danger, #A12B2B)",
+                  color: "#FFFFFF",
+                  fontSize: "0.82rem",
+                  fontWeight: 700,
+                  cursor: "pointer",
+                }}
               >
                 فراخوان دارویی فوری (Recall)
               </button>
             </div>
           </div>
         </section>
-      </main>
+      </div>
     </div>
   );
 }

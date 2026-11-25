@@ -150,7 +150,7 @@ export default function SpecialOffers() {
       style={{
         position: "relative",
         zIndex: 10,
-        backgroundColor: "#FFFFFF",
+        backgroundColor: "var(--dv-paper, #FAF7F3)",
         paddingBlock: "clamp(60px, 8vw, 96px)",
         width: "100%",
       }}
@@ -172,8 +172,8 @@ export default function SpecialOffers() {
               fontWeight: 800,
               padding: "4px 12px",
               borderRadius: 9999,
-              backgroundColor: "#F3E8FF",
-              color: "#763E75",
+              backgroundColor: "var(--dv-rose-mist, #F2DDE6)",
+              color: "var(--dv-action, #7A4B60)",
               display: "inline-block",
               marginBottom: 10,
             }}
@@ -184,9 +184,9 @@ export default function SpecialOffers() {
             style={{
               fontSize: "clamp(1.7rem, 2.7vw, 2.3rem)",
               fontWeight: 800,
-              color: "#1A2254",
+              color: "var(--dv-navy, #172343)",
               marginBottom: 10,
-              letterSpacing: "-0.02em",
+              letterSpacing: 0,
             }}
           >
             پیشنهادات ویژه درمالایت
@@ -194,7 +194,7 @@ export default function SpecialOffers() {
           <p
             style={{
               fontSize: "clamp(0.92rem, 1.1vw, 1.02rem)",
-              color: "#64748B",
+              color: "var(--dv-muted, #705649)",
               maxWidth: "680px",
               margin: "0 auto",
               lineHeight: 1.6,
@@ -224,9 +224,9 @@ export default function SpecialOffers() {
                 maxTilt={8}
                 style={{
                   backgroundColor: "#FFFFFF",
-                  borderRadius: 26,
-                  border: "1px solid rgba(226, 232, 240, 0.9)",
-                  boxShadow: "0 10px 28px rgba(0, 0, 0, 0.04)",
+                  borderRadius: 22,
+                  border: "1px solid var(--dv-sand, #D8C8BC)",
+                  boxShadow: "var(--dv-shadow, 0 16px 40px rgba(35, 26, 21, 0.07))",
                   padding: "16px 16px 20px",
                   display: "flex",
                   flexDirection: "column",
@@ -240,9 +240,10 @@ export default function SpecialOffers() {
                       position: "relative",
                       width: "100%",
                       height: 240,
-                      borderRadius: 20,
+                      borderRadius: 16,
                       overflow: "hidden",
-                      backgroundColor: "#F8FAFC",
+                      backgroundColor: "var(--dv-paper, #FAF7F3)",
+                      border: "1px solid var(--dv-line, rgba(70, 52, 31, 0.14))",
                       marginBottom: 16,
                     }}
                   >
@@ -262,13 +263,13 @@ export default function SpecialOffers() {
                       {item.isSpecial && (
                         <span
                           style={{
-                            padding: "3px 10px",
+                            padding: "4px 10px",
                             borderRadius: 9999,
-                            backgroundColor: "#EF4444",
+                            backgroundColor: "var(--dv-danger, #A12B2B)",
                             color: "#FFFFFF",
                             fontSize: "0.72rem",
                             fontWeight: 800,
-                            boxShadow: "0 4px 10px rgba(239, 68, 68, 0.3)",
+                            boxShadow: "0 4px 10px rgba(161, 43, 43, 0.25)",
                             textAlign: "center",
                           }}
                         >
@@ -289,18 +290,19 @@ export default function SpecialOffers() {
                         aria-label="مشاهده سریع"
                         title="مشاهده سریع محصول"
                         style={{
-                          width: 32,
-                          height: 32,
+                          width: 36,
+                          height: 36,
+                          minHeight: 36,
                           borderRadius: "50%",
-                          background: "rgba(255, 255, 255, 0.92)",
+                          background: "rgba(255, 255, 255, 0.94)",
                           backdropFilter: "blur(6px)",
-                          border: "1px solid #E2E8F0",
+                          border: "1px solid var(--dv-sand, #D8C8BC)",
                           display: "flex",
                           alignItems: "center",
                           justifyContent: "center",
                           cursor: "pointer",
-                          color: "#1A2254",
-                          boxShadow: "0 2px 6px rgba(0,0,0,0.06)",
+                          color: "var(--dv-navy, #172343)",
+                          boxShadow: "0 2px 6px rgba(35, 26, 21, 0.06)",
                         }}
                       >
                         👁️
@@ -330,18 +332,19 @@ export default function SpecialOffers() {
                         aria-label="مقایسه"
                         title={inCompare ? "حذف از مقایسه" : "افزودن به مقایسه"}
                         style={{
-                          width: 32,
-                          height: 32,
+                          width: 36,
+                          height: 36,
+                          minHeight: 36,
                           borderRadius: "50%",
-                          background: inCompare ? "#763E75" : "rgba(255, 255, 255, 0.92)",
-                          color: inCompare ? "#FFFFFF" : "#1A2254",
+                          background: inCompare ? "var(--dv-action, #7A4B60)" : "rgba(255, 255, 255, 0.94)",
+                          color: inCompare ? "#FFFFFF" : "var(--dv-navy, #172343)",
                           backdropFilter: "blur(6px)",
-                          border: "1px solid #E2E8F0",
+                          border: "1px solid var(--dv-sand, #D8C8BC)",
                           display: "flex",
                           alignItems: "center",
                           justifyContent: "center",
                           cursor: "pointer",
-                          boxShadow: "0 2px 6px rgba(0,0,0,0.06)",
+                          boxShadow: "0 2px 6px rgba(35, 26, 21, 0.06)",
                         }}
                       >
                         ⚖️
@@ -354,18 +357,19 @@ export default function SpecialOffers() {
                         aria-label="نشان کردن"
                         title={isWished ? "حذف از نشان‌شده‌ها" : "نشان کردن محصول"}
                         style={{
-                          width: 32,
-                          height: 32,
+                          width: 36,
+                          height: 36,
+                          minHeight: 36,
                           borderRadius: "50%",
-                          background: isWished ? "#FEE2E2" : "rgba(255, 255, 255, 0.92)",
-                          color: isWished ? "#EF4444" : "#1A2254",
+                          background: isWished ? "var(--dv-danger-bg, #FDF2F2)" : "rgba(255, 255, 255, 0.94)",
+                          color: isWished ? "var(--dv-danger, #A12B2B)" : "var(--dv-navy, #172343)",
                           backdropFilter: "blur(6px)",
-                          border: "1px solid #E2E8F0",
+                          border: "1px solid var(--dv-sand, #D8C8BC)",
                           display: "flex",
                           alignItems: "center",
                           justifyContent: "center",
                           cursor: "pointer",
-                          boxShadow: "0 2px 6px rgba(0,0,0,0.06)",
+                          boxShadow: "0 2px 6px rgba(35, 26, 21, 0.06)",
                         }}
                       >
                         {isWished ? "❤️" : "🤍"}
@@ -379,7 +383,7 @@ export default function SpecialOffers() {
                       display: "block",
                       fontSize: "0.82rem",
                       fontWeight: 700,
-                      color: "#763E75",
+                      color: "var(--dv-action, #7A4B60)",
                       marginBottom: 4,
                       textAlign: "right",
                     }}
@@ -392,11 +396,12 @@ export default function SpecialOffers() {
                     style={{
                       fontSize: "1rem",
                       fontWeight: 800,
-                      color: "#1A2254",
+                      color: "var(--dv-navy, #172343)",
                       lineHeight: 1.45,
                       marginBottom: 10,
                       minHeight: "2.9rem",
                       textAlign: "right",
+                      letterSpacing: 0,
                     }}
                   >
                     <Link href={`/products/${item.slug}`} style={{ textDecoration: "none", color: "inherit" }}>
@@ -407,11 +412,11 @@ export default function SpecialOffers() {
                   {/* Price Tag */}
                   <div style={{ textAlign: "right", marginBottom: 12 }}>
                     {item.originalPriceMinor && (
-                      <span style={{ display: "block", fontSize: "0.74rem", color: "#94A3B8", textDecoration: "line-through" }}>
+                      <span style={{ display: "block", fontSize: "0.74rem", color: "var(--dv-muted, #705649)", textDecoration: "line-through" }}>
                         {formatPriceMinor(item.originalPriceMinor)}
                       </span>
                     )}
-                    <span style={{ fontSize: "1.05rem", fontWeight: 800, color: "#763E75" }}>
+                    <span style={{ fontSize: "1.05rem", fontWeight: 800, color: "var(--dv-action, #7A4B60)" }}>
                       {formatPriceMinor(item.priceMinor)}
                     </span>
                   </div>
@@ -421,7 +426,7 @@ export default function SpecialOffers() {
                 <div
                   style={{
                     paddingTop: 14,
-                    borderTop: "1px solid #F1F5F9",
+                    borderTop: "1px solid var(--dv-line, rgba(70, 52, 31, 0.14))",
                   }}
                 >
                   <button
@@ -430,9 +435,10 @@ export default function SpecialOffers() {
                     disabled={isAdding}
                     style={{
                       width: "100%",
+                      minHeight: 44,
                       padding: "10px 16px",
                       borderRadius: 14,
-                      backgroundColor: isAdding ? "#276749" : "#7A4B60",
+                      backgroundColor: isAdding ? "var(--dv-success, #276749)" : "var(--dv-action, #7A4B60)",
                       color: "#FFFFFF",
                       fontSize: "0.88rem",
                       fontWeight: 700,
@@ -462,15 +468,16 @@ export default function SpecialOffers() {
               display: "inline-flex",
               alignItems: "center",
               gap: 8,
+              minHeight: 44,
               padding: "12px 28px",
-              borderRadius: 14,
-              border: "1.5px solid #E2E8F0",
-              color: "#1A2254",
+              borderRadius: 9999,
+              border: "1.5px solid var(--dv-sand, #D8C8BC)",
+              color: "var(--dv-navy, #172343)",
               fontWeight: 700,
               fontSize: "0.92rem",
               textDecoration: "none",
               backgroundColor: "#FFFFFF",
-              boxShadow: "0 2px 6px rgba(0,0,0,0.02)",
+              boxShadow: "var(--dv-shadow-sm, 0 4px 14px rgba(35, 26, 21, 0.04))",
             }}
           >
             <span>مشاهده تمامی فرمولاسیون‌های درموکازمتیک</span>

@@ -1,6 +1,6 @@
 
     /* ==========================================================================
-       Dermavia Ethereal Design System v5.0 — W3C DTCG 2025.10 Inspired Architecture
+       Dermalight Ethereal Design System v5.0 — W3C DTCG 2025.10 Inspired Architecture
        نظم آبشاری لایه‌بندی‌شده برای تفکیک مسئولیت‌ها و حذف تداخل انتخابگرها
        ========================================================================== */
     @layer tokens, base, atmosphere, components, catalog3d, pages, dialogs, utilities;
@@ -8,9 +8,9 @@
     @layer tokens {
       :root {
         /* 1. پالت اتمسفریک کهکشانی و کرم ابریشمی (با پشتیبان Hex + فضای OKLCH) */
-        --color-cosmic-950: #0c132b;
-        --color-cosmic-900: #152147;
-        --color-cosmic-800: #253463;
+        --color-cosmic-950: var(--dv-navy, #172343);
+        --color-cosmic-900: var(--dv-navy, #172343);
+        --color-cosmic-800: var(--dv-navy-2, #26365D);
         --color-cosmic-600: #4c5280;
         --color-twilight-400: #877b9b;
         --color-horizon-200: #dfc2aa;
@@ -100,7 +100,7 @@
           radial-gradient(110% 55% at 50% 100%, rgba(237, 206, 178, 0.72) 0%, rgba(165, 134, 148, 0.32) 42%, transparent 72%),
           radial-gradient(65% 48% at 18% 42%, rgba(114, 98, 152, 0.42) 0%, transparent 70%),
           radial-gradient(60% 45% at 84% 38%, rgba(88, 128, 186, 0.28) 0%, transparent 70%),
-          linear-gradient(180deg, #0d1633 0%, #1d2c59 24%, #3c4876 54%, #7e7594 78%, #d7b79e 100%);
+          linear-gradient(180deg, #172343 0%, #26365D 28%, #4a4063 54%, #8e7989 78%, #d7b79e 100%);
         background-attachment: fixed;
       }
 

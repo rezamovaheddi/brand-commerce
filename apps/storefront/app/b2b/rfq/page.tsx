@@ -188,8 +188,8 @@ export default function RfqPage() {
       </div>
 
       {acceptedOrder !== null ? (
-        <div className="dv-b2b-card" style={{ background: "#ecfdf5", borderColor: "#a7f3d0", textAlign: "center", padding: 32 }} role="status">
-          <h2 style={{ color: "#065f46", margin: "0 0 10px" }}>✓ پیش‌فاکتور با موفقیت تأیید شد و سفارش ثبت گردید</h2>
+        <div className="dv-b2b-card" style={{ background: "var(--dv-success-bg, #EFF8F3)", borderColor: "rgba(39, 103, 73, 0.3)", textAlign: "center", padding: 32 }} role="status">
+          <h2 style={{ color: "var(--dv-success, #276749)", margin: "0 0 10px" }}>✓ پیش‌فاکتور با موفقیت تأیید شد و سفارش ثبت گردید</h2>
           <p style={{ fontSize: "1.05rem", margin: "0 0 16px" }}>
             کد رهگیری سفارش: <strong dir="ltr">{acceptedOrder}</strong>
           </p>
@@ -232,7 +232,7 @@ export default function RfqPage() {
 
             <div className="dv-checkout-field">
               <label className="dv-checkout-label">نوع خط محصول مورد درخواست</label>
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginBottom: 14 }}>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 12, marginBottom: 14 }}>
                 <div
                   className={`dv-b2b-choice-card ${form.itemKind === "CATALOG" ? "is-active" : ""}`}
                   onClick={() => setForm({ ...form, itemKind: "CATALOG" })}
@@ -381,7 +381,7 @@ export default function RfqPage() {
           شناسه پیگیری استعلام قیمت خود را وارد کنید تا وضعیت بررسی فنی یا پیش‌فاکتور رسمی را ملاحظه نمایید.
         </p>
 
-        <div style={{ display: "flex", gap: 10, maxWidth: 500, marginBottom: 12 }}>
+        <div style={{ display: "flex", gap: 10, maxWidth: 500, marginBottom: 12, flexWrap: "wrap" }}>
           <input
             type="text"
             dir="ltr"
@@ -390,6 +390,7 @@ export default function RfqPage() {
             placeholder="شناسه استعلام (مثال: cmw...)"
             value={trackId}
             onChange={(event) => setTrackId(event.target.value)}
+            style={{ flex: "1 1 260px" }}
           />
           <button type="button" className="dv-btn dv-btn-gold" onClick={() => void handleTrack()} disabled={busy}>
             استعلام
@@ -402,14 +403,14 @@ export default function RfqPage() {
             type="button"
             className="dv-link"
             onClick={() => void handleTrack("cmwqw4ee80000ezas3lktqwp0")}
-            style={{ fontSize: "0.82rem", color: "var(--dv-gold)", background: "none", border: "none", cursor: "pointer", padding: 0 }}
+            style={{ fontSize: "0.84rem", color: "var(--dv-action, #7A4B60)", fontWeight: 600, background: "none", border: "none", cursor: "pointer", padding: 0 }}
           >
             ✧ مشاهده نمونه استعلام فرمولاسیون اختصاصی و پیش‌فاکتور OEM (شناسه تستی cmwqw4ee8...)
           </button>
         </div>
 
         {rfq !== null ? (
-          <div style={{ background: "#fcf9f2", border: "1px solid rgba(212, 175, 55, 0.3)", borderRadius: 14, padding: 22 }}>
+          <div style={{ background: "var(--dv-paper, #FAF7F3)", border: "1px solid var(--dv-sand, #D8C8BC)", borderRadius: 18, padding: 24 }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10, marginBottom: 14 }}>
               <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                 <span className={`dv-status-pill dv-status-${rfq.status}`}>
@@ -422,16 +423,16 @@ export default function RfqPage() {
               </span>
             </div>
 
-            <div style={{ background: "#fff", padding: 14, borderRadius: 10, border: "1px solid var(--dv-line)", marginBottom: 16 }}>
+            <div style={{ background: "#FFFFFF", padding: 16, borderRadius: 14, border: "1px solid var(--dv-sand, #D8C8BC)", marginBottom: 16 }}>
               <p style={{ margin: "0 0 6px", fontWeight: 700 }}>شرح اقلام استعلام:</p>
               <ul style={{ margin: 0, paddingRight: 20 }}>
                 {rfq.items.map((item, idx) => (
-                  <li key={idx} style={{ fontSize: "0.9rem", color: "var(--dv-ink-soft)", marginBlock: 4 }}>
+                  <li key={idx} style={{ fontSize: "0.9rem", color: "var(--dv-ink-soft, #584A3E)", marginBlock: 4 }}>
                     <strong>{item.productName}</strong> — تیراژ: {item.quantity} عدد
-                    <span className="dv-badge" style={{ marginRight: 8, background: item.itemKind === "OEM" ? "#ede9fe" : "#e0f2fe", color: item.itemKind === "OEM" ? "#6d28d9" : "#0369a1" }}>
+                    <span className="dv-badge" style={{ marginRight: 8, background: item.itemKind === "OEM" ? "var(--dv-rose-mist, #F2DDE6)" : "var(--dv-navy-subtle, rgba(23, 35, 67, 0.08))", color: item.itemKind === "OEM" ? "var(--dv-action, #7A4B60)" : "var(--dv-navy, #172343)" }}>
                       {item.itemKind === "OEM" ? "سفارشی / OEM" : "کاتالوگ جاری"}
                     </span>
-                    {item.specNote ? <p style={{ fontSize: "0.82rem", margin: "4px 0 0", color: "var(--dv-muted)" }}>مشخصات: {item.specNote}</p> : null}
+                    {item.specNote ? <p style={{ fontSize: "0.82rem", margin: "4px 0 0", color: "var(--dv-muted, #705649)" }}>مشخصات: {item.specNote}</p> : null}
                   </li>
                 ))}
               </ul>
@@ -489,23 +490,23 @@ export default function RfqPage() {
 
             {/* Official Quote */}
             {quote !== null ? (
-              <div style={{ background: "#ffffff", border: "1px solid rgba(212, 175, 55, 0.4)", borderRadius: 12, padding: 20 }}>
+              <div style={{ background: "#ffffff", border: "1px solid var(--dv-sand, #D8C8BC)", borderRadius: 16, padding: 22 }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
                   <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                    <span className="dv-badge" style={{ background: "var(--dv-gold)", color: "#1c1913", fontWeight: 800 }}>
+                    <span className="dv-badge" style={{ background: "var(--dv-gold-pure, #E2BE74)", color: "var(--dv-ink, #231A15)", fontWeight: 800 }}>
                       {QUOTE_STATUS_LABELS[quote.status] ?? quote.status}
                     </span>
-                    <span style={{ fontSize: "0.85rem", color: "var(--dv-muted)" }}>
+                    <span style={{ fontSize: "0.85rem", color: "var(--dv-muted, #705649)" }}>
                       اعتبار قیمت تا: <strong dir="ltr">{new Date(quote.validUntil).toLocaleDateString("fa-IR")}</strong>
                     </span>
                   </div>
                 </div>
 
                 {latestRevision !== null ? (
-                  <div className="dv-quote-revision-item" style={{ background: "#fdfbf7" }}>
+                  <div className="dv-quote-revision-item" style={{ background: "var(--dv-paper, #FAF7F3)", borderRadius: 12, padding: 16 }}>
                     <div className="dv-quote-revision-header">
                       <span style={{ fontWeight: 700 }}>نسخه شماره {latestRevision.revisionNo}</span>
-                      <span className="dv-badge" style={{ background: "#ecfdf5", color: "#065f46" }}>تأییدیه واحد مالی</span>
+                      <span className="dv-badge" style={{ background: "var(--dv-success-bg, #EFF8F3)", color: "var(--dv-success, #276749)" }}>تأییدیه واحد مالی</span>
                     </div>
 
                     <div style={{ display: "flex", flexDirection: "column", gap: 6, marginBlock: 10 }}>
@@ -517,14 +518,14 @@ export default function RfqPage() {
                       ))}
                     </div>
 
-                    <div style={{ borderTop: "1px solid rgba(212, 175, 55, 0.2)", paddingTop: 10, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                    <div style={{ borderTop: "1px solid var(--dv-sand, #D8C8BC)", paddingTop: 10, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                       <span style={{ fontWeight: 800 }}>مبلغ کل سفارش:</span>
-                      <span style={{ fontSize: "1.2rem", fontWeight: 800, color: "var(--dv-navy)" }}>
+                      <span style={{ fontSize: "1.2rem", fontWeight: 800, color: "var(--dv-navy, #172343)" }}>
                         {formatPrice(latestRevision.subtotalMinor, latestRevision.currency)}
                       </span>
                     </div>
 
-                    <div style={{ display: "flex", gap: 20, marginTop: 10, fontSize: "0.85rem", color: "var(--dv-muted)" }}>
+                    <div style={{ display: "flex", gap: 20, marginTop: 10, fontSize: "0.85rem", color: "var(--dv-muted, #705649)" }}>
                       {latestRevision.leadTimeDays ? <span>⏱ زمان تحویل: {latestRevision.leadTimeDays} روز کاری</span> : null}
                       {latestRevision.paymentTerms ? <span>💳 نحوه پرداخت: {latestRevision.paymentTerms}</span> : null}
                     </div>
@@ -533,7 +534,7 @@ export default function RfqPage() {
 
                 {/* Accept Quote Form */}
                 {canAccept ? (
-                  <div style={{ marginTop: 20, background: "#fcf9f2", padding: 18, borderRadius: 10, border: "1px solid var(--dv-line)" }}>
+                  <div style={{ marginTop: 20, background: "var(--dv-paper, #FAF7F3)", padding: 22, borderRadius: 14, border: "1px solid var(--dv-sand, #D8C8BC)" }}>
                     <h4 style={{ margin: "0 0 12px", color: "var(--dv-navy)" }}>تکمیل آدرس تحویل و پذیرش قطعی</h4>
                     <div className="dv-b2b-field-grid">
                       <input

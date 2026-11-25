@@ -440,32 +440,35 @@ export default function AdminPage() {
   // ---- key gate -------------------------------------------------------------
   if (!authed) {
     return (
-      <div className="container dv-page dv-admin">
-        <h1>کنسول اپراتور</h1>
-        <div className="dv-order-banner" role="note">
-          کنسول بوت‌استرپ — احراز هویت با کلید مشترک؛ RBAC واقعی در فاز P4 جایگزین
-          می‌شود. اگر کلید ادمین در API تنظیم نشده باشد، این کنسول غیرفعال است.
+      <div className="container dv-page dv-admin" style={{ paddingBlock: "48px" }}>
+        <div className="dv-b2b-card" style={{ maxWidth: 480, margin: "0 auto", padding: 32 }}>
+          <h1 style={{ margin: "0 0 12px", color: "var(--dv-navy, #172343)", fontSize: "1.6rem" }}>کنسول اپراتور</h1>
+          <div className="dv-order-banner" role="note" style={{ marginBottom: 20 }}>
+            کنسول بوت‌استرپ — احراز هویت با کلید مشترک؛ RBAC واقعی در فاز P4 جایگزین
+            می‌شود. اگر کلید ادمین در API تنظیم نشده باشد، این کنسول غیرفعال است.
+          </div>
+          <form className="dv-checkout-form dv-admin-login" onSubmit={handleLogin} style={{ maxWidth: "100%" }}>
+            <label htmlFor="admin-key" className="dv-checkout-label">کلید ادمین</label>
+            <input
+              id="admin-key"
+              type="password"
+              dir="ltr"
+              className="dv-checkout-input"
+              value={key}
+              onChange={(event) => setKey(event.target.value)}
+              autoComplete="off"
+              required
+            />
+            <button type="submit" className="dv-btn dv-btn-gold dv-btn-block" style={{ marginTop: 8 }}>
+              ورود به کنسول
+            </button>
+            {error !== null ? (
+              <p className="dv-cart-feedback-error" role="alert">
+                {error}
+              </p>
+            ) : null}
+          </form>
         </div>
-        <form className="dv-checkout-form dv-admin-login" onSubmit={handleLogin}>
-          <label htmlFor="admin-key">کلید ادمین</label>
-          <input
-            id="admin-key"
-            type="password"
-            dir="ltr"
-            value={key}
-            onChange={(event) => setKey(event.target.value)}
-            autoComplete="off"
-            required
-          />
-          <button type="submit" className="dv-btn">
-            ورود
-          </button>
-          {error !== null ? (
-            <p className="dv-cart-feedback-error" role="alert">
-              {error}
-            </p>
-          ) : null}
-        </form>
       </div>
     );
   }
@@ -483,7 +486,7 @@ export default function AdminPage() {
         <button
           type="button"
           className="dv-btn"
-          style={{ background: "#fff", border: "1px solid var(--dv-line)", color: "var(--dv-danger)" }}
+          style={{ background: "var(--dv-paper, #FAF7F3)", border: "1px solid var(--dv-sand, #D8C8BC)", color: "var(--dv-danger, #A12B2B)", minHeight: 44 }}
           onClick={() => {
             clearAdminKey();
             setAuthed(false);
@@ -496,31 +499,31 @@ export default function AdminPage() {
       {/* KPI Overview */}
       <div className="dv-admin-kpis">
         <div className="dv-admin-kpi accent-navy">
-          <div style={{ fontSize: "1.5rem", fontWeight: 800, color: "var(--dv-navy)" }}>
+          <div style={{ fontSize: "1.5rem", fontWeight: 800, color: "var(--dv-navy, #172343)" }}>
             {orders?.total ?? 0}
           </div>
-          <div style={{ fontSize: "0.82rem", color: "var(--dv-muted)", marginTop: 4 }}>کل سفارش‌های ثبت‌شده</div>
+          <div style={{ fontSize: "0.82rem", color: "var(--dv-muted, #705649)", marginTop: 4 }}>کل سفارش‌های ثبت‌شده</div>
         </div>
 
         <div className="dv-admin-kpi accent-gold">
-          <div style={{ fontSize: "1.5rem", fontWeight: 800, color: "var(--dv-gold)" }}>
+          <div style={{ fontSize: "1.5rem", fontWeight: 800, color: "var(--dv-gold, #6F4A14)" }}>
             {b2bApps?.filter(a => a.status === "SUBMITTED" || a.status === "UNDER_REVIEW").length ?? 0}
           </div>
-          <div style={{ fontSize: "0.82rem", color: "var(--dv-muted)", marginTop: 4 }}>درخواست‌های B2B منتظر بررسی</div>
+          <div style={{ fontSize: "0.82rem", color: "var(--dv-muted, #705649)", marginTop: 4 }}>درخواست‌های B2B منتظر بررسی</div>
         </div>
 
         <div className="dv-admin-kpi accent-green">
-          <div style={{ fontSize: "1.5rem", fontWeight: 800, color: "#047857" }}>
+          <div style={{ fontSize: "1.5rem", fontWeight: 800, color: "var(--dv-success, #276749)" }}>
             {rfqRows?.filter(r => r.status === "SUBMITTED" || r.status === "PRICED").length ?? 0}
           </div>
-          <div style={{ fontSize: "0.82rem", color: "var(--dv-muted)", marginTop: 4 }}>استعلام‌های RFQ آماده صدور قیمت</div>
+          <div style={{ fontSize: "0.82rem", color: "var(--dv-muted, #705649)", marginTop: 4 }}>استعلام‌های RFQ آماده صدور قیمت</div>
         </div>
 
         <div className="dv-admin-kpi accent-purple">
-          <div style={{ fontSize: "1.5rem", fontWeight: 800, color: "#7c3aed" }}>
+          <div style={{ fontSize: "1.5rem", fontWeight: 800, color: "var(--dv-action, #7A4B60)" }}>
             {crmTicketRows?.filter(t => t.status === "OPEN" || t.status === "IN_PROGRESS").length ?? 0}
           </div>
-          <div style={{ fontSize: "0.82rem", color: "var(--dv-muted)", marginTop: 4 }}>تیکت‌های باز CRM و پشتیبانی</div>
+          <div style={{ fontSize: "0.82rem", color: "var(--dv-muted, #705649)", marginTop: 4 }}>تیکت‌های باز CRM و پشتیبانی</div>
         </div>
       </div>
 
@@ -593,7 +596,7 @@ export default function AdminPage() {
           onClick={() => setSection("telemetry")}
         >
           تله‌متری و سلامت
-          <span className="dv-admin-tab-count" style={{ background: telemetry?.status === "healthy" ? "#2d7a4f" : "#b8860b" }}>
+          <span className="dv-admin-tab-count" style={{ background: telemetry?.status === "healthy" ? "var(--dv-success, #276749)" : "var(--dv-warning, #8A5A14)", color: "#FFFFFF" }}>
             {telemetry?.status === "healthy" ? "سالم" : "بررسی"}
           </span>
         </button>
@@ -644,32 +647,34 @@ export default function AdminPage() {
             <div className="dv-empty">سفارشی با این فیلتر یافت نشد.</div>
           ) : null}
           {orders !== null && orders.items.length > 0 ? (
-            <table className="dv-admin-table">
-              <thead>
-                <tr>
-                  <th>کد</th>
-                  <th>وضعیت</th>
-                  <th>مشتری</th>
-                  <th>موبایل</th>
-                  <th>اقلام</th>
-                  <th>مبلغ</th>
-                  <th>تاریخ</th>
-                </tr>
-              </thead>
-              <tbody>
-                {orders.items.map((row) => (
-                  <tr key={row.id}>
-                    <td dir="ltr">{row.id.slice(-8)}</td>
-                    <td>{STATUS_LABELS[row.status] ?? row.status}</td>
-                    <td>{row.customerName}</td>
-                    <td dir="ltr">{row.customerPhone}</td>
-                    <td>{formatFaNumber(row.itemCount)}</td>
-                    <td>{formatPrice(row.subtotalMinor, row.currency)}</td>
-                    <td dir="ltr">{new Date(row.createdAt).toISOString().slice(0, 10)}</td>
+            <div style={{ overflowX: "auto", borderRadius: "var(--dv-radius-card, 18px)", border: "1px solid var(--dv-sand, #D8C8BC)", background: "var(--dv-paper, #FAF7F3)", boxShadow: "var(--dv-shadow-sm, 0 4px 14px rgba(35, 26, 21, 0.04))" }}>
+              <table className="dv-admin-table" style={{ boxShadow: "none" }}>
+                <thead>
+                  <tr>
+                    <th>کد</th>
+                    <th>وضعیت</th>
+                    <th>مشتری</th>
+                    <th>موبایل</th>
+                    <th>اقلام</th>
+                    <th>مبلغ</th>
+                    <th>تاریخ</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {orders.items.map((row) => (
+                    <tr key={row.id}>
+                      <td dir="ltr">{row.id.slice(-8)}</td>
+                      <td>{STATUS_LABELS[row.status] ?? row.status}</td>
+                      <td>{row.customerName}</td>
+                      <td dir="ltr">{row.customerPhone}</td>
+                      <td>{formatFaNumber(row.itemCount)}</td>
+                      <td>{formatPrice(row.subtotalMinor, row.currency)}</td>
+                      <td dir="ltr">{new Date(row.createdAt).toISOString().slice(0, 10)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           ) : null}
           {orders !== null && orders.totalPages > 1 ? (
             <div className="dv-admin-pager">
@@ -867,41 +872,43 @@ export default function AdminPage() {
             <div className="dv-empty">سازمانی وجود ندارد — با تأیید درخواست B2B ساخته می‌شود.</div>
           ) : null}
           {orgRows !== null ? (
-            <table className="dv-admin-table">
-              <thead>
-                <tr>
-                  <th>سازمان</th>
-                  <th>وضعیت</th>
-                  <th>اعضا</th>
-                  <th>نمونه؟</th>
-                  <th />
-                </tr>
-              </thead>
-              <tbody>
-                {orgRows.map((org) => (
-                  <tr key={org.id}>
-                    <td>{org.name}</td>
-                    <td>{org.status === "ACTIVE" ? "فعال" : "تعلیق"}</td>
-                    <td>{formatFaNumber(org.memberCount)}</td>
-                    <td>{org.isSample ? "نمونه" : "تأییدشده"}</td>
-                    <td>
-                      <button
-                        type="button"
-                        className="dv-btn dv-btn-gold"
-                        disabled={busy}
-                        onClick={() => void openOrg(org.id)}
-                      >
-                        اعضا و کلیدها
-                      </button>
-                    </td>
+            <div style={{ overflowX: "auto", borderRadius: "var(--dv-radius-card, 18px)", border: "1px solid var(--dv-sand, #D8C8BC)", background: "var(--dv-paper, #FAF7F3)", boxShadow: "var(--dv-shadow-sm, 0 4px 14px rgba(35, 26, 21, 0.04))" }}>
+              <table className="dv-admin-table" style={{ boxShadow: "none" }}>
+                <thead>
+                  <tr>
+                    <th>سازمان</th>
+                    <th>وضعیت</th>
+                    <th>اعضا</th>
+                    <th>نمونه؟</th>
+                    <th />
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {orgRows.map((org) => (
+                    <tr key={org.id}>
+                      <td>{org.name}</td>
+                      <td>{org.status === "ACTIVE" ? "فعال" : "تعلیق"}</td>
+                      <td>{formatFaNumber(org.memberCount)}</td>
+                      <td>{org.isSample ? "نمونه" : "تأییدشده"}</td>
+                      <td>
+                        <button
+                          type="button"
+                          className="dv-btn dv-btn-gold"
+                          disabled={busy}
+                          onClick={() => void openOrg(org.id)}
+                        >
+                          اعضا و کلیدها
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           ) : null}
 
           {selectedOrgId !== null ? (
-            <div className="dv-card dv-b2b-app" style={{ marginTop: "16px" }}>
+            <div className="dv-b2b-card" style={{ marginTop: "20px" }}>
               <h3>
                 اعضای <span dir="ltr">{selectedOrgId.slice(-8)}</span>
               </h3>
@@ -909,7 +916,8 @@ export default function AdminPage() {
                 <div className="dv-empty">عضوی ثبت نشده است.</div>
               ) : null}
               {memberRows !== null ? (
-                <table className="dv-admin-table">
+                <div style={{ overflowX: "auto", borderRadius: "14px", border: "1px solid var(--dv-sand, #D8C8BC)", background: "#FFFFFF" }}>
+                  <table className="dv-admin-table" style={{ boxShadow: "none" }}>
                   <thead>
                     <tr>
                       <th>نام</th>
@@ -963,7 +971,8 @@ export default function AdminPage() {
                       </tr>
                     ))}
                   </tbody>
-                </table>
+                  </table>
+                </div>
               ) : null}
 
               {issuedKey !== null ? (
@@ -1328,72 +1337,74 @@ export default function AdminPage() {
       ) : (
         <section aria-label="موجودی و دفتر">
           {inventory !== null && inventory.length > 0 ? (
-            <table className="dv-admin-table">
-              <thead>
-                <tr>
-                  <th>محصول</th>
-                  <th>SKU</th>
-                  <th>onHand</th>
-                  <th>رزرو</th>
-                  <th>قابل فروش</th>
-                  <th>اصلاح</th>
-                </tr>
-              </thead>
-              <tbody>
-                {inventory.map((item) => (
-                  <tr key={item.variantId}>
-                    <td>{item.productNameFa}</td>
-                    <td dir="ltr">{item.sku}</td>
-                    <td>{formatFaNumber(item.onHand)}</td>
-                    <td>{formatFaNumber(item.reserved)}</td>
-                    <td>{formatFaNumber(item.availableToSell)}</td>
-                    <td>
-                      {adjust.variantId === item.variantId ? (
-                        <div className="dv-admin-adjust">
-                          <input
-                            type="number"
-                            dir="ltr"
-                            aria-label="تغییر موجودی"
-                            value={adjust.delta}
-                            onChange={(event) => setAdjust({ ...adjust, delta: event.target.value })}
-                          />
-                          <input
-                            type="text"
-                            aria-label="یادداشت"
-                            placeholder="یادداشت"
-                            value={adjust.note}
-                            onChange={(event) => setAdjust({ ...adjust, note: event.target.value })}
-                          />
+            <div style={{ overflowX: "auto", borderRadius: "var(--dv-radius-card, 18px)", border: "1px solid var(--dv-sand, #D8C8BC)", background: "var(--dv-paper, #FAF7F3)", boxShadow: "var(--dv-shadow-sm, 0 4px 14px rgba(35, 26, 21, 0.04))" }}>
+              <table className="dv-admin-table" style={{ boxShadow: "none" }}>
+                <thead>
+                  <tr>
+                    <th>محصول</th>
+                    <th>SKU</th>
+                    <th>onHand</th>
+                    <th>رزرو</th>
+                    <th>قابل فروش</th>
+                    <th>اصلاح</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {inventory.map((item) => (
+                    <tr key={item.variantId}>
+                      <td>{item.productNameFa}</td>
+                      <td dir="ltr">{item.sku}</td>
+                      <td>{formatFaNumber(item.onHand)}</td>
+                      <td>{formatFaNumber(item.reserved)}</td>
+                      <td>{formatFaNumber(item.availableToSell)}</td>
+                      <td>
+                        {adjust.variantId === item.variantId ? (
+                          <div className="dv-admin-adjust">
+                            <input
+                              type="number"
+                              dir="ltr"
+                              aria-label="تغییر موجودی"
+                              value={adjust.delta}
+                              onChange={(event) => setAdjust({ ...adjust, delta: event.target.value })}
+                            />
+                            <input
+                              type="text"
+                              aria-label="یادداشت"
+                              placeholder="یادداشت"
+                              value={adjust.note}
+                              onChange={(event) => setAdjust({ ...adjust, note: event.target.value })}
+                            />
+                            <button
+                              type="button"
+                              className="dv-btn dv-btn-gold"
+                              disabled={busy}
+                              onClick={() => void handleAdjust(item.variantId)}
+                            >
+                              ثبت
+                            </button>
+                            <button
+                              type="button"
+                              className="dv-admin-tab"
+                              onClick={() => setAdjust({ variantId: "", delta: "", note: "" })}
+                            >
+                              انصراف
+                            </button>
+                          </div>
+                        ) : (
                           <button
                             type="button"
                             className="dv-btn dv-btn-gold"
-                            disabled={busy}
-                            onClick={() => void handleAdjust(item.variantId)}
+                            onClick={() => setAdjust({ variantId: item.variantId, delta: "", note: "" })}
                           >
-                            ثبت
+                            اصلاح
                           </button>
-                          <button
-                            type="button"
-                            className="dv-admin-tab"
-                            onClick={() => setAdjust({ variantId: "", delta: "", note: "" })}
-                          >
-                            انصراف
-                          </button>
-                        </div>
-                      ) : (
-                        <button
-                          type="button"
-                          className="dv-btn dv-btn-gold"
-                          onClick={() => setAdjust({ variantId: item.variantId, delta: "", note: "" })}
-                        >
-                          اصلاح
-                        </button>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           ) : (
             <div className="dv-empty">موجودی ثبت‌شده‌ای نیست.</div>
           )}
@@ -1401,7 +1412,8 @@ export default function AdminPage() {
           {ledger !== null && ledger.length > 0 ? (
             <>
               <h2 className="dv-admin-ledger-title">دفتر موجودی (۱۰۰ ردیف آخر)</h2>
-              <table className="dv-admin-table">
+              <div style={{ overflowX: "auto", borderRadius: "var(--dv-radius-card, 18px)", border: "1px solid var(--dv-sand, #D8C8BC)", background: "var(--dv-paper, #FAF7F3)", boxShadow: "var(--dv-shadow-sm, 0 4px 14px rgba(35, 26, 21, 0.04))" }}>
+                <table className="dv-admin-table" style={{ boxShadow: "none" }}>
                 <thead>
                   <tr>
                     <th>واریانت</th>
@@ -1424,7 +1436,8 @@ export default function AdminPage() {
                     </tr>
                   ))}
                 </tbody>
-              </table>
+                </table>
+              </div>
             </>
           ) : null}
         </section>
@@ -1432,8 +1445,8 @@ export default function AdminPage() {
 
       {section === "telemetry" && (
         <section className="dv-admin-section">
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1.5rem" }}>
-            <h2 style={{ fontSize: "1.25rem", margin: 0, color: "var(--dv-navy)" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "1rem", marginBottom: "1.5rem" }}>
+            <h2 style={{ fontSize: "1.25rem", margin: 0, color: "var(--dv-navy, #172343)" }}>
               داشبورد تله‌متری زنده و سلامت سیستم (SRE Observability GAP-033)
             </h2>
             <button
@@ -1450,53 +1463,53 @@ export default function AdminPage() {
             <div>
               {/* Telemetry Status Cards */}
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 16, marginBottom: 24 }}>
-                <div className="dv-card" style={{ padding: 16, textAlign: "center" }}>
-                  <div style={{ fontSize: "0.85rem", color: "var(--dv-muted)", marginBottom: 6 }}>وضعیت سرویس اصلی API</div>
-                  <div style={{ fontSize: "1.4rem", fontWeight: 800, color: telemetry.status === "healthy" ? "#2d7a4f" : "#dc2626" }}>
+                <div className="dv-b2b-card" style={{ padding: 20, marginBottom: 0, textAlign: "center" }}>
+                  <div style={{ fontSize: "0.85rem", color: "var(--dv-muted, #705649)", marginBottom: 6 }}>وضعیت سرویس اصلی API</div>
+                  <div style={{ fontSize: "1.4rem", fontWeight: 800, color: telemetry.status === "healthy" ? "var(--dv-success, #276749)" : "var(--dv-danger, #A12B2B)" }}>
                     {telemetry.status === "healthy" ? "سالم (HEALTHY)" : "اختلال (DEGRADED)"}
                   </div>
                 </div>
 
-                <div className="dv-card" style={{ padding: 16, textAlign: "center" }}>
-                  <div style={{ fontSize: "0.85rem", color: "var(--dv-muted)", marginBottom: 6 }}>وضعیت اتصال پایگاه‌داده</div>
-                  <div style={{ fontSize: "1.4rem", fontWeight: 800, color: telemetry.database === "up" ? "#2d7a4f" : "#dc2626" }}>
+                <div className="dv-b2b-card" style={{ padding: 20, marginBottom: 0, textAlign: "center" }}>
+                  <div style={{ fontSize: "0.85rem", color: "var(--dv-muted, #705649)", marginBottom: 6 }}>وضعیت اتصال پایگاه‌داده</div>
+                  <div style={{ fontSize: "1.4rem", fontWeight: 800, color: telemetry.database === "up" ? "var(--dv-success, #276749)" : "var(--dv-danger, #A12B2B)" }}>
                     {telemetry.database === "up" ? "متصل (UP - PG 16)" : "قطع (DOWN)"}
                   </div>
                 </div>
 
-                <div className="dv-card" style={{ padding: 16, textAlign: "center" }}>
-                  <div style={{ fontSize: "0.85rem", color: "var(--dv-muted)", marginBottom: 6 }}>زمان فعالیت پروسه (Uptime)</div>
-                  <div style={{ fontSize: "1.4rem", fontWeight: 800, color: "var(--dv-navy)" }} dir="ltr">
+                <div className="dv-b2b-card" style={{ padding: 20, marginBottom: 0, textAlign: "center" }}>
+                  <div style={{ fontSize: "0.85rem", color: "var(--dv-muted, #705649)", marginBottom: 6 }}>زمان فعالیت پروسه (Uptime)</div>
+                  <div style={{ fontSize: "1.4rem", fontWeight: 800, color: "var(--dv-navy, #172343)" }} dir="ltr">
                     {formatFaNumber(Math.floor(telemetry.uptime))} ثانیه
                   </div>
                 </div>
 
-                <div className="dv-card" style={{ padding: 16, textAlign: "center" }}>
-                  <div style={{ fontSize: "0.85rem", color: "var(--dv-muted)", marginBottom: 6 }}>مصرف حافظه رم (RSS)</div>
-                  <div style={{ fontSize: "1.4rem", fontWeight: 800, color: "#2563eb" }} dir="ltr">
+                <div className="dv-b2b-card" style={{ padding: 20, marginBottom: 0, textAlign: "center" }}>
+                  <div style={{ fontSize: "0.85rem", color: "var(--dv-muted, #705649)", marginBottom: 6 }}>مصرف حافظه رم (RSS)</div>
+                  <div style={{ fontSize: "1.4rem", fontWeight: 800, color: "var(--dv-action, #7A4B60)" }} dir="ltr">
                     {telemetry.memory.rssMb} MB
                   </div>
                 </div>
               </div>
 
               {/* Detailed Breakdown */}
-              <div className="dv-card" style={{ padding: 20 }}>
-                <h3 style={{ fontSize: "1.05rem", margin: "0 0 16px", color: "var(--dv-navy)" }}>جزئیات منابع سرور و پلتفرم</h3>
+              <div className="dv-b2b-card" style={{ padding: 24 }}>
+                <h3 style={{ fontSize: "1.05rem", margin: "0 0 16px", color: "var(--dv-navy, #172343)" }}>جزئیات منابع سرور و پلتفرم</h3>
                 <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 16 }}>
                   <div>
-                    <span style={{ fontSize: "0.85rem", color: "var(--dv-muted)" }}>نسخه نود پروسه:</span>
+                    <span style={{ fontSize: "0.85rem", color: "var(--dv-muted, #705649)" }}>نسخه نود پروسه:</span>
                     <strong style={{ display: "block", fontSize: "0.95rem" }} dir="ltr">{telemetry.nodeVersion}</strong>
                   </div>
                   <div>
-                    <span style={{ fontSize: "0.85rem", color: "var(--dv-muted)" }}>محیط استقرار:</span>
+                    <span style={{ fontSize: "0.85rem", color: "var(--dv-muted, #705649)" }}>محیط استقرار:</span>
                     <strong style={{ display: "block", fontSize: "0.95rem" }} dir="ltr">{telemetry.environment}</strong>
                   </div>
                   <div>
-                    <span style={{ fontSize: "0.85rem", color: "var(--dv-muted)" }}>Heap Used / Total:</span>
+                    <span style={{ fontSize: "0.85rem", color: "var(--dv-muted, #705649)" }}>Heap Used / Total:</span>
                     <strong style={{ display: "block", fontSize: "0.95rem" }} dir="ltr">{telemetry.memory.heapUsedMb} MB / {telemetry.memory.heapTotalMb} MB</strong>
                   </div>
                   <div>
-                    <span style={{ fontSize: "0.85rem", color: "var(--dv-muted)" }}>زمان‌سنجی آخرین پروب:</span>
+                    <span style={{ fontSize: "0.85rem", color: "var(--dv-muted, #705649)" }}>زمان‌سنجی آخرین پروب:</span>
                     <strong style={{ display: "block", fontSize: "0.85rem" }} dir="ltr">{telemetry.timestamp}</strong>
                   </div>
                 </div>
@@ -1510,8 +1523,8 @@ export default function AdminPage() {
 
       {section === "audit" && (
         <section className="dv-admin-section">
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1.5rem" }}>
-            <h2 style={{ fontSize: "1.25rem", margin: 0, color: "var(--dv-navy)" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "1rem", marginBottom: "1.5rem" }}>
+            <h2 style={{ fontSize: "1.25rem", margin: 0, color: "var(--dv-navy, #172343)" }}>
               لاگ‌های ممیزی امنیتی و حاکمیتی (Audit Trail GAP-031)
             </h2>
             <button
@@ -1524,43 +1537,45 @@ export default function AdminPage() {
             </button>
           </div>
 
-          <p style={{ fontSize: "0.88rem", color: "var(--dv-muted)", marginBottom: 16 }}>
+          <p style={{ fontSize: "0.88rem", color: "var(--dv-muted, #705649)", marginBottom: 16 }}>
             تمامی تغییرات و اکشن‌های حساس مدیریتی (اصلاح انبار، تأیید/رد نمایندگی B2B، صدور پیش‌فاکتور و پاسخ به تیکت‌ها) در این جدول به صورت دائم و تغییرناپذیر ثبت می‌شوند.
           </p>
 
           {auditLogs !== null && auditLogs.length > 0 ? (
-            <table className="dv-admin-table">
-              <thead>
-                <tr>
-                  <th>شناسه لاگ</th>
-                  <th>عملیات (Action)</th>
-                  <th>موجودیت (Entity)</th>
-                  <th>شناسه رکورد</th>
-                  <th>عامل (Actor)</th>
-                  <th>جزئیات</th>
-                  <th>زمان وقوع</th>
-                </tr>
-              </thead>
-              <tbody>
-                {auditLogs.map((log) => (
-                  <tr key={log.id}>
-                    <td dir="ltr">{log.id.slice(-8)}</td>
-                    <td>
-                      <span className="dv-badge" style={{ background: "rgba(184, 134, 11, 0.15)", color: "#b8860b" }}>
-                        {log.action}
-                      </span>
-                    </td>
-                    <td>{log.entityType}</td>
-                    <td dir="ltr">{log.entityId}</td>
-                    <td>{log.actorId ?? "system"}</td>
-                    <td dir="ltr" style={{ maxWidth: 260, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", fontSize: "0.8rem" }}>
-                      {log.detailsJson ? JSON.stringify(log.detailsJson) : "—"}
-                    </td>
-                    <td dir="ltr">{new Date(log.createdAt).toISOString().slice(0, 19).replace("T", " ")}</td>
+            <div style={{ overflowX: "auto", borderRadius: "var(--dv-radius-card, 18px)", border: "1px solid var(--dv-sand, #D8C8BC)", background: "var(--dv-paper, #FAF7F3)", boxShadow: "var(--dv-shadow-sm, 0 4px 14px rgba(35, 26, 21, 0.04))" }}>
+              <table className="dv-admin-table" style={{ boxShadow: "none" }}>
+                <thead>
+                  <tr>
+                    <th>شناسه لاگ</th>
+                    <th>عملیات (Action)</th>
+                    <th>موجودیت (Entity)</th>
+                    <th>شناسه رکورد</th>
+                    <th>عامل (Actor)</th>
+                    <th>جزئیات</th>
+                    <th>زمان وقوع</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {auditLogs.map((log) => (
+                    <tr key={log.id}>
+                      <td dir="ltr">{log.id.slice(-8)}</td>
+                      <td>
+                        <span className="dv-badge" style={{ background: "var(--dv-warning-bg, #FFF9ED)", color: "var(--dv-warning, #8A5A14)", border: "1px solid rgba(138, 90, 20, 0.25)" }}>
+                          {log.action}
+                        </span>
+                      </td>
+                      <td>{log.entityType}</td>
+                      <td dir="ltr">{log.entityId}</td>
+                      <td>{log.actorId ?? "system"}</td>
+                      <td dir="ltr" style={{ maxWidth: 260, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", fontSize: "0.8rem" }}>
+                        {log.detailsJson ? JSON.stringify(log.detailsJson) : "—"}
+                      </td>
+                      <td dir="ltr">{new Date(log.createdAt).toISOString().slice(0, 19).replace("T", " ")}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           ) : (
             <div className="dv-empty">هیچ لاگ ممیزی جدیدی ثبت نشده است.</div>
           )}
