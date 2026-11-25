@@ -3,8 +3,13 @@
 from pathlib import Path
 import json, re, sys
 
-ROOT = Path(__file__).resolve().parent.parent
-FILE = ROOT / "tokens" / "brand.tokens.json"
+HERE = Path(__file__).resolve().parent
+REPO_ROOT = HERE.parent.parent.parent
+CANDIDATES = [
+    HERE / "brand.tokens.json",
+    REPO_ROOT / "tokens" / "brand.tokens.json",
+]
+FILE = next((p for p in CANDIDATES if p.exists()), CANDIDATES[0])
 
 errors = []
 try:

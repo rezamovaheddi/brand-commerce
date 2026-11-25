@@ -51,15 +51,15 @@ export default function CartDrawer() {
   const handleApplyCoupon = (e: React.FormEvent) => {
     e.preventDefault();
     const clean = coupon.trim().toUpperCase();
-    if (clean === "DERMAVIA10" || clean === "GOLDVIP15") {
+    if (clean === "DERMAVIA10" || clean === "DERMALIGHT10" || clean === "GOLDVIP15") {
       setAppliedCoupon(clean);
       setCouponError(null);
     } else {
-      setCouponError("کد تخفیف واردشده نامعتبر است. کدهای معتبر: DERMAVIA10 یا GOLDVIP15");
+      setCouponError("کد تخفیف واردشده نامعتبر است. کدهای معتبر: DERMALIGHT10، DERMAVIA10 یا GOLDVIP15");
     }
   };
 
-  const discountPercent = appliedCoupon === "GOLDVIP15" ? 15 : appliedCoupon === "DERMAVIA10" ? 10 : 0;
+  const discountPercent = appliedCoupon === "GOLDVIP15" ? 15 : appliedCoupon === "DERMAVIA10" || appliedCoupon === "DERMALIGHT10" ? 10 : 0;
   const discountMinor = Math.round((totalMinor * discountPercent) / 100);
   const finalTotalMinor = totalMinor - discountMinor;
 

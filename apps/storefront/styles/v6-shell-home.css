@@ -29,7 +29,7 @@
   .luxury-cart-card { align-self: center; width: 100%; max-width: 350px; }
   .cart-empty-state { text-align: center; padding: 22px 12px; color: var(--text-hero-muted); font-size: .88rem; }
   /* کارت‌های فهرست محصول مات و مستقل‌اند؛ از backdrop-filter سراسری پرهیز می‌شود. */
-  .product-showcase-card { background: rgba(12,19,43,.96); border: 1px solid rgba(244,217,150,.24); border-radius: var(--radius-panel-lg); box-shadow: 0 16px 34px rgba(4,8,22,.22); }
+  .product-showcase-card { background: rgba(23,35,67,.96); border: 1px solid rgba(244,217,150,.24); border-radius: var(--radius-panel-lg); box-shadow: 0 16px 34px rgba(4,8,22,.22); }
   .product-showcase-card::before { content: none !important; }
   .evidence-placeholder {
     padding: 18px; border: 1px dashed rgba(125,86,24,.48); border-radius: 16px;
@@ -41,7 +41,7 @@
   }
   .preview-banner {
     max-width: 1380px; margin: 10px auto 0; padding: 7px 16px; border-radius: 12px;
-    background: rgba(12,19,43,.56); border: 1px solid rgba(244,217,150,.24);
+    background: rgba(23,35,67,.56); border: 1px solid rgba(244,217,150,.24);
     color: #fffbf2; font-size: .75rem; line-height: 1.75; text-align: center;
   }
   .loyalty-proof-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
@@ -130,7 +130,7 @@
   .mobile-purchase-meta strong { color: #231a15; font-size: .82rem; white-space: nowrap; }
   .mobile-purchase-add, .mobile-purchase-cart { min-height: 44px; padding-inline: 13px; border-radius: 14px; font-size: .78rem; font-weight: 800; white-space: nowrap; }
   .mobile-purchase-add { background: linear-gradient(135deg,#f4d996,#c29340); color: #24190c; }
-  .mobile-purchase-cart { background: #1c2a50; color: #fffbf2; border: 1px solid rgba(244,217,150,.4); }
+  .mobile-purchase-cart { background: var(--dv-navy, #172343); color: #fffbf2; border: 1px solid rgba(244,217,150,.4); }
   .editorial-section { padding-inline: 16px; }
   .collection-grid { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; }
   .product-showcase-card { padding: 14px; }
