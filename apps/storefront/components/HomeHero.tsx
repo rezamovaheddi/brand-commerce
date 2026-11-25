@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import gsap from "gsap";
 import { useCart } from "./cart/CartProvider";
 import { useCanopy } from "./CanopyContext";
 
@@ -37,14 +38,14 @@ const HERO_VARIANTS: HeroProductVariant[] = [
     productImage: "/images/hero/item_tube.png",
     swatchImage: "/images/hero/swatch_cream.png",
     thumbImage: "/images/hero/item_tube.png",
-    productTransform: "translate(-50%, -50%)",
-    productWidth: "clamp(220px, 26vw, 320px)",
-    productHeight: "clamp(340px, 39vw, 480px)",
-    productOffset: { top: "48%", left: "50%" },
-    swatchTransform: "translate(-50%, -50%)",
-    swatchWidth: "clamp(220px, 26vw, 320px)",
-    swatchHeight: "clamp(250px, 30vw, 370px)",
-    swatchOffset: { top: "56%", left: "50%" },
+    productTransform: "translate(-50%, -50%) rotate(-28deg)",
+    productWidth: "clamp(210px, 24vw, 300px)",
+    productHeight: "clamp(330px, 37vw, 470px)",
+    productOffset: { top: "45%", left: "47%" },
+    swatchTransform: "translate(-50%, -50%) rotate(-20deg)",
+    swatchWidth: "clamp(180px, 21vw, 270px)",
+    swatchHeight: "clamp(250px, 29vw, 370px)",
+    swatchOffset: { top: "66%", left: "56%" },
   },
   {
     id: "pump",
@@ -56,14 +57,14 @@ const HERO_VARIANTS: HeroProductVariant[] = [
     productImage: "/images/hero/item_pump.png",
     swatchImage: "/images/hero/swatch_foam.png",
     thumbImage: "/images/hero/item_pump.png",
-    productTransform: "translate(-50%, -50%)",
+    productTransform: "translate(-50%, -50%) rotate(-26deg)",
     productWidth: "clamp(220px, 25vw, 310px)",
     productHeight: "clamp(340px, 38vw, 480px)",
-    productOffset: { top: "48%", left: "50%" },
-    swatchTransform: "translate(-50%, -50%)",
-    swatchWidth: "clamp(240px, 28vw, 340px)",
-    swatchHeight: "clamp(240px, 28vw, 340px)",
-    swatchOffset: { top: "56%", left: "50%" },
+    productOffset: { top: "44%", left: "48%" },
+    swatchTransform: "translate(-50%, -50%) rotate(5deg)",
+    swatchWidth: "clamp(220px, 25vw, 320px)",
+    swatchHeight: "clamp(220px, 25vw, 320px)",
+    swatchOffset: { top: "67%", left: "56%" },
   },
   {
     id: "jar",
@@ -75,14 +76,14 @@ const HERO_VARIANTS: HeroProductVariant[] = [
     productImage: "/images/hero/item_jar.png",
     swatchImage: "/images/hero/swatch_cream.png",
     thumbImage: "/images/hero/item_jar.png",
-    productTransform: "translate(-50%, -50%)",
+    productTransform: "translate(-50%, -50%) rotate(-18deg)",
     productWidth: "clamp(240px, 28vw, 350px)",
     productHeight: "clamp(240px, 28vw, 350px)",
-    productOffset: { top: "48%", left: "50%" },
-    swatchTransform: "translate(-50%, -50%)",
-    swatchWidth: "clamp(220px, 26vw, 320px)",
+    productOffset: { top: "45%", left: "47%" },
+    swatchTransform: "translate(-50%, -50%) rotate(-25deg)",
+    swatchWidth: "clamp(190px, 22vw, 280px)",
     swatchHeight: "clamp(260px, 30vw, 380px)",
-    swatchOffset: { top: "56%", left: "50%" },
+    swatchOffset: { top: "66%", left: "56%" },
   },
   {
     id: "dropper",
@@ -94,14 +95,14 @@ const HERO_VARIANTS: HeroProductVariant[] = [
     productImage: "/images/hero/item_dropper.png",
     swatchImage: "/images/hero/swatch_gold.png",
     thumbImage: "/images/hero/item_dropper.png",
-    productTransform: "translate(-50%, -50%)",
-    productWidth: "clamp(200px, 24vw, 290px)",
+    productTransform: "translate(-50%, -50%) rotate(-28deg)",
+    productWidth: "clamp(190px, 22vw, 280px)",
     productHeight: "clamp(340px, 39vw, 490px)",
-    productOffset: { top: "48%", left: "50%" },
-    swatchTransform: "translate(-50%, -50%)",
-    swatchWidth: "clamp(240px, 28vw, 340px)",
+    productOffset: { top: "44%", left: "48%" },
+    swatchTransform: "translate(-50%, -50%) rotate(15deg)",
+    swatchWidth: "clamp(230px, 26vw, 330px)",
     swatchHeight: "clamp(260px, 30vw, 380px)",
-    swatchOffset: { top: "56%", left: "50%" },
+    swatchOffset: { top: "67%", left: "56%" },
   },
 ];
 
@@ -109,18 +110,77 @@ export default function HomeHero() {
   const [activeVariantIndex, setActiveVariantIndex] = useState(0);
   const { add, openDrawer } = useCart();
   const { setCanopyIndex } = useCanopy();
+  const visualBoxRef = useRef<HTMLDivElement | null>(null);
+  const spinDirRef = useRef<number>(1);
+  const isFirstMountRef = useRef<boolean>(true);
 
   const currentVariant = HERO_VARIANTS[activeVariantIndex];
 
-  // Synchronize top canopy with current active product
+  // Synchronize top canopy with current active product & trigger GSAP rotational transition
   const handleSelectVariant = (index: number) => {
-    setActiveVariantIndex(index);
-    setCanopyIndex(index);
+    if (index === activeVariantIndex) return;
+
+    const prefersReduced =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (prefersReduced || !visualBoxRef.current) {
+      setActiveVariantIndex(index);
+      setCanopyIndex(index);
+      return;
+    }
+
+    spinDirRef.current = index > activeVariantIndex ? 1 : -1;
+    gsap.killTweensOf(visualBoxRef.current);
+    gsap.to(visualBoxRef.current, {
+      rotation: spinDirRef.current * -90,
+      scale: 0.72,
+      opacity: 0,
+      duration: 0.26,
+      ease: "power2.in",
+      onComplete: () => {
+        setActiveVariantIndex(index);
+        setCanopyIndex(index);
+      },
+    });
   };
 
   useEffect(() => {
     setCanopyIndex(0);
   }, [setCanopyIndex]);
+
+  useEffect(() => {
+    if (isFirstMountRef.current) {
+      isFirstMountRef.current = false;
+      return;
+    }
+    if (!visualBoxRef.current) return;
+
+    const prefersReduced =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReduced) return;
+
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        visualBoxRef.current,
+        {
+          rotation: spinDirRef.current * 90,
+          scale: 0.72,
+          opacity: 0,
+        },
+        {
+          rotation: 0,
+          scale: 1,
+          opacity: 1,
+          duration: 0.56,
+          ease: "back.out(1.4)",
+        },
+      );
+    });
+
+    return () => ctx.revert();
+  }, [activeVariantIndex]);
 
   const handleQuickAdd = async () => {
     try {
@@ -139,7 +199,7 @@ export default function HomeHero() {
         minHeight: "clamp(580px, 68vw, 800px)",
         width: "100%",
         overflow: "hidden",
-        backgroundColor: "#FFFFFF",
+        background: "linear-gradient(180deg, var(--dv-paper, #FAF7F3) 0%, var(--dv-canvas, #F7F0E9) 100%)",
         display: "flex",
         flexDirection: "column",
         justifyContent: "center",
@@ -185,7 +245,8 @@ export default function HomeHero() {
               width: "clamp(400px, 46vw, 600px)",
               height: "clamp(400px, 46vw, 600px)",
               borderRadius: "50%",
-              backgroundColor: "#F4F4F6",
+              backgroundColor: "var(--dv-surface, #EFE5DE)",
+              border: "1px solid var(--dv-sand, #D8C8BC)",
               zIndex: 1,
               pointerEvents: "none",
             }}
@@ -193,13 +254,15 @@ export default function HomeHero() {
 
           {/* Animated Container holding Product Bottle + Swatch */}
           <div
+            ref={visualBoxRef}
             key={`visual-box-${currentVariant.id}`}
             style={{
               position: "relative",
               width: "100%",
               height: "100%",
               zIndex: 2,
-              animation: "fadeInScale 0.45s ease-out forwards",
+              transformOrigin: "50% 50%",
+              willChange: "transform, opacity",
             }}
           >
             {/* Swatch Layer underneath */}
@@ -264,17 +327,17 @@ export default function HomeHero() {
             style={{
               fontSize: "clamp(1.7rem, 3vw, 2.5rem)",
               fontWeight: 800,
-              color: "#1A2254",
+              color: "var(--dv-navy, #172343)",
               lineHeight: 1.35,
               marginBottom: 12,
-              letterSpacing: "-0.02em",
+              letterSpacing: "0",
             }}
           >
             زیبایی اصیل پوست؛
             <br />
             <span
               style={{
-                background: "linear-gradient(135deg, #52279B 0%, #0284C7 100%)",
+                background: "linear-gradient(135deg, var(--dv-action, #7A4B60) 0%, var(--dv-dusty-rose, #C38AA3) 100%)",
                 WebkitBackgroundClip: "text",
                 WebkitTextFillColor: "transparent",
               }}
@@ -295,7 +358,7 @@ export default function HomeHero() {
               style={{
                 fontSize: "clamp(0.98rem, 1.2vw, 1.1rem)",
                 fontWeight: 700,
-                color: "#2C3E50",
+                color: "var(--dv-ink, #231A15)",
                 lineHeight: 1.5,
                 marginBottom: 6,
               }}
@@ -305,7 +368,7 @@ export default function HomeHero() {
             <p
               style={{
                 fontSize: "clamp(0.88rem, 1vw, 0.96rem)",
-                color: "#5A6A85",
+                color: "var(--dv-muted, #705649)",
                 lineHeight: 1.7,
                 maxWidth: "520px",
                 margin: 0,
@@ -324,11 +387,11 @@ export default function HomeHero() {
               alignItems: "flex-end",
               gap: "clamp(16px, 2.5vw, 30px)",
               padding: "10px 16px",
-              background: "rgba(255, 255, 255, 0.85)",
+              background: "rgba(250, 247, 243, 0.9)",
               backdropFilter: "blur(12px)",
               borderRadius: 20,
-              border: "1px solid rgba(226, 232, 240, 0.85)",
-              boxShadow: "0 6px 20px rgba(0, 0, 0, 0.04)",
+              border: "1px solid var(--dv-sand, #D8C8BC)",
+              boxShadow: "0 6px 20px rgba(35, 26, 21, 0.05)",
               width: "fit-content",
             }}
           >
@@ -360,7 +423,7 @@ export default function HomeHero() {
                       height: "clamp(52px, 5.5vw, 76px)",
                       position: "relative",
                       filter: isSelected
-                        ? "drop-shadow(0 6px 14px rgba(82, 39, 155, 0.28))"
+                        ? "drop-shadow(0 6px 14px rgba(122, 75, 96, 0.28))"
                         : "grayscale(20%) opacity(0.7)",
                       transition: "filter 0.25s ease",
                     }}
@@ -380,8 +443,8 @@ export default function HomeHero() {
                       width: "clamp(34px, 3.8vw, 46px)",
                       height: 4,
                       borderRadius: 2,
-                      backgroundColor: isSelected ? "#B0A992" : "transparent",
-                      boxShadow: isSelected ? "0 2px 5px rgba(176, 169, 146, 0.35)" : "none",
+                      backgroundColor: isSelected ? "var(--dv-action, #7A4B60)" : "transparent",
+                      boxShadow: isSelected ? "0 2px 5px rgba(122, 75, 96, 0.35)" : "none",
                       transition: "background-color 0.25s ease, box-shadow 0.25s ease",
                     }}
                   />
@@ -398,22 +461,22 @@ export default function HomeHero() {
               style={{
                 padding: "11px 26px",
                 borderRadius: 14,
-                background: "linear-gradient(135deg, #52279B 0%, #431E82 100%)",
+                background: "linear-gradient(135deg, var(--dv-action, #7A4B60) 0%, var(--dv-action-hover, #653C4F) 100%)",
                 color: "#FFFFFF",
                 fontSize: "0.95rem",
                 fontWeight: 700,
                 border: "none",
                 cursor: "pointer",
-                boxShadow: "0 8px 20px rgba(82, 39, 155, 0.25)",
+                boxShadow: "0 8px 20px rgba(122, 75, 96, 0.28)",
                 transition: "all 0.2s ease",
               }}
               onMouseEnter={(e) => {
                 e.currentTarget.style.transform = "translateY(-2px)";
-                e.currentTarget.style.boxShadow = "0 12px 26px rgba(82, 39, 155, 0.35)";
+                e.currentTarget.style.boxShadow = "0 12px 26px rgba(122, 75, 96, 0.38)";
               }}
               onMouseLeave={(e) => {
                 e.currentTarget.style.transform = "translateY(0)";
-                e.currentTarget.style.boxShadow = "0 8px 20px rgba(82, 39, 155, 0.25)";
+                e.currentTarget.style.boxShadow = "0 8px 20px rgba(122, 75, 96, 0.28)";
               }}
             >
               ثبت سفارش مستقیم
@@ -425,20 +488,20 @@ export default function HomeHero() {
                 padding: "11px 20px",
                 borderRadius: 14,
                 background: "rgba(255, 255, 255, 0.9)",
-                border: "1.5px solid #CBD5E1",
-                color: "#1A2254",
+                border: "1.5px solid var(--dv-sand, #D8C8BC)",
+                color: "var(--dv-navy, #172343)",
                 fontSize: "0.92rem",
                 fontWeight: 600,
                 textDecoration: "none",
                 transition: "all 0.2s ease",
               }}
               onMouseEnter={(e) => {
-                e.currentTarget.style.borderColor = "#52279B";
-                e.currentTarget.style.color = "#52279B";
+                e.currentTarget.style.borderColor = "var(--dv-action, #7A4B60)";
+                e.currentTarget.style.color = "var(--dv-action, #7A4B60)";
               }}
               onMouseLeave={(e) => {
-                e.currentTarget.style.borderColor = "#CBD5E1";
-                e.currentTarget.style.color = "#1A2254";
+                e.currentTarget.style.borderColor = "var(--dv-sand, #D8C8BC)";
+                e.currentTarget.style.color = "var(--dv-navy, #172343)";
               }}
             >
               مشاهده کاتالوگ

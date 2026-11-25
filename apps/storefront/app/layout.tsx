@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import Footer from "../components/Footer";
 import CartProvider from "../components/cart/CartProvider";
 import StorefrontShell from "../components/StorefrontShell";
+import "vazirmatn/Round-Dots/misc/UI-Farsi-Digits/Vazirmatn-RD-UI-FD-font-face.css";
 import "../styles/tokens.css";
 import "../styles/globals.css";
 import "../styles/catalog.css";
@@ -21,7 +22,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="fa" dir="rtl">
-      <body className="font-vazir">
+      <body className="font-vazir" style={{ background: "var(--dv-canvas, #F7F0E9)", color: "var(--dv-ink, #231A15)" }}>
         <a href="#main" className="skip-link">پرش به محتوای اصلی</a>
         <CartProvider>
           <StorefrontShell>
