@@ -34,15 +34,25 @@ export default function Header({ onOpenConsultation: _onOpenConsultation }: Head
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  // Close search dropdown on click outside
+  // Close search dropdown / mobile menu on click outside or Escape
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
       if (searchBoxRef.current && !searchBoxRef.current.contains(event.target as Node)) {
         setIsSearchOpen(false);
       }
     }
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setIsSearchOpen(false);
+        setIsMobileMenuOpen(false);
+      }
+    }
     document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      window.removeEventListener("keydown", handleKeyDown);
+    };
   }, []);
 
   // Live search debounced fetch
@@ -110,6 +120,7 @@ export default function Header({ onOpenConsultation: _onOpenConsultation }: Head
               className="dermalight-mobile-toggle"
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
               aria-label="باز کردن منوی موبایل"
+              aria-expanded={isMobileMenuOpen}
             >
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--dv-navy, #172343)" strokeWidth="2.2" strokeLinecap="round">
                 <line x1="3" y1="12" x2="21" y2="12" />
@@ -148,6 +159,7 @@ export default function Header({ onOpenConsultation: _onOpenConsultation }: Head
                 className="dermalight-glass-btn"
                 onClick={() => setIsSearchOpen(!isSearchOpen)}
                 aria-label="جستجوی محصولات"
+                aria-expanded={isSearchOpen}
               >
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                   <circle cx="11" cy="11" r="8" />
@@ -341,27 +353,31 @@ export default function Header({ onOpenConsultation: _onOpenConsultation }: Head
               zIndex: 101,
             }}
           >
-            {navLinks.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                onClick={() => setIsMobileMenuOpen(false)}
-                style={{
-                  fontSize: "1rem",
-                  fontWeight: 600,
-                  letterSpacing: 0,
-                  color: "var(--dv-navy, #172343)",
-                  padding: "10px 14px",
-                  borderRadius: 12,
-                  textDecoration: "none",
-                  transition: "background 0.2s",
-                }}
-                onMouseEnter={(e) => (e.currentTarget.style.background = "var(--dv-surface, #EFE5DE)")}
-                onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}
-              >
-                {link.label}
-              </Link>
-            ))}
+            {navLinks.map((link) => {
+              const isActive = pathname === link.href || (link.href !== "/" && pathname.startsWith(link.href));
+              return (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  style={{
+                    fontSize: "1rem",
+                    fontWeight: isActive ? 700 : 600,
+                    letterSpacing: 0,
+                    color: isActive ? "var(--dv-action, #7A4B60)" : "var(--dv-navy, #172343)",
+                    background: isActive ? "var(--dv-surface, #EFE5DE)" : "transparent",
+                    padding: "10px 14px",
+                    borderRadius: 12,
+                    textDecoration: "none",
+                    transition: "background 0.2s",
+                  }}
+                  onMouseEnter={(e) => (e.currentTarget.style.background = "var(--dv-surface, #EFE5DE)")}
+                  onMouseLeave={(e) => (e.currentTarget.style.background = isActive ? "var(--dv-surface, #EFE5DE)" : "transparent")}
+                >
+                  {link.label}
+                </Link>
+              );
+            })}
           </div>
         )}
       </header>

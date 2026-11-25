@@ -113,6 +113,15 @@ export default function ComparePage() {
 
   return (
     <div style={{ padding: "clamp(24px, 5vw, 60px) 16px", maxWidth: 1280, margin: "0 auto" }} dir="rtl">
+      {/* Breadcrumb */}
+      <nav className="dv-breadcrumb" aria-label="مسیر صفحه" style={{ marginBottom: 16 }}>
+        <Link href="/">خانه</Link>
+        <span aria-hidden="true">/</span>
+        <Link href="/products">محصولات</Link>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">مقایسه فرمولاسیون</span>
+      </nav>
+
       {/* Header */}
       <div style={{ marginBottom: 32, display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 16 }}>
         <div>
@@ -443,6 +452,20 @@ export default function ComparePage() {
           </table>
         </div>
       )}
+
+      {/* Continuation Bar */}
+      <section className="dv-editorial-cta" style={{ marginTop: 36 }} aria-label="ادامه مسیر انتخاب محصول">
+        <div>
+          <span className="dv-section-kicker">NEXT STEP IN YOUR ROUTINE</span>
+          <h2>روتین سازگار با پوست خود را تکمیل کنید</h2>
+          <p>پس از بررسی pH و مواد مؤثره، می‌توانید به کاتالوگ محصولات بازگردید یا در مجله علمی راهنمای ترکیب اکتیوها را مطالعه کنید.</p>
+        </div>
+        <div className="dv-inline-actions">
+          <Link className="dv-primary-btn" href="/products">بازگشت به کاتالوگ محصولات</Link>
+          <Link className="dv-outline-btn" href="/magazine">راهنمای ترکیبات در مجله</Link>
+          <Link className="dv-outline-btn" href="/contact">مشاوره تخصصی</Link>
+        </div>
+      </section>
     </div>
   );
 }

@@ -6,12 +6,14 @@
 }
 
 /* ---------------------------------------------------------------- reset */
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
+@layer reset {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
 }
 
 html {
@@ -78,9 +80,10 @@ ol {
   list-style: none;
 }
 
-/* One consistent keyboard focus indicator everywhere. */
+/* One consistent keyboard focus indicator everywhere (preserves Forced Colors outlines). */
 :focus-visible {
-  outline: none;
+  outline: 2px solid transparent;
+  outline-offset: 2px;
   box-shadow: var(--dv-focus);
   border-radius: 8px;
 }
@@ -4686,15 +4689,17 @@ button[aria-disabled="true"],
 /* Order Stepper Progress */
 .dv-order-stepper {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   position: relative;
   margin: 24px 0 32px;
   padding: 20px 16px;
-  background: #ffffff;
-  border: 1px solid var(--dv-line);
-  border-radius: var(--dv-radius-card);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.03);
+  gap: 12px;
+  background: var(--dv-paper, #FAF7F3);
+  border: 1px solid var(--dv-sand, #D8C8BC);
+  border-radius: var(--dv-radius-card, 18px);
+  box-shadow: 0 4px 14px rgba(35, 26, 21, 0.04);
 }
 
 .dv-step {
@@ -4704,16 +4709,16 @@ button[aria-disabled="true"],
   position: relative;
   z-index: 2;
   gap: 8px;
-  flex: 1;
+  flex: 1 1 68px;
 }
 
 .dv-step-circle {
-  width: 32px;
-  height: 32px;
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
-  background: #f3f4f6;
-  border: 2px solid #e5e7eb;
-  color: var(--dv-muted);
+  background: var(--dv-surface, #EFE5DE);
+  border: 2px solid var(--dv-sand, #D8C8BC);
+  color: var(--dv-muted, #705649);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -4723,10 +4728,10 @@ button[aria-disabled="true"],
 }
 
 .dv-step.is-done .dv-step-circle {
-  background: var(--dv-gold);
-  border-color: var(--dv-gold);
-  color: #1c1913;
-  box-shadow: 0 0 10px rgba(212, 175, 55, 0.4);
+  background: var(--dv-action, #7A4B60);
+  border-color: var(--dv-action, #7A4B60);
+  color: #FFFFFF;
+  box-shadow: 0 4px 12px rgba(122, 75, 96, 0.28);
 }
 
 .dv-step.is-active .dv-step-circle {
@@ -4861,6 +4866,22 @@ button[aria-disabled="true"],
     bottom: 82px !important;
     z-index: 92 !important;
   }
+
+  body:has(.dv-floating-compare-bar) .dv-floating-chat-trigger {
+    bottom: 248px !important;
+  }
+
+  body:has(.dv-mobile-buybar) .dv-floating-compare-bar {
+    bottom: 144px !important;
+  }
+
+  body:has(.dv-mobile-buybar) .dv-floating-chat-trigger {
+    bottom: 144px !important;
+  }
+
+  body:has(.dv-mobile-buybar):has(.dv-floating-compare-bar) .dv-floating-chat-trigger {
+    bottom: 314px !important;
+  }
 }
 
 /* Glassy Links Pill Track */
@@ -4957,5 +4978,30 @@ button[aria-disabled="true"],
     0 12px 30px rgba(122, 75, 96, 0.40),
     inset 0 1px 1.5px rgba(255, 255, 255, 0.7);
   background: linear-gradient(135deg, #8C566E 0%, #653C4F 100%);
+}
+
+/* Sticky Scroll Track for HomeHero (avoids GSAP pin DOM reparenting on Next.js route changes) */
+.dermalight-hero-section {
+  position: relative;
+}
+
+@media (min-width: 960px) {
+  .dermalight-hero-track {
+    position: relative;
+    min-height: 340vh;
+  }
+  .dermalight-hero-track > .dermalight-hero-section {
+    position: sticky;
+    top: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dermalight-hero-track {
+    min-height: auto !important;
+  }
+  .dermalight-hero-track > .dermalight-hero-section {
+    position: relative !important;
+  }
 }
 

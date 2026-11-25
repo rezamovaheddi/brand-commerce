@@ -3,6 +3,8 @@
    Palette: Canvas #F7F0E9, Surface #EFE5DE, Paper #FAF7F3, Ink #492E22,
    Action #7A4B60, Dusty Rose #C38AA3, Sand #D8C8BC, Navy #172343 */
 
+@layer reset, tokens, base, components, pages, dialogs, utilities, content-pages;
+
 :root {
   /* Warm Clinical Luxury Core Surfaces */
   --dv-canvas: #F7F0E9;

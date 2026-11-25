@@ -80,7 +80,10 @@ export default function CartDrawer() {
             onClick={closeDrawer}
             aria-label="بستن سبد خرید"
           >
-            ✕
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M18 6 6 18" />
+              <path d="m6 6 12 12" />
+            </svg>
           </button>
         </div>
 
@@ -115,7 +118,7 @@ export default function CartDrawer() {
             </div>
             <p className="milestone-sub">
               {remainingForGift === 0 ? (
-                <span className="milestone-done gold-text">✨ هدیه اکسیر سلولی ۵۰ml به سفارش شما افزوده شد!</span>
+                <span className="milestone-done gold-text">هدیه اکسیر سلولی ۵۰ml به سفارش شما افزوده شد!</span>
               ) : (
                 <>فقط <strong className="dv-num">{formatPriceMinor(remainingForGift)}</strong> تا دریافت هدیه</>
               )}

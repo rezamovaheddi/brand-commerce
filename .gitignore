@@ -29,6 +29,10 @@ install.log
 # prisma generated
 packages/database/generated/
 
+# python
+__pycache__/
+*.py[cod]
+
 # tooling session artifacts
 .mimosa/
 docs/.mimosa/

@@ -1,6 +1,6 @@
 # Comprehensive Capacity Benchmark & Scaling Report
 **Canonical Tracking:** `TASK-140` / `S-059` (`ENG-12` / `P8 Scale & Governance`)  
-**Generated At:** 2026-11-24T12:56:32.964Z  
+**Generated At:** 2026-11-25T12:01:58.616Z  
 **Status:** ALL GREEN / PASS  
 **Verification Target:** Core Monolith (Catalog, Search, Checkout, BullMQ Workers)  
 
@@ -30,9 +30,9 @@
 
 ## 3. Memory & Resource Leak Stability
 
-- **Initial Heap Used:** `4.76 MB`
-- **Post-Simulated 50,000 Ops Heap:** `9.94 MB`
-- **Net Delta:** `5.18 MB` (Strict threshold: $< 15.0\text{ MB}$)
+- **Initial Heap Used:** `4.58 MB`
+- **Post-Simulated 50,000 Ops Heap:** `9.79 MB`
+- **Net Delta:** `5.21 MB` (Strict threshold: $< 15.0\text{ MB}$)
 - **Leak Verdict:** **ZERO MEMORY LEAK DETECTED**
 
 ---

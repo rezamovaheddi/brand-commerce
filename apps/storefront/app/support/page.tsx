@@ -1,6 +1,7 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import type { Ticket, TicketCategory } from "@bc/contracts";
 import {
   CartApiError,
@@ -89,6 +90,31 @@ export default function SupportPage() {
   const [busy, setBusy] = useState(false);
   const [expandedFaq, setExpandedFaq] = useState<number | null>(null);
   const replyFocus = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const sp = new URLSearchParams(window.location.search);
+    const qTicket = sp.get("ticket")?.trim();
+    const qOrderId = sp.get("orderId")?.trim();
+    if (qTicket) {
+      setTab("track");
+      setTrackId(qTicket);
+      void getTicket(qTicket)
+        .then((res) => {
+          setTicket(res);
+          setTrackId(res.id);
+        })
+        .catch(() => {});
+    } else if (qOrderId) {
+      setTab("ticket");
+      setTicketForm((prev) => ({
+        ...prev,
+        category: "SUPPORT",
+        subject: prev.subject || `پیگیری سفارش #${qOrderId.slice(-8)}`,
+        body: prev.body || `درخواست پشتیبانی برای سفارش با شناسه کامل ${qOrderId}:\n`,
+      }));
+    }
+  }, []);
 
   const handleCreateTicket = async (event: React.FormEvent<HTMLFormElement>): Promise<void> => {
     event.preventDefault();
@@ -188,6 +214,12 @@ export default function SupportPage() {
 
   return (
     <div className="dv-b2b-container">
+      <nav className="dv-breadcrumb" aria-label="مسیر صفحه" style={{ marginBottom: 16 }}>
+        <Link href="/">خانه</Link>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">پشتیبانی و تیکت</span>
+      </nav>
+
       {/* Hero */}
       <div className="dv-b2b-hero" style={{ textAlign: "center", padding: "44px 24px" }}>
         <span className="dv-badge" style={{ background: "var(--dv-rose-mist, #F2DDE6)", color: "var(--dv-action, #7A4B60)", border: "1px solid var(--dv-dusty-rose, #C38AA3)", fontWeight: 700, marginBottom: 12 }}>
@@ -203,15 +235,26 @@ export default function SupportPage() {
         {/* Quick Trust Badges */}
         <div style={{ display: "flex", justifyContent: "center", flexWrap: "wrap", gap: 14 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 6, background: "var(--dv-paper, #FAF7F3)", padding: "8px 16px", borderRadius: 9999, border: "1px solid var(--dv-sand, #D8C8BC)", fontSize: "0.82rem", color: "var(--dv-ink, #231A15)" }}>
-            <span>⚡</span>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--dv-action, #7A4B60)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10" />
+              <polyline points="12 6 12 12 16 14" />
+            </svg>
             <span>پاسخگویی تضمینی کمتر از ۲۴ ساعت</span>
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: 6, background: "var(--dv-paper, #FAF7F3)", padding: "8px 16px", borderRadius: 9999, border: "1px solid var(--dv-sand, #D8C8BC)", fontSize: "0.82rem", color: "var(--dv-ink, #231A15)" }}>
-            <span>🔬</span>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--dv-navy, #172343)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M6 18h8" />
+              <path d="M3 22h18" />
+              <path d="M14 22a7 7 0 1 0 0-14h-1" />
+              <path d="M9 12a2 2 0 0 1-2-2V6h6v4a2 2 0 0 1-2 2Z" />
+            </svg>
             <span>مشاوران رسمی درماتولوژی</span>
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: 6, background: "var(--dv-paper, #FAF7F3)", padding: "8px 16px", borderRadius: 9999, border: "1px solid var(--dv-sand, #D8C8BC)", fontSize: "0.82rem", color: "var(--dv-ink, #231A15)" }}>
-            <span>🛡️</span>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--dv-action, #7A4B60)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10" />
+              <path d="m9 12 2 2 4-4" />
+            </svg>
             <span>پیگیری سریع بدون نیاز به لاگین</span>
           </div>
         </div>
@@ -540,7 +583,19 @@ export default function SupportPage() {
                     >
                       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 14, marginBottom: 6, fontSize: "0.8rem" }}>
                         <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                          <span>{isAgent ? "🔬" : "👤"}</span>
+                          {isAgent ? (
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--dv-success, #276749)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                              <path d="M6 18h8" />
+                              <path d="M3 22h18" />
+                              <path d="M14 22a7 7 0 1 0 0-14h-1" />
+                              <path d="M9 12a2 2 0 0 1-2-2V6h6v4a2 2 0 0 1-2 2Z" />
+                            </svg>
+                          ) : (
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--dv-navy, #172343)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                              <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+                              <circle cx="12" cy="7" r="4" />
+                            </svg>
+                          )}
                           <strong style={{ color: isAgent ? "var(--dv-success, #276749)" : "var(--dv-navy, #172343)" }}>
                             {isAgent ? "کارشناس بالینی درمالایت" : "شما (کاربر)"}
                           </strong>

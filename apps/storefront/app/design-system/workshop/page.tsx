@@ -40,6 +40,14 @@ export default function ComponentWorkshopPage() {
       }}
       dir={dir}
     >
+      <nav className="dv-breadcrumb" aria-label="مسیر صفحه" style={{ marginBottom: 16 }}>
+        <Link href="/">خانه</Link>
+        <span aria-hidden="true">/</span>
+        <Link href="/design-system">نظام طراحی</Link>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">کارگاه اجزای زنده</span>
+      </nav>
+
       {/* Header Bar */}
       <header
         style={{

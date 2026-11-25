@@ -250,6 +250,14 @@ export default function OrgPortalPage() {
   if (key === null || me === null) {
     return (
       <div className="dv-b2b-container">
+        <nav className="dv-breadcrumb" aria-label="مسیر صفحه" style={{ marginBottom: 16 }}>
+          <Link href="/">خانه</Link>
+          <span aria-hidden="true">/</span>
+          <Link href="/b2b/apply">نمایندگی B2B</Link>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">پورتال اعضای سازمانی</span>
+        </nav>
+
         <div className="dv-b2b-hero">
           <h1 className="dv-b2b-header-title">پورتال تجاری و سازمانی درمالایت (DERMALIGHT)</h1>
           <p className="dv-b2b-header-desc">
@@ -300,10 +308,6 @@ export default function OrgPortalPage() {
               هنوز عضو شبکه سازمانی نشده‌اید؟{" "}
               <Link href="/b2b/apply" className="dv-link" style={{ fontWeight: 700 }}>
                 ثبت درخواست همکاری
-              </Link>{" "}
-              یا{" "}
-              <Link href="/b2b/rfq" className="dv-link" style={{ fontWeight: 700 }}>
-                استعلام قیمت کاتالوگ و OEM
               </Link>
             </p>
           </div>
@@ -620,10 +624,14 @@ export default function OrgPortalPage() {
                             <button
                               type="button"
                               className="dv-link"
-                              style={{ background: "none", border: "none", padding: 0, cursor: "pointer", fontWeight: 600 }}
+                              style={{ background: "none", border: "none", padding: 0, cursor: "pointer", fontWeight: 600, display: "inline-flex", alignItems: "center", gap: 6 }}
                               onClick={() => void handleOrgDownload(rfq.id, att.id, att.filename)}
                             >
-                              📄 {att.filename}
+                              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z" />
+                                <polyline points="14 2 14 8 20 8" />
+                              </svg>
+                              <span>{att.filename}</span>
                             </button>
                             <span className="dv-attach-size" style={{ fontSize: "0.8rem", color: "var(--dv-muted)" }}>
                               {Math.max(1, Math.round(att.sizeBytes / 1024))} کیلوبایت
@@ -695,9 +703,25 @@ export default function OrgPortalPage() {
                             </span>
                           </div>
 
-                          <div style={{ display: "flex", gap: 20, marginTop: 10, fontSize: "0.85rem", color: "var(--dv-muted, #705649)" }}>
-                            {latest.leadTimeDays ? <span>⏱ زمان تحویل: {latest.leadTimeDays} روز کاری</span> : null}
-                            {latest.paymentTerms ? <span>💳 نحوه تسویه: {latest.paymentTerms}</span> : null}
+                          <div style={{ display: "flex", flexWrap: "wrap", gap: 20, marginTop: 10, fontSize: "0.85rem", color: "var(--dv-muted, #705649)" }}>
+                            {latest.leadTimeDays ? (
+                              <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                  <circle cx="12" cy="12" r="10" />
+                                  <polyline points="12 6 12 12 16 14" />
+                                </svg>
+                                <span>زمان تحویل: {latest.leadTimeDays} روز کاری</span>
+                              </span>
+                            ) : null}
+                            {latest.paymentTerms ? (
+                              <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                  <rect width="20" height="14" x="2" y="5" rx="2" />
+                                  <line x1="2" x2="22" y1="10" y2="10" />
+                                </svg>
+                                <span>نحوه تسویه: {latest.paymentTerms}</span>
+                              </span>
+                            ) : null}
                           </div>
                         </div>
                       ) : null}
@@ -770,8 +794,12 @@ export default function OrgPortalPage() {
                       ) : null}
                     </div>
                   ) : (
-                    <div style={{ background: "var(--dv-surface, #EFE5DE)", padding: "14px 18px", borderRadius: 12, color: "var(--dv-ink-soft, #584A3E)", fontSize: "0.88rem" }}>
-                      ⏳ استعلام در حال بررسی واحد فنی و بازرگانی است — پیش‌فاکتور قیمت پس از تعیین تخفیف سازمانی صادر خواهد شد.
+                    <div style={{ background: "var(--dv-surface, #EFE5DE)", padding: "14px 18px", borderRadius: 12, color: "var(--dv-ink-soft, #584A3E)", fontSize: "0.88rem", display: "flex", alignItems: "center", gap: 8 }}>
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--dv-action, #7A4B60)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }} aria-hidden="true">
+                        <circle cx="12" cy="12" r="10" />
+                        <polyline points="12 6 12 12 16 14" />
+                      </svg>
+                      <span>استعلام در حال بررسی واحد فنی و بازرگانی است — پیش‌فاکتور قیمت پس از تعیین تخفیف سازمانی صادر خواهد شد.</span>
                     </div>
                   )}
                 </article>

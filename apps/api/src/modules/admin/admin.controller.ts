@@ -1,4 +1,5 @@
 import { Body, Controller, Get, HttpCode, HttpStatus, Param, Post, Query, Res, UseGuards } from '@nestjs/common';
+import { z } from 'zod';
 import {
   ApiBadRequestResponse,
   ApiConflictResponse,
@@ -309,5 +310,73 @@ export class AdminController {
   @ApiOkResponse({ description: 'پروفایل تجمیعی', type: Object })
   async customerProfile(@Param('phone') phone: string) {
     return this.adminService.customerProfile(phone);
+  }
+
+  // ---- ERP Summary, Order Fulfillment & CMS Catalog Management --------------
+
+  @Get('summary')
+  @ApiOperation({ summary: 'شاخص‌های کلیدی زنده ERP (فروش، انبار، تیکت و B2B)' })
+  async getSummary() {
+    return this.adminService.getSummary();
+  }
+
+  @Post('orders/:id/transition')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'تغییر وضعیت سفارش طبق ماشین وضعیت domain' })
+  async transitionOrder(
+    @Param('id') id: string,
+    @Body(
+      new ZodValidationPipe(
+        z.object({
+          to: z.enum(['PAID', 'SHIPPED', 'DELIVERED', 'CANCELLED']),
+        }),
+      ),
+    )
+    input: { to: 'PAID' | 'SHIPPED' | 'DELIVERED' | 'CANCELLED' },
+  ) {
+    return this.adminService.transitionOrder(id, input.to);
+  }
+
+  @Get('products')
+  @ApiOperation({ summary: 'فهرست کامل محصولات و قیمت‌ها برای CMS و ERP' })
+  async listCatalogForAdmin() {
+    return this.adminService.listCatalogForAdmin();
+  }
+
+  @Post('products/:id/update')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'به‌روزرسانی وضعیت انتشار یا عنوان/توضیح محصول در CMS' })
+  async updateProductCms(
+    @Param('id') id: string,
+    @Body(
+      new ZodValidationPipe(
+        z.object({
+          status: z.enum(['DRAFT', 'ACTIVE', 'ARCHIVED']).optional(),
+          nameFa: z.string().min(2).max(160).optional(),
+          descriptionFa: z.string().max(1500).optional(),
+        }),
+      ),
+    )
+    input: { status?: 'DRAFT' | 'ACTIVE' | 'ARCHIVED'; nameFa?: string; descriptionFa?: string },
+  ) {
+    return this.adminService.updateProductCms(id, input);
+  }
+
+  @Post('variants/:id/update')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'به‌روزرسانی قیمت یا وضعیت واریانت در ERP' })
+  async updateVariantErp(
+    @Param('id') id: string,
+    @Body(
+      new ZodValidationPipe(
+        z.object({
+          priceMinor: z.number().int().min(0).optional(),
+          status: z.enum(['DRAFT', 'ACTIVE', 'ARCHIVED']).optional(),
+        }),
+      ),
+    )
+    input: { priceMinor?: number; status?: 'DRAFT' | 'ACTIVE' | 'ARCHIVED' },
+  ) {
+    return this.adminService.updateVariantErp(id, input);
   }
 }

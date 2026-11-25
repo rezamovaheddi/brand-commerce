@@ -1,22 +1,30 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import type { AuditLog, SystemTelemetry } from "@bc/contracts";
 import {
   AdminApiError,
   adminAdjustStock,
+  adminGetSummary,
   adminListB2BApplications,
+  adminListCatalogProducts,
   adminListInventory,
   adminListLedger,
   adminListOrders,
   adminB2BDecision,
   adminGetTelemetry,
   adminListAuditLogs,
+  adminTransitionOrder,
+  adminUpdateProductCms,
+  adminUpdateVariantErp,
   clearAdminKey,
   getAdminKey,
   setAdminKey,
+  type AdminCatalogProduct,
   type AdminInventory,
   type AdminOrderList,
+  type AdminSummary,
   type B2BApplicationRow,
   type LedgerRow,
 } from "../../lib/admin-client";
@@ -64,7 +72,19 @@ const STATUS_LABELS: Record<string, string> = {
   REFUNDED: "بازگشت وجه",
 };
 
-type Section = "orders" | "inventory" | "b2b" | "rfq" | "org" | "crm" | "telemetry" | "audit";
+type Section = "orders" | "inventory" | "catalog" | "b2b" | "rfq" | "org" | "crm" | "telemetry" | "audit";
+
+function downloadCsv(filename: string, headers: string[], rows: Array<Array<string | number>>) {
+  const esc = (v: string | number) => `"${String(v).replace(/"/g, '""')}"`;
+  const csv = "\uFEFF" + [headers.map(esc).join(","), ...rows.map((r) => r.map(esc).join(","))].join("\n");
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
+}
 
 const TICKET_STATUS_LABELS: Record<string, string> = {
   OPEN: "باز",
@@ -86,6 +106,9 @@ export default function AdminPage() {
   const [authed, setAuthed] = useState<boolean>(false);
   const [section, setSection] = useState<Section>("orders");
   const [orders, setOrders] = useState<AdminOrderList | null>(null);
+  const [summary, setSummary] = useState<AdminSummary | null>(null);
+  const [catalogProducts, setCatalogProducts] = useState<AdminCatalogProduct[] | null>(null);
+  const [priceEdits, setPriceEdits] = useState<Record<string, string>>({});
   const [statusFilter, setStatusFilter] = useState<string>("");
   const [page, setPage] = useState<number>(1);
   const [inventory, setInventory] = useState<AdminInventory[] | null>(null);
@@ -133,8 +156,11 @@ export default function AdminPage() {
       setBusy(true);
       setError(null);
       try {
+        void adminGetSummary().then(setSummary).catch(() => {});
         if (which === "orders") {
           setOrders(await adminListOrders(orderPage, filter || undefined));
+        } else if (which === "catalog") {
+          setCatalogProducts(await adminListCatalogProducts());
         } else if (which === "b2b") {
           setB2bApps(await adminListB2BApplications());
         } else if (which === "rfq") {
@@ -209,8 +235,74 @@ export default function AdminPage() {
       setAdjust({ variantId: "", delta: "", note: "" });
       setInventory(await adminListInventory());
       setLedger(await adminListLedger());
+      void adminGetSummary().then(setSummary).catch(() => {});
     } catch (cause) {
       setError(cause instanceof AdminApiError ? cause.message : "خطای غیرمنتظره در اصلاح موجودی.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleOrderTransition = async (orderId: string, to: "PAID" | "SHIPPED" | "DELIVERED" | "CANCELLED"): Promise<void> => {
+    setBusy(true);
+    setError(null);
+    try {
+      await adminTransitionOrder(orderId, to);
+      setNotice(`وضعیت سفارش #${orderId.slice(-8)} به ${STATUS_LABELS[to] ?? to} تغییر یافت.`);
+      setOrders(await adminListOrders(page, statusFilter || undefined));
+      void adminGetSummary().then(setSummary).catch(() => {});
+    } catch (cause) {
+      setError(cause instanceof AdminApiError ? cause.message : "خطا در تغییر وضعیت سفارش.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleQuickRestock = async (variantId: string): Promise<void> => {
+    setBusy(true);
+    setError(null);
+    try {
+      await adminAdjustStock(variantId, 10, "quick-restock-erp");
+      setNotice("۱۰ عدد به موجودی انبار اضافه شد.");
+      setInventory(await adminListInventory());
+      setLedger(await adminListLedger());
+      void adminGetSummary().then(setSummary).catch(() => {});
+    } catch (cause) {
+      setError(cause instanceof AdminApiError ? cause.message : "خطا در شارژ سریع انبار.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleSaveVariantPrice = async (variantId: string, priceStr: string): Promise<void> => {
+    const priceMinor = Number(priceStr);
+    if (!Number.isInteger(priceMinor) || priceMinor < 0) {
+      setError("قیمت باید عدد صحیح غیرمنفی (ریال) باشد.");
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    try {
+      await adminUpdateVariantErp(variantId, { priceMinor });
+      setNotice("قیمت واریانت در پایگاه‌داده به‌روزرسانی شد.");
+      setCatalogProducts(await adminListCatalogProducts());
+    } catch (cause) {
+      setError(cause instanceof AdminApiError ? cause.message : "خطا در ثبت قیمت.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleToggleProductStatus = async (productId: string, status: "DRAFT" | "ACTIVE" | "ARCHIVED"): Promise<void> => {
+    setBusy(true);
+    setError(null);
+    try {
+      await adminUpdateProductCms(productId, { status });
+      setNotice(`وضعیت انتشار محصول به ${status} تغییر یافت.`);
+      setCatalogProducts(await adminListCatalogProducts());
+      void adminGetSummary().then(setSummary).catch(() => {});
+    } catch (cause) {
+      setError(cause instanceof AdminApiError ? cause.message : "خطا در تغییر وضعیت محصول.");
     } finally {
       setBusy(false);
     }
@@ -476,54 +568,73 @@ export default function AdminPage() {
   // ---- console --------------------------------------------------------------
   return (
     <div className="container dv-page dv-admin">
+      <nav className="dv-breadcrumb" aria-label="مسیر صفحه" style={{ marginBottom: 14 }}>
+        <Link href="/">خانه</Link>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">کنسول عملیات ERP و Backoffice</span>
+      </nav>
+
       <div className="dv-order-head" style={{ marginBottom: 20 }}>
         <div>
-          <h1 style={{ margin: "0 0 6px", color: "var(--dv-navy)", fontSize: "1.75rem" }}>پیشخوان مدیریت پلتفرم (Backoffice)</h1>
+          <h1 style={{ margin: "0 0 6px", color: "var(--dv-navy)", fontSize: "1.75rem" }}>پیشخوان یکپارچه ERP و مدیریت پلتفرم</h1>
           <p className="dv-muted" style={{ margin: 0, fontSize: "0.9rem" }}>
-            مدیریت یکپارچه سفارش‌ها، لجر انبارداری، استعلام‌های B2B/OEM و ارتباط با مشتریان (CRM)
+            مدیریت چرخه سفارش‌ها، قیمت‌گذاری کاتالوگ، لجر انبارداری، استعلام‌های B2B/OEM و CRM
           </p>
         </div>
-        <button
-          type="button"
-          className="dv-btn"
-          style={{ background: "var(--dv-paper, #FAF7F3)", border: "1px solid var(--dv-sand, #D8C8BC)", color: "var(--dv-danger, #A12B2B)", minHeight: 44 }}
-          onClick={() => {
-            clearAdminKey();
-            setAuthed(false);
-          }}
-        >
-          خروج از پنل
-        </button>
+        <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+          <Link
+            href="/admin/governance"
+            className="dv-btn dv-btn-gold"
+            style={{ minHeight: 44, textDecoration: "none", display: "inline-flex", alignItems: "center" }}
+          >
+            استودیو CMS و حاکمیت بالینی ←
+          </Link>
+          <button
+            type="button"
+            className="dv-btn"
+            style={{ background: "var(--dv-paper, #FAF7F3)", border: "1px solid var(--dv-sand, #D8C8BC)", color: "var(--dv-danger, #A12B2B)", minHeight: 44 }}
+            onClick={() => {
+              clearAdminKey();
+              setAuthed(false);
+            }}
+          >
+            خروج از پنل
+          </button>
+        </div>
       </div>
 
-      {/* KPI Overview */}
+      {/* Live DB KPI Overview */}
       <div className="dv-admin-kpis">
         <div className="dv-admin-kpi accent-navy">
-          <div style={{ fontSize: "1.5rem", fontWeight: 800, color: "var(--dv-navy, #172343)" }}>
-            {orders?.total ?? 0}
+          <div style={{ fontSize: "1.35rem", fontWeight: 800, color: "var(--dv-navy, #172343)" }}>
+            {summary ? formatPrice(summary.revenuePaidMinor, "IRR") : `${formatFaNumber(orders?.total ?? 0)} سفارش`}
           </div>
-          <div style={{ fontSize: "0.82rem", color: "var(--dv-muted, #705649)", marginTop: 4 }}>کل سفارش‌های ثبت‌شده</div>
+          <div style={{ fontSize: "0.82rem", color: "var(--dv-muted, #705649)", marginTop: 4 }}>
+            فروش ثبتی ({formatFaNumber((summary?.ordersPaid ?? 0) + (summary?.ordersShipped ?? 0) + (summary?.ordersDelivered ?? 0))} سفارش پرداختی)
+          </div>
         </div>
 
         <div className="dv-admin-kpi accent-gold">
-          <div style={{ fontSize: "1.5rem", fontWeight: 800, color: "var(--dv-gold, #6F4A14)" }}>
-            {b2bApps?.filter(a => a.status === "SUBMITTED" || a.status === "UNDER_REVIEW").length ?? 0}
+          <div style={{ fontSize: "1.35rem", fontWeight: 800, color: "var(--dv-gold, #6F4A14)" }}>
+            {formatFaNumber(summary?.lowStockCount ?? 0)} کالا
           </div>
-          <div style={{ fontSize: "0.82rem", color: "var(--dv-muted, #705649)", marginTop: 4 }}>درخواست‌های B2B منتظر بررسی</div>
+          <div style={{ fontSize: "0.82rem", color: "var(--dv-muted, #705649)", marginTop: 4 }}>
+            هشدار کم‌موجودی انبار (کل موجودی: {formatFaNumber(summary?.totalOnHand ?? 0)})
+          </div>
         </div>
 
         <div className="dv-admin-kpi accent-green">
-          <div style={{ fontSize: "1.5rem", fontWeight: 800, color: "var(--dv-success, #276749)" }}>
-            {rfqRows?.filter(r => r.status === "SUBMITTED" || r.status === "PRICED").length ?? 0}
+          <div style={{ fontSize: "1.35rem", fontWeight: 800, color: "var(--dv-success, #276749)" }}>
+            {formatFaNumber(summary?.pendingB2BCount ?? 0)} B2B / {formatFaNumber(summary?.pendingRfqCount ?? 0)} RFQ
           </div>
-          <div style={{ fontSize: "0.82rem", color: "var(--dv-muted, #705649)", marginTop: 4 }}>استعلام‌های RFQ آماده صدور قیمت</div>
+          <div style={{ fontSize: "0.82rem", color: "var(--dv-muted, #705649)", marginTop: 4 }}>پرونده‌های سازمانی منتظر اقدام</div>
         </div>
 
         <div className="dv-admin-kpi accent-purple">
-          <div style={{ fontSize: "1.5rem", fontWeight: 800, color: "var(--dv-action, #7A4B60)" }}>
-            {crmTicketRows?.filter(t => t.status === "OPEN" || t.status === "IN_PROGRESS").length ?? 0}
+          <div style={{ fontSize: "1.35rem", fontWeight: 800, color: "var(--dv-action, #7A4B60)" }}>
+            {formatFaNumber(summary?.openTicketsCount ?? crmTicketRows?.filter((t) => t.status === "OPEN" || t.status === "IN_PROGRESS").length ?? 0)} تیکت
           </div>
-          <div style={{ fontSize: "0.82rem", color: "var(--dv-muted, #705649)", marginTop: 4 }}>تیکت‌های باز CRM و پشتیبانی</div>
+          <div style={{ fontSize: "0.82rem", color: "var(--dv-muted, #705649)", marginTop: 4 }}>تیکت‌های باز پشتیبانی و CRM</div>
         </div>
       </div>
 
@@ -536,8 +647,8 @@ export default function AdminPage() {
           className={`dv-admin-tab-btn ${section === "orders" ? "is-active" : ""}`}
           onClick={() => setSection("orders")}
         >
-          سفارش‌ها
-          <span className="dv-admin-tab-count">{orders?.total ?? 0}</span>
+          سفارش‌ها و ارسال
+          <span className="dv-admin-tab-count">{summary?.ordersTotal ?? orders?.total ?? 0}</span>
         </button>
         <button
           type="button"
@@ -547,6 +658,15 @@ export default function AdminPage() {
           onClick={() => setSection("inventory")}
         >
           موجودی و لجر انبار
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={section === "catalog"}
+          className={`dv-admin-tab-btn ${section === "catalog" ? "is-active" : ""}`}
+          onClick={() => setSection("catalog")}
+        >
+          قیمت‌گذاری و کاتالوگ ERP
         </button>
         <button
           type="button"
@@ -624,23 +744,40 @@ export default function AdminPage() {
 
       {section === "orders" ? (
         <section aria-label="سفارش‌ها">
-          <div className="dv-admin-filter">
-            <label htmlFor="status-filter">فیلتر وضعیت:</label>
-            <select
-              id="status-filter"
-              value={statusFilter}
-              onChange={(event) => {
-                setStatusFilter(event.target.value);
-                setPage(1);
-              }}
-            >
-              <option value="">همه</option>
-              {Object.entries(STATUS_LABELS).map(([value, label]) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
-            </select>
+          <div className="dv-admin-filter" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 12 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+              <label htmlFor="status-filter">فیلتر وضعیت:</label>
+              <select
+                id="status-filter"
+                value={statusFilter}
+                onChange={(event) => {
+                  setStatusFilter(event.target.value);
+                  setPage(1);
+                }}
+              >
+                <option value="">همه</option>
+                {Object.entries(STATUS_LABELS).map(([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </div>
+            {orders && orders.items.length > 0 && (
+              <button
+                type="button"
+                className="dv-admin-tab"
+                onClick={() =>
+                  downloadCsv(
+                    `dermalight-orders-p${page}.csv`,
+                    ["شناسه", "وضعیت", "مشتری", "موبایل", "اقلام", "مبلغ (ریال)", "تاریخ"],
+                    orders.items.map((r) => [r.id, r.status, r.customerName, r.customerPhone, r.itemCount, r.subtotalMinor, r.createdAt]),
+                  )
+                }
+              >
+                خروجی CSV سفارش‌ها
+              </button>
+            )}
           </div>
 
           {orders !== null && orders.items.length === 0 ? (
@@ -658,18 +795,67 @@ export default function AdminPage() {
                     <th>اقلام</th>
                     <th>مبلغ</th>
                     <th>تاریخ</th>
+                    <th>عملیات لجستیک / فاکتور</th>
                   </tr>
                 </thead>
                 <tbody>
                   {orders.items.map((row) => (
                     <tr key={row.id}>
-                      <td dir="ltr">{row.id.slice(-8)}</td>
+                      <td dir="ltr">
+                        <Link href={`/orders/${encodeURIComponent(row.id)}`} className="dv-link">
+                          #{row.id.slice(-8)}
+                        </Link>
+                      </td>
                       <td>{STATUS_LABELS[row.status] ?? row.status}</td>
                       <td>{row.customerName}</td>
                       <td dir="ltr">{row.customerPhone}</td>
                       <td>{formatFaNumber(row.itemCount)}</td>
                       <td>{formatPrice(row.subtotalMinor, row.currency)}</td>
                       <td dir="ltr">{new Date(row.createdAt).toISOString().slice(0, 10)}</td>
+                      <td>
+                        <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                          {row.status === "PAID" && (
+                            <button
+                              type="button"
+                              disabled={busy}
+                              className="dv-btn dv-btn-gold"
+                              style={{ padding: "4px 10px", fontSize: "0.75rem" }}
+                              onClick={() => void handleOrderTransition(row.id, "SHIPPED")}
+                            >
+                              ثبت ارسال پستی
+                            </button>
+                          )}
+                          {row.status === "SHIPPED" && (
+                            <button
+                              type="button"
+                              disabled={busy}
+                              className="dv-btn dv-btn-gold"
+                              style={{ padding: "4px 10px", fontSize: "0.75rem" }}
+                              onClick={() => void handleOrderTransition(row.id, "DELIVERED")}
+                            >
+                              تایید تحویل
+                            </button>
+                          )}
+                          {(row.status === "DRAFT" || row.status === "AWAITING_PAYMENT") && (
+                            <button
+                              type="button"
+                              disabled={busy}
+                              className="dv-admin-tab"
+                              style={{ padding: "4px 10px", fontSize: "0.75rem", color: "var(--dv-danger, #A12B2B)" }}
+                              onClick={() => void handleOrderTransition(row.id, "CANCELLED")}
+                            >
+                              لغو سفارش
+                            </button>
+                          )}
+                          <Link
+                            href={`/orders/${encodeURIComponent(row.id)}`}
+                            className="dv-admin-tab"
+                            style={{ padding: "4px 10px", fontSize: "0.75rem", textDecoration: "none" }}
+                          >
+                            فاکتور ↗
+                          </Link>
+                        </div>
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -983,9 +1169,15 @@ export default function AdminPage() {
                   <p dir="ltr" className="dv-cart-grand">
                     {issuedKey.accessKey}
                   </p>
-                  <p className="dv-muted">
-                    ⚠️ این کلید فقط همین یک‌بار نمایش داده می‌شود — همین حالا به
-                    عضو بدهید. فقط هش آن ذخیره شده است.
+                  <p className="dv-muted" style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--dv-warning, #8A5A14)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
+                      <path d="M12 9v4" />
+                      <path d="M12 17h.01" />
+                    </svg>
+                    <span>
+                      این کلید فقط همین یک‌بار نمایش داده می‌شود — همین حالا به عضو بدهید. فقط هش آن ذخیره شده است.
+                    </span>
                   </p>
                   <button
                     type="button"
@@ -1334,8 +1526,107 @@ export default function AdminPage() {
               ))
             : null}
         </section>
+      ) : section === "catalog" ? (
+        <section aria-label="قیمت‌گذاری و کاتالوگ ERP">
+          {catalogProducts !== null && catalogProducts.length > 0 ? (
+            <div style={{ display: "grid", gap: 14 }}>
+              {catalogProducts.map((prod) => (
+                <article key={prod.id} className="dv-card dv-b2b-app">
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10, marginBottom: 12 }}>
+                    <div>
+                      <h3 style={{ margin: 0, color: "var(--dv-navy, #172343)" }}>{prod.nameFa}</h3>
+                      <span className="dv-muted" style={{ fontSize: "0.82rem" }} dir="ltr">
+                        {prod.slug} — {prod.categoryNameFa ?? "عمومی"}
+                      </span>
+                    </div>
+                    <div style={{ display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap" }}>
+                      <span className="dv-badge">{prod.status}</span>
+                      {(["ACTIVE", "DRAFT", "ARCHIVED"] as const)
+                        .filter((s) => s !== prod.status)
+                        .map((s) => (
+                          <button
+                            key={s}
+                            type="button"
+                            disabled={busy}
+                            className="dv-admin-tab"
+                            onClick={() => void handleToggleProductStatus(prod.id, s)}
+                          >
+                            → {s}
+                          </button>
+                        ))}
+                    </div>
+                  </div>
+                  <div style={{ display: "grid", gap: 8 }}>
+                    {prod.variants.map((v) => {
+                      const val = priceEdits[v.id] ?? String(v.priceMinor);
+                      return (
+                        <div
+                          key={v.id}
+                          style={{
+                            display: "flex",
+                            flexWrap: "wrap",
+                            alignItems: "center",
+                            justifyContent: "space-between",
+                            gap: 10,
+                            padding: "10px 14px",
+                            borderRadius: 12,
+                            background: "var(--dv-paper, #FAF7F3)",
+                            border: "1px solid var(--dv-sand, #D8C8BC)",
+                          }}
+                        >
+                          <div style={{ fontSize: "0.85rem" }}>
+                            <strong>{v.titleFa}</strong> — <span dir="ltr">{v.sku}</span> • موجودی آزاد:{" "}
+                            <strong>{formatFaNumber(Math.max(0, v.onHand - v.reserved))}</strong>
+                          </div>
+                          <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                            <input
+                              type="number"
+                              dir="ltr"
+                              aria-label={`قیمت ${v.sku}`}
+                              value={val}
+                              onChange={(e) => setPriceEdits((p) => ({ ...p, [v.id]: e.target.value }))}
+                              style={{ width: 130, minHeight: 38, padding: "4px 10px", borderRadius: 8, border: "1px solid var(--dv-sand, #D8C8BC)", background: "#FFFFFF" }}
+                            />
+                            <button
+                              type="button"
+                              className="dv-btn dv-btn-gold"
+                              disabled={busy}
+                              onClick={() => void handleSaveVariantPrice(v.id, val)}
+                              style={{ minHeight: 38, padding: "4px 12px", fontSize: "0.8rem" }}
+                            >
+                              ذخیره قیمت (ریال)
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </article>
+              ))}
+            </div>
+          ) : (
+            <div className="dv-empty">محصولی برای مدیریت ERP یافت نشد.</div>
+          )}
+        </section>
       ) : (
         <section aria-label="موجودی و دفتر">
+          {inventory && inventory.length > 0 && (
+            <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 12 }}>
+              <button
+                type="button"
+                className="dv-admin-tab"
+                onClick={() =>
+                  downloadCsv(
+                    "dermalight-inventory.csv",
+                    ["محصول", "SKU", "موجودی فیزیکی", "رزرو", "قابل فروش"],
+                    inventory.map((it) => [it.productNameFa, it.sku, it.onHand, it.reserved, it.availableToSell]),
+                  )
+                }
+              >
+                خروجی CSV انبار
+              </button>
+            </div>
+          )}
           {inventory !== null && inventory.length > 0 ? (
             <div style={{ overflowX: "auto", borderRadius: "var(--dv-radius-card, 18px)", border: "1px solid var(--dv-sand, #D8C8BC)", background: "var(--dv-paper, #FAF7F3)", boxShadow: "var(--dv-shadow-sm, 0 4px 14px rgba(35, 26, 21, 0.04))" }}>
               <table className="dv-admin-table" style={{ boxShadow: "none" }}>
@@ -1350,9 +1641,18 @@ export default function AdminPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {inventory.map((item) => (
+                  {inventory.map((item) => {
+                    const isLow = item.availableToSell <= 5;
+                    return (
                     <tr key={item.variantId}>
-                      <td>{item.productNameFa}</td>
+                      <td>
+                        {item.productNameFa}{" "}
+                        {isLow && (
+                          <span style={{ fontSize: "0.7rem", padding: "2px 7px", borderRadius: 99, background: "var(--dv-danger-bg, #FDF2F2)", color: "var(--dv-danger, #A12B2B)", fontWeight: 700 }}>
+                            کم‌موجودی
+                          </span>
+                        )}
+                      </td>
                       <td dir="ltr">{item.sku}</td>
                       <td>{formatFaNumber(item.onHand)}</td>
                       <td>{formatFaNumber(item.reserved)}</td>
@@ -1391,17 +1691,28 @@ export default function AdminPage() {
                             </button>
                           </div>
                         ) : (
-                          <button
-                            type="button"
-                            className="dv-btn dv-btn-gold"
-                            onClick={() => setAdjust({ variantId: item.variantId, delta: "", note: "" })}
-                          >
-                            اصلاح
-                          </button>
+                          <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                            <button
+                              type="button"
+                              className="dv-admin-tab"
+                              disabled={busy}
+                              onClick={() => void handleQuickRestock(item.variantId)}
+                            >
+                              +۱۰ شارژ
+                            </button>
+                            <button
+                              type="button"
+                              className="dv-btn dv-btn-gold"
+                              onClick={() => setAdjust({ variantId: item.variantId, delta: "", note: "" })}
+                            >
+                              اصلاح
+                            </button>
+                          </div>
                         )}
                       </td>
                     </tr>
-                  ))}
+                  );
+                  })}
                 </tbody>
               </table>
             </div>
@@ -1454,8 +1765,13 @@ export default function AdminPage() {
               className="dv-btn dv-btn-gold"
               onClick={() => void loadSection("telemetry", page, statusFilter)}
               disabled={busy}
+              style={{ display: "inline-flex", alignItems: "center", gap: 6 }}
             >
-              🔄 بازخوانی تله‌متری
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" />
+                <path d="M21 3v5h-5" />
+              </svg>
+              <span>بازخوانی تله‌متری</span>
             </button>
           </div>
 
@@ -1532,8 +1848,13 @@ export default function AdminPage() {
               className="dv-btn dv-btn-gold"
               onClick={() => void loadSection("audit", page, statusFilter)}
               disabled={busy}
+              style={{ display: "inline-flex", alignItems: "center", gap: 6 }}
             >
-              🔄 به‌روزرسانی لاگ‌ها
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" />
+                <path d="M21 3v5h-5" />
+              </svg>
+              <span>به‌روزرسانی لاگ‌ها</span>
             </button>
           </div>
 

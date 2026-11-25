@@ -69,11 +69,11 @@
   .dv-secondary-btn { background: var(--dv-navy); color: #fff9ec; }
   .dv-soft-btn { display: inline-flex; align-items: center; justify-content: center; background: #f4ead7; color: #5d4218; border-color: rgba(154,107,34,.2); }
   .dv-outline-btn { background: transparent; border: 1px solid var(--dv-line); color: var(--dv-ink); border-radius: 999px; min-height: 44px; padding: 8px 15px; }
-  .dv-breadcrumb { display: flex; flex-wrap: nowrap; align-items: center; gap: 8px; min-width: 0; overflow: hidden; color: var(--dv-muted); font-size: .78rem; margin-block: 23px 14px; }
-  .dv-breadcrumb > * { flex: 0 0 auto; }
-  .dv-breadcrumb [aria-current="page"] { display: block; min-width: 0; max-width: clamp(80px, 38vw, 260px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .dv-breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; min-width: 0; max-width: 100%; color: var(--dv-muted); font-size: .78rem; margin-block: 20px 14px; }
+  .dv-breadcrumb > * { flex: 0 1 auto; min-width: 0; }
+  .dv-breadcrumb [aria-current="page"] { display: inline-block; min-width: 0; max-width: 100%; white-space: normal; overflow-wrap: anywhere; line-height: 1.5; }
   .dv-breadcrumb a { display: inline-flex; align-items: center; min-width: 44px; min-height: 44px; padding-inline: 10px; text-decoration: underline; text-underline-offset: 3px; }
-  .dv-section-kicker { display: inline-flex; align-items: center; gap: 8px; color: var(--dv-gold); font-weight: 800; font-size: .78rem; letter-spacing: .01em; }
+  .dv-section-kicker { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; max-width: 100%; overflow-wrap: anywhere; color: var(--dv-gold); font-weight: 800; font-size: .78rem; letter-spacing: .01em; }
   .dv-card-art { position: relative; min-height: 215px; border-radius: 20px; overflow: hidden; display: grid; place-items: center; background: radial-gradient(circle at 50% 40%, #fffdf6, #eee4d3 70%, #dfd0b7); }
   .dv-card-art::after { content: ""; position: absolute; inset-inline: 17%; inset-block-end: 20px; height: 15px; border-radius: 50%; background: rgba(56,40,20,.17); filter: blur(8px); }
   .dv-product-svg { position: relative; z-index: 1; width: 75%; height: 190px; filter: drop-shadow(0 14px 14px rgba(46,34,18,.16)); }

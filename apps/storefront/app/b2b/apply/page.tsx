@@ -135,9 +135,13 @@ export default function B2BApplyPage() {
                 href={applicationAttachmentDownloadUrl(application.id, doc.id)}
                 className="dv-link"
                 download={doc.filename}
-                style={{ fontWeight: 600 }}
+                style={{ fontWeight: 600, display: "inline-flex", alignItems: "center", gap: 6 }}
               >
-                📄 {doc.filename}
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z" />
+                  <polyline points="14 2 14 8 20 8" />
+                </svg>
+                <span>{doc.filename}</span>
               </a>
               <span className="dv-attach-size" style={{ fontSize: "0.8rem", color: "var(--dv-muted)" }}>
                 {Math.max(1, Math.round(doc.sizeBytes / 1024))} کیلوبایت
@@ -174,6 +178,12 @@ export default function B2BApplyPage() {
 
   return (
     <div className="dv-b2b-container">
+      <nav className="dv-breadcrumb" aria-label="مسیر صفحه" style={{ marginBottom: 16 }}>
+        <Link href="/">خانه</Link>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">درخواست نمایندگی و پخش B2B</span>
+      </nav>
+
       {/* Header Banner */}
       <div className="dv-b2b-hero">
         <h1 className="dv-b2b-header-title">پیوستن به شبکه توزیع و نمایندگی درمالایت (DERMALIGHT)</h1>
@@ -361,8 +371,11 @@ export default function B2BApplyPage() {
               </span>
             </div>
             {tracked.reviewNote ? (
-              <p style={{ margin: "10px 0", color: "var(--dv-ink-soft)", fontSize: "0.9rem" }}>
-                💬 یادداشت کارشناس: <em>{tracked.reviewNote}</em>
+              <p style={{ margin: "10px 0", color: "var(--dv-ink-soft)", fontSize: "0.9rem", display: "flex", alignItems: "center", gap: 6 }}>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--dv-action, #7A4B60)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                </svg>
+                <span>یادداشت کارشناس: <em>{tracked.reviewNote}</em></span>
               </p>
             ) : null}
             {renderDocPanel(tracked)}

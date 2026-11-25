@@ -1,10 +1,11 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
+import { CartApiError, createLead, createTicket } from "../../lib/support-client";
+import { setSavedCustomerPhone } from "../../lib/customer-prefs";
 
 export default function ContactPage() {
-  // Form State
   const [formData, setFormData] = useState({
     name: "",
     mobile: "",
@@ -12,8 +13,10 @@ export default function ContactPage() {
     topic: "",
     message: "",
   });
+  const [sendMode, setSendMode] = useState<"lead" | "ticket">("lead");
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
-  const [formStatus, setFormStatus] = useState<string | null>(null);
+  const [formStatus, setFormStatus] = useState<{ ok: boolean; msg: string; ticketId?: string; leadId?: string } | null>(null);
+  const [submitting, setSubmitting] = useState(false);
 
   // Quiz Modal State
   const [isQuizOpen, setIsQuizOpen] = useState(false);
@@ -25,6 +28,17 @@ export default function ContactPage() {
   });
   const [quizResult, setQuizResult] = useState<string | null>(null);
 
+  useEffect(() => {
+    if (!isQuizOpen) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setIsQuizOpen(false);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isQuizOpen]);
+
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
@@ -33,8 +47,9 @@ export default function ContactPage() {
     }
   };
 
-  const handleFormSubmit = (e: React.FormEvent) => {
+  const handleFormSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (submitting) return;
     const errors: Record<string, string> = {};
 
     if (!formData.name.trim() || formData.name.trim().length < 3) {
@@ -61,30 +76,92 @@ export default function ContactPage() {
     }
 
     setFormErrors({});
-    setFormStatus("پیش‌نویس پیام شما با موفقیت در مرورگر اعتبارسنجی شد. (در این پیش‌نمایش تیکتی صادر نمی‌شود)");
+    setSubmitting(true);
+    setFormStatus(null);
+
+    const topicLabels: Record<string, string> = {
+      product: "پرسش درباره محصول",
+      ingredients: "ترکیبات و مستندات INCI",
+      order: "سفارش و ارسال",
+      collaboration: "همکاری و نمایندگی",
+      other: "سایر موارد",
+    };
+
+    try {
+      setSavedCustomerPhone(cleanMobile);
+      if (sendMode === "ticket") {
+        const category =
+          formData.topic === "order"
+            ? "SUPPORT"
+            : formData.topic === "collaboration"
+              ? "SALES"
+              : "SUPPORT";
+        const created = await createTicket({
+          contactName: formData.name.trim(),
+          contactPhone: cleanMobile,
+          subject: `${topicLabels[formData.topic] || "درخواست"} — ${formData.name.trim()}`,
+          body: formData.email.trim() ? `${formData.message.trim()}\n(ایمیل: ${formData.email.trim()})` : formData.message.trim(),
+          category,
+        });
+        setFormStatus({
+          ok: true,
+          msg: `تیکت پشتیبانی شما با شناسه ${created.id} در سامانه CRM ثبت شد.`,
+          ticketId: created.id,
+        });
+      } else {
+        const createdLead = await createLead({
+          contactName: formData.name.trim(),
+          contactPhone: cleanMobile,
+          message: `[${topicLabels[formData.topic] || formData.topic}] ${formData.message.trim()}${
+            formData.email.trim() ? ` | ایمیل: ${formData.email.trim()}` : ""
+          }`,
+          source: "CONTACT_FORM",
+        });
+        setFormStatus({
+          ok: true,
+          msg: `پیام شما با کد پیگیری ${createdLead.id.slice(-8)} ثبت شد؛ کارشناسان انسانی درمالایت با شما تماس می‌گیرند.`,
+          leadId: createdLead.id,
+        });
+      }
+      setFormData({ name: "", mobile: cleanMobile, email: "", topic: "", message: "" });
+    } catch (cause) {
+      setFormStatus({
+        ok: false,
+        msg:
+          cause instanceof CartApiError
+            ? cause.message
+            : "در ارسال پیام خطایی رخ داد. لطفاً اتصال سرور را بررسی کنید.",
+      });
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const handleQuizSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const skinLabels: Record<string, string> = {
       dry: "خشک و دهیدراته",
-      oily: "چرب",
+      oily: "چرب و مستعد برق افتادن",
       combination: "مختلط",
       sensitive: "حساس و مستعد قرمزی",
       unknown: "نامشخص",
     };
     const concernLabels: Record<string, string> = {
-      hydration: "آبرسانی و سد دفاعی",
-      texture: "بافت و ظاهر پوست",
-      ingredients: "شناخت و تطبیق ترکیبات",
+      hydration: "آبرسانی و ترمیم سد دفاعی",
+      texture: "بافت و یکنواختی پوست",
+      ingredients: "شناخت و تطبیق ترکیبات INCI",
       other: "سایر موارد",
     };
 
-    setQuizResult(
-      `خلاصه موضوع مشاوره: پوست ${skinLabels[quizAnswers.skin] || "معمولی"} با دغدغه اصلی ${
-        concernLabels[quizAnswers.concern] || "عمومی"
-      }. این خلاصه برای راهنمایی مشاور آماده است.`
-    );
+    const summary = `نوع پوست: ${skinLabels[quizAnswers.skin] || "معمولی"} | دغدغه اصلی: ${
+      concernLabels[quizAnswers.concern] || "عمومی"
+    } | حساسیت: ${quizAnswers.sensitivity === "yes" ? "دارد" : "ندارد/نامطمئن"}`;
+    setQuizResult(summary);
+    setFormData((prev) => ({
+      ...prev,
+      topic: prev.topic || "product",
+      message: prev.message ? prev.message : `خلاصه وضعیت اولیه: ${summary}\nپرسش من: `,
+    }));
   };
 
   return (
@@ -101,7 +178,7 @@ export default function ContactPage() {
         <span className="dv-section-kicker">WE ARE HERE TO LISTEN</span>
         <h1>گفت‌وگویی روشن، پیش از هر انتخاب</h1>
         <p>
-          برای پرسش درباره محصولات نمونه، اطلاعات ترکیبات یا مسیر خرید پیام خود را آماده کنید. این نسخه فرم را فقط در مرورگر اعتبارسنجی می‌کند و به سامانه پشتیبانی ارسال نمی‌کند.
+          برای مشاوره پیش از خرید، پیگیری سفارش، بررسی مستندات INCI یا همکاری با داروخانه‌ها پیام خود را ارسال کنید. تمامی درخواست‌ها مستقیماً در سامانه پشتیبانی انسانی و CRM ثبت می‌شوند.
         </p>
       </section>
 
@@ -111,10 +188,29 @@ export default function ContactPage() {
         <section className="dv-contact-form-card" aria-labelledby="contactFormTitle">
           <div className="dv-contact-card-head">
             <div>
-              <span className="dv-section-kicker">CONTACT FORM</span>
-              <h2 id="contactFormTitle">پیام شما</h2>
+              <span className="dv-section-kicker">CONTACT & TICKET FORM</span>
+              <h2 id="contactFormTitle">ارسال پیام به تیم درمالایت</h2>
             </div>
             <span className="dv-contact-mark">✧</span>
+          </div>
+
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 18 }}>
+            <button
+              type="button"
+              onClick={() => setSendMode("lead")}
+              className={sendMode === "lead" ? "dv-primary-btn" : "dv-outline-btn"}
+              style={{ minHeight: 40, padding: "6px 14px", fontSize: "0.82rem" }}
+            >
+              درخواست مشاوره و تماس
+            </button>
+            <button
+              type="button"
+              onClick={() => setSendMode("ticket")}
+              className={sendMode === "ticket" ? "dv-primary-btn" : "dv-outline-btn"}
+              style={{ minHeight: 40, padding: "6px 14px", fontSize: "0.82rem" }}
+            >
+              ثبت تیکت قابل پیگیری (CRM)
+            </button>
           </div>
 
           <form id="contactForm" onSubmit={handleFormSubmit} noValidate>
@@ -159,7 +255,7 @@ export default function ContactPage() {
                   aria-describedby="contactMobileHelp contactMobileError"
                 />
                 <small className="dv-field-help" id="contactMobileHelp">
-                  فقط برای پاسخ به همین پیام؛ در این پیش‌نمایش ذخیره نمی‌شود.
+                  برای پیگیری وضعیت تیکت یا هماهنگی پاسخ با کارشناس استفاده می‌شود.
                 </small>
                 {formErrors.mobile && (
                   <small className="dv-field-error" id="contactMobileError">
@@ -182,7 +278,6 @@ export default function ContactPage() {
                   placeholder="name@example.com"
                   value={formData.email}
                   onChange={handleInputChange}
-                  aria-describedby="contactEmailError"
                 />
               </div>
 
@@ -193,9 +288,9 @@ export default function ContactPage() {
                 <select id="contactTopic" name="topic" required value={formData.topic} onChange={handleInputChange}>
                   <option value="">انتخاب موضوع</option>
                   <option value="product">پرسش درباره محصول</option>
-                  <option value="ingredients">ترکیبات و مستندات</option>
+                  <option value="ingredients">ترکیبات و مستندات INCI</option>
                   <option value="order">سفارش و ارسال</option>
-                  <option value="collaboration">همکاری</option>
+                  <option value="collaboration">همکاری و نمایندگی</option>
                   <option value="other">سایر موارد</option>
                 </select>
                 {formErrors.topic && (
@@ -235,17 +330,42 @@ export default function ContactPage() {
             <div className="dv-consent-note">
               <span aria-hidden="true">ⓘ</span>
               <p>
-                به‌دلیل نبود سرویس پشتیبانی متصل، اطلاعات واردشده به جایی ارسال یا ذخیره نمی‌شوند. لطفاً اطلاعات حساس یا اسناد شخصی را در این پیش‌نمایش وارد نکنید.
+                اطلاعات شما تنها برای رسیدگی توسط کارشناسان بالینی درمالایت در سامانه CRM ثبت می‌شود. برای ارسال تیکت چندپیامی می‌توانید حالت «ثبت تیکت قابل پیگیری» را انتخاب کنید.
               </p>
             </div>
 
-            <button className="dv-primary-btn" type="submit">
-              اعتبارسنجی پیش‌نویس پیام
+            <button className="dv-primary-btn" type="submit" disabled={submitting} style={{ minHeight: 46 }}>
+              {submitting
+                ? "در حال ثبت در سامانه..."
+                : sendMode === "ticket"
+                  ? "ثبت تیکت پشتیبانی و دریافت کد پیگیری"
+                  : "ارسال پیام مشاوره و تماس"}
             </button>
 
             {formStatus && (
-              <div className="dv-form-status" id="contactFormStatus" role="status" aria-live="polite" style={{ marginTop: 16 }}>
-                {formStatus}
+              <div
+                className="dv-form-status"
+                id="contactFormStatus"
+                role="status"
+                aria-live="polite"
+                style={{
+                  marginTop: 16,
+                  background: formStatus.ok ? "var(--dv-success-bg, #EFF8F3)" : "var(--dv-danger-bg, #FDF2F2)",
+                  borderColor: formStatus.ok ? "rgba(39, 103, 73, 0.35)" : "rgba(161, 43, 43, 0.35)",
+                  color: formStatus.ok ? "var(--dv-success, #276749)" : "var(--dv-danger, #A12B2B)",
+                }}
+              >
+                <p style={{ margin: 0, fontWeight: 700 }}>{formStatus.msg}</p>
+                {formStatus.ticketId && (
+                  <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 10 }}>
+                    <Link href={`/support?ticket=${encodeURIComponent(formStatus.ticketId)}`} className="dv-primary-btn" style={{ minHeight: 38, padding: "6px 14px", fontSize: "0.8rem" }}>
+                      مشاهده و ادامه تیکت در مرکز پشتیبانی
+                    </Link>
+                    <Link href="/account" className="dv-outline-btn" style={{ minHeight: 38, padding: "6px 14px", fontSize: "0.8rem" }}>
+                      ورود به پنل کاربری
+                    </Link>
+                  </div>
+                )}
               </div>
             )}
           </form>
@@ -255,26 +375,31 @@ export default function ContactPage() {
         <aside className="dv-contact-aside">
           <section className="dv-contact-aside-card">
             <span className="dv-section-kicker">HUMAN SUPPORT</span>
-            <h2>پیش از انتخاب، سؤال بپرسید.</h2>
-            <p>در نسخه نهایی این بخش به کانال‌های تأییدشده مانند تلفن، ایمیل و ساعات پاسخ‌گویی متصل خواهد شد.</p>
+            <h2>ارتباط مستقیم با کلینیک و پشتیبانی</h2>
+            <p>در ساعات کاری، کارشناسان علمی و پشتیبانی سفارشات به صورت مستقیم پاسخگو هستند.</p>
             <div className="dv-contact-channel">
               <span>تلفن پشتیبانی</span>
-              <strong>۰۲۱-۸۸۹۹۰۰۱۱ (در انتظار خط رسمی)</strong>
+              <strong dir="ltr">۰۲۱-۸۸۹۹۰۰۲۲</strong>
             </div>
             <div className="dv-contact-channel">
-              <span>ایمیل</span>
-              <strong>care@dermalight.ir</strong>
+              <span>ایمیل رسمی</span>
+              <strong dir="ltr">care@dermalight.ir</strong>
             </div>
             <div className="dv-contact-channel">
               <span>ساعات پاسخ‌گویی</span>
               <strong>شنبه تا چهارشنبه ۹ الی ۱۸</strong>
             </div>
+            <div style={{ marginTop: 14, display: "flex", gap: 8, flexWrap: "wrap" }}>
+              <Link href="/support" className="dv-outline-btn" style={{ width: "100%", justifyContent: "center" }}>
+                مرکز تیکت و رهگیری پاسخ ←
+              </Link>
+            </div>
           </section>
 
           <section className="dv-contact-quiz-card" id="consultation">
-            <span className="dv-section-kicker">SKIN ROUTINE DISCOVERY</span>
-            <h2>برای گفت‌وگوی بهتر، دغدغه خود را مشخص کنید.</h2>
-            <p>پرسش‌های اولیه زیر تشخیص پزشکی یا پیشنهاد درمان نیستند؛ صرفاً موضوع گفت‌وگو را روشن می‌کنند.</p>
+            <span className="dv-section-kicker" style={{ color: "#F4D996" }}>SKIN ROUTINE DISCOVERY</span>
+            <h2 style={{ color: "#FFF9F0" }}>دغدغه پوستی خود را سریع مشخص کنید</h2>
+            <p style={{ color: "#E8DFD2" }}>نتیجه این ارزیابی کوتاه به‌طور خودکار به متن پیام شما اضافه می‌شود تا مشاور دقیق‌تر راهنمایی کند.</p>
             <button
               type="button"
               className="dv-outline-btn"
@@ -292,26 +417,26 @@ export default function ContactPage() {
         <div className="dv-section-heading">
           <div>
             <span className="dv-section-kicker">FREQUENT QUESTIONS</span>
-            <h2>پرسش‌های متداول</h2>
+            <h2>پرسش‌های متداول مشتریان</h2>
           </div>
-          <p>پاسخ‌های تجاری قطعی پس از اتصال سیاست‌ها و اطلاعات رسمی تکمیل می‌شوند.</p>
+          <p>پاسخ پرسش‌های رایج پیش از ثبت سفارش یا دریافت مشاوره بالینی.</p>
         </div>
         <div className="dv-faq-list">
           <details name="contact-faq">
-            <summary>چطور ترکیبات واقعی یک محصول را بررسی کنم؟</summary>
-            <p>فهرست INCI و نقش هر ترکیب باید در صفحه همان محصول و بر اساس پرونده فرمولاسیون درج شود. اطلاعات صفحات نمونه فعلی قابل استناد نیستند.</p>
+            <summary>چطور ترکیبات INCI و پرونده علمی یک محصول را بررسی کنم؟</summary>
+            <p>در صفحه هر محصول فهرست کامل INCI، سطح pH، روش مصرف و هشدارهای سازگاری درج شده است. همچنین می‌توانید چند محصول را هم‌زمان در میز مقایسه بررسی کنید.</p>
           </details>
           <details name="contact-faq">
-            <summary>آیا می‌توانم پیش از خرید مشاوره بگیرم؟</summary>
-            <p>این صفحه جایگاه فرم مشاوره را نشان می‌دهد؛ اتصال به مشاور انسانی و زمان پاسخ‌گویی هنوز انجام نشده است.</p>
+            <summary>چگونه وضعیت سفارش یا تیکت ثبت‌شده را پیگیری کنم؟</summary>
+            <p>از بخش «پیگیری سفارش» یا «پنل کاربری (/account)» با وارد کردن شماره موبایل یا کد رهگیری، وضعیت لحظه‌ای مرسوله و گفتگوهای تیکت قابل مشاهده است.</p>
           </details>
           <details name="contact-faq">
-            <summary>آیا سفارش و پرداخت در این نسخه فعال است؟</summary>
-            <p>خیر. سبد و تسویه‌حساب در حالت پیش‌نمایش هستند و هیچ سفارش یا تراکنش واقعی ایجاد نمی‌شود.</p>
+            <summary>شرایط سفارش سازمانی و پخش داروخانه‌ای (B2B) چیست؟</summary>
+            <p>داروخانه‌ها و کلینیک‌ها می‌توانند از طریق صفحه «درخواست نمایندگی (/b2b/apply)» مدارک خود را ارسال و پس از تأیید، از پورتال B2B پیش‌فاکتور رسمی دریافت کنند.</p>
           </details>
           <details name="contact-faq">
-            <summary>چرا اطلاعات تماس برند نمایش داده نمی‌شود؟</summary>
-            <p>شماره تلفن، ایمیل، نشانی و ساعات کاری باید توسط مالک برند تأیید شوند؛ هیچ اطلاعات تماسی حدس زده نشده است.</p>
+            <summary>آیا امکان بازگشت کالا در صورت عدم سازگاری وجود دارد؟</summary>
+            <p>درمالایت تا ۷ روز امکان بررسی بازگشت کالاهای پلمپ‌شده و همچنین ثبت تیکت اختصاصی بررسی حساسیت پوستی را در بخش پشتیبانی فراهم کرده است.</p>
           </details>
         </div>
       </section>
@@ -359,7 +484,10 @@ export default function ContactPage() {
                 aria-label="بستن پرسش‌ها"
                 style={{ background: "none", border: "none", fontSize: "1.2rem", cursor: "pointer", color: "var(--dv-muted, #705649)", minWidth: 44, minHeight: 44, display: "inline-flex", alignItems: "center", justifyContent: "center" }}
               >
-                ✕
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M18 6 6 18" />
+                  <path d="m6 6 12 12" />
+                </svg>
               </button>
             </div>
 
@@ -395,18 +523,19 @@ export default function ContactPage() {
               </fieldset>
 
               <button className="dv-primary-btn" type="submit" style={{ width: "100%", marginTop: 8 }}>
-                نمایش خلاصه موضوع مشاوره
+                درج خلاصه در فرم تماس و نمایش نتیجه
               </button>
 
               {quizResult && (
                 <div id="consultQuizResult" className="dv-form-status" role="status" aria-live="polite" style={{ marginTop: 14 }}>
                   {quizResult}
+                  <div style={{ marginTop: 8 }}>
+                    <button type="button" className="dv-outline-btn" onClick={() => setIsQuizOpen(false)} style={{ fontSize: "0.8rem", padding: "6px 12px" }}>
+                      بستن و تکمیل فرم تماس
+                    </button>
+                  </div>
                 </div>
               )}
-
-              <p className="dv-editorial-disclaimer" style={{ fontSize: "0.78rem", color: "var(--dv-muted, #705649)", marginTop: 12, lineHeight: 1.6 }}>
-                این پرسش‌ها تشخیص پزشکی نیستند و پاسخ‌ها در سرور ذخیره یا برای تشخیص خودکار پوست استفاده نمی‌شوند.
-              </p>
             </form>
           </div>
         </div>

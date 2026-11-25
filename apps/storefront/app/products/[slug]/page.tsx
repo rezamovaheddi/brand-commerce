@@ -5,6 +5,7 @@ import type { Product } from "@bc/contracts";
 import PriceTag from "../../../components/PriceTag";
 import ProductMediaIllustration from "../../../components/ProductMediaIllustration";
 import RecentlyViewed from "../../../components/RecentlyViewed";
+import WishlistButton from "../../../components/WishlistButton";
 import VariantAddToCart, {
   type VariantOption,
 } from "../../../components/cart/VariantAddToCart";
@@ -170,12 +171,23 @@ export default async function ProductPage({ params }: ProductPageProps) {
             </div>
           </div>
 
-          {/* Add to Cart Actions */}
-          <div className="dv-pdp-actions" style={{ marginBottom: 20 }}>
+          {/* Add to Cart + Wishlist Actions */}
+          <div className="dv-pdp-actions" style={{ marginBottom: 20, display: "flex", flexDirection: "column", gap: 10 }}>
             {activeVariants.length > 0 ? (
               <VariantAddToCart variants={activeVariants} />
             ) : (
               <div className="dv-empty">این محصول در حال حاضر برای سفارش آنلاین آماده نیست.</div>
+            )}
+            {variant && (
+              <div>
+                <WishlistButton
+                  sku={variant.sku}
+                  slug={product.slug}
+                  name={product.nameFa}
+                  priceMinor={variant.priceMinor}
+                  categoryName={product.category?.nameFa}
+                />
+              </div>
             )}
           </div>
 

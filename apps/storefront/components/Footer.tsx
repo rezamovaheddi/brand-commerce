@@ -279,12 +279,17 @@ export default function Footer() {
             >
               <li>
                 <Link href="/account" className="dermalight-footer-link" style={{ color: "var(--dv-ink-soft, #584A3E)", fontSize: "0.88rem", letterSpacing: 0 }}>
-                  حساب کاربری و پیگیری سفارش
+                  پنل کاربری و پروفایل مشتری
+                </Link>
+              </li>
+              <li>
+                <Link href="/orders" className="dermalight-footer-link" style={{ color: "var(--dv-ink-soft, #584A3E)", fontSize: "0.88rem", letterSpacing: 0 }}>
+                  پیگیری سریع سفارش و فاکتور
                 </Link>
               </li>
               <li>
                 <Link href="/b2b/portal" className="dermalight-footer-link" style={{ color: "var(--dv-action, #7A4B60)", fontSize: "0.88rem", fontWeight: 600, letterSpacing: 0 }}>
-                  پورتال اعضای سازمانی و B2B
+                  پورتال اعضای سازمانی، استعلام و B2B
                 </Link>
               </li>
               <li>
@@ -293,13 +298,18 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/b2b/rfq" className="dermalight-footer-link" style={{ color: "var(--dv-ink-soft, #584A3E)", fontSize: "0.88rem", letterSpacing: 0 }}>
-                  استعلام قیمت عمده و سفارش OEM
+                <Link href="/support" className="dermalight-footer-link" style={{ color: "var(--dv-ink-soft, #584A3E)", fontSize: "0.88rem", letterSpacing: 0 }}>
+                  پشتیبانی و تیکت CRM
                 </Link>
               </li>
               <li>
-                <Link href="/support" className="dermalight-footer-link" style={{ color: "var(--dv-ink-soft, #584A3E)", fontSize: "0.88rem", letterSpacing: 0 }}>
-                  پشتیبانی و تیکت CRM
+                <Link href="/admin" className="dermalight-footer-link" style={{ color: "var(--dv-navy, #172343)", fontSize: "0.86rem", fontWeight: 600, letterSpacing: 0 }}>
+                  کنسول عملیات ERP و انبار
+                </Link>
+              </li>
+              <li>
+                <Link href="/admin/governance" className="dermalight-footer-link" style={{ color: "var(--dv-navy, #172343)", fontSize: "0.86rem", fontWeight: 600, letterSpacing: 0 }}>
+                  سیستم CMS و حاکمیت بالینی
                 </Link>
               </li>
             </ul>

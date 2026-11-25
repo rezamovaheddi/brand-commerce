@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useContext, useState, useEffect, type ReactNode } from "react";
+import React, { createContext, useContext, useState, useEffect, useRef, type ReactNode } from "react";
 
 export interface CompareProduct {
   id: string;
@@ -42,6 +42,7 @@ const CompareContext = createContext<CompareContextValue>({
 
 export function CompareProvider({ children }: { children: ReactNode }) {
   const [products, setProducts] = useState<CompareProduct[]>([]);
+  const productsRef = useRef<CompareProduct[]>([]);
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -49,7 +50,11 @@ export function CompareProvider({ children }: { children: ReactNode }) {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
-        setProducts(JSON.parse(saved));
+        const parsed = JSON.parse(saved) as CompareProduct[];
+        if (Array.isArray(parsed)) {
+          productsRef.current = parsed;
+          setProducts(parsed);
+        }
       }
     } catch {
       // private mode fallback
@@ -57,6 +62,7 @@ export function CompareProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const save = (updated: CompareProduct[]) => {
+    productsRef.current = updated;
     setProducts(updated);
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
@@ -66,15 +72,16 @@ export function CompareProvider({ children }: { children: ReactNode }) {
   };
 
   const addProduct = (product: CompareProduct): boolean => {
-    if (products.some((p) => p.id === product.id)) return false;
-    if (products.length >= MAX_COMPARE) return false;
-    const next = [...products, product];
+    const current = productsRef.current;
+    if (current.some((p) => p.id === product.id)) return false;
+    if (current.length >= MAX_COMPARE) return false;
+    const next = [...current, product];
     save(next);
     return true;
   };
 
   const removeProduct = (id: string) => {
-    const next = products.filter((p) => p.id !== id);
+    const next = productsRef.current.filter((p) => p.id !== id);
     save(next);
   };
 
@@ -83,7 +90,7 @@ export function CompareProvider({ children }: { children: ReactNode }) {
   };
 
   const isInCompare = (id: string) => {
-    return products.some((p) => p.id === id);
+    return productsRef.current.some((p) => p.id === id);
   };
 
   const toggleCompare = (product: CompareProduct) => {

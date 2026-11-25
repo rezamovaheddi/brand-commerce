@@ -247,3 +247,107 @@ export async function adminListAuditLogs(filter?: { entityType?: string; action?
   );
 }
 
+/* ---- ERP Summary, Order Fulfillment & CMS Catalog Management -------------- */
+
+const AdminSummarySchema = z.object({
+  ordersTotal: z.number(),
+  ordersPaid: z.number(),
+  ordersPending: z.number(),
+  ordersShipped: z.number(),
+  ordersDelivered: z.number(),
+  revenuePaidMinor: z.number(),
+  lowStockCount: z.number(),
+  totalOnHand: z.number(),
+  totalReserved: z.number(),
+  openTicketsCount: z.number(),
+  pendingB2BCount: z.number(),
+  pendingRfqCount: z.number(),
+  activeProductsCount: z.number(),
+});
+
+const AdminCatalogVariantSchema = z.object({
+  id: z.string(),
+  sku: z.string(),
+  titleFa: z.string(),
+  priceMinor: z.number(),
+  currency: z.string(),
+  status: z.enum(["DRAFT", "ACTIVE", "ARCHIVED"]),
+  onHand: z.number(),
+  reserved: z.number(),
+});
+
+const AdminCatalogProductSchema = z.object({
+  id: z.string(),
+  slug: z.string(),
+  nameFa: z.string(),
+  nameEn: z.string(),
+  descriptionFa: z.string().nullable(),
+  status: z.enum(["DRAFT", "ACTIVE", "ARCHIVED"]),
+  isSample: z.boolean(),
+  categoryNameFa: z.string().nullable(),
+  variants: z.array(AdminCatalogVariantSchema),
+});
+
+export type AdminSummary = z.infer<typeof AdminSummarySchema>;
+export type AdminCatalogProduct = z.infer<typeof AdminCatalogProductSchema>;
+export type AdminCatalogVariant = z.infer<typeof AdminCatalogVariantSchema>;
+
+export async function adminGetSummary(): Promise<AdminSummary> {
+  return request<AdminSummary>(
+    "/admin/summary",
+    { method: "GET" },
+    (body) => {
+      const parsed = AdminSummarySchema.safeParse(body);
+      return parsed.success ? parsed.data : null;
+    },
+  );
+}
+
+export async function adminTransitionOrder(
+  orderId: string,
+  to: "PAID" | "SHIPPED" | "DELIVERED" | "CANCELLED",
+): Promise<{ id: string; status: string }> {
+  return request<{ id: string; status: string }>(
+    `/admin/orders/${encodeURIComponent(orderId)}/transition`,
+    { method: "POST", body: JSON.stringify({ to }) },
+    (body) => {
+      const parsed = z.object({ id: z.string(), status: z.string() }).safeParse(body);
+      return parsed.success ? parsed.data : null;
+    },
+  );
+}
+
+export async function adminListCatalogProducts(): Promise<AdminCatalogProduct[]> {
+  return request<AdminCatalogProduct[]>(
+    "/admin/products",
+    { method: "GET" },
+    (body) => {
+      const parsed = z.object({ items: z.array(AdminCatalogProductSchema) }).safeParse(body);
+      return parsed.success ? parsed.data.items : null;
+    },
+  );
+}
+
+export async function adminUpdateProductCms(
+  productId: string,
+  input: { status?: "DRAFT" | "ACTIVE" | "ARCHIVED"; nameFa?: string; descriptionFa?: string },
+): Promise<void> {
+  await request<{ id: string }>(
+    `/admin/products/${encodeURIComponent(productId)}/update`,
+    { method: "POST", body: JSON.stringify(input) },
+    (body) => (z.object({ id: z.string() }).safeParse(body).success ? (body as { id: string }) : null),
+  );
+}
+
+export async function adminUpdateVariantErp(
+  variantId: string,
+  input: { priceMinor?: number; status?: "DRAFT" | "ACTIVE" | "ARCHIVED" },
+): Promise<void> {
+  await request<{ id: string }>(
+    `/admin/variants/${encodeURIComponent(variantId)}/update`,
+    { method: "POST", body: JSON.stringify(input) },
+    (body) => (z.object({ id: z.string() }).safeParse(body).success ? (body as { id: string }) : null),
+  );
+}
+
+

@@ -1,6 +1,6 @@
 # Polyglot Governance & Python Service Boundary Report (TASK-153 / TASK-157)
 
-Generated at: 2026-11-24T12:56:30.481Z  
+Generated at: 2026-11-25T12:01:55.819Z  
 Governance Standard: `docs/governance/POLYGLOT_GOVERNANCE.md`  
 Python Analytics Service: `services/analytics-worker/worker.py`  
 Audited Polyglot Files: 4 files  

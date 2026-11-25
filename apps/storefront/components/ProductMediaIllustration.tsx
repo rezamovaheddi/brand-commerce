@@ -165,7 +165,7 @@ export default function ProductMediaIllustration({
           DERMALIGHT
         </text>
         <text x="120" y="184" textAnchor="middle" fill="#6d4f24" fontFamily="system-ui, sans-serif" fontSize="8" letterSpacing="1.5">
-          ETHEREAL V6
+          CLINICAL LAB
         </text>
       </svg>
     );

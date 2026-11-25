@@ -1,6 +1,6 @@
 # Canonical Enterprise RBAC & Policy Verification Report (TASK-033 / GAP-032 / TASK-200)
 
-**Generated:** 2026-11-24T12:56:39.076Z
+**Generated:** 2026-11-25T12:02:05.184Z
 **Status:** ALL CHECKS PASSED (100% COMPLIANT)
 **Reference:** `_sources/brand-platform/Brand-Commerce-Platform-v2.2.0/03-architecture/rbac-permission-matrix-fa.csv`
 

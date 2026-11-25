@@ -106,7 +106,7 @@ const TIERS: TierItem[] = [
     buttonBg: "#E2BE74",
     buttonColor: "#172343",
     buttonLabel: "پیشنهاد ویژه",
-    coupon: "DERMAVIA10",
+    coupon: "DERMALIGHT10",
     icon: "gold",
     perks: [
       "تخفیف دائمی ۱۰٪ در هر خرید",
@@ -450,6 +450,11 @@ export default function LoyaltyPage() {
           />
 
           <Container maxWidth="lg" sx={{ position: "relative", zIndex: 2 }}>
+            <nav aria-label="مسیر صفحه" style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 18, fontSize: "0.84rem", color: "rgba(255,255,255,0.82)" }}>
+              <Link href="/" style={{ color: "inherit", textDecoration: "none" }}>خانه</Link>
+              <span aria-hidden="true">/</span>
+              <span aria-current="page" style={{ color: "#FFFFFF", fontWeight: 700 }}>باشگاه مشتریان VIP</span>
+            </nav>
             <Box
               sx={{
                 display: "grid",

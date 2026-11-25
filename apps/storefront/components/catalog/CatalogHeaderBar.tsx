@@ -45,9 +45,10 @@ export default function CatalogHeaderBar({
         <div
           style={{
             position: "relative",
-            flex: "1 1 220px",
-            maxWidth: 300,
-            minWidth: 190,
+            flex: "1 1 180px",
+            maxWidth: "100%",
+            width: "100%",
+            minWidth: 0,
           }}
         >
           <span
@@ -126,7 +127,11 @@ export default function CatalogHeaderBar({
               transition: "all 0.2s ease",
             }}
           >
-            پاک‌سازی فیلترها ✕
+            <span>پاک‌سازی فیلترها</span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M18 6 6 18" />
+              <path d="m6 6 12 12" />
+            </svg>
           </button>
         )}
 

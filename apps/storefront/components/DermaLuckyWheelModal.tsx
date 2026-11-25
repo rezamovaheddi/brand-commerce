@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 
 interface Prize {
   id: number;
@@ -10,7 +10,7 @@ interface Prize {
 }
 
 const PRIZES: Prize[] = [
-  { id: 1, label: "۱۰٪ تخفیف خرید", code: "DERMA10", color: "#7A4B60" },
+  { id: 1, label: "۱۰٪ تخفیف خرید", code: "DERMALIGHT10", color: "#7A4B60" },
   { id: 2, label: "ارسال رایگان", code: "FREESHIP", color: "#172343" },
   { id: 3, label: "سمپل هدیه سرم B5", code: "GIFT-B5", color: "#C29340" },
   { id: 4, label: "۵۰ امتیاز VIP", code: "VIP50", color: "#276749" },
@@ -30,6 +30,15 @@ export default function DermaLuckyWheelModal({
   const [isSpinning, setIsSpinning] = useState(false);
   const [rotation, setRotation] = useState(0);
   const [wonPrize, setWonPrize] = useState<Prize | null>(null);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
@@ -112,7 +121,10 @@ export default function DermaLuckyWheelModal({
             color: "var(--dv-muted, #705649)",
           }}
         >
-          ✕
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M18 6 6 18" />
+            <path d="m6 6 12 12" />
+          </svg>
         </button>
 
         <span
@@ -227,7 +239,11 @@ export default function DermaLuckyWheelModal({
               color: "var(--dv-action, #7A4B60)",
             }}
           >
-            💎
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M6 3h12l4 6-10 13L2 9Z" />
+              <path d="M11 3 8 9l4 13 4-13-3-6" />
+              <path d="M2 9h20" />
+            </svg>
           </div>
         </div>
 
@@ -245,7 +261,7 @@ export default function DermaLuckyWheelModal({
             }}
           >
             <span style={{ fontSize: "0.78rem", color: "var(--dv-success, #276749)", fontWeight: 700, display: "block", letterSpacing: 0 }}>
-              🎉 تبریک! شما برنده جایزه زیر شدید:
+              تبریک! شما برنده جایزه زیر شدید:
             </span>
             <span style={{ fontSize: "1rem", fontWeight: 800, color: "var(--dv-success, #276749)", display: "block", margin: "4px 0", letterSpacing: 0 }}>
               {wonPrize.label}
@@ -278,9 +294,16 @@ export default function DermaLuckyWheelModal({
             cursor: isSpinning ? "not-allowed" : "pointer",
             boxShadow: "0 8px 20px rgba(122, 75, 96, 0.3)",
             transition: "all 0.2s ease",
+            display: "inline-flex",
+            alignItems: "center",
+            justifyContent: "center",
+            gap: 8,
           }}
         >
-          {isSpinning ? "در حال چرخاندن گردونه..." : "چرخاندن گردونه شانس ✨"}
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2z" />
+          </svg>
+          <span>{isSpinning ? "در حال چرخاندن گردونه..." : "چرخاندن گردونه شانس"}</span>
         </button>
       </div>
     </div>

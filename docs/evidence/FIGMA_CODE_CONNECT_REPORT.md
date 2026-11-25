@@ -1,6 +1,6 @@
 # Figma Code Connect & Token Mapping Verification Report (TASK-185)
 
-Generated at: 2026-11-24T12:56:29.907Z  
+Generated at: 2026-11-25T12:01:55.149Z  
 Configuration File: `.figma/code-connect.json`  
 Governance Policy: `docs/governance/FIGMA_CODE_CONNECT.md`  
 Target Figma File: `https://www.figma.com/design/dermavia-luxury-commerce-v6`  

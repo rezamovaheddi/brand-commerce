@@ -11,11 +11,14 @@ import {
   CreateOrgMember,
   CustomerProfile,
   Lead,
+  Order,
+  OrderStatus,
   OrgMember,
   Ticket,
 } from '@bc/contracts';
 import { PrismaService } from '../../prisma/prisma.service';
 import { B2bService } from '../b2b/b2b.service';
+import { OrdersService } from '../orders/orders.service';
 import { SupportService } from '../support/support.service';
 import { AuditService } from './audit.service';
 import type { AdminLeadUpdate, AdminTicketUpdate, TicketReply } from '@bc/contracts';
@@ -60,6 +63,7 @@ export class AdminService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly b2bService: B2bService,
+    private readonly ordersService: OrdersService,
     private readonly supportService: SupportService,
     private readonly auditService: AuditService,
   ) {}
@@ -357,5 +361,174 @@ export class AdminService {
   /** Lists immutable audit log records (GAP-031). */
   async listAuditLogs(entityType?: string, action?: string, limit?: number): Promise<{ items: AuditLog[] }> {
     return this.auditService.list({ entityType, action, limit });
+  }
+
+  // ---- ERP Summary, Order Fulfillment & CMS Catalog Management --------------
+
+  async getSummary(): Promise<{
+    ordersTotal: number;
+    ordersPaid: number;
+    ordersPending: number;
+    ordersShipped: number;
+    ordersDelivered: number;
+    revenuePaidMinor: number;
+    lowStockCount: number;
+    totalOnHand: number;
+    totalReserved: number;
+    openTicketsCount: number;
+    pendingB2BCount: number;
+    pendingRfqCount: number;
+    activeProductsCount: number;
+  }> {
+    const [orders, inv, openTicketsCount, pendingB2BCount, pendingRfqCount, activeProductsCount] = await Promise.all([
+      this.prisma.order.findMany({ select: { status: true, subtotalMinor: true } }),
+      this.prisma.inventoryItem.findMany({ select: { onHand: true, reserved: true } }),
+      this.prisma.supportTicket.count({ where: { status: { in: ['OPEN', 'IN_PROGRESS'] } } }),
+      this.prisma.b2BApplication.count({ where: { status: { in: ['SUBMITTED', 'UNDER_REVIEW'] } } }),
+      this.prisma.rfq.count({ where: { status: { in: ['SUBMITTED', 'PRICED'] } } }),
+      this.prisma.product.count({ where: { status: 'ACTIVE' } }),
+    ]);
+
+    let ordersPaid = 0;
+    let ordersPending = 0;
+    let ordersShipped = 0;
+    let ordersDelivered = 0;
+    let revenuePaidMinor = 0;
+    for (const o of orders) {
+      if (o.status === 'PAID') {
+        ordersPaid += 1;
+        revenuePaidMinor += o.subtotalMinor;
+      } else if (o.status === 'SHIPPED') {
+        ordersShipped += 1;
+        revenuePaidMinor += o.subtotalMinor;
+      } else if (o.status === 'DELIVERED') {
+        ordersDelivered += 1;
+        revenuePaidMinor += o.subtotalMinor;
+      } else if (o.status === 'DRAFT' || o.status === 'AWAITING_PAYMENT') {
+        ordersPending += 1;
+      }
+    }
+
+    let lowStockCount = 0;
+    let totalOnHand = 0;
+    let totalReserved = 0;
+    for (const row of inv) {
+      totalOnHand += row.onHand;
+      totalReserved += row.reserved;
+      if (row.onHand - row.reserved <= 5) lowStockCount += 1;
+    }
+
+    return {
+      ordersTotal: orders.length,
+      ordersPaid,
+      ordersPending,
+      ordersShipped,
+      ordersDelivered,
+      revenuePaidMinor,
+      lowStockCount,
+      totalOnHand,
+      totalReserved,
+      openTicketsCount,
+      pendingB2BCount,
+      pendingRfqCount,
+      activeProductsCount,
+    };
+  }
+
+  async transitionOrder(id: string, to: OrderStatus): Promise<Order> {
+    const prev = await this.ordersService.get(id);
+    const updated =
+      to === 'CANCELLED' ? await this.ordersService.cancel(id) : await this.ordersService.transition(id, to);
+    await this.auditService.record({
+      action: 'ORDER_STATUS_TRANSITION',
+      entityType: 'Order',
+      entityId: id,
+      actorId: 'operator',
+      detailsJson: { from: prev.status, to: updated.status },
+    });
+    return updated;
+  }
+
+  async listCatalogForAdmin() {
+    const rows = await this.prisma.product.findMany({
+      include: {
+        category: true,
+        variants: { include: { inventory: true }, orderBy: { createdAt: 'asc' } },
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+    return {
+      items: rows.map((p) => ({
+        id: p.id,
+        slug: p.slug,
+        nameFa: p.nameFa,
+        nameEn: p.nameEn,
+        descriptionFa: p.descriptionFa,
+        status: p.status,
+        isSample: p.isSample,
+        categoryNameFa: p.category?.nameFa ?? null,
+        variants: p.variants.map((v) => ({
+          id: v.id,
+          sku: v.sku,
+          titleFa: v.titleFa,
+          priceMinor: v.priceMinor,
+          currency: v.currency,
+          status: v.status,
+          onHand: v.inventory?.onHand ?? 0,
+          reserved: v.inventory?.reserved ?? 0,
+        })),
+      })),
+    };
+  }
+
+  async updateProductCms(
+    productId: string,
+    input: { status?: 'DRAFT' | 'ACTIVE' | 'ARCHIVED'; nameFa?: string; descriptionFa?: string },
+  ) {
+    const existing = await this.prisma.product.findUnique({ where: { id: productId } });
+    if (!existing) {
+      throw new NotFoundException('محصول یافت نشد');
+    }
+    const updated = await this.prisma.product.update({
+      where: { id: productId },
+      data: {
+        ...(input.status !== undefined ? { status: input.status } : {}),
+        ...(input.nameFa !== undefined ? { nameFa: input.nameFa.trim() } : {}),
+        ...(input.descriptionFa !== undefined ? { descriptionFa: input.descriptionFa.trim() } : {}),
+      },
+    });
+    await this.auditService.record({
+      action: 'PRODUCT_CMS_UPDATE',
+      entityType: 'Product',
+      entityId: productId,
+      actorId: 'operator',
+      detailsJson: { status: updated.status, slug: updated.slug },
+    });
+    return updated;
+  }
+
+  async updateVariantErp(
+    variantId: string,
+    input: { priceMinor?: number; status?: 'DRAFT' | 'ACTIVE' | 'ARCHIVED' },
+  ) {
+    const existing = await this.prisma.productVariant.findUnique({ where: { id: variantId } });
+    if (!existing) {
+      throw new NotFoundException('واریانت یافت نشد');
+    }
+    const updated = await this.prisma.productVariant.update({
+      where: { id: variantId },
+      data: {
+        ...(input.priceMinor !== undefined ? { priceMinor: input.priceMinor } : {}),
+        ...(input.status !== undefined ? { status: input.status } : {}),
+      },
+    });
+    await this.auditService.record({
+      action: 'VARIANT_ERP_UPDATE',
+      entityType: 'ProductVariant',
+      entityId: variantId,
+      actorId: 'operator',
+      detailsJson: { sku: updated.sku, priceMinor: updated.priceMinor, status: updated.status },
+    });
+    return updated;
   }
 }

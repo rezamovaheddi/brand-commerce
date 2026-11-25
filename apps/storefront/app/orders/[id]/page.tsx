@@ -15,6 +15,7 @@ import {
   sandboxConfirm,
   type PayOrderResult,
 } from "../../../lib/payment-client";
+import { useCart } from "../../../components/cart/CartProvider";
 import { formatFaNumber, formatPrice } from "../../../lib/format";
 
 /**
@@ -51,8 +52,10 @@ type OrderPageProps = {
 
 export default function OrderPage({ params }: OrderPageProps) {
   const { id } = use(params);
+  const { add, openDrawer } = useCart();
 
   const [order, setOrder] = useState<Order | null>(null);
+  const [reordering, setReordering] = useState(false);
   /** Last known sandbox payment (kept from UI actions; may be null after reload). */
   const [payment, setPayment] = useState<Payment | null>(null);
   const [loadState, setLoadState] = useState<LoadState>("loading");
@@ -75,6 +78,16 @@ export default function OrderPage({ params }: OrderPageProps) {
       const fetched = await getOrder(id);
       setOrder(fetched);
       setLoadState("ready");
+      try {
+        const raw = localStorage.getItem("dermalight_recent_orders");
+        const prev: string[] = raw ? JSON.parse(raw) : [];
+        localStorage.setItem(
+          "dermalight_recent_orders",
+          JSON.stringify([fetched.id, ...prev.filter((x) => x !== fetched.id)].slice(0, 10)),
+        );
+      } catch {
+        // Non-fatal
+      }
     } catch (cause) {
       if (cause instanceof OrderNotFoundSignal) {
         setLoadState("notfound");
@@ -249,6 +262,14 @@ export default function OrderPage({ params }: OrderPageProps) {
 
   return (
     <div className="container dv-page">
+      <nav className="dv-breadcrumb" aria-label="مسیر صفحه" style={{ marginBottom: 16 }}>
+        <Link href="/">خانه</Link>
+        <span aria-hidden="true">/</span>
+        <Link href="/orders">پیگیری سفارش‌ها</Link>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">سفارش #{order.id.slice(-8)}</span>
+      </nav>
+
       <div className="dv-order-head">
         <h1>سفارش شما</h1>
         <span className={`dv-order-status ${statusTone}`}>
@@ -463,7 +484,7 @@ export default function OrderPage({ params }: OrderPageProps) {
         </aside>
       </div>
 
-      <div className="dv-order-actions">
+      <div className="dv-order-actions" style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
         {order.status === "DRAFT" ? (
           <button
             type="button"
@@ -475,6 +496,45 @@ export default function OrderPage({ params }: OrderPageProps) {
             {cancelling ? "در حال لغو…" : "لغو سفارش"}
           </button>
         ) : null}
+        <button
+          type="button"
+          className="dv-outline-btn"
+          onClick={() => window.print()}
+          style={{ minHeight: 42, padding: "8px 16px", fontSize: "0.84rem" }}
+        >
+          چاپ فاکتور سفارش
+        </button>
+        <button
+          type="button"
+          className="dv-outline-btn"
+          disabled={reordering}
+          onClick={async () => {
+            setReordering(true);
+            try {
+              for (const line of order.lines) {
+                await add(line.variantId, line.quantity);
+              }
+              openDrawer();
+            } catch {
+              setActionError("برخی اقلام در حال حاضر قابل افزودن مجدد نیستند.");
+            } finally {
+              setReordering(false);
+            }
+          }}
+          style={{ minHeight: 42, padding: "8px 16px", fontSize: "0.84rem" }}
+        >
+          {reordering ? "در حال افزودن اقلام..." : "تکرار خرید مجدد"}
+        </button>
+        <Link
+          href={`/support?orderId=${encodeURIComponent(order.id)}`}
+          className="dv-outline-btn"
+          style={{ minHeight: 42, padding: "8px 16px", fontSize: "0.84rem", textDecoration: "none" }}
+        >
+          پشتیبانی برای این سفارش
+        </Link>
+        <Link href="/orders" className="dv-order-back">
+          فهرست سفارش‌ها
+        </Link>
         <Link href="/products" className="dv-order-back">
           بازگشت به فروشگاه
         </Link>

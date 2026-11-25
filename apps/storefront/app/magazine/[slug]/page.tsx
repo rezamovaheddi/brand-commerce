@@ -1,0 +1,327 @@
+"use client";
+
+import { use, useEffect, useState } from "react";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { useCart } from "../../../components/cart/CartProvider";
+import { formatFaNumber } from "../../../lib/format";
+import {
+  DEFAULT_ARTICLES,
+  getBookmarkedArticleIds,
+  loadPublishedArticles,
+  toggleArticleBookmark,
+  type MagazineArticle,
+} from "../../../lib/magazine-data";
+
+export default function MagazineArticlePage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = use(params);
+  const { add, openDrawer } = useCart();
+
+  const [articles, setArticles] = useState<MagazineArticle[]>(DEFAULT_ARTICLES);
+  const [bookmarks, setBookmarks] = useState<string[]>([]);
+  const [addingSku, setAddingSku] = useState<string | null>(null);
+
+  useEffect(() => {
+    setArticles(loadPublishedArticles());
+    setBookmarks(getBookmarkedArticleIds());
+  }, []);
+
+  const articleIdx = articles.findIndex((a) => a.id === slug);
+  const article = articleIdx >= 0 ? articles[articleIdx] : null;
+
+  if (!article) {
+    notFound();
+  }
+
+  const prevArticle = articleIdx > 0 ? articles[articleIdx - 1] : null;
+  const nextArticle = articleIdx < articles.length - 1 ? articles[articleIdx + 1] : null;
+  const relatedArticles = articles.filter((a) => a.id !== article.id).slice(0, 2);
+  const isSaved = bookmarks.includes(article.id);
+
+  return (
+    <div
+      className="dv-container dv-content-page"
+      style={{ paddingTop: "clamp(24px, 4vw, 40px)", paddingBottom: 72, maxWidth: 960 }}
+    >
+      {/* Breadcrumb Hierarchy */}
+      <nav className="dv-breadcrumb" aria-label="مسیر صفحه">
+        <Link href="/">خانه</Link>
+        <span aria-hidden="true">/</span>
+        <Link href="/magazine">مجله</Link>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{article.title}</span>
+      </nav>
+
+      {/* Article Header */}
+      <article
+        style={{
+          background: "var(--dv-paper, #FAF7F3)",
+          border: "1px solid var(--dv-sand, #D8C8BC)",
+          borderRadius: 24,
+          overflow: "hidden",
+          boxShadow: "var(--dv-shadow-sm, 0 4px 14px rgba(35, 26, 21, 0.04))",
+        }}
+      >
+        <div
+          className="dv-article-art"
+          data-tone={article.tone}
+          style={{
+            minHeight: 168,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            padding: "24px clamp(20px, 4vw, 40px)",
+          }}
+        >
+          <div>
+            <span
+              style={{
+                display: "inline-block",
+                padding: "4px 12px",
+                borderRadius: 999,
+                background: "rgba(255, 255, 255, 0.86)",
+                color: "var(--dv-action, #7A4B60)",
+                fontSize: "0.78rem",
+                fontWeight: 700,
+                marginBottom: 10,
+              }}
+            >
+              {article.category}
+            </span>
+            <p style={{ margin: 0, fontSize: "0.84rem", color: "#FAF7F3" }}>
+              {article.author} • {article.publishedAt} • {formatFaNumber(article.minutes)} دقیقه مطالعه
+            </p>
+          </div>
+          <span className="dv-article-glyph" aria-hidden="true" style={{ fontSize: "2.4rem" }}>
+            {article.glyph}
+          </span>
+        </div>
+
+        <div style={{ padding: "clamp(22px, 4vw, 42px)" }}>
+          <div
+            style={{
+              display: "flex",
+              flexWrap: "wrap",
+              alignItems: "flex-start",
+              justifyContent: "space-between",
+              gap: 14,
+              marginBottom: 20,
+            }}
+          >
+            <h1
+              style={{
+                fontSize: "clamp(1.4rem, 2.5vw, 2rem)",
+                fontWeight: 800,
+                color: "var(--dv-navy, #172343)",
+                lineHeight: 1.45,
+                margin: 0,
+                flex: "1 1 420px",
+              }}
+            >
+              {article.title}
+            </h1>
+
+            <button
+              type="button"
+              onClick={() => setBookmarks(toggleArticleBookmark(article.id))}
+              className={isSaved ? "dv-primary-btn" : "dv-outline-btn"}
+              style={{ minHeight: 44, paddingInline: 16, fontSize: "0.84rem" }}
+            >
+              {isSaved ? "✓ ذخیره‌شده در لیست مطالعه" : "ذخیره برای مطالعه بعدی"}
+            </button>
+          </div>
+
+          <p
+            style={{
+              fontSize: "1.02rem",
+              lineHeight: 1.85,
+              color: "var(--dv-ink-soft, #584A3E)",
+              padding: "16px 20px",
+              borderRadius: 16,
+              background: "var(--dv-surface, #EFE5DE)",
+              borderRight: "3px solid var(--dv-action, #7A4B60)",
+              marginBottom: 28,
+            }}
+          >
+            {article.summary}
+          </p>
+
+          <div style={{ display: "grid", gap: 24 }}>
+            {article.body.map(([heading, text], idx) => (
+              <section key={idx}>
+                <h2
+                  style={{
+                    fontSize: "1.12rem",
+                    fontWeight: 800,
+                    color: "var(--dv-navy, #172343)",
+                    marginBottom: 8,
+                  }}
+                >
+                  {formatFaNumber(idx + 1)}. {heading}
+                </h2>
+                <p style={{ fontSize: "0.95rem", lineHeight: 1.95, color: "var(--dv-ink, #231A15)", margin: 0 }}>
+                  {text}
+                </p>
+              </section>
+            ))}
+          </div>
+
+          {/* Shoppable Referenced Formulations */}
+          {article.products.length > 0 && (
+            <section
+              style={{
+                marginTop: 34,
+                paddingTop: 24,
+                borderTop: "1px solid var(--dv-sand, #D8C8BC)",
+              }}
+              aria-label="فرمولاسیون‌های مرتبط"
+            >
+              <span className="dv-section-kicker">REFERENCED FORMULATIONS</span>
+              <h2 style={{ fontSize: "1.08rem", color: "var(--dv-navy, #172343)", margin: "4px 0 14px" }}>
+                محصولات تخصصی اشاره‌شده در این پرونده
+              </h2>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 14 }}>
+                {article.products.map((p) => (
+                  <div
+                    key={p.sku}
+                    style={{
+                      background: "#FFFFFF",
+                      border: "1px solid var(--dv-sand, #D8C8BC)",
+                      borderRadius: 16,
+                      padding: 16,
+                      display: "flex",
+                      flexDirection: "column",
+                      justifyContent: "space-between",
+                      gap: 12,
+                    }}
+                  >
+                    <div>
+                      <strong style={{ display: "block", fontSize: "0.94rem", color: "var(--dv-navy, #172343)" }}>
+                        {p.name}
+                      </strong>
+                      <span style={{ fontSize: "0.8rem", color: "var(--dv-muted, #705649)" }}>
+                        {p.volume} • کد {p.sku}
+                      </span>
+                    </div>
+                    <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                      <Link href={`/products/${p.slug}`} className="dv-outline-btn" style={{ minHeight: 40, fontSize: "0.8rem", padding: "6px 14px" }}>
+                        بررسی محصول
+                      </Link>
+                      <button
+                        type="button"
+                        className="dv-primary-btn"
+                        disabled={addingSku === p.sku}
+                        style={{ minHeight: 40, fontSize: "0.8rem", padding: "6px 14px" }}
+                        onClick={async () => {
+                          setAddingSku(p.sku);
+                          try {
+                            await add(p.sku, 1);
+                            openDrawer();
+                          } catch {
+                            window.location.href = `/products/${p.slug}`;
+                          } finally {
+                            setAddingSku(null);
+                          }
+                        }}
+                      >
+                        {addingSku === p.sku ? "در حال افزودن..." : "+ افزودن به سبد"}
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+        </div>
+      </article>
+
+      {/* Prev / Next Editorial Continuation */}
+      <nav
+        aria-label="ناوبری بین مقالات"
+        style={{
+          marginTop: 24,
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))",
+          gap: 14,
+        }}
+      >
+        {prevArticle ? (
+          <Link
+            href={`/magazine/${prevArticle.id}`}
+            style={{
+              padding: "16px 18px",
+              borderRadius: 16,
+              background: "var(--dv-paper, #FAF7F3)",
+              border: "1px solid var(--dv-sand, #D8C8BC)",
+              textDecoration: "none",
+            }}
+          >
+            <small style={{ display: "block", color: "var(--dv-muted, #705649)", marginBottom: 4 }}>→ مقاله قبلی</small>
+            <strong style={{ color: "var(--dv-navy, #172343)", fontSize: "0.9rem" }}>{prevArticle.title}</strong>
+          </Link>
+        ) : (
+          <div />
+        )}
+        {nextArticle ? (
+          <Link
+            href={`/magazine/${nextArticle.id}`}
+            style={{
+              padding: "16px 18px",
+              borderRadius: 16,
+              background: "var(--dv-paper, #FAF7F3)",
+              border: "1px solid var(--dv-sand, #D8C8BC)",
+              textDecoration: "none",
+              textAlign: "left",
+            }}
+          >
+            <small style={{ display: "block", color: "var(--dv-muted, #705649)", marginBottom: 4 }}>مقاله بعدی ←</small>
+            <strong style={{ color: "var(--dv-navy, #172343)", fontSize: "0.9rem" }}>{nextArticle.title}</strong>
+          </Link>
+        ) : (
+          <div />
+        )}
+      </nav>
+
+      {/* Related Reading Shelf */}
+      {relatedArticles.length > 0 && (
+        <section style={{ marginTop: 32 }}>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 14 }}>
+            <h2 style={{ fontSize: "1.1rem", color: "var(--dv-navy, #172343)", margin: 0 }}>
+              ادامه مطالعه در مجله درمالایت
+            </h2>
+            <Link href="/magazine" style={{ fontSize: "0.86rem", fontWeight: 700, color: "var(--dv-action, #7A4B60)" }}>
+              بازگشت به آرشیو مجله ←
+            </Link>
+          </div>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 14 }}>
+            {relatedArticles.map((rel) => (
+              <Link
+                key={rel.id}
+                href={`/magazine/${rel.id}`}
+                style={{
+                  padding: 18,
+                  borderRadius: 18,
+                  background: "var(--dv-paper, #FAF7F3)",
+                  border: "1px solid var(--dv-sand, #D8C8BC)",
+                  textDecoration: "none",
+                }}
+              >
+                <span className="dv-section-kicker" style={{ display: "block", marginBottom: 6 }}>{rel.category}</span>
+                <strong style={{ display: "block", color: "var(--dv-navy, #172343)", fontSize: "0.94rem", marginBottom: 6 }}>
+                  {rel.title}
+                </strong>
+                <span style={{ fontSize: "0.82rem", color: "var(--dv-muted, #705649)" }}>
+                  {formatFaNumber(rel.minutes)} دقیقه مطالعه
+                </span>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+    </div>
+  );
+}

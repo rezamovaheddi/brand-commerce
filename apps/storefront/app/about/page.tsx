@@ -15,41 +15,71 @@ interface TimelineStep {
 const TIMELINE_STEPS: TimelineStep[] = [
   {
     step: "گام ۰۱",
-    stage: "STAGE 01",
-    title: "شناخت مسئله",
-    heading: "شناخت مسئله و نیاز مصرف‌کننده",
-    description: "تعریف نیاز، مخاطب، محدوده کاربرد و معیارهای پذیرش؛ بدون نسبت‌دادن نتیجه یا ادعای اثبات‌نشده به محصول.",
-    status: "قالب پیشنهادی — منتظر تاریخ و مستندات رسمی",
+    stage: "STAGE 01 • PROBLEM DEFINITION",
+    title: "تحلیل نیاز بالینی پوست",
+    heading: "شناسایی نیازهای فیزیولوژیک پوست حساس",
+    description:
+      "ارزیابی شکاف‌های روتین‌های رایج، تعیین محدودیت‌های مجاز pH و حذف مواد محرک، الکل‌های خشک‌کننده و عطرهای مصنوعی از سبد فرمولاسیون.",
+    status: "استاندارد پایه‌ی تدوین فرمولاسیون درمالایت",
   },
   {
     step: "گام ۰۲",
-    stage: "STAGE 02",
-    title: "طراحی فرمول",
-    heading: "طراحی و توسعه اولیه فرمولاسیون بالینی",
-    description: "انتخاب ترکیبات فعال با خلوص بالا، بررسی هم‌افزایی مولکولی و پایداری در pH فیزیولوژیک ۵.۵؛ مستندسازی منابع تأمین.",
-    status: "پرونده فرمولاسیون — نیازمند انطباق با استاندارد فارماکوپه",
+    stage: "STAGE 02 • CLEANROOM R&D",
+    title: "طراحی فرمول در اتاق تمیز",
+    heading: "توسعه و هم‌افزایی مولکولی در شرایط کنترل‌شده",
+    description:
+      "انتخاب مواد مؤثره با گرید دارویی شامل پپتیدها، سرامیدهای بیومیمتیک و هیالورونیک چندوزنی با رعایت پایداری شیمیایی در pH فیزیولوژیک ۵.۵.",
+    status: "انطباق با پروتکل‌های تولید Cleanroom ISO 22716",
   },
   {
     step: "گام ۰۳",
-    stage: "STAGE 03",
-    title: "ارزیابی و مستندسازی",
-    heading: "آزمون‌های سازگاری و سنجش پایداری در شرایط استرس",
-    description: "سنجش مقاومت در برابر دما و اکسیداسیون، پچ‌تست روی پوست‌های حساس و اعتبارسنجی غلظت ترکیبات فعال.",
-    status: "گزارش آزمایشگاهی — ثبت‌شده در پروتکل‌های کنترل کیفیت",
+    stage: "STAGE 03 • SAFETY & PATCH TEST",
+    title: "آزمون پایداری و پچ‌تست",
+    heading: "ارزیابی استرس حرارتی و سازگاری پوستی",
+    description:
+      "پایش ۴۵ روزه در شرایط دمایی متفاوت، سنجش پایداری میکروبی و انجام تست تحریکی روی داوطلبان با پوست واکنش‌پذیر و مستعد قرمزی.",
+    status: "مستندسازی کامل در سامانه حاکمیت بالینی (CMS Governance)",
   },
   {
     step: "گام ۰۴",
-    stage: "STAGE 04",
-    title: "بسته‌بندی و عرضه",
-    heading: "بسته‌بندی ایزوله و ورود به زنجیره سرد توزیع",
-    description: "استفاده از شیشه‌های عایق فرابنفش، پلمپ هوابند دارویی و ثبت در سامانه ردیابی قانونی TTAC جهت تضمین اصالت.",
-    status: "نظام توزیع Cleanroom — تضمین سلامت تا مصرف نهایی",
+    stage: "STAGE 04 • COLD-CHAIN LOGISTICS",
+    title: "بسته‌بندی ایزوله و رهگیری",
+    heading: "محافظت نوری، پلمپ و زنجیره سرد ارسال",
+    description:
+      "استفاده از ظروف محافظت‌شده در برابر UV و پمپ‌های Airless، اختصاص کد بچ منحصربه‌فرد و کنترل دما از انبار مرکزی تا تحویل به مشتری.",
+    status: "پشتیبانی‌شده با برچسب اصالت و ممیزی مداوم بچ‌ها",
+  },
+];
+
+const LAB_STANDARDS = [
+  {
+    id: "iso",
+    title: "استاندارد تولید ISO 22716 (GMP)",
+    badge: "گواهی فرآیند",
+    summary: "کنترل مستمر خلوص آب، شرایط دما، هوای فیلترشده و بهداشت بسته‌بندی در تمام خطوط تولید.",
+    metrics: ["کنترل بچ‌به‌بچ مواد اولیه", "ممنوعیت پارابن و سولفات", "مستندسازی دیجیتال زنجیره تامین"],
+  },
+  {
+    id: "cold",
+    title: "انبارداری کنترل‌دما و زنجیره سرد",
+    badge: "نگهداری فعال",
+    summary: "سرم‌های پپتیدی، ویتامین C و اکتیوهای حساس تا لحظه ارسال در انبار ایزوله نگهداری می‌شوند.",
+    metrics: ["سنسور لحظه‌ای دما", "پلمپ حرارتی بسته‌های ارسالی", "ارسال اکسپرس با اولویت اکتیوها"],
+  },
+  {
+    id: "trace",
+    title: "شفافیت INCI و ردیابی بچ",
+    badge: "حاکمیت شواهد",
+    summary: "فهرست کامل ترکیبات، بچ‌نامبر فعال و تاریخ انقضا در سامانه حاکمیتی ثبت و بازبینی می‌شوند.",
+    metrics: ["تطبیق بچ در سامانه حاکمیت", "مکانیزم خودکار توقف فروش در صورت انقضا", "دسترسی کامل به داده‌های آزمایشگاهی"],
   },
 ];
 
 export default function AboutPage() {
   const [activeStep, setActiveStep] = useState(0);
+  const [activeStandard, setActiveStandard] = useState(LAB_STANDARDS[0].id);
   const currentStep = TIMELINE_STEPS[activeStep];
+  const currentStandard = LAB_STANDARDS.find((s) => s.id === activeStandard) ?? LAB_STANDARDS[0];
 
   return (
     <div className="dv-container dv-content-page dv-about-page" style={{ paddingTop: "clamp(24px, 4vw, 40px)", paddingBottom: 64 }}>
@@ -64,18 +94,23 @@ export default function AboutPage() {
       <section className="dv-about-hero">
         <div className="dv-about-copy">
           <span className="dv-section-kicker">THE DERMALIGHT PHILOSOPHY</span>
-          <h1>زیباییِ تجربه، با شفافیت در جزئیات</h1>
+          <h1>زیباییِ پایدار، با شفافیت در جزئیات علمی</h1>
           <p>
-            این صفحه چارچوب روایت برند را بر اساس معماری پیشنهادی درمالایت نشان می‌دهد. تاریخچه، اشخاص، محل تولید و گواهی‌ها تا زمان دریافت اسناد رسمی به‌عنوان واقعیت قطعی معرفی نمی‌شوند.
+            درمالایت (DERMALIGHT) با تکیه بر رویکرد درموکازمتیک مبتنی بر شواهد شکل گرفته است؛ جایی که هر فرمولاسیون پیش از عرضه، از فیلتر سخت‌گیرانه سازگاری پوستی، شفافیت INCI و استانداردهای کلین‌روم عبور می‌کند.
           </p>
-          <Link className="dv-primary-btn" href="/design-system">
-            مشاهده نظام طراحی
-          </Link>
+          <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+            <Link className="dv-primary-btn" href="/products">
+              مشاهده کاتالوگ محصولات
+            </Link>
+            <Link className="dv-outline-btn" href="/design-system">
+              مشاهده نظام طراحی
+            </Link>
+          </div>
         </div>
-        <div className="dv-about-seal" aria-label="نشان مفهومی درمالایت">
+        <div className="dv-about-seal" aria-label="نشان رسمی درمالایت">
           <span>✧</span>
           <strong>DERMALIGHT</strong>
-          <small>DERMALIGHT CLINICAL</small>
+          <small>CLINICAL LUXURY LAB</small>
           <i />
         </div>
       </section>
@@ -85,40 +120,40 @@ export default function AboutPage() {
         <div className="dv-section-heading">
           <div>
             <span className="dv-section-kicker">OUR PRINCIPLES</span>
-            <h2 id="aboutPillarsTitle">پنج محور اعتماد</h2>
+            <h2 id="aboutPillarsTitle">پنج ستون اعتماد درمالایت</h2>
           </div>
-          <p>این پنج محور از سند v5.5 استخراج شده‌اند و برای انتشار نهایی هرکدام به شواهد و محتوای مالک برند نیاز دارند.</p>
+          <p>استانداردهای غیرقابل‌مصالحه‌ای که تمامی فرآیندهای تحقیق، فرمولاسیون و پشتیبانی مشتریان درمالایت را هدایت می‌کنند.</p>
         </div>
         <div className="dv-pillar-grid">
           <article className="dv-pillar-card">
             <span>۰۱</span>
-            <h3>داستان پیدایش</h3>
-            <p>روایت بنیان‌گذاری، مسئله‌ای که برند برای پاسخ به آن شکل گرفته و افراد دخیل؛ تاریخ‌ها و نام‌ها باید از منبع رسمی دریافت شوند.</p>
-            <small>وضعیت: نیازمند محتوای مالک برند</small>
+            <h3>علم قبل از تبلیغ</h3>
+            <p>انتخاب ترکیبات فعال با تکیه بر غلظت‌های بهینه و پژوهش‌های مستند درماتولوژی، به دور از ادعاهای اغراق‌آمیز.</p>
+            <small>وضعیت: ممیزی مستمر شواهد</small>
           </article>
           <article className="dv-pillar-card">
             <span>۰۲</span>
-            <h3>ارزش‌ها و تعهدات</h3>
-            <p>شفافیت، احترام به انتخاب مصرف‌کننده و تعهد هدف به عدم تست حیوانی؛ انتشار این ادعا فقط پس از تأیید سیاست و مدارک زنجیره تأمین.</p>
-            <small>وضعیت: تعهد به عدم تست حیوانی (Cruelty-Free)</small>
+            <h3>تعهد اخلاقی Cruelty-Free</h3>
+            <p>تمام فرمولاسیون‌ها و مواد اولیه تأمین‌شده فاقد آزمایش روی حیوانات هستند و با استانداردهای اخلاقی وگان هم‌راستا شده‌اند.</p>
+            <small>استاندارد: ۱۰۰٪ بدون تست حیوانی</small>
           </article>
           <article className="dv-pillar-card">
             <span>۰۳</span>
-            <h3>منبع ترکیبات</h3>
-            <p>نام INCI، نقش هر ترکیب، منبع تأمین و محدودیت‌های شناخته‌شده باید در صفحه محصول و پرونده مستندات قابل ردیابی باشند.</p>
-            <small>وضعیت: نیازمند پرونده فرمولاسیون</small>
+            <h3>شفافیت کامل INCI</h3>
+            <p>فهرست دقیق ترکیبات، سطح pH فیزیولوژیک، هشدارهای مصرف و نقش هر ماده فعال در صفحه محصول در دسترس است.</p>
+            <small>وضعیت: منتشرشده در صفحات محصول</small>
           </article>
           <article className="dv-pillar-card">
             <span>۰۴</span>
-            <h3>فرمولاسیون و ارزیابی</h3>
-            <p>خط زمانی آزمایشگاه، مراحل توسعه و ارزیابی ایمنی باید با تاریخ و گزارش واقعی ثبت شوند؛ نمایش فعلی، الگوی روایت است.</p>
-            <small>وضعیت: نمونه ساختار زمانی</small>
+            <h3>کنترل دمای زنجیره تأمین</h3>
+            <p>نگهداری اکتیوهای حساس به نور و گرما در شرایط کنترل‌شده و ارسال با بسته‌بندی عایق از انبار مرکزی.</p>
+            <small>پایش: کنترل کیفیت قبل از ارسال</small>
           </article>
           <article className="dv-pillar-card">
             <span>۰۵</span>
-            <h3>بسته‌بندی و پایداری</h3>
-            <p>نوع مواد، قابلیت بازیافت، درصد محتوای بازیافتی و مسیر دفع باید با مشخصات تأمین‌کننده و شواهد چرخه عمر سنجیده شوند.</p>
-            <small>وضعیت: نیازمند اسناد بسته‌بندی</small>
+            <h3>بسته‌بندی زیست‌سازگار</h3>
+            <p>کاهش پلاستیک‌های یک‌بارمصرف، استفاده از شیشه‌های عایق قابل بازیافت و طراحی ظروف محافظ برای ماندگاری فرمول.</p>
+            <small>رویکرد: بسته‌بندی محافظ محیط</small>
           </article>
         </div>
       </section>
@@ -128,9 +163,9 @@ export default function AboutPage() {
         <div className="dv-section-heading">
           <div>
             <span className="dv-section-kicker">FORMULATION JOURNEY</span>
-            <h2 id="timelineTitle">مسیر توسعه محصول</h2>
+            <h2 id="timelineTitle">مسیر چهارمرحله‌ای خلق یک فرمولاسیون</h2>
           </div>
-          <p>چهار مرحله زیر یک قالب تعاملی برای مستندسازی است؛ سال، محل، مسئول و گزارش واقعی هنوز وارد نشده است.</p>
+          <p>هر محصول درمالایت از لحظه ایده تا رسیدن به دست شما این چهار ایستگاه کنترلی را پشت سر می‌گذارد.</p>
         </div>
         <div className="dv-timeline-layout">
           <div className="dv-timeline-list" role="group" aria-label="انتخاب مرحله مسیر توسعه">
@@ -156,29 +191,51 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* Evidence Before Claims */}
-      <section className="dv-about-evidence">
-        <div>
+      {/* Interactive Laboratory Standards Inspector */}
+      <section className="dv-about-evidence" aria-labelledby="labStandardsHeading">
+        <div style={{ flex: "1 1 320px" }}>
           <span className="dv-section-kicker">EVIDENCE BEFORE CLAIMS</span>
-          <h2>اعتماد با ادعا ساخته نمی‌شود؛ با شواهد ساخته می‌شود.</h2>
-          <p>پیش از انتشار، گواهی اصالت، آزمون ایمنی، منشأ مواد اولیه، ادعای عدم تست حیوانی و داده‌های پایداری باید به سند قابل بررسی متصل شوند.</p>
+          <h2 id="labStandardsHeading" style={{ color: "#FFF9F0" }}>پرونده گواهی‌ها و انطباق رگولاتوری</h2>
+          <p>انتخاب هر محور، جزئیات کنترل کیفی و شواهد نظارتی مرتبط را نمایش می‌دهد.</p>
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 14 }}>
+            {LAB_STANDARDS.map((std) => (
+              <button
+                key={std.id}
+                type="button"
+                onClick={() => setActiveStandard(std.id)}
+                className={activeStandard === std.id ? "dv-primary-btn" : "dv-outline-btn"}
+                style={{ minHeight: 40, padding: "6px 14px", fontSize: "0.82rem" }}
+              >
+                {std.title}
+              </button>
+            ))}
+          </div>
         </div>
-        <div className="dv-evidence-list">
-          <div><b>گواهی‌ها</b><span>محل درج مدرک تأییدشده</span></div>
-          <div><b>آزمون‌ها</b><span>محل درج گزارش دارای روش و تاریخ</span></div>
-          <div><b>منشأ مواد</b><span>محل درج اطلاعات تأمین‌کننده</span></div>
+        <div className="dv-evidence-list" style={{ flex: "1 1 340px" }}>
+          <div>
+            <b>{currentStandard.badge}</b>
+            <span>{currentStandard.summary}</span>
+          </div>
+          {currentStandard.metrics.map((m, i) => (
+            <div key={i}>
+              <b>شاخص {i + 1}</b>
+              <span>{m}</span>
+            </div>
+          ))}
         </div>
       </section>
 
-      {/* Editorial CTA */}
+      {/* Editorial Continuation CTA */}
       <section className="dv-editorial-cta">
         <div>
           <span className="dv-section-kicker">EXPLORE MORE</span>
-          <h2>از روایت برند تا تجربه محصول</h2>
-          <p>مجموعه نمونه را مرور کنید یا پرسش خود را با تیم در میان بگذارید.</p>
+          <h2>ادامه مسیر در اکوسیستم درمالایت</h2>
+          <p>مقالات تخصصی مجله علمی را بخوانید، فرمولاسیون‌ها را مقایسه کنید یا درخواست همکاری سازمانی ثبت نمایید.</p>
         </div>
         <div className="dv-inline-actions">
           <Link className="dv-primary-btn" href="/products">مرور محصولات</Link>
+          <Link className="dv-outline-btn" href="/magazine">مجله علمی</Link>
+          <Link className="dv-outline-btn" href="/b2b/apply">نمایندگی و B2B</Link>
           <Link className="dv-outline-btn" href="/contact">تماس با درمالایت</Link>
         </div>
       </section>

@@ -287,10 +287,16 @@ export default function DermaBotChatWidget() {
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
-                  fontSize: "1.1rem",
                 }}
               >
-                🔬
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M6 18h8" />
+                  <path d="M3 22h18" />
+                  <path d="M14 22a7 7 0 1 0 0-14h-1" />
+                  <path d="M9 14h2" />
+                  <path d="M9 12a2 2 0 0 1-2-2V6h6v4a2 2 0 0 1-2 2Z" />
+                  <path d="M12 6V3a1 1 0 0 0-1-1H9a1 1 0 0 0-1 1v3" />
+                </svg>
               </div>
               <div>
                 <span style={{ fontWeight: 800, fontSize: "0.95rem", display: "block", letterSpacing: 0 }}>
@@ -310,12 +316,17 @@ export default function DermaBotChatWidget() {
                 background: "transparent",
                 border: "none",
                 color: "#FFFFFF",
-                fontSize: "1.2rem",
                 cursor: "pointer",
                 padding: 4,
+                display: "inline-flex",
+                alignItems: "center",
+                justifyContent: "center",
               }}
             >
-              ✕
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M18 6 6 18" />
+                <path d="m6 6 12 12" />
+              </svg>
             </button>
           </div>
 
@@ -440,10 +451,10 @@ export default function DermaBotChatWidget() {
             }}
           >
             {[
-              { query: "تشخیص سد دفاعی و نوع پوست", label: "💧 سد دفاعی و خشکی" },
-              { query: "بهترین روتین ضد لک و نیاسینامید", label: "✨ رفع لک و تیرگی" },
-              { query: "ضدآفتاب سبک فاقد چربی", label: "☀️ ضدآفتاب بدون چربی" },
-              { query: "استعلام خرید عمده داروخانه‌ها و B2B", label: "📦 سفارش عمده B2B" },
+              { query: "تشخیص سد دفاعی و نوع پوست", label: "سد دفاعی و خشکی", icon: "drop" },
+              { query: "بهترین روتین ضد لک و نیاسینامید", label: "رفع لک و تیرگی", icon: "spark" },
+              { query: "ضدآفتاب سبک فاقد چربی", label: "ضدآفتاب بدون چربی", icon: "sun" },
+              { query: "استعلام خرید عمده داروخانه‌ها و B2B", label: "سفارش عمده B2B", icon: "box" },
             ].map((chip) => (
               <button
                 key={chip.label}
@@ -459,9 +470,37 @@ export default function DermaBotChatWidget() {
                   color: "var(--dv-navy, #172343)",
                   cursor: "pointer",
                   fontWeight: 600,
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: 5,
                 }}
               >
-                {chip.label}
+                {chip.icon === "drop" ? (
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--dv-action, #7A4B60)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" />
+                  </svg>
+                ) : chip.icon === "spark" ? (
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--dv-action, #7A4B60)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2z" />
+                  </svg>
+                ) : chip.icon === "sun" ? (
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--dv-gold, #6F4A14)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="4" />
+                    <path d="M12 2v2" />
+                    <path d="M12 20v2" />
+                    <path d="m4.93 4.93 1.41 1.41" />
+                    <path d="m17.66 17.66 1.41 1.41" />
+                    <path d="M2 12h2" />
+                    <path d="M20 12h2" />
+                  </svg>
+                ) : (
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--dv-navy, #172343)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" />
+                    <path d="m3.3 7 8.7 5 8.7-5" />
+                    <path d="M12 22V12" />
+                  </svg>
+                )}
+                <span>{chip.label}</span>
               </button>
             ))}
           </div>
@@ -515,7 +554,10 @@ export default function DermaBotChatWidget() {
                 transition: "background 0.2s ease",
               }}
             >
-              ➤
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="m22 2-7 20-4-9-9-4Z" />
+                <path d="M22 2 11 13" />
+              </svg>
             </button>
           </form>
         </div>

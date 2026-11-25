@@ -118,6 +118,27 @@ const COMMAND_ITEMS: CommandItem[] = [
     category: "دسترسی سریع",
     href: "/magazine",
   },
+  {
+    id: "a-account",
+    title: "پنل کاربری، لیست علاقه‌مندی‌ها و پروفایل پوستی",
+    subtitle: "مشاهده سوابق خرید، دفترچه نشانی و تکرار سریع سفارش‌های قبلی",
+    category: "دسترسی سریع",
+    href: "/account",
+  },
+  {
+    id: "a-support",
+    title: "پشتیبانی انسانی و مرکز تیکت CRM",
+    subtitle: "ثبت یا پیگیری تیکت پشتیبانی سفارش و مشاوره تخصصی پوست",
+    category: "دسترسی سریع",
+    href: "/support",
+  },
+  {
+    id: "a-admin",
+    title: "کنسول مدیریت عملیات ERP و حاکمیت CMS",
+    subtitle: "مدیریت سفارش‌ها، انبارداری، قیمت‌گذاری و استودیو انتشار محتوا",
+    category: "دسترسی سریع",
+    href: "/admin",
+  },
 ];
 
 export default function CommandPalette() {
@@ -306,7 +327,10 @@ export default function CommandPalette() {
               justifyContent: "center",
             }}
           >
-            ✕
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M18 6 6 18" />
+              <path d="m6 6 12 12" />
+            </svg>
           </button>
         </div>
 

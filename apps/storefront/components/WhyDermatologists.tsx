@@ -68,8 +68,8 @@ export default function WhyDermatologists() {
                 e.currentTarget.style.boxShadow = "0 8px 24px rgba(35, 26, 21, 0.04)";
               }}
             >
-              {/* Green Leaf Icon */}
-              <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#22C55E" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+              {/* Clinical Leaf Icon */}
+              <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="var(--dv-success, #276749)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" />
                 <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
               </svg>
@@ -153,12 +153,12 @@ export default function WhyDermatologists() {
                 e.currentTarget.style.boxShadow = "0 8px 24px rgba(35, 26, 21, 0.04)";
               }}
             >
-              {/* Orange Rabbit Icon */}
-              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#F97316" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+              {/* Warm Gold Cruelty-Free Icon */}
+              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--dv-gold, #6F4A14)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M13.5 4.5c.8-1.5 2.2-2.5 3.8-2 1.5.5 2 2.5 1 4.5l-1.3 2.5" />
                 <path d="M11 6.5c1-1.8 2.5-3 4-2.5 1.5.5 1.8 2.2.8 4l-1.8 3" />
                 <path d="M8.5 11c-2 0-3.5 1.2-4 2.8-.6 1.8.2 3.8 2 4.5 1 .4 2 .2 3-.5l2 1.7c1.5 1.2 3.8 1 5-.5 1-1.2 1-3-.2-4.2l-1.3-1.3c-.8-.8-1.8-1.5-3-1.8" />
-                <circle cx="7.5" cy="13.5" r="0.8" fill="#F97316" />
+                <circle cx="7.5" cy="13.5" r="0.8" fill="var(--dv-gold, #6F4A14)" />
               </svg>
               <h3 style={{ fontSize: "clamp(1.05rem, 1.3vw, 1.2rem)", fontWeight: 800, color: "var(--dv-navy, #172343)", margin: 0 }}>
                 بدون تست حیوانی

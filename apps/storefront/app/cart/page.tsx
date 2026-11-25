@@ -71,6 +71,14 @@ export default function CartPage() {
 
   return (
     <div className="container dv-page">
+      <nav className="dv-breadcrumb" aria-label="مسیر صفحه" style={{ marginBottom: 16 }}>
+        <Link href="/">خانه</Link>
+        <span aria-hidden="true">/</span>
+        <Link href="/products">محصولات</Link>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">سبد خرید</span>
+      </nav>
+
       <h1>سبد خرید</h1>
 
       <div className="dv-cart-layout">
