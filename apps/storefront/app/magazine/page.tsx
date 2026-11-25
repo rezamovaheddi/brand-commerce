@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { formatFaNumber } from "../../lib/format";
 import { useCart } from "../../components/cart/CartProvider";
@@ -124,9 +124,21 @@ const ARTICLES: Article[] = [
 ];
 
 export default function MagazinePage() {
-  const { openDrawer } = useCart();
+  const { add, openDrawer } = useCart();
   const [activeTopic, setActiveTopic] = useState<string>("all");
   const [readingArticle, setReadingArticle] = useState<Article | null>(null);
+  const [addingProductId, setAddingProductId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!readingArticle) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setReadingArticle(null);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [readingArticle]);
 
   const filteredArticles =
     activeTopic === "all" ? ARTICLES : ARTICLES.filter((a) => a.topic === activeTopic);
@@ -140,13 +152,31 @@ export default function MagazinePage() {
         <span aria-current="page">مجله</span>
       </nav>
 
-      {/* Intro */}
-      <section className="dv-page-intro">
-        <span className="dv-section-kicker">EDITORIAL & SKINCARE SCIENCE</span>
-        <h1>مجله مراقبت و علم پوست درمالایت</h1>
-        <p>
-          مقالاتی برای شناخت دقیق‌تر، تصمیم‌گیری آگاهانه و مراقبت اصولی از پوست. این مطالب آموزشی هستند و جایگزین تشخیص یا درمان تخصصی نیستند.
-        </p>
+      {/* Editorial Warm Hero */}
+      <section className="dv-editorial-hero" aria-label="معرفی مجله علمی درمالایت" style={{ marginBottom: 32 }}>
+        <div className="dv-editorial-hero-copy">
+          <span className="dv-section-kicker">EDITORIAL & SKINCARE SCIENCE</span>
+          <h1>مجله مراقبت و علم پوست درمالایت</h1>
+          <p>
+            مقالاتی برای شناخت دقیق‌تر، تصمیم‌گیری آگاهانه و مراقبت اصولی از پوست. این مطالب آموزشی هستند و جایگزین تشخیص یا درمان تخصصی نیستند.
+          </p>
+          <div className="dv-editorial-hero-meta">
+            <span>تحلیل علمی ترکیبات INCI</span>
+            <span>روتین‌های برپایه شواهد</span>
+            <span>بازبینی تخصصی داروسازی</span>
+          </div>
+        </div>
+        <div className="dv-editorial-hero-art" aria-hidden="true">
+          <div className="dv-journal-orbit orbit-one" />
+          <div className="dv-journal-orbit orbit-two" />
+          <div className="dv-journal-paper">
+            <span>DERMALIGHT</span>
+            <strong>Skin<br />Science</strong>
+            <small>CLINICAL JOURNAL</small>
+          </div>
+          <span className="dv-journal-star star-a">✦</span>
+          <span className="dv-journal-star star-b">✧</span>
+        </div>
       </section>
 
       {/* Filter Chips */}
@@ -179,37 +209,43 @@ export default function MagazinePage() {
               backgroundColor: "var(--dv-paper, #FAF7F3)",
               borderRadius: 22,
               border: "1px solid var(--dv-sand, #D8C8BC)",
-              padding: 26,
+              overflow: "hidden",
               display: "flex",
               flexDirection: "column",
               justifyContent: "space-between",
               boxShadow: "var(--dv-shadow-sm, 0 4px 14px rgba(35, 26, 21, 0.04))",
             }}
           >
-            <div>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
-                <span className="dv-section-kicker" style={{ margin: 0 }}>{article.category}</span>
-                <span style={{ fontSize: "0.78rem", color: "var(--dv-muted, #705649)" }}>
-                  {formatFaNumber(article.minutes)} دقیقه مطالعه
-                </span>
-              </div>
-              <h2 style={{ fontSize: "1.18rem", fontWeight: 700, color: "var(--dv-navy, #172343)", marginBottom: 10, lineHeight: 1.5 }}>
-                {article.title}
-              </h2>
-              <p style={{ fontSize: "0.88rem", color: "var(--dv-ink-soft, #584A3E)", lineHeight: 1.7, marginBottom: 20 }}>
-                {article.summary}
-              </p>
+            <div className="dv-article-art" data-tone={article.tone} aria-hidden="true">
+              <span className="dv-article-glyph">{article.glyph}</span>
             </div>
 
-            <div>
-              <button
-                type="button"
-                className="dv-soft-btn"
-                onClick={() => setReadingArticle(article)}
-                style={{ width: "100%", textAlign: "center" }}
-              >
-                مطالعه کامل مقاله ←
-              </button>
+            <div style={{ padding: 24, display: "flex", flexDirection: "column", justifyContent: "space-between", flex: 1 }}>
+              <div>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
+                  <span className="dv-section-kicker" style={{ margin: 0 }}>{article.category}</span>
+                  <span style={{ fontSize: "0.78rem", color: "var(--dv-muted, #705649)" }}>
+                    {formatFaNumber(article.minutes)} دقیقه مطالعه
+                  </span>
+                </div>
+                <h2 style={{ fontSize: "1.18rem", fontWeight: 700, color: "var(--dv-navy, #172343)", marginBottom: 10, lineHeight: 1.5 }}>
+                  {article.title}
+                </h2>
+                <p style={{ fontSize: "0.88rem", color: "var(--dv-ink-soft, #584A3E)", lineHeight: 1.7, marginBottom: 20 }}>
+                  {article.summary}
+                </p>
+              </div>
+
+              <div>
+                <button
+                  type="button"
+                  className="dv-soft-btn"
+                  onClick={() => setReadingArticle(article)}
+                  style={{ width: "100%", textAlign: "center" }}
+                >
+                  مطالعه کامل مقاله ←
+                </button>
+              </div>
             </div>
           </article>
         ))}
@@ -221,10 +257,11 @@ export default function MagazinePage() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="articleDialogTitle"
+          onClick={() => setReadingArticle(null)}
           style={{
             position: "fixed",
             inset: 0,
-            zIndex: 1000,
+            zIndex: 9995,
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
@@ -235,6 +272,7 @@ export default function MagazinePage() {
         >
           <div
             className="dv-dialog dv-article-dialog"
+            onClick={(e) => e.stopPropagation()}
             style={{
               display: "block",
               width: "100%",
@@ -312,12 +350,22 @@ export default function MagazinePage() {
                           <button
                             type="button"
                             className="dv-primary-btn"
+                            disabled={addingProductId === p.id}
                             style={{ fontSize: "0.78rem", padding: "6px 12px" }}
-                            onClick={() => {
-                              openDrawer();
+                            onClick={async () => {
+                              setAddingProductId(p.id);
+                              try {
+                                await add(p.slug, 1);
+                                setReadingArticle(null);
+                              } catch {
+                                setReadingArticle(null);
+                                openDrawer();
+                              } finally {
+                                setAddingProductId(null);
+                              }
                             }}
                           >
-                            افزودن به سبد
+                            {addingProductId === p.id ? "در حال افزودن..." : "افزودن به سبد"}
                           </button>
                         </div>
                       </div>

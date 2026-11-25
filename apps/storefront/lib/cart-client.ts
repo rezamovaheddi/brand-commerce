@@ -5,6 +5,7 @@ import {
   type Cart,
   type UpdateCartItem,
 } from "@bc/contracts";
+import { isCatalogLookupKey, resolveCanonicalLookupKey } from "./catalogAliases";
 
 /**
  * Client-side cart transport (browser only — never import from server code).
@@ -15,6 +16,58 @@ import {
  * the server and every payload is validated against the shared contracts.
  */
 const API_BASE = "/backend";
+
+let variantLookupPromise: Promise<Map<string, string>> | null = null;
+
+async function getVariantLookupMap(): Promise<Map<string, string>> {
+  if (!variantLookupPromise) {
+    variantLookupPromise = (async () => {
+      const map = new Map<string, string>();
+      try {
+        const res = await fetch(`${API_BASE}/products?limit=50`);
+        if (!res.ok) return map;
+        const data = (await res.json()) as {
+          items?: Array<{
+            slug?: string;
+            variants?: Array<{ id?: string; sku?: string; isDefault?: boolean }>;
+          }>;
+        };
+        for (const product of data.items ?? []) {
+          const variants = product.variants ?? [];
+          const preferred = variants.find((v) => v.isDefault) ?? variants[0];
+          if (product.slug && preferred?.id) {
+            map.set(product.slug, preferred.id);
+          }
+          for (const variant of variants) {
+            if (variant.sku && variant.id) {
+              map.set(variant.sku, variant.id);
+            }
+          }
+        }
+      } catch {
+        // Non-fatal: caller falls back to original key so backend reports honest errors.
+      }
+      if (map.size === 0) {
+        variantLookupPromise = null;
+      }
+      return map;
+    })();
+  }
+  return variantLookupPromise;
+}
+
+/**
+ * Resolves SKUs, editorial slugs, or catalog card IDs into a live DB variantId
+ * while passing native DB variantIds straight through without extra lookups.
+ */
+export async function resolveVariantId(variantIdOrKey: string): Promise<string> {
+  if (!isCatalogLookupKey(variantIdOrKey)) {
+    return variantIdOrKey;
+  }
+  const canonicalKey = resolveCanonicalLookupKey(variantIdOrKey);
+  const lookup = await getVariantLookupMap();
+  return lookup.get(canonicalKey) ?? lookup.get(variantIdOrKey) ?? variantIdOrKey;
+}
 
 export type CartApiErrorKind = "network" | "parse" | "http";
 

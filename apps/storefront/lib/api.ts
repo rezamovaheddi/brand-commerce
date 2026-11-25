@@ -7,6 +7,8 @@ import {
   type ProductListResponse,
 } from "@bc/contracts";
 
+import { resolveCanonicalSlug } from "./catalogAliases";
+
 /** Base URL of the NestJS API (API_URL overrides the local default). */
 const API_BASE = process.env.API_URL || "http://localhost:3001";
 
@@ -83,7 +85,8 @@ export async function getProducts(params?: {
  * - other failures  -> resolves null (page renders an honest error state)
  */
 export async function getProduct(slug: string): Promise<Product | null> {
-  const url = `${API_BASE}/api/v1/products/${encodeURIComponent(slug)}`;
+  const canonicalSlug = resolveCanonicalSlug(slug);
+  const url = `${API_BASE}/api/v1/products/${encodeURIComponent(canonicalSlug)}`;
   try {
     const response = await fetch(url, { next: { revalidate: 60 } });
     if (response.status === 404) {

@@ -189,7 +189,7 @@ export default function CartDrawer() {
             <form onSubmit={handleApplyCoupon} className="coupon-form">
               <input
                 type="text"
-                placeholder="کد تخفیف (مثال: DERMAVIA10)"
+                placeholder="کد تخفیف (مثال: DERMALIGHT10)"
                 value={coupon}
                 onChange={(e) => setCoupon(e.target.value)}
                 className="coupon-input"

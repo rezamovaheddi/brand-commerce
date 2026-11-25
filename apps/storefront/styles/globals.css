@@ -2291,8 +2291,8 @@ button[aria-disabled="true"],
 .cart-drawer-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(12, 19, 43, 0.65);
-  z-index: 90;
+  background: rgba(23, 35, 67, 0.55);
+  z-index: 10010;
   display: flex;
   justify-content: flex-start;
   -webkit-backdrop-filter: blur(6px);
@@ -2615,7 +2615,7 @@ button[aria-disabled="true"],
   position: fixed;
   inset: 0;
   background: rgba(23, 35, 67, 0.55);
-  z-index: 95;
+  z-index: 9992;
   display: flex;
   align-items: center;
   justify-content: center;

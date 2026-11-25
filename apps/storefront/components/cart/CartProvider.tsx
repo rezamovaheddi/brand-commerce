@@ -17,6 +17,7 @@ import {
   createCart,
   getCart,
   removeItem,
+  resolveVariantId,
   updateItem,
 } from "../../lib/cart-client";
 
@@ -146,6 +147,7 @@ export default function CartProvider({ children }: { children: ReactNode }) {
     const hadCart = cartIdRef.current !== null;
     setStatus("loading");
     try {
+      const resolvedVariantId = await resolveVariantId(variantId);
       let currentId = cartIdRef.current;
       if (currentId === null) {
         // First item in this browser: create the cart and persist its id.
@@ -156,15 +158,19 @@ export default function CartProvider({ children }: { children: ReactNode }) {
       }
       let next: Cart;
       try {
-        next = await addItem(currentId, { variantId, quantity });
+        next = await addItem(currentId, { variantId: resolvedVariantId, quantity });
       } catch (cause) {
-        // The stored cart may have been cleaned up server-side: rebuild once.
-        if (cause instanceof CartApiError && cause.status === 404) {
+        // Only recreate when the cart itself expired server-side (not on unknown variant).
+        if (
+          cause instanceof CartApiError &&
+          cause.status === 404 &&
+          cause.message.includes("سبد خرید")
+        ) {
           clearStoredCartId();
           const created = await createCart();
           cartIdRef.current = created.id;
           writeStoredCartId(created.id);
-          next = await addItem(created.id, { variantId, quantity });
+          next = await addItem(created.id, { variantId: resolvedVariantId, quantity });
         } else {
           throw cause;
         }
