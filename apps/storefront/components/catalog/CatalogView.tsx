@@ -6,9 +6,13 @@ import CatalogHeaderBar from "./CatalogHeaderBar";
 import CatalogSidebar from "./CatalogSidebar";
 import CatalogProductCard from "./CatalogProductCard";
 import CatalogPagination from "./CatalogPagination";
+import QuickViewModal, { type QuickViewProduct } from "../QuickViewModal";
 import {
   CATALOG_PRODUCTS,
   CATALOG_CATEGORIES,
+  SKIN_TYPES,
+  SPECIAL_FEATURES,
+  type CatalogProduct,
 } from "../../lib/catalogData";
 import { formatFaNumber } from "../../lib/format";
 
@@ -18,6 +22,117 @@ interface CatalogViewProps {
 }
 
 const ITEMS_PER_PAGE = 6;
+const DEFAULT_MAX_PRICE = 5000000;
+
+const PRODUCT_CLINICAL_META: Record<
+  string,
+  { description: string; activeIngredients: string[]; phLevel: string; volume: string }
+> = {
+  "p-1": {
+    description:
+      "محلول میسلار ملایم برای پاکسازی آلودگی‌ها و آرایش بدون نیاز به آبکشی، با حفظ کامل تعادل هیدرولیپیدیک و آرام‌بخشی پوست حساس.",
+    activeIngredients: ["کمپلکس میسلار غیرتحریک‌کننده", "عصاره خیار تسکین‌دهنده", "فاقد الکل و عطر"],
+    phLevel: "۵.۵",
+    volume: "۲۵۰ میلی‌لیتر",
+  },
+  "p-2": {
+    description:
+      "فرمولاسیون بالینی برای کنترل ترشح سبوم، کاهش ظاهر منافذ باز و تقویت سد دفاعی اپیدرم در پوست‌های مستعد جوش و برق افتادن.",
+    activeIngredients: ["نیاسینامید ۱۰٪", "زینک PCA ۱٪", "پنتنول"],
+    phLevel: "۵.۵ – ۶.۰",
+    volume: "۳۰ میلی‌لیتر",
+  },
+  "p-3": {
+    description:
+      "لوسیون شب سبک و غیرکومدون‌زا با فناوری رهایش تدریجی MVE برای بازسازی سد لیپیدی پوست و آبرسانی پیوسته تا ۲۴ ساعت.",
+    activeIngredients: ["۳ سرامید ضروری (۱، ۳ و ۶-II)", "نیاسینامید", "هیالورونیک اسید"],
+    phLevel: "۵.۵",
+    volume: "۸۹ میلی‌لیتر",
+  },
+  "p-4": {
+    description:
+      "ضد آفتاب فلوئید بر پایه آب با جذب فوق‌سریع و محافظت طیف وسیع UVA/UVB بدون ایجاد سنگینی، چربی یا رد سفیدی.",
+    activeIngredients: ["فیلترهای پایدار UV", "هیالورونیک اسید", "ویتامین E آنتی‌اکسیدان"],
+    phLevel: "۶.۰",
+    volume: "۵۰ میلی‌لیتر",
+  },
+  "p-5": {
+    description:
+      "فلوئید نامرئی تخصصی با فیلتر پیشرفته Mexoryl 400 برای محافظت در برابر اشعه فرابنفش بلندموج و پیشگیری از لک و پیری نوری.",
+    activeIngredients: ["Mexoryl 400", "آب چشمه حرارتی لاروش پوزی", "فیلترهای آنتی‌اکسیدان"],
+    phLevel: "۵.۸",
+    volume: "۵۰ میلی‌لیتر",
+  },
+  "p-6": {
+    description:
+      "سرم روشن‌کننده و آنتی‌اکسیدان پایدار درمالایت برای افزایش شفافیت، یکنواختی تناژ پوست و کمک به تحریک کلاژن‌سازی طبیعی.",
+    activeIngredients: ["ویتامین C پایدار ۱۵٪", "فرولیک اسید", "ویتامین E"],
+    phLevel: "۳.۵",
+    volume: "۳۰ میلی‌لیتر",
+  },
+  "p-7": {
+    description:
+      "لوسیون بدن ترمیم‌کننده ویژه پوست‌های خشک و زبر، غنی‌شده با اوره ۵٪ و سرامیدهای بیومیمتیک برای رفع پوسته‌ریزی و خشکی مزمن.",
+    activeIngredients: ["اوره ۵٪", "سرامیدهای ۳گانه", "نیاسینامید و گلیسیرین"],
+    phLevel: "۵.۵",
+    volume: "۲۰۰ میلی‌لیتر",
+  },
+  "p-8": {
+    description:
+      "بالم مغذی و ضدخارش بدن برای بازسازی میکروبیوم پوست‌های بسیار خشک و حساس، با اثر تسکین فوری و کاهش تکرار خشکی.",
+    activeIngredients: ["کمپلکس Aqua Posae Filiformis", "شی باتر ۲۰٪", "نیاسینامید"],
+    phLevel: "۵.۵",
+    volume: "۲۰۰ میلی‌لیتر",
+  },
+  "p-9": {
+    description:
+      "سرم لایه‌بردار ملایم و کنترل‌کننده با ترکیب متعادل اسیدهای میوه و سالیسیلیک اسید برای پاکسازی منافذ و هموارسازی بافت پوست.",
+    activeIngredients: ["AHA ملایم (گلیکولیک و لاکتیک)", "BHA (سالیسیلیک اسید ۲٪)", "بیزابولول آرام‌بخش"],
+    phLevel: "۳.۸",
+    volume: "۳۰ میلی‌لیتر",
+  },
+  "p-10": {
+    description:
+      "ضد آفتاب فلوئید مات‌کننده درمالایت با فناوری کنترل چربی، محافظت SPF50 طیف وسیع و بافت ابریشمی مناسب پوست‌های مختلط و چرب.",
+    activeIngredients: ["فیلترهای UVA/UVB بدون چربی", "نیاسینامید ۲٪", "پودرهای میکرو مات‌کننده"],
+    phLevel: "۵.۸",
+    volume: "۵۰ میلی‌لیتر",
+  },
+};
+
+function mapCatalogProductToQuickView(p: CatalogProduct): QuickViewProduct {
+  const categoryName =
+    CATALOG_CATEGORIES.find((c) => c.id === p.category)?.nameFa ?? p.category;
+  const targetSkin =
+    p.skinTypes
+      .map((st) => SKIN_TYPES.find((item) => item.id === st)?.nameFa ?? st)
+      .join("، ") || "انواع پوست";
+  const featureNames = p.specialFeatures
+    .map((f) => SPECIAL_FEATURES.find((sf) => sf.id === f)?.nameFa ?? f)
+    .filter(Boolean);
+  const meta = PRODUCT_CLINICAL_META[p.id];
+
+  return {
+    id: p.id,
+    slug: p.slug,
+    sku: p.id,
+    title: p.title,
+    brand: p.brand,
+    image: p.image,
+    priceMinor: p.price * 10,
+    originalPriceMinor: p.oldPrice ? p.oldPrice * 10 : undefined,
+    categoryName,
+    description:
+      meta?.description ??
+      `فرمولاسیون بالینی ${p.brand} در دسته ${categoryName} برای مراقبت روزانه و تقویت سد دفاعی پوست.`,
+    activeIngredients:
+      meta?.activeIngredients ??
+      (featureNames.length > 0 ? featureNames : ["ترکیبات بالینی استاندارد"]),
+    targetSkin,
+    phLevel: meta?.phLevel ?? "۵.۵",
+    volume: meta?.volume ?? "استاندارد",
+  };
+}
 
 export default function CatalogView({
   initialCategory,
@@ -29,12 +144,21 @@ export default function CatalogView({
   );
   const [selectedBrands, setSelectedBrands] = useState<string[]>([]);
   const [selectedSkinTypes, setSelectedSkinTypes] = useState<string[]>([]);
-  const [maxPrice, setMaxPrice] = useState<number>(5000000);
+  const [maxPrice, setMaxPrice] = useState<number>(DEFAULT_MAX_PRICE);
   const [selectedFeatures, setSelectedFeatures] = useState<string[]>([]);
   const [activeSort, setActiveSort] = useState<string>("newest");
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [searchQuery, setSearchQuery] = useState<string>(initialQuery);
   const [isMobileDrawerOpen, setIsMobileDrawerOpen] = useState(false);
+  const [quickViewProduct, setQuickViewProduct] = useState<QuickViewProduct | null>(null);
+
+  const hasActiveFilters =
+    selectedCategory !== null ||
+    selectedBrands.length > 0 ||
+    selectedSkinTypes.length > 0 ||
+    selectedFeatures.length > 0 ||
+    maxPrice < DEFAULT_MAX_PRICE ||
+    searchQuery.trim().length > 0;
 
   // Toggle helpers
   const handleBrandToggle = (brandId: string) => {
@@ -62,7 +186,7 @@ export default function CatalogView({
     setSelectedCategory(null);
     setSelectedBrands([]);
     setSelectedSkinTypes([]);
-    setMaxPrice(5000000);
+    setMaxPrice(DEFAULT_MAX_PRICE);
     setSelectedFeatures([]);
     setSearchQuery("");
     setCurrentPage(1);
@@ -129,12 +253,13 @@ export default function CatalogView({
   const displayItems = filteredProducts;
   const totalCount = filteredProducts.length;
   const totalPages = Math.max(1, Math.ceil(totalCount / ITEMS_PER_PAGE));
+  const safeCurrentPage = Math.min(currentPage, totalPages);
 
   // Paginated chunk
   const paginatedProducts = useMemo(() => {
-    const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
+    const startIndex = (safeCurrentPage - 1) * ITEMS_PER_PAGE;
     return displayItems.slice(startIndex, startIndex + ITEMS_PER_PAGE);
-  }, [displayItems, currentPage]);
+  }, [displayItems, safeCurrentPage]);
 
   return (
     <div className="dv-catalog-root">
@@ -177,7 +302,7 @@ export default function CatalogView({
 
           {/* Column 2 (Left in RTL): Products Column */}
           <div style={{ minWidth: 0 }}>
-            {/* Header Bar with Title & Sort Tabs */}
+            {/* Header Bar with Title, Search, Reset & Sort Tabs */}
             <CatalogHeaderBar
               title={title}
               totalCount={totalCount}
@@ -187,6 +312,13 @@ export default function CatalogView({
                 setCurrentPage(1);
               }}
               onOpenMobileFilters={() => setIsMobileDrawerOpen(true)}
+              searchQuery={searchQuery}
+              onSearchChange={(q) => {
+                setSearchQuery(q);
+                setCurrentPage(1);
+              }}
+              hasActiveFilters={hasActiveFilters}
+              onResetFilters={handleResetFilters}
             />
 
             {displayItems.length === 0 ? (
@@ -217,14 +349,17 @@ export default function CatalogView({
                   {paginatedProducts.map((product, idx) => (
                     <CatalogProductCard
                       key={`${product.id}-${idx}`}
-                      product={product}
+                      product={{ ...product, hasShare: product.hasShare ?? true }}
+                      onQuickView={(clickedProduct) =>
+                        setQuickViewProduct(mapCatalogProductToQuickView(clickedProduct))
+                      }
                     />
                   ))}
                 </div>
 
                 {/* Pagination */}
                 <CatalogPagination
-                  currentPage={currentPage}
+                  currentPage={safeCurrentPage}
                   totalPages={totalPages}
                   onPageChange={(page) => {
                     setCurrentPage(page);
@@ -295,6 +430,13 @@ export default function CatalogView({
           </div>
         </div>
       )}
+
+      {/* Quick View Modal */}
+      <QuickViewModal
+        product={quickViewProduct}
+        isOpen={quickViewProduct !== null}
+        onClose={() => setQuickViewProduct(null)}
+      />
     </div>
   );
 }

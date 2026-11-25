@@ -10,6 +10,10 @@ interface CatalogHeaderBarProps {
   activeSort: string;
   onSortChange: (sortId: string) => void;
   onOpenMobileFilters?: () => void;
+  searchQuery?: string;
+  onSearchChange?: (q: string) => void;
+  hasActiveFilters?: boolean;
+  onResetFilters?: () => void;
 }
 
 export default function CatalogHeaderBar({
@@ -18,17 +22,113 @@ export default function CatalogHeaderBar({
   activeSort,
   onSortChange,
   onOpenMobileFilters,
+  searchQuery = "",
+  onSearchChange,
+  hasActiveFilters = false,
+  onResetFilters,
 }: CatalogHeaderBarProps) {
   return (
-    <div className="dv-catalog-header-card">
-      {/* Top / Main Row (Title + Count + Mobile Filter Button) */}
-      <div className="dv-catalog-header-main-row">
+    <div className="dv-catalog-header-card" style={{ flexWrap: "wrap" }}>
+      {/* Top / Main Row (Title + Count + Search + Reset + Mobile Filter Button) */}
+      <div
+        className="dv-catalog-header-main-row"
+        style={{ flexWrap: "wrap", flex: "1 1 auto", minWidth: 0 }}
+      >
         <div className="dv-catalog-title-wrap">
           <h1 className="dv-catalog-title">{title}</h1>
           <span className="dv-catalog-count">
             (نمایش {formatFaNumber(totalCount)} محصول)
           </span>
         </div>
+
+        {/* RTL Catalog Search Input */}
+        <div
+          style={{
+            position: "relative",
+            flex: "1 1 220px",
+            maxWidth: 300,
+            minWidth: 190,
+          }}
+        >
+          <span
+            aria-hidden="true"
+            style={{
+              position: "absolute",
+              right: 12,
+              top: "50%",
+              transform: "translateY(-50%)",
+              display: "inline-flex",
+              alignItems: "center",
+              color: "var(--dv-muted, #705649)",
+              pointerEvents: "none",
+            }}
+          >
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <circle cx="11" cy="11" r="8" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+          </span>
+          <input
+            type="search"
+            dir="rtl"
+            value={searchQuery}
+            onChange={(e) => onSearchChange?.(e.target.value)}
+            placeholder="جستجو در نام محصول یا برند..."
+            aria-label="جستجو در نام محصول یا برند"
+            style={{
+              width: "100%",
+              minHeight: 44,
+              padding: "8px 38px 8px 14px",
+              borderRadius: 12,
+              backgroundColor: "var(--dv-paper, #FAF7F3)",
+              border: "1.5px solid var(--dv-sand, #D8C8BC)",
+              color: "var(--dv-ink, #231A15)",
+              fontSize: "0.86rem",
+              fontFamily: "inherit",
+              letterSpacing: 0,
+              outline: "none",
+              transition: "border-color 0.2s ease, box-shadow 0.2s ease",
+            }}
+          />
+        </div>
+
+        {/* Active Filters Reset Pill */}
+        {hasActiveFilters && onResetFilters && (
+          <button
+            type="button"
+            onClick={onResetFilters}
+            aria-label="پاک‌سازی همه فیلترها"
+            style={{
+              minHeight: 44,
+              padding: "8px 16px",
+              borderRadius: 9999,
+              backgroundColor: "var(--dv-rose-mist, #F2DDE6)",
+              color: "var(--dv-action, #7A4B60)",
+              border: "1px solid var(--dv-blush, #E5C8D5)",
+              fontSize: "0.82rem",
+              fontWeight: 700,
+              cursor: "pointer",
+              fontFamily: "inherit",
+              letterSpacing: 0,
+              whiteSpace: "nowrap",
+              display: "inline-flex",
+              alignItems: "center",
+              gap: 6,
+              transition: "all 0.2s ease",
+            }}
+          >
+            پاک‌سازی فیلترها ✕
+          </button>
+        )}
 
         {/* Mobile Filter Trigger Button */}
         {onOpenMobileFilters && (

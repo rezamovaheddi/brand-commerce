@@ -243,10 +243,10 @@
   .dv-checkout-stepper::before { content: ""; position: absolute; inset-inline: 12%; inset-block-start: 18px; height: 2px; background: #e3d6c2; z-index: 0; }
   .dv-checkout-stepper li { min-width: 0; display: flex; justify-content: center; position: relative; z-index: 1; }
   .dv-checkout-stepper li > span { display: grid; justify-items: center; gap: 5px; color: var(--dv-muted); font-size: .73rem; }
-  .dv-checkout-stepper li b { width: 38px; height: 38px; display: grid; place-items: center; border: 1px solid #d4c4aa; border-radius: 50%; background: var(--dv-cream); color: var(--dv-ink); }
+  .dv-checkout-stepper li b { width: 38px; height: 38px; display: grid; place-items: center; border: 1px solid var(--dv-sand, #D8C8BC); border-radius: 50%; background: var(--dv-cream); color: var(--dv-ink); }
   .dv-checkout-stepper li .is-current, .dv-checkout-stepper li > span.is-current { color: var(--dv-navy); font-weight: 850; }
   .dv-checkout-stepper li > span.is-current b { background: var(--dv-navy); border-color: var(--dv-navy); color: #fff9ec; box-shadow: 0 0 0 4px rgba(23,35,67,.1); }
-  .dv-checkout-stepper li > span.is-complete b { color: #fff; background: #24523c; border-color: #24523c; }
+  .dv-checkout-stepper li > span.is-complete b { color: #fff; background: var(--dv-success, #276749); border-color: var(--dv-success, #276749); }
   .dv-checkout-grid { display: grid; grid-template-columns: minmax(0,1fr) 310px; align-items: start; gap: 25px; }
   .dv-checkout-main { min-width: 0; }
   .dv-checkout-main > h2 { margin: 0 0 18px; color: var(--dv-navy); font-size: 1.25rem; scroll-margin-block-start: 105px; }
@@ -259,7 +259,7 @@
   .dv-shipping-track span { display: block; width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg,#a77a32,#e5c57f); transition: width .25s ease; }
   .dv-shipping-milestones { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .dv-shipping-milestones > div { border: 1px solid var(--dv-line); border-radius: 14px; background: rgba(255,255,255,.7); padding: 9px 11px; display: grid; gap: 2px; opacity: .72; }
-  .dv-shipping-milestones > div.is-reached { opacity: 1; border-color: rgba(36,82,60,.42); background: #eff7f0; }
+  .dv-shipping-milestones > div.is-reached { opacity: 1; border-color: rgba(39, 103, 73, .42); background: var(--dv-success-bg, #EFF8F3); }
   .dv-shipping-milestones b { color: var(--dv-navy); font-size: .77rem; }
   .dv-shipping-milestones span { color: var(--dv-muted); font-size: .68rem; }
   .dv-shipping-goals > p { margin: 12px 0 3px; color: var(--dv-ink-soft); font-size: .78rem; }
@@ -318,12 +318,12 @@
   .dv-review-customer p { margin: 0; min-width: 0; overflow-wrap: anywhere; font-size: .73rem; color: var(--dv-muted); }
   .dv-review-customer p b { color: var(--dv-navy); }
   .dv-checkout-summary.compact { box-shadow: none; }
-  .dv-payment-offline { padding: 15px; border: 1px solid rgba(141,46,40,.2); border-radius: 16px; background: #fff3f1; color: #672923; }
+  .dv-payment-offline { padding: 15px; border: 1px solid rgba(161, 43, 43, .22); border-radius: 16px; background: var(--dv-danger-bg, #FDF2F2); color: var(--dv-danger, #A12B2B); }
   .dv-payment-offline strong { font-size: .86rem; }
   .dv-payment-offline p { margin: 5px 0 0; font-size: .75rem; }
   .dv-checkout-actions button:disabled { cursor: not-allowed; opacity: .55; filter: grayscale(.25); }
 
-  .dv-loyalty-hero { display: grid; grid-template-columns: minmax(0,1fr) minmax(290px,.72fr); gap: 28px; align-items: center; padding: clamp(22px,4vw,42px); border-radius: 30px; overflow: hidden; background: radial-gradient(ellipse at 85% 10%,rgba(207,168,94,.2),transparent 40%), linear-gradient(135deg,#111b37,#24365c 70%,#342a3b); color: #fff9ed; box-shadow: 0 22px 55px rgba(14,23,48,.16); }
+  .dv-loyalty-hero { display: grid; grid-template-columns: minmax(0,1fr) minmax(290px,.72fr); gap: 28px; align-items: center; padding: clamp(22px,4vw,42px); border-radius: 30px; overflow: hidden; background: radial-gradient(ellipse at 85% 10%,rgba(207,168,94,.2),transparent 40%), linear-gradient(135deg, var(--dv-navy, #172343), var(--dv-navy-2, #26365D) 70%, #342a3b); color: #fff9ed; box-shadow: 0 22px 55px rgba(14,23,48,.16); }
   .dv-loyalty-hero-copy { max-width: 620px; }
   .dv-loyalty-eyebrow { display: inline-flex; color: #e8ca8e; font-size: .74rem; font-weight: 850; letter-spacing: .08em; }
   .dv-loyalty-hero h2 { margin: 10px 0; font-size: clamp(1.45rem,3vw,2.3rem); line-height: 1.5; }
@@ -338,14 +338,14 @@
   .dv-loyalty-progress span { display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg,#b78b3b,#f8e3ad); }
   .dv-member-card small { color: #e9e0d2; font-size: .68rem; }
   .dv-loyalty-section { margin-block-start: 48px; }
-  .dv-section-heading { display: flex; align-items: end; justify-content: space-between; gap: 15px; margin-block-end: 16px; }
+  .dv-section-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 15px; margin-block-end: 16px; }
   .dv-section-heading h2 { margin: 2px 0 0; color: var(--dv-navy); font-size: clamp(1.25rem,2.4vw,1.7rem); }
   .dv-section-heading p { margin: 0; max-width: 58ch; color: var(--dv-muted); font-size: .74rem; }
   .dv-tier-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 14px; }
   .dv-tier-card { min-width: 0; padding: 22px; border-radius: 22px; border: 1px solid var(--dv-line); background: var(--dv-paper); box-shadow: 0 10px 30px rgba(35,26,21,.035); }
   .dv-tier-gem { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; color: #fff; background: #9b9a93; font-size: 1.25rem; }
   .tier-gold .dv-tier-gem { background: linear-gradient(145deg,#f2dcaa,#9b6a1e); color: #3d2a0d; }
-  .tier-vip .dv-tier-gem { background: linear-gradient(145deg,#d8c4ef,#9472bc); }
+  .tier-vip .dv-tier-gem { background: linear-gradient(145deg, var(--dv-rose-mist, #F2DDE6), var(--dv-dusty-rose, #C38AA3)); color: var(--dv-action, #7A4B60); }
   .dv-tier-card h3 { margin: 13px 0 3px; color: var(--dv-navy); }
   .dv-tier-card > strong { color: var(--dv-gold); font-size: .78rem; }
   .dv-tier-card p { margin: 9px 0 0; color: var(--dv-muted); font-size: .75rem; }
@@ -357,8 +357,8 @@
   .dv-coupon-card p { color: var(--dv-muted); font-size: .7rem; margin: 8px 0 10px; }
   .dv-coupon-card > button { grid-column: 2; justify-self: start; min-height: 44px; }
   .dv-coupon-card > button[aria-pressed="true"] { background: #eaf2e9; color: #24523c; border-color: rgba(36,82,60,.35); }
-  .coupon-vip { background: #f7f1fb; border-color: rgba(126,94,165,.42); }
-  .coupon-vip .dv-coupon-icon { background: #e5d9f0; color: #4b3762; }
+  .coupon-vip { background: var(--dv-rose-mist, #F2DDE6); border-color: var(--dv-dusty-rose, #C38AA3); }
+  .coupon-vip .dv-coupon-icon { background: var(--dv-action, #7A4B60); color: var(--dv-paper, #FAF7F3); }
   .dv-selected-coupon { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-block: 14px; padding: 15px 17px; border-radius: 17px; background: #f0eadf; }
   .dv-selected-coupon small { display: block; color: var(--dv-muted); font-size: .68rem; }
   .dv-selected-coupon strong { color: var(--dv-navy); font-size: .9rem; }
@@ -396,7 +396,7 @@
     .dv-member-card { max-width: 450px; width: 100%; justify-self: center; }
     .dv-tier-grid { grid-template-columns: minmax(0,1fr); }
     .dv-coupon-grid { grid-template-columns: minmax(0,1fr); }
-    .dv-section-heading { align-items: start; flex-direction: column; }
+    .dv-section-heading { align-items: flex-start; flex-direction: column; }
     .dv-loyalty-bottom { align-items: stretch; flex-direction: column; }
     .dv-review-customer { grid-template-columns: minmax(0,1fr); }
   }

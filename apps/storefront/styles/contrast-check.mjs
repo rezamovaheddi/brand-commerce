@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * WCAG 2.1 AA / AAA Contrast Verification for Dermavia Ethereal Design Tokens
+ * WCAG 2.1 AA / AAA Contrast Verification for Dermalight Warm Clinical Luxury Design Tokens
  * Checks luminance and contrast ratios against WCAG 2.1 standards:
  * - Normal text: minimum 4.5:1 (AA), 7.0:1 (AAA)
  * - Large text & UI components: minimum 3.0:1 (AA), 4.5:1 (AAA)
@@ -74,7 +74,7 @@ const checks = [
 ];
 
 console.log('===============================================================');
-console.log('   DERMAVIA ETHEREAL — WCAG 2.1 DESIGN TOKEN CONTRAST AUDIT    ');
+console.log('  DERMALIGHT — WARM CLINICAL LUXURY — WCAG 2.1 CONTRAST AUDIT  ');
 console.log('===============================================================\n');
 
 let failed = 0;

@@ -16,9 +16,13 @@ import { recordViewedProduct } from "../RecentlyViewed";
 
 interface CatalogProductCardProps {
   product: CatalogProduct;
+  onQuickView?: (product: CatalogProduct) => void;
 }
 
-export default function CatalogProductCard({ product }: CatalogProductCardProps) {
+export default function CatalogProductCard({
+  product,
+  onQuickView,
+}: CatalogProductCardProps) {
   const { add, openDrawer } = useCart();
   const { addProduct, removeProduct, isInCompare } = useCompare();
   const [isWishlist, setIsWishlist] = useState(false);
@@ -105,6 +109,12 @@ export default function CatalogProductCard({ product }: CatalogProductCardProps)
     }
   };
 
+  const handleQuickView = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    onQuickView?.(product);
+  };
+
   return (
     <div className="dv-card-figma">
       {/* Product Image Area */}
@@ -119,7 +129,7 @@ export default function CatalogProductCard({ product }: CatalogProductCardProps)
           )}
         </div>
 
-        {/* Action buttons on top-left (Wishlist, Compare & Share) */}
+        {/* Action buttons on top-left (Wishlist, QuickView, Compare & Share) */}
         <div className="dv-floating-actions">
           <button
             type="button"
@@ -130,6 +140,19 @@ export default function CatalogProductCard({ product }: CatalogProductCardProps)
           >
             <svg width="20" height="20" viewBox="0 0 24 24" fill={isWishlist ? "var(--dv-danger, #A12B2B)" : "none"} stroke={isWishlist ? "var(--dv-danger, #A12B2B)" : "currentColor"} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
               <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
+            </svg>
+          </button>
+
+          <button
+            type="button"
+            className="dv-circle-btn"
+            onClick={handleQuickView}
+            aria-label="پیش‌نمایش سریع محصول"
+            title="پیش‌نمایش سریع"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z" />
+              <circle cx="12" cy="12" r="3" />
             </svg>
           </button>
 
@@ -150,7 +173,7 @@ export default function CatalogProductCard({ product }: CatalogProductCardProps)
             </svg>
           </button>
 
-          {product.hasShare && (
+          {(product.hasShare ?? true) && (
             <button
               type="button"
               className="dv-circle-btn"
