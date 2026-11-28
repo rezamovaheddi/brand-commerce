@@ -253,7 +253,7 @@ export default function B2BApplyPage() {
                   dir="ltr"
                   inputMode="numeric"
                   className="dv-checkout-input"
-                  placeholder="09123456789"
+                  placeholder="۰۹۱۲۳۴۵۶۷۸۹"
                   value={form.contactPhone}
                   onChange={(event) => setForm({ ...form, contactPhone: event.target.value })}
                   required
