@@ -33,6 +33,7 @@
 | H13 | r004 | `components/Header.tsx` (WIP شما) | `:focus-visible` ring روی لوگو و دکمه منوی موبایل نیست (WCAG 2.4.7)؛ skip-link و بقیه المان‌ها مشهودند | P2 | — |
 | H14 | r006 | — | بخش «کتابخانهٔ علمی درمالایت» توسط ZCode به هوم‌پیج اضافه شد (`components/ClinicalFilmSection.tsx` + `app/page.tsx` + `public/videos/*` ~۲۳MB؛ کامیت 143d645). فایل‌های ویرایش‌شده خارج از WIP شما بودند؛ اگر قصد جابه‌جایی/ادغام با book دارید، قبل از تغییر هماهنگ کنید | اطلاع | round-006/after/*.png |
 | H15 | r006b | h1/h2 هر صفحه (بیشتر WIP شما: magazine/loyalty/admin/checkout) | **هیرارکی تایپوگرافی بین صفحات ناهمگون است**: h1 = ۲۳٫۲ تا ۴۵٫۶px (کاتالوگ که ZCode اصلاح کرد)، h2 = ۱۶ تا ۳۶٫۸px. لطفاً در پاس خودتان از یک مقیاس واحد استفاده کنید: h1 `clamp(1.9rem,3.4vw,2.5rem)`، h2 `clamp(1.35rem,2.6vw,1.9rem)`، h3 `clamp(1.1rem,1.2vw,1.2rem)` (الان در globals.css اعمال شده) | P1 سلسله‌مراتب | round-006/after/catalog-hierarchy-after.png |
+| H16 | r008 | `app/layout.tsx` + `components/CmsContext.tsx` (WIP شما) | `<Footer/>` در layout بیرون از `CmsProvider` رندر می‌شود → منوها/تماس CMS فوتر هرگز لود نمی‌شوند (همیشه fallback). پیشنهاد: CmsProvider را یک سطح بالا بیاورید یا Footer را داخل shell ببرید | P1 عملکردی | `.superdesign/init/layouts.md` |
 
 H1-H5 دست‌نخورده باقی مانده‌اند چون فایل‌هایشان در مجموعه WIP لحظه‌ای Antigravity بودند — ZCode فقط تست و hand-off کرد.
 
