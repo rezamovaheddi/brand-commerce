@@ -13,6 +13,23 @@ import {
 } from "@bc/contracts";
 import { z } from "zod";
 import { CartApiError } from "./cart-client";
+import { describeZodErrorFa, type FaFieldLabels } from "./fa-zod";
+
+/** Persian labels for contract fields (honest Persian validation copy). */
+const FIELD_FA: FaFieldLabels = {
+  contactName: "نام و نام‌خانوادگی نماینده",
+  contactPhone: "شماره تماس همراه",
+  orgName: "نام شرکت / داروخانه",
+  economicCode: "شناسه ملی / کد اقتصادی",
+  licenseRef: "شماره مجوز رسمی فعالیت",
+  targetMarket: "بازار هدف",
+  packaging: "بسته‌بندی درخواستی",
+  requestedDeliveryDate: "تاریخ تحویل درخواستی",
+  confidentiality: "محرمانگی",
+  orgNameOrPhone: "شناسه سازمان یا شماره تماس",
+  lines: "اقلام درخواست",
+  address: "نشانی",
+};
 
 /**
  * B2B onboarding transport (public apply + keyed admin review). Same unified
@@ -61,8 +78,7 @@ export async function submitB2BApplication(
   // Client-side validation with the shared contract (Persian digits normalize).
   const check = CreateB2BApplicationSchema.safeParse(input);
   if (!check.success) {
-    const first = check.error.issues[0];
-    throw new CartApiError("parse", first ? first.message : "مقادیر نامعتبر است.");
+    throw new CartApiError("parse", describeZodErrorFa(check.error, FIELD_FA));
   }
   return requestJson<B2BApplication>(
     `${BASE}/b2b/applications`,
@@ -85,8 +101,7 @@ export async function getB2BApplication(id: string): Promise<B2BApplication> {
 export async function submitRfq(input: CreateRfq): Promise<Rfq> {
   const check = CreateRfqSchema.safeParse(input);
   if (!check.success) {
-    const first = check.error.issues[0];
-    throw new CartApiError("parse", first ? first.message : "مقادیر نامعتبر است.");
+    throw new CartApiError("parse", describeZodErrorFa(check.error, FIELD_FA));
   }
   return requestJson<Rfq>(
     `${BASE}/b2b/rfqs`,
@@ -257,8 +272,7 @@ export async function orgMe(key: string): Promise<OrgMe> {
 export async function orgSubmitRfq(key: string, input: CreateRfq): Promise<Rfq> {
   const check = CreateRfqSchema.safeParse(input);
   if (!check.success) {
-    const first = check.error.issues[0];
-    throw new CartApiError("parse", first ? first.message : "مقادیر نامعتبر است.");
+    throw new CartApiError("parse", describeZodErrorFa(check.error, FIELD_FA));
   }
   return requestJson<Rfq>(
     `${BASE}/b2b/org/rfqs`,

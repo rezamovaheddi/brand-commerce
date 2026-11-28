@@ -12,6 +12,20 @@ import {
 } from "@bc/contracts";
 import { z } from "zod";
 import { CartApiError } from "./cart-client";
+import { describeZodErrorFa, type FaFieldLabels } from "./fa-zod";
+
+/** Persian labels for CRM-lite contract fields (honest Persian validation copy). */
+const FIELD_FA: FaFieldLabels = {
+  customerName: "نام و نام‌خانوادگی",
+  name: "نام و نام‌خانوادگی",
+  contactPhone: "شماره تماس",
+  phone: "شماره تماس",
+  subject: "موضوع تیکت",
+  message: "متن پیام",
+  body: "متن پیام",
+  category: "دسته‌بندی",
+  id: "شناسه پیگیری",
+};
 
 /**
  * CRM-lite transport (TASK-099 + K3): guest tickets + leads tracked by id —
@@ -55,8 +69,7 @@ function extractApiMessage(raw: unknown): string {
 export async function createTicket(input: CreateTicket): Promise<Ticket> {
   const check = CreateTicketSchema.safeParse(input);
   if (!check.success) {
-    const first = check.error.issues[0];
-    throw new CartApiError("parse", first ? first.message : "مقادیر نامعتبر است.");
+    throw new CartApiError("parse", describeZodErrorFa(check.error, FIELD_FA));
   }
   return requestJson<Ticket>(
     `${BASE}/support/tickets`,
@@ -76,8 +89,7 @@ export async function getTicket(id: string): Promise<Ticket> {
 export async function replyToTicket(id: string, input: TicketReply): Promise<Ticket> {
   const check = TicketReplySchema.safeParse(input);
   if (!check.success) {
-    const first = check.error.issues[0];
-    throw new CartApiError("parse", first ? first.message : "متن پاسخ نامعتبر است.");
+    throw new CartApiError("parse", describeZodErrorFa(check.error, FIELD_FA));
   }
   return requestJson<Ticket>(
     `${BASE}/support/tickets/${encodeURIComponent(id)}/replies`,
@@ -89,8 +101,7 @@ export async function replyToTicket(id: string, input: TicketReply): Promise<Tic
 export async function createLead(input: CreateLead): Promise<Lead> {
   const check = CreateLeadSchema.safeParse(input);
   if (!check.success) {
-    const first = check.error.issues[0];
-    throw new CartApiError("parse", first ? first.message : "مقادیر نامعتبر است.");
+    throw new CartApiError("parse", describeZodErrorFa(check.error, FIELD_FA));
   }
   return requestJson<Lead>(
     `${BASE}/support/leads`,
