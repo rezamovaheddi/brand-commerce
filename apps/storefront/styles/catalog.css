@@ -348,12 +348,13 @@
   box-shadow: 0 16px 36px rgba(122, 75, 96, 0.12);
 }
 
+/* Round-013 (user-authorized): editorial 3:4 image treatment (ADA pattern). */
 .dv-card-img-box {
   position: relative;
   width: 100%;
-  aspect-ratio: 1 / 1;
-  background: var(--dv-paper, #FAF7F3);
-  border-radius: 16px;
+  aspect-ratio: 3 / 4;
+  background: linear-gradient(145deg, #ffffff 0%, var(--dv-paper, #FAF7F3) 100%);
+  border-radius: 18px;
   overflow: hidden;
   display: flex;
   align-items: center;
@@ -368,7 +369,8 @@
 }
 
 .dv-card-figma:hover .dv-card-img {
-  transform: scale(1.03);
+  transform: scale(1.07);
+  transition: transform 0.45s cubic-bezier(0.2, 0, 0, 1);
 }
 
 /* Floating Badges */
@@ -491,9 +493,9 @@
 }
 
 .dv-card-current-price {
-  font-size: 1.12rem;
+  font-size: 1.2rem;
   font-weight: 800;
-  color: var(--dv-ink, #231A15);
+  color: var(--dv-navy, #172343);
   display: flex;
   align-items: baseline;
   gap: 4px;

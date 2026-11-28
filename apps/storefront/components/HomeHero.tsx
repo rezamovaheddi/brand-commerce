@@ -7,6 +7,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useCart } from "./cart/CartProvider";
 import { useCanopy } from "./CanopyContext";
+import { useCms } from "./CmsContext";
 
 interface HeroProductVariant {
   id: string;
@@ -112,6 +113,8 @@ export default function HomeHero() {
   const [scrollProgress, setScrollProgress] = useState(0);
   const { add, openDrawer } = useCart();
   const { setCanopyIndex } = useCanopy();
+  const { blocks } = useCms();
+  const heroBlock = blocks["home.hero"] as { eyebrowFa?: string; headlineFa?: string } | undefined;
   const scrollTrackRef = useRef<HTMLDivElement | null>(null);
   const heroSectionRef = useRef<HTMLElement | null>(null);
   const visualBoxRef = useRef<HTMLDivElement | null>(null);
@@ -372,27 +375,58 @@ export default function HomeHero() {
           }}
         >
           {/* Main Headline */}
+          {/* Editorial kicker (round-013, user-authorized WIP edit): Latin tracked
+              micro-label with gold hairline — ADA/Aesop pattern; Persian keeps
+              letter-spacing 0. */}
+          <span
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: 12,
+              marginBottom: 10,
+              fontFamily: "var(--dv-font-ui, 'DM Sans', Arial, sans-serif)",
+              fontSize: "0.72rem",
+              fontWeight: 700,
+              letterSpacing: "0.24em",
+              textTransform: "uppercase",
+              color: "var(--dv-gold, #6F4A14)",
+            }}
+          >
+            <span aria-hidden="true" style={{ width: 28, height: 2, borderRadius: 2, background: "var(--dv-gold-rich, #C29340)" }} />
+            DERMALIGHT ATELIER
+          </span>
+          {heroBlock?.eyebrowFa && (
+            <span style={{ fontSize: "0.82rem", fontWeight: 700, color: "var(--dv-action, #7A4B60)", marginBottom: 8 }}>
+              {heroBlock.eyebrowFa}
+            </span>
+          )}
           <h1
             style={{
-              fontSize: "clamp(1.7rem, 3vw, 2.5rem)",
+              fontSize: "clamp(2rem, 3.6vw, 3.05rem)",
               fontWeight: 800,
               color: "var(--dv-navy, #172343)",
-              lineHeight: 1.35,
-              marginBottom: 12,
+              lineHeight: 1.28,
+              marginBottom: 14,
               letterSpacing: "0",
             }}
           >
-            زیبایی اصیل پوست؛
-            <br />
-            <span
-              style={{
-                background: "linear-gradient(135deg, var(--dv-action, #7A4B60) 0%, var(--dv-dusty-rose, #C38AA3) 100%)",
-                WebkitBackgroundClip: "text",
-                WebkitTextFillColor: "transparent",
-              }}
-            >
-              فرمولاسیون علمی با جذب سلولی
-            </span>
+            {heroBlock?.headlineFa ? (
+              heroBlock.headlineFa
+            ) : (
+              <>
+                زیبایی اصیل پوست؛
+                <br />
+                <span
+                  style={{
+                    background: "linear-gradient(135deg, var(--dv-action, #7A4B60) 0%, var(--dv-dusty-rose, #C38AA3) 100%)",
+                    WebkitBackgroundClip: "text",
+                    WebkitTextFillColor: "transparent",
+                  }}
+                >
+                  فرمولاسیون علمی با جذب سلولی
+                </span>
+              </>
+            )}
           </h1>
 
           {/* Dynamic Variant Subtitle & Description */}
@@ -427,7 +461,7 @@ export default function HomeHero() {
             </p>
           </div>
 
-          {/* 4 Thumbnails Strip placed directly under text matching Figma */}
+          {/* 4 Thumbnails Strip — premium glass (round-013) */}
           <div
             style={{
               direction: "ltr",
@@ -435,12 +469,13 @@ export default function HomeHero() {
               display: "inline-flex",
               alignItems: "flex-end",
               gap: "clamp(16px, 2.5vw, 30px)",
-              padding: "10px 16px",
-              background: "rgba(250, 247, 243, 0.9)",
-              backdropFilter: "blur(12px)",
-              borderRadius: 20,
-              border: "1px solid var(--dv-sand, #D8C8BC)",
-              boxShadow: "0 6px 20px rgba(35, 26, 21, 0.05)",
+              padding: "12px 20px",
+              background: "rgba(250, 247, 243, 0.72)",
+              backdropFilter: "blur(18px) saturate(1.15)",
+              WebkitBackdropFilter: "blur(18px) saturate(1.15)",
+              borderRadius: 22,
+              border: "1px solid rgba(70, 52, 31, 0.14)",
+              boxShadow: "0 16px 40px rgba(35, 26, 21, 0.09)",
               width: "fit-content",
             }}
           >
@@ -508,16 +543,17 @@ export default function HomeHero() {
               type="button"
               onClick={handleQuickAdd}
               style={{
-                padding: "11px 26px",
-                borderRadius: 14,
+                padding: "13px 30px",
+                borderRadius: 999,
                 background: "linear-gradient(135deg, var(--dv-action, #7A4B60) 0%, var(--dv-action-hover, #653C4F) 100%)",
                 color: "#FFFFFF",
-                fontSize: "0.95rem",
+                fontSize: "0.98rem",
                 fontWeight: 700,
                 border: "none",
                 cursor: "pointer",
                 boxShadow: "0 8px 20px rgba(122, 75, 96, 0.28)",
                 transition: "all 0.2s ease",
+                minHeight: 46,
               }}
               onMouseEnter={(e) => {
                 e.currentTarget.style.transform = "translateY(-2px)";
@@ -534,15 +570,18 @@ export default function HomeHero() {
             <Link
               href="/products"
               style={{
-                padding: "11px 20px",
-                borderRadius: 14,
+                padding: "12px 24px",
+                borderRadius: 999,
                 background: "rgba(255, 255, 255, 0.9)",
-                border: "1.5px solid var(--dv-sand, #D8C8BC)",
+                border: "1.5px solid rgba(122, 75, 96, 0.45)",
                 color: "var(--dv-navy, #172343)",
-                fontSize: "0.92rem",
-                fontWeight: 600,
+                fontSize: "0.94rem",
+                fontWeight: 700,
                 textDecoration: "none",
                 transition: "all 0.2s ease",
+                minHeight: 46,
+                display: "inline-flex",
+                alignItems: "center",
               }}
               onMouseEnter={(e) => {
                 e.currentTarget.style.borderColor = "var(--dv-action, #7A4B60)";

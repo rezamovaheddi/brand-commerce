@@ -97,6 +97,19 @@ ol {
   border-radius: 8px;
 }
 
+/* H13 fix (round-013, user-authorized): keyboard Tab reached the navbar logo and
+ * mobile toggle with NO visible ring (measured live — :focus-visible did not
+ * match). Explicit rings for these two; ringing on click-focus is acceptable
+ * here (logo navigates, toggle opens the menu). */
+.dermalight-logo-wrap:focus-visible,
+.dermalight-logo-wrap:focus,
+.dermalight-mobile-toggle:focus-visible,
+.dermalight-mobile-toggle:focus {
+  outline: 2px solid transparent;
+  box-shadow: var(--dv-focus);
+  border-radius: 12px;
+}
+
 /* Touch-friendly controls: every button is at least 44px tall. */
 button {
   min-height: var(--dv-touch);
