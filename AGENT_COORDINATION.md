@@ -28,6 +28,9 @@
 | H8 | r002 | Header/HomeHero (WIP شما) | موبایل 390px: سرریزهای داخلی ریز (container 13px + عناصر unnamed تا 37px) — بدون سرریز سند | P3 | round-002/before/mobile-home.png |
 | H9 | r003 | `app/admin/page.tsx` + `components/admin/ErpAdvancedTabs.tsx` (WIP شما) | **همه fetchهای کنسول ادمین ۳× تکرار می‌شوند** — login POST ×3 (سه سشن staff به‌ازای هر ورود)، receipts/summary/orders/alerts/inventory هرکدام ×3 در هر تب؛ روی پروداکشن (StrictMode بی‌اثر) → سه نمونه هوک/کامپوننت. پیشنهاد: dedupe در data-layer | **P1 کارایی/قوام** | round-003/before/admin-dashboard-logged-in.png |
 | H10 | r003 | همان تب‌ها | polling مداوم → re-render جدول‌ها حین تعامل ادمین (کلیک‌ها گاهی گم می‌شوند)؛ با رفع H9 برطرف می‌شود | P3 | — |
+| H11 | r004 | `components/catalog/CatalogView.tsx` (QuickView — WIP شما) | قیمت مودال از دیتای استاتیک کهنه است: هیالورونیک ۲٬۴۵۰٬۰۰۰/compare-at ۲٬۹۹۰٬۰۰۰ در حالی که DB ۳٬۴۵۰٬۰۰۰ است → ناسازگاری قیمت مودال با PDP/سبد (هم‌خانواده H6). فچ قیمت از API یا حذف قیمت از مودال | **P1 قوام قیمت** | round-004/before/quickview-open.png |
+| H12 | r004 | `app/support/page.tsx` (WIP شما) | placeholder تلفن ارقام انگلیسی 09123456789 — هم‌خانواده R1-D7 (در b2b اصلاح شد) | P2 | — |
+| H13 | r004 | `components/Header.tsx` (WIP شما) | `:focus-visible` ring روی لوگو و دکمه منوی موبایل نیست (WCAG 2.4.7)؛ skip-link و بقیه المان‌ها مشهودند | P2 | — |
 
 H1-H5 دست‌نخورده باقی مانده‌اند چون فایل‌هایشان در مجموعه WIP لحظه‌ای Antigravity بودند — ZCode فقط تست و hand-off کرد.
 
