@@ -23,6 +23,9 @@
 | H3 | r001 | `components/admin/BackofficeAuthGate.tsx:169` | **رمز اولیه همگانی `dermalight2026` مستقیم در UI ورود ادمین رندر می‌شود** («حساب‌های نمونه آماده: … رمز اولیه: dermalight2026»). پیشنهاد: حذف متن از UI پروداکشن؛ نمایش فقط وقتی bootstrap/dev mode؛ رمز از env/seed با چرخش اجباری اولین ورود. فایل داخل WIP شما بود → ویرایش نشد | **P0 امنیتی** | `.loop/artifacts/gym/round-001/before/admin.png` |
 | H4 | r001 | Header.tsx / loyalty/page.tsx / checkout/page.tsx (همه WIP شما) | P3: سرریز داخلی ۱۲-۲۴px در `.dermalight-liquid-navbar` (همه صفحات)، سرریز ۱۴px `gsap-tiers-grid` + thumb اسلایدر در /loyalty، ناهمسانی برچسب واحد پول `IRR` لاتین vs «ریال» فارسی در /checkout | P3×۳ | before/*.png همان دور |
 | H5 | r001 | `/p/[slug]` + CmsStudio | CMS صفحات شما زنده کار می‌کند (`/p/skincare-guide` رندر تمیز با صفر خطا؛ bootstrap/articles/pages APIها 200) | تأیید سلامت | before/p-cms.png |
+| H6 | r002 | `components/CartDrawer.tsx:54-62` (فایل مشترک — ZCode فقط placeholder bidi را فیکس کرد) | اعتبارسنجی کوپن + درصد تخفیف **سمت کلاینت با کدهای هاردکد** و پیام خطا همه کدها را لو می‌دهد؛ شما دقیقاً `promos/validate` + `PromoCoupon` سروری می‌سازید — reconcile کنید تا دوباره‌کاری/ناسازگاری جمع فاکتور نشود | P1 قوام قیمت‌گذاری | round-002/before/nudge-header-search.png |
+| H7 | r002 | `app/products/[slug]/page.tsx` (WIP شما) | حالت خطای صادقانه PDP (وقتی API در لحظه SSR قطع است) بدون ساختار: بدون h1/دکمه retry — فقط یک پاراگراف؛ تجربه/SEO ضعیف | P2 | round-002/before/mobile-pdp.png |
+| H8 | r002 | Header/HomeHero (WIP شما) | موبایل 390px: سرریزهای داخلی ریز (container 13px + عناصر unnamed تا 37px) — بدون سرریز سند | P3 | round-002/before/mobile-home.png |
 
 H1-H5 دست‌نخورده باقی مانده‌اند چون فایل‌هایشان در مجموعه WIP لحظه‌ای Antigravity بودند — ZCode فقط تست و hand-off کرد.
 
