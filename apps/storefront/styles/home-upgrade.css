@@ -1,0 +1,104 @@
+/*
+ * home-upgrade.css — gym round-009 (UI/UX hierarchy pass, ZCode-owned files only).
+ * Scope: homepage wayfinding strip + anchor scroll offsets for the section
+ * anchors mounted in app/page.tsx. All values come from styles/tokens.css
+ * (--dv-*); no new colors are introduced.
+ */
+
+.dv-quicknav {
+  max-width: 1240px;
+  margin-inline: auto;
+  padding: 16px 24px 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.dv-quicknav__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Section index chips — interactive, so 44px floor per design system. */
+.dv-quicknav__chip {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 18px;
+  border-radius: 999px;
+  border: 1px solid var(--dv-line, rgba(70, 52, 31, 0.14));
+  background: var(--dv-paper, #faf7f3);
+  color: var(--dv-ink, #231a15);
+  font-size: 0.88rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition:
+    background 180ms var(--dv-ease-standard, ease),
+    border-color 180ms var(--dv-ease-standard, ease);
+}
+
+.dv-quicknav__chip:hover {
+  background: var(--dv-rose-mist, #f2dde6);
+  border-color: var(--dv-action, #7a4b60);
+}
+
+.dv-quicknav__chip:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(122, 75, 96, 0.25);
+}
+
+/* Certification chips — non-interactive proof, compact by design. */
+.dv-quicknav__cert {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 4px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--dv-gold-light, #e9cb8a);
+  background: var(--dv-gold-bright, #fff4cf);
+  color: var(--dv-gold, #6f4a14);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.dv-quicknav__cert-link {
+  font-size: 0.86rem;
+  font-weight: 700;
+  margin-inline-start: 6px;
+}
+
+.dv-quicknav__cert-link:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(122, 75, 96, 0.25);
+  border-radius: 4px;
+}
+
+@media (max-width: 640px) {
+  .dv-quicknav {
+    padding-inline: 16px;
+  }
+
+  .dv-quicknav__chip {
+    padding: 6px 14px;
+    font-size: 0.82rem;
+  }
+}
+
+/*
+ * Anchor offsets: keep the sticky frosted header from covering jump targets.
+ * (Smooth scrolling itself is handled per-click in HomeQuickNav, never via a
+ * global scroll-behavior, to avoid fighting GSAP ScrollTrigger.)
+ */
+#catalog-book,
+#films,
+#categories,
+#offers,
+#routine,
+#why,
+#trust,
+#club {
+  scroll-margin-top: 96px;
+}

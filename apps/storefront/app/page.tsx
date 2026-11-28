@@ -1,4 +1,5 @@
 import HomeHero from "../components/HomeHero";
+import HomeQuickNav from "../components/HomeQuickNav";
 import CatalogBookSection from "../components/CatalogBookSection";
 import ClinicalFilmSection from "../components/ClinicalFilmSection";
 import CategoryGrid from "../components/CategoryGrid";
@@ -8,6 +9,7 @@ import WhyDermatologists from "../components/WhyDermatologists";
 import ClinicalTrustSection from "../components/ClinicalTrustSection";
 import RecentlyViewed from "../components/RecentlyViewed";
 import DermaClubBanner from "../components/DermaClubBanner";
+import "../styles/home-upgrade.css";
 
 export default function HomePage() {
   return (
@@ -15,32 +17,49 @@ export default function HomePage() {
       {/* 1. Cinematic Dermalight Hero Section (4-Variant Switcher + ScrollTrigger + Swatches) */}
       <HomeHero />
 
+      {/* 1.5 Wayfinding strip — section index + above-fold certification proof (round-009) */}
+      <HomeQuickNav />
+
       {/* 2. Interactive Three.js 3D Shoppable Open-Book Catalog */}
-      <CatalogBookSection />
+      <div id="catalog-book">
+        <CatalogBookSection />
+      </div>
 
       {/* 2.5 Clinical Film Annex — the book's animated mechanism pages (catalog-linked) */}
       <ClinicalFilmSection />
 
       {/* 3. Product Categories Grid (5 Medical Iconography Categories) */}
-      <CategoryGrid />
+      <div id="categories">
+        <CategoryGrid />
+      </div>
 
       {/* 4. Special Offers & Clinical Product Showcase (with 3D Tilt, Quick View & Compare) */}
-      <SpecialOffers />
+      <div id="offers">
+        <SpecialOffers />
+      </div>
 
       {/* 5. Three-Step Synergy Routine Bundle (15% Clinical Cross-Sell Discount) */}
-      <RoutineBundleCard />
+      <div id="routine">
+        <RoutineBundleCard />
+      </div>
 
       {/* 6. Why Dermatologists Choose Dermalight (Scientific Pillars) */}
-      <WhyDermatologists />
+      <div id="why">
+        <WhyDermatologists />
+      </div>
 
       {/* 7. Gold Standard Clinical Trust & Guarantees (TTAC, Cold Chain, Pharmacopeia) */}
-      <ClinicalTrustSection />
+      <div id="trust">
+        <ClinicalTrustSection />
+      </div>
 
       {/* 8. Recently Viewed Formulations Shelf */}
       <RecentlyViewed />
 
       {/* 9. Derma Club Loyalty VIP Banner & Lucky Wheel Rewards */}
-      <DermaClubBanner />
+      <div id="club">
+        <DermaClubBanner />
+      </div>
     </>
   );
 }

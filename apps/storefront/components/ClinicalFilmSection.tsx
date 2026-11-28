@@ -71,6 +71,7 @@ export default function ClinicalFilmSection() {
 
   return (
     <section
+      id="films"
       className="clinical-film-section"
       aria-labelledby="clinical-film-heading"
       style={{
