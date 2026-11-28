@@ -90,6 +90,17 @@ export class CartApiError extends Error {
 }
 
 /**
+ * Whether a failed cart operation may clear the persisted guest-cart id.
+ * ONLY a definitive 404 (the server no longer knows this cart) may drop it.
+ * Transient failures (network outage, 5xx, throttling) must keep the id so a
+ * retry can recover the same guest cart — a hiccup must never destroy the
+ * shopper's cart (Gym round-002 regression lock R2-D4).
+ */
+export function cartIdMayBeDropped(cause: unknown): boolean {
+  return cause instanceof CartApiError && cause.status === 404;
+}
+
+/**
  * Performs the request, maps transport failures to CartApiError, and returns
  * the parsed JSON body. Non-2xx responses attempt to surface the API's own
  * Persian message (NestJS ApiError shape) before falling back to a generic one.

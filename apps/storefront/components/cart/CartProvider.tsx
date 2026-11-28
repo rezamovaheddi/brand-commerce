@@ -14,6 +14,7 @@ import type { Cart } from "@bc/contracts";
 import {
   CartApiError,
   addItem,
+  cartIdMayBeDropped,
   createCart,
   getCart,
   removeItem,
@@ -131,9 +132,13 @@ export default function CartProvider({ children }: { children: ReactNode }) {
       })
       .catch((cause: unknown) => {
         if (cancelled) return;
-        // 404 or network: the stored id cannot be trusted — drop it and say so.
-        cartIdRef.current = null;
-        clearStoredCartId();
+        // ONLY a definitive 404 (cart gone server-side) may clear the stored
+        // id. Transient failures (network outage / 5xx) keep it, so the user
+        // can retry and recover the SAME guest cart instead of losing it.
+        if (cartIdMayBeDropped(cause)) {
+          cartIdRef.current = null;
+          clearStoredCartId();
+        }
         setCart(null);
         setError(describeCartFailure(cause));
         setStatus("error");
@@ -253,10 +258,13 @@ export default function CartProvider({ children }: { children: ReactNode }) {
       setError(null);
       setStatus("ready");
     } catch (cause) {
-      // Same contract as the mount restore: an unusable id is dropped openly.
-      cartIdRef.current = null;
-      clearStoredCartId();
-      setCart(null);
+      // Same contract as the mount restore: ONLY 404 drops the id; transient
+      // failures keep it so the /cart retry button can recover the cart.
+      if (cartIdMayBeDropped(cause)) {
+        cartIdRef.current = null;
+        clearStoredCartId();
+        setCart(null);
+      }
       setError(describeCartFailure(cause));
       setStatus("error");
     }
