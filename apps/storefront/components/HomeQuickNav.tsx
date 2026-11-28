@@ -29,7 +29,7 @@
  * that global rule (or scoping it) is filed as a coordination hand-off.
  */
 
-import { useCallback, type MouseEvent } from "react";
+import { useCallback, useEffect, useState, type MouseEvent } from "react";
 
 const SECTIONS = [
   { id: "catalog-book", label: "کتاب کاتالوگ" },
@@ -76,11 +76,14 @@ function scrollToInstant(top: number) {
 }
 
 export default function HomeQuickNav() {
+  const [activeId, setActiveId] = useState<string | null>(null);
+
   const handleAnchorClick = useCallback(
     (event: MouseEvent<HTMLAnchorElement>, id: string) => {
       const target = document.getElementById(id);
       if (!target) return; // no target mounted yet — let the href do its job
       event.preventDefault();
+      setActiveId(id);
       const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       const top = Math.max(layoutTop(target) - ANCHOR_OFFSET_PX, 0);
       const distance = Math.abs(top - window.scrollY);
@@ -96,14 +99,46 @@ export default function HomeQuickNav() {
     [],
   );
 
+  // Track the section currently under the sticky header line so the matching
+  // chip highlights while the user scrolls. rAF-throttled passive listener;
+  // layout-space math like the click handler (reveal-transform immune).
+  useEffect(() => {
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const line = window.scrollY + ANCHOR_OFFSET_PX + 1;
+      let current: string | null = null;
+      for (const { id } of SECTIONS) {
+        const el = document.getElementById(id);
+        if (el && layoutTop(el) <= line) current = id;
+      }
+      // If nothing has been reached yet, no chip is active — correct at top.
+      setActiveId((prev) => (prev === current ? prev : current));
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, []);
+
   return (
     <div className="dv-quicknav">
       <nav className="dv-quicknav__row dv-quicknav__row--sections" aria-label="فهرست بخش‌های صفحهٔ اصلی">
         {SECTIONS.map((section) => (
           <a
             key={section.id}
-            className="dv-quicknav__chip"
+            className={
+              activeId === section.id
+                ? "dv-quicknav__chip dv-quicknav__chip--active"
+                : "dv-quicknav__chip"
+            }
             href={`#${section.id}`}
+            aria-current={activeId === section.id ? "true" : undefined}
             onClick={(event) => handleAnchorClick(event, section.id)}
           >
             {section.label}

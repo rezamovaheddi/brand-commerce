@@ -72,7 +72,7 @@ export default function ClinicalFilmSection() {
   return (
     <section
       id="films"
-      className="clinical-film-section"
+      className="clinical-film-section dv-aurora dv-grain"
       aria-labelledby="clinical-film-heading"
       style={{
         padding: "72px 0 84px",
@@ -82,10 +82,17 @@ export default function ClinicalFilmSection() {
       <div className="dv-container" style={{ maxWidth: 1180, marginInline: "auto", paddingInline: 24 }}>
         <header style={{ textAlign: "center", marginBottom: 34 }}>
           <span
+            className="dv-kicker"
+            style={{ justifyContent: "center", display: "inline-flex", width: "100%" }}
+          >
+            CLINICAL FILM LIBRARY
+          </span>
+          <span
             style={{
               display: "inline-flex",
               alignItems: "center",
               gap: 8,
+              marginTop: 12,
               padding: "6px 16px",
               borderRadius: 999,
               border: "1px solid var(--dv-sand, #D8C8BC)",
@@ -127,7 +134,7 @@ export default function ClinicalFilmSection() {
             return (
               <article
                 key={film.id}
-                className="clinical-film-card"
+                className="clinical-film-card dv-film-card"
                 style={{
                   display: "flex",
                   flexDirection: "column",
@@ -139,6 +146,7 @@ export default function ClinicalFilmSection() {
                 }}
               >
                 <div
+                  className="dv-zoom dv-film-card__media"
                   style={{
                     position: "relative",
                     aspectRatio: "16 / 9",

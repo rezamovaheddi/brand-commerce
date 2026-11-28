@@ -1,0 +1,392 @@
+/*
+ * premium.css — round-010 "Premium Clinical Editorial" layer (ZCode-owned).
+ *
+ * Adds the depth/typography/micro-interaction layer on top of tokens.css,
+ * following .superdesign/design-system.md: only --dv-* palette values,
+ * Vazirmatn for Persian (letter-spacing 0), Cormorant Garamond for LATIN
+ * display accents only (loaded below, latin subset, OFL license).
+ * Persian text never receives letter-spacing.
+ *
+ * Sections here are utilities consumed by ZCode-owned components
+ * (BrandStatement, HomeQuickNav, ClinicalFilmSection) plus conservative
+ * cascade polish for shared patterns (.dv-btn, .dv-product-card, ...).
+ * Hand-off H18 documents the parts that touch WIP-owned class names.
+ */
+
+/* ---------- Cormorant Garamond (latin, variable 500-600, OFL) ---------- */
+@font-face {
+  font-family: "Cormorant Garamond";
+  font-style: normal;
+  font-weight: 500 600;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/cormorantgaramond/v21/co3bmX5slCNuHLi8bLeY9MK7whWMhyjYqXtK.woff2) format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* ================= editorial typography utilities ================= */
+
+/* Latin-only micro-label: uppercase, tracked. Persian uses --fa variant. */
+.dv-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-family: var(--dv-font-ui, "DM Sans", Arial, sans-serif);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--dv-gold, #6f4a14);
+}
+.dv-kicker::before {
+  content: "";
+  width: 28px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--dv-gold-rich, #c29340);
+}
+
+/* Persian kicker — same anatomy, letter-spacing stays 0. */
+.dv-kicker--fa {
+  font-family: var(--dv-font-fa, "Vazirmatn", Tahoma, sans-serif);
+  font-size: 0.86rem;
+  letter-spacing: 0;
+  gap: 10px;
+}
+.dv-kicker--fa::before {
+  width: 22px;
+}
+
+/* Latin display accent word (Cormorant). Persian never gets this class. */
+.dv-display-en {
+  font-family: var(--dv-font-display, "Cormorant Garamond", Georgia, serif);
+  font-weight: 600;
+  line-height: 1.04;
+}
+
+/* Editorial section index, e.g. «۰۱» with hairline. */
+.dv-secnum {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 800;
+  font-size: 0.95rem;
+  color: var(--dv-gold, #6f4a14);
+}
+.dv-secnum::after {
+  content: "";
+  width: 64px;
+  height: 1px;
+  background: linear-gradient(to left, var(--dv-gold-rich, #c29340), transparent);
+}
+
+/* ================= surfaces: glass, aurora, grain ================= */
+
+.dv-glass {
+  background: rgba(250, 247, 243, 0.72);
+  -webkit-backdrop-filter: blur(18px) saturate(1.15);
+  backdrop-filter: blur(18px) saturate(1.15);
+  border: 1px solid rgba(70, 52, 31, 0.12);
+  box-shadow: 0 16px 40px rgba(35, 26, 21, 0.07);
+}
+
+/* Two-tone rose/gold wash for section backgrounds. */
+.dv-aurora {
+  position: relative;
+  isolation: isolate;
+}
+.dv-aurora::before {
+  content: "";
+  position: absolute;
+  inset: -10% -20%;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(42% 52% at 82% 18%, rgba(221, 167, 190, 0.16), transparent 68%),
+    radial-gradient(38% 46% at 12% 80%, rgba(226, 190, 116, 0.14), transparent 66%);
+}
+
+/* Ultra-subtle dot-matrix grain (pure CSS, no asset). */
+.dv-grain {
+  position: relative;
+}
+.dv-grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.5;
+  background-image: radial-gradient(rgba(70, 52, 31, 0.055) 1px, transparent 1.4px);
+  background-size: 22px 22px;
+  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0.25) 65%, transparent);
+}
+
+/* ================= micro-interactions ================= */
+
+/* Link with sliding underline. */
+.dv-link-slide {
+  position: relative;
+}
+.dv-link-slide::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: -3px;
+  height: 1.5px;
+  border-radius: 2px;
+  background: var(--dv-action, #7a4b60);
+  transform: scaleX(0);
+  transform-origin: inline-end;
+  transition: transform 240ms cubic-bezier(0.2, 0, 0, 1);
+}
+.dv-link-slide:hover::after {
+  transform: scaleX(1);
+  transform-origin: inline-start;
+}
+
+/* Media zoom wrapper. */
+.dv-zoom {
+  overflow: hidden;
+}
+.dv-zoom img,
+.dv-zoom video {
+  transition: transform 280ms cubic-bezier(0.2, 0, 0, 1);
+}
+.dv-zoom:hover img,
+.dv-zoom:hover video {
+  transform: scale(1.05);
+}
+
+/* ================= scroll reveal ================= */
+
+.dv-reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 640ms cubic-bezier(0.2, 0, 0, 1),
+    transform 640ms cubic-bezier(0.2, 0, 0, 1);
+  transition-delay: var(--dv-reveal-delay, 0ms);
+  will-change: opacity, transform;
+}
+.dv-reveal.dv-reveal--in {
+  opacity: 1;
+  transform: none;
+}
+
+/* ================= quicknav: sticky glass pill ================= */
+
+.dv-quicknav {
+  position: sticky;
+  top: 86px; /* clears the sticky header capsule (H16 area — header height ~80px) */
+  z-index: 30;
+  max-width: 1240px;
+  margin-inline: auto;
+  padding: 10px 16px 8px;
+  margin-top: 8px;
+  margin-bottom: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border-radius: 26px;
+  background: rgba(250, 247, 243, 0.78);
+  -webkit-backdrop-filter: blur(18px) saturate(1.15);
+  backdrop-filter: blur(18px) saturate(1.15);
+  border: 1px solid rgba(70, 52, 31, 0.12);
+  box-shadow: 0 16px 40px rgba(35, 26, 21, 0.09);
+}
+
+.dv-quicknav__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.dv-quicknav__chip {
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 16px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--dv-ink-soft, #584a3e);
+  font-size: 0.86rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition:
+    background 180ms cubic-bezier(0.2, 0, 0, 1),
+    color 180ms cubic-bezier(0.2, 0, 0, 1),
+    border-color 180ms cubic-bezier(0.2, 0, 0, 1);
+}
+.dv-quicknav__chip:hover {
+  background: var(--dv-rose-mist, #f2dde6);
+  color: var(--dv-action, #7a4b60);
+}
+.dv-quicknav__chip:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(122, 75, 96, 0.25);
+}
+.dv-quicknav__chip--active {
+  background: var(--dv-navy, #172343);
+  color: #fff;
+}
+
+.dv-quicknav__cert {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 2px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--dv-gold-light, #e9cb8a);
+  background: var(--dv-gold-bright, #fff4cf);
+  color: var(--dv-gold, #6f4a14);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.dv-quicknav__cert-link {
+  font-size: 0.84rem;
+  font-weight: 700;
+  margin-inline-start: 6px;
+}
+
+/* ================= cascade polish (shared patterns) ================= */
+
+/* Buttons: gentle lift + sheen sweep. Additive — colors untouched. */
+.dv-btn {
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform 180ms cubic-bezier(0.2, 0, 0, 1),
+    box-shadow 180ms cubic-bezier(0.2, 0, 0, 1);
+}
+.dv-btn::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  inset-inline-start: -60%;
+  width: 40%;
+  transform: skewX(-18deg);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.22), transparent);
+  transition: inset-inline-start 480ms cubic-bezier(0.2, 0, 0, 1);
+  pointer-events: none;
+}
+.dv-btn:hover::after {
+  inset-inline-start: 120%;
+}
+.dv-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 16px 40px rgba(35, 26, 21, 0.14);
+}
+
+/* Product cards: hover lift + shadow bloom + inner media zoom. */
+.dv-product-card {
+  transition:
+    transform 220ms cubic-bezier(0.2, 0, 0, 1),
+    box-shadow 220ms cubic-bezier(0.2, 0, 0, 1),
+    border-color 220ms cubic-bezier(0.2, 0, 0, 1);
+}
+.dv-product-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 24px 60px rgba(35, 26, 21, 0.12);
+  border-color: rgba(122, 75, 96, 0.28);
+}
+.dv-product-card img {
+  transition: transform 280ms cubic-bezier(0.2, 0, 0, 1);
+}
+.dv-product-card:hover img {
+  transform: scale(1.045);
+}
+
+/* ================= hero cascade (minimal, H18) ================= */
+
+/* Aurora wash behind the hero track; no pseudo-elements, no layout change. */
+.dermalight-hero-track {
+  background:
+    radial-gradient(46% 58% at 88% 22%, rgba(221, 167, 190, 0.13), transparent 70%),
+    radial-gradient(40% 52% at 8% 78%, rgba(226, 190, 116, 0.12), transparent 68%);
+}
+
+/* ================= clinical film cards ================= */
+
+.dv-film-card {
+  transition:
+    transform 220ms cubic-bezier(0.2, 0, 0, 1),
+    box-shadow 220ms cubic-bezier(0.2, 0, 0, 1),
+    border-color 220ms cubic-bezier(0.2, 0, 0, 1);
+}
+.dv-film-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 24px 60px rgba(35, 26, 21, 0.14);
+  border-color: rgba(122, 75, 96, 0.3);
+}
+/* Play button blooms when the card is hovered. */
+.dv-film-card__media button span {
+  transition:
+    transform 240ms cubic-bezier(0.2, 0, 0, 1),
+    box-shadow 240ms cubic-bezier(0.2, 0, 0, 1);
+}
+.dv-film-card:hover .dv-film-card__media button span {
+  transform: scale(1.08);
+  box-shadow: 0 10px 26px rgba(23, 35, 67, 0.34);
+}
+
+/* ================= brand statement band ================= */
+/* NOTE: named .dv-brandband — ".dv-brand" already exists as the header logo
+ * class (globals.css:337 / catalog-pages.css:46); never reuse it. */
+
+@media (max-width: 960px) {
+  .dv-brandband__stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+@media (max-width: 560px) {
+  .dv-brandband__stats {
+    grid-template-columns: 1fr !important;
+  }
+  .dv-brandband {
+    padding-top: 48px !important;
+    padding-bottom: 40px !important;
+  }
+}
+
+/* ================= reduced motion ================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .dv-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  .dv-zoom img,
+  .dv-zoom video,
+  .dv-product-card img,
+  .dv-product-card,
+  .dv-film-card,
+  .dv-btn::after {
+    transition: none !important;
+  }
+  .dv-product-card:hover,
+  .dv-btn:hover,
+  .dv-film-card:hover {
+    transform: none !important;
+  }
+}
+
+/* ================= responsive ================= */
+
+@media (max-width: 720px) {
+  .dv-quicknav {
+    top: 74px;
+    padding: 8px 10px 6px;
+  }
+  .dv-quicknav__chip {
+    min-height: 38px;
+    padding: 4px 12px;
+    font-size: 0.8rem;
+  }
+}
