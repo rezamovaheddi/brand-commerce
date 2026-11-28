@@ -1,5 +1,6 @@
 import HomeHero from "../components/HomeHero";
 import CatalogBookSection from "../components/CatalogBookSection";
+import ClinicalFilmSection from "../components/ClinicalFilmSection";
 import CategoryGrid from "../components/CategoryGrid";
 import SpecialOffers from "../components/SpecialOffers";
 import RoutineBundleCard from "../components/RoutineBundleCard";
@@ -16,6 +17,9 @@ export default function HomePage() {
 
       {/* 2. Interactive Three.js 3D Shoppable Open-Book Catalog */}
       <CatalogBookSection />
+
+      {/* 2.5 Clinical Film Annex — the book's animated mechanism pages (catalog-linked) */}
+      <ClinicalFilmSection />
 
       {/* 3. Product Categories Grid (5 Medical Iconography Categories) */}
       <CategoryGrid />
