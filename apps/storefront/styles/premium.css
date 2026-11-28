@@ -91,10 +91,14 @@
   box-shadow: 0 16px 40px rgba(35, 26, 21, 0.07);
 }
 
-/* Two-tone rose/gold wash for section backgrounds. */
+/* Two-tone rose/gold wash for section backgrounds.
+ * overflow-x: clip is REQUIRED: the ::before wash extends -20% beyond the
+ * section on each side; without clipping it propagates to the document and
+ * creates ~285px of horizontal scroll (measured) on every page using it. */
 .dv-aurora {
   position: relative;
   isolation: isolate;
+  overflow-x: clip;
 }
 .dv-aurora::before {
   content: "";
@@ -205,7 +209,7 @@
 }
 
 .dv-quicknav__chip {
-  min-height: 40px;
+  min-height: 44px; /* brand touch floor — MOBILE_FIRST_RESPONSIVE.md */
   display: inline-flex;
   align-items: center;
   padding: 6px 16px;
@@ -385,8 +389,13 @@
     padding: 8px 10px 6px;
   }
   .dv-quicknav__chip {
-    min-height: 38px;
+    min-height: 44px; /* keep the touch floor on mobile too */
     padding: 4px 12px;
     font-size: 0.8rem;
+  }
+  .dv-quicknav__cert-link {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
   }
 }
