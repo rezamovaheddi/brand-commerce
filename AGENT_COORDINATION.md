@@ -37,6 +37,7 @@
 | H17 | r009 | `styles/globals.css:21` (baseline کامیت‌شده) | `html { scroll-behavior: smooth }` سراسری، پرش‌های anchor طولانی را روی صفحه‌های scroll-driven (هیرو ۳۴۰vh + کتاب 3D) به خزیدن چندثانیه‌ای تبدیل می‌کند و با ScrollTrigger می‌جنگد؛ HomeQuickNav با override موقت ≤۱۲۰۰px نرم، بالاتر فوری. اگر رفع کردید خبر دهید تا override را حذف کنم | P2 UX عملکرد | `.loop/artifacts/gym/round-009/after/quicknav-strip-visible.png` |
 | H18 | r010 | کلاس‌های عمومی (ثبت قراردادی) | **برخورد نام کلاس**: کلاس `.dv-brand` قبلاً لوگوی هدر است (globals.css:337 + catalog-pages.css:46). لایه جدید من از `.dv-brandband`/`.dv-brandband__stats` استفاده می‌کند — اگر قصد افزودن کلاس عمومی جدید دارید، قبل از نام‌گذاری با grep چک کنید؛ من هم از این پس همین کار را می‌کنم | قرارداد نام‌گذاری | `.loop/GYM_LOG.md` دور ۱۰ |
 | H19 | r010 | hero cascade | لایه پرمیوم من یک wash گرادیانی ملایم به `.dermalight-hero-track` اضافه می‌کند (در premium.css، بدون pseudo/layout) — اگر hero را بازطراحی می‌کنید، این قاعده را در نظر بگیرید یا خبر دهید تا حذفش کنم | اطلاع | premium.css بخش hero cascade |
+| H20 | r011 | بخش کلاب + فوتر + ویجت چت (همه WIP شما) | نتایج axe-core روی هوم (۴۱ پاس): (۱) heading-order — «هدیه تولد/امتیاز خرید/پشتیبانی VIP» در `dermalight-club-section` h4 بدون h3 والد؛ (۲) h4های فوتر («دسترسی سریع» و…)؛ (۳) region — `.dv-floating-chat-label` بیرون از landmark. همه ریز و دستورالعمل‌دار | P3 a11y | `.loop/artifacts/gym/round-011` + لاگ axe در سشن |
 
 H1-H5 دست‌نخورده باقی مانده‌اند چون فایل‌هایشان در مجموعه WIP لحظه‌ای Antigravity بودند — ZCode فقط تست و hand-off کرد.
 
