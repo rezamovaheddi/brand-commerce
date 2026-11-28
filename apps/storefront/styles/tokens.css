@@ -1,7 +1,13 @@
 /* BRAND COMMERCE PLATFORM — WARM CLINICAL LUXURY DESIGN TOKENS
-   Source of Truth: UI_UX_MASTER_PROMPT_FA.md & DTCG 2025.10 Specification
-   Palette: Canvas #F7F0E9, Surface #EFE5DE, Paper #FAF7F3, Ink #492E22,
-   Action #7A4B60, Dusty Rose #C38AA3, Sand #D8C8BC, Navy #172343 */
+   Source of Truth: UI_UX_MASTER_PROMPT_FA.md & DTCG 2025.10 (tokens/brand.tokens.json)
+   Palette: Canvas #F7F0E9, Surface #EFE5DE, Paper #FAF7F3, Ink #231A15 (espresso, runtime —
+   15.99:1 AAA on paper), Ink-Cocoa #492E22 (DTCG color.primitives.ink — alias for parity),
+   Action #7A4B60, Dusty Rose #C38AA3, Sand #D8C8BC, Navy #172343.
+
+   RUNTIME-ONLY families (no DTCG entry yet — preserve on any regeneration):
+   navy #172343/#26365D, gold family #6F4A14/#C29340/#E2BE74/#FFF4CF/#E9CB8A,
+   ink-soft #584A3E, text-secondary #55493E, --dv-line, shadows, gradients, glass blurs,
+   --dv-content. See docs/evidence/TOKEN_PARITY_REPORT.md for the full matrix. */
 
 @layer reset, tokens, base, components, pages, dialogs, utilities, content-pages;
 
@@ -51,9 +57,12 @@
   --dv-danger-bg: #FDF2F2;
 
   /* Elevation, Radius & Layout */
-  --dv-radius-sm: 8px;
+  --dv-radius-sm: 10px; /* aligned to DTCG radius.sm (was 8px) */
+  --dv-radius-md: 18px; /* DTCG name — same value as --dv-radius-card */
   --dv-radius-card: 18px;
+  --dv-radius-lg: 26px; /* DTCG name — same value as --dv-radius-panel */
   --dv-radius-panel: 26px;
+  --dv-radius-xl: 34px; /* DTCG radius.xl */
   --dv-radius-pill: 9999px;
   --dv-shadow-sm: 0 4px 14px rgba(35, 26, 21, 0.04);
   --dv-shadow: 0 16px 40px rgba(35, 26, 21, 0.07);
@@ -61,7 +70,40 @@
   --dv-focus: 0 0 0 3px rgba(122, 75, 96, 0.25);
   --dv-content: 1240px;
   --dv-touch: 44px;
-  --dv-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --dv-ease: cubic-bezier(0.16, 1, 0.3, 1); /* legacy curve, still used by components */
+
+  /* Spacing scale — DTCG space.* (additive; adopt per-component over time) */
+  --dv-space-1: 4px;
+  --dv-space-2: 8px;
+  --dv-space-3: 12px;
+  --dv-space-4: 16px;
+  --dv-space-5: 20px;
+  --dv-space-6: 24px;
+  --dv-space-7: 32px;
+  --dv-space-8: 40px;
+  --dv-space-9: 48px;
+  --dv-space-10: 64px;
+  --dv-space-11: 80px;
+  --dv-space-12: 96px;
+
+  /* Typography families — DTCG (additive; --font-vazir in globals.css remains the body font) */
+  --dv-font-display: 'Cormorant Garamond', Georgia, serif;
+  --dv-font-ui: 'DM Sans', Arial, sans-serif;
+  --dv-font-fa: 'Vazirmatn', Tahoma, sans-serif;
+
+  /* Typography sizes — DTCG fontSize (additive reference tokens) */
+  --dv-fs-display: clamp(2.75rem, 6vw, 4rem);      /* DTCG 64px */
+  --dv-fs-h1: clamp(2rem, 4.5vw, 3.25rem);         /* DTCG 52px */
+  --dv-fs-h2: clamp(1.5rem, 3.2vw, 2.375rem);      /* DTCG 38px */
+  --dv-fs-h3: clamp(1.1rem, 1.6vw, 1.625rem);      /* DTCG 26px */
+  --dv-fs-body: 1rem;                              /* DTCG 16px */
+  --dv-fs-caption: 0.8125rem;                      /* DTCG 13px */
+
+  /* Motion — DTCG motion.* (additive; --dv-ease above stays for compatibility) */
+  --dv-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --dv-duration-fast: 120ms;
+  --dv-duration-base: 180ms;
+  --dv-duration-slow: 280ms;
 
   /* Ambient Gradients */
   --dv-bg-gradient: radial-gradient(140% 100% at 50% 0%, #FAF7F3 0%, #F7F0E9 40%, #EFE8DC 100%);

@@ -5,6 +5,7 @@ import CartProvider from "../components/cart/CartProvider";
 import StorefrontShell from "../components/StorefrontShell";
 import "vazirmatn/Round-Dots/misc/UI-Farsi-Digits/Vazirmatn-RD-UI-FD-font-face.css";
 import "../styles/tokens.css";
+import "../styles/generated-tokens.css";
 import "../styles/globals.css";
 import "../styles/catalog.css";
 import "../styles/catalog-pages.css";
