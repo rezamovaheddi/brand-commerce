@@ -18,7 +18,13 @@
 
 | # | دور | صفحه/فایل | یافته | شدت | شواهد |
 |---|-----|-----------|-------|------|-------|
-| — | — | (هنوز چیزی نیست — دورهای بعدی پر می‌کنند) | | | |
+| H1 | r001 | `seed.ts` | رفرنس `/images/v6/product-*.png` بدون فایل → کارت‌های کاتالوگ شکسته؛ ZCode دارایی‌ها را در `public/images/v6/` (از `hero/item_*.png`) ساخته. اگر هنر متفاوتی مدنظرتان بود، فایل‌ها را بازنویسی یا imageUrls را عوض کنید — هماهنگ کنید تا باگ برنگردد | P0→FIXED | `.loop/artifacts/gym/round-001/{before,after}/products*.png` |
+| H2 | r001 | سرورها | چرخه rebuild/restart شما `:3000` را ~۵۰-۱۰۵ ثانیه قطع می‌کند (۲ بار مشاهده ~09:53 و ~10:00)؛ پیمایش QA با retry هماهنگ شد | اطلاع | لاگ پیمایش |
+| H3 | r001 | `components/admin/BackofficeAuthGate.tsx:169` | **رمز اولیه همگانی `dermalight2026` مستقیم در UI ورود ادمین رندر می‌شود** («حساب‌های نمونه آماده: … رمز اولیه: dermalight2026»). پیشنهاد: حذف متن از UI پروداکشن؛ نمایش فقط وقتی bootstrap/dev mode؛ رمز از env/seed با چرخش اجباری اولین ورود. فایل داخل WIP شما بود → ویرایش نشد | **P0 امنیتی** | `.loop/artifacts/gym/round-001/before/admin.png` |
+| H4 | r001 | Header.tsx / loyalty/page.tsx / checkout/page.tsx (همه WIP شما) | P3: سرریز داخلی ۱۲-۲۴px در `.dermalight-liquid-navbar` (همه صفحات)، سرریز ۱۴px `gsap-tiers-grid` + thumb اسلایدر در /loyalty، ناهمسانی برچسب واحد پول `IRR` لاتین vs «ریال» فارسی در /checkout | P3×۳ | before/*.png همان دور |
+| H5 | r001 | `/p/[slug]` + CmsStudio | CMS صفحات شما زنده کار می‌کند (`/p/skincare-guide` رندر تمیز با صفر خطا؛ bootstrap/articles/pages APIها 200) | تأیید سلامت | before/p-cms.png |
+
+H1-H5 دست‌نخورده باقی مانده‌اند چون فایل‌هایشان در مجموعه WIP لحظه‌ای Antigravity بودند — ZCode فقط تست و hand-off کرد.
 
 ## File-claims من (فایل‌هایی که ZCode در این حلقه ویرایش/ساخته)
 
