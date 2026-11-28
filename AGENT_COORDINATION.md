@@ -26,6 +26,8 @@
 | H6 | r002 | `components/CartDrawer.tsx:54-62` (فایل مشترک — ZCode فقط placeholder bidi را فیکس کرد) | اعتبارسنجی کوپن + درصد تخفیف **سمت کلاینت با کدهای هاردکد** و پیام خطا همه کدها را لو می‌دهد؛ شما دقیقاً `promos/validate` + `PromoCoupon` سروری می‌سازید — reconcile کنید تا دوباره‌کاری/ناسازگاری جمع فاکتور نشود | P1 قوام قیمت‌گذاری | round-002/before/nudge-header-search.png |
 | H7 | r002 | `app/products/[slug]/page.tsx` (WIP شما) | حالت خطای صادقانه PDP (وقتی API در لحظه SSR قطع است) بدون ساختار: بدون h1/دکمه retry — فقط یک پاراگراف؛ تجربه/SEO ضعیف | P2 | round-002/before/mobile-pdp.png |
 | H8 | r002 | Header/HomeHero (WIP شما) | موبایل 390px: سرریزهای داخلی ریز (container 13px + عناصر unnamed تا 37px) — بدون سرریز سند | P3 | round-002/before/mobile-home.png |
+| H9 | r003 | `app/admin/page.tsx` + `components/admin/ErpAdvancedTabs.tsx` (WIP شما) | **همه fetchهای کنسول ادمین ۳× تکرار می‌شوند** — login POST ×3 (سه سشن staff به‌ازای هر ورود)، receipts/summary/orders/alerts/inventory هرکدام ×3 در هر تب؛ روی پروداکشن (StrictMode بی‌اثر) → سه نمونه هوک/کامپوننت. پیشنهاد: dedupe در data-layer | **P1 کارایی/قوام** | round-003/before/admin-dashboard-logged-in.png |
+| H10 | r003 | همان تب‌ها | polling مداوم → re-render جدول‌ها حین تعامل ادمین (کلیک‌ها گاهی گم می‌شوند)؛ با رفع H9 برطرف می‌شود | P3 | — |
 
 H1-H5 دست‌نخورده باقی مانده‌اند چون فایل‌هایشان در مجموعه WIP لحظه‌ای Antigravity بودند — ZCode فقط تست و hand-off کرد.
 
