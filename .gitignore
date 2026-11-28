@@ -37,6 +37,7 @@ __pycache__/
 .mimosa/
 docs/.mimosa/
 docs/execution/.mimosa/
+.loop/
 
 # database dumps & backups
 backups/
