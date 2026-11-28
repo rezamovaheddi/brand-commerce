@@ -133,7 +133,9 @@
 }
 
 .dv-catalog-title {
-  font-size: 1.45rem;
+  /* Page-title scale: the catalog is the primary commercial surface and must
+     hold the same hierarchy weight as other page h1s (was 1.45rem/23px). */
+  font-size: clamp(1.7rem, 2.4vw, 2.3rem);
   font-weight: 800;
   color: var(--dv-navy, #172343);
   margin: 0;
@@ -238,7 +240,7 @@
   }
 
   .dv-catalog-title {
-    font-size: 1.15rem;
+    font-size: 1.55rem;
   }
 
   .dv-catalog-count {
