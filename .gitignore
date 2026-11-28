@@ -38,6 +38,7 @@ __pycache__/
 docs/.mimosa/
 docs/execution/.mimosa/
 .loop/
+.superdesign/
 
 # database dumps & backups
 backups/
