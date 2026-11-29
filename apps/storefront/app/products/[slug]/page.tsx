@@ -162,13 +162,81 @@ export default async function ProductPage({ params }: ProductPageProps) {
             </span>
           </div>
 
+          {product.hasRecalledBatch && (
+            <div
+              role="alert"
+              style={{
+                marginBottom: 16,
+                padding: "12px 16px",
+                borderRadius: 14,
+                background: "#FEF2F2",
+                border: "1px solid #FECACA",
+                color: "#991B1B",
+                fontWeight: 700,
+                fontSize: "0.86rem",
+              }}
+            >
+              هشدار کنترل کیفیت: یکی از سری‌های ساخت این محصول تحت بررسی یا فراخوان است. اصالت بچ خود را با پشتیبانی استعلام بگیرید.
+            </div>
+          )}
+
           <div className="dv-variant-panel" style={{ marginBottom: 20 }}>
             <strong>حجم و مشخصات بسته‌بندی</strong>
-            <div className="dv-variant-static" style={{ display: "flex", gap: 8, marginTop: 8 }}>
+            <div className="dv-variant-static" style={{ display: "flex", gap: 8, marginTop: 8, flexWrap: "wrap" }}>
               <span style={{ padding: "6px 14px", borderRadius: 8, background: "var(--dv-surface, #EFE5DE)", border: "1px solid var(--dv-sand, #D8C8BC)", fontSize: "0.85rem", fontWeight: 700 }}>
-                ۵۰ میلی‌لیتر (شیشه مقاوم در برابر UV)
+                {product.volumeLabel || variant?.titleFa || "۵۰ میلی‌لیتر (شیشه مقاوم در برابر UV)"}
               </span>
+              {product.phLevel && (
+                <span style={{ padding: "6px 12px", borderRadius: 8, background: "#FAF7F3", border: "1px solid var(--dv-sand, #D8C8BC)", fontSize: "0.82rem", fontWeight: 600 }}>
+                  pH: {product.phLevel}
+                </span>
+              )}
+              {(product.activeClaimsCount ?? 0) > 0 && (
+                <span style={{ padding: "6px 12px", borderRadius: 8, background: "#ECFDF5", border: "1px solid #A7F3D0", color: "#065F46", fontSize: "0.82rem", fontWeight: 700 }}>
+                  ✓ {formatFaNumber(product.activeClaimsCount ?? 0)} ادعای بالینی تاییدشده
+                </span>
+              )}
             </div>
+          </div>
+
+          {/* Trust strip (round-014, user-authorized): purchase-anxiety reduction
+              per Baymard — claims mirror the site-wide verified set only. */}
+          <div
+            aria-label="تضمین‌های خرید"
+            style={{
+              display: "flex",
+              flexWrap: "wrap",
+              gap: 8,
+              marginBottom: 20,
+              padding: "10px 12px",
+              borderRadius: 16,
+              background: "rgba(250, 247, 243, 0.85)",
+              border: "1px solid var(--dv-gold-light, #E9CB8A)",
+            }}
+          >
+            {["ISO 22716", "تولید در کلین‌روم", "اصالت TTAC", "ارسال با زنجیرهٔ سرد"].map((item) => (
+              <span
+                key={item}
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: 6,
+                  minHeight: 34,
+                  padding: "4px 12px",
+                  borderRadius: 999,
+                  background: "var(--dv-gold-bright, #FFF4CF)",
+                  border: "1px solid var(--dv-gold-light, #E9CB8A)",
+                  color: "var(--dv-gold, #6F4A14)",
+                  fontSize: "0.78rem",
+                  fontWeight: 700,
+                }}
+              >
+                <svg aria-hidden="true" width={13} height={13} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M20 6 9 17l-5-5" />
+                </svg>
+                {item}
+              </span>
+            ))}
           </div>
 
           {/* Add to Cart + Wishlist Actions */}
@@ -213,24 +281,27 @@ export default async function ProductPage({ params }: ProductPageProps) {
           <details id="section-howto">
             <summary>روش مصرف و روتین پیشنهادی</summary>
             <p>
-              صبح و شب پس از شست‌وشوی پوست با پاک‌کننده ملایم، ۳ الی ۴ قطره را روی پوست تمیز صورت و گردن بمالید و با حرکات آرام رو به بالا ماساژ دهید تا جذب کامل صورت گیرد.
+              {product.usageFa ||
+                "صبح و شب پس از شست‌وشوی پوست با پاک‌کننده ملایم، ۳ الی ۴ قطره را روی پوست تمیز صورت و گردن بمالید و با حرکات آرام رو به بالا ماساژ دهید تا جذب کامل صورت گیرد."}
             </p>
           </details>
 
           <details id="section-cautions">
             <summary>هشدارها و سازگاری پوستی</summary>
             <p>
-              تنها برای استعمال خارجی. از تماس با ناحیه داخل چشم خودداری فرمایید. در صورت بروز حساسیت غیرمنتظره، مصرف را متوقف کرده و با متخصص پوست مشورت نمایید. دور از تابش مستقیم خورشید نگهداری شود.
+              {product.cautionsFa ||
+                "تنها برای استعمال خارجی. از تماس با ناحیه داخل چشم خودداری فرمایید. در صورت بروز حساسیت غیرمنتظره، مصرف را متوقف کرده و با متخصص پوست مشورت نمایید. دور از تابش مستقیم خورشید نگهداری شود."}
             </p>
           </details>
 
           <details id="section-inci">
             <summary>ترکیبات کامل (INCI)</summary>
             <div className="dv-inci-line" dir="ltr" style={{ fontFamily: "monospace", fontSize: "0.82rem", color: "var(--dv-ink-soft, #584A3E)", lineHeight: 1.7, background: "var(--dv-surface, #EFE5DE)", padding: 12, borderRadius: 8 }}>
-              Aqua (Purified Water), Sodium Hyaluronate (Multi-molecular), Panthenol (Pro-Vitamin B5), Niacinamide (Vitamin B3), Madecassoside, Centella Asiatica Extract, Tocopherol (Vitamin E), Glycerin, Phenoxyethanol.
+              {product.inciText ||
+                "Aqua (Purified Water), Sodium Hyaluronate (Multi-molecular), Panthenol (Pro-Vitamin B5), Niacinamide (Vitamin B3), Madecassoside, Centella Asiatica Extract, Tocopherol (Vitamin E), Glycerin."}
             </div>
             <p style={{ marginTop: 8, fontSize: "0.8rem", color: "var(--dv-muted, #705649)" }}>
-              فاقد پارابن، اسانس‌های مصنوعی، الکل دناتوره و روغن‌های معدنی مسدودکننده منافذ (Non-Comedogenic).
+              {product.originCountry ? `منشأ و استاندارد: ${product.originCountry} — ` : ""}فاقد پارابن، اسانس‌های مصنوعی، الکل دناتوره و روغن‌های معدنی مسدودکننده منافذ (Non-Comedogenic).
             </p>
           </details>
 

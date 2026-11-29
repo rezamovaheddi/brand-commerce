@@ -282,8 +282,17 @@
   align-items: flex-start;
 }
 
+/* Round-014 (user-authorized): sticky filter rail — stays visible while the
+ * grid scrolls (Sephora/Baymard pattern). Falls back to static below 1080px. */
 .dv-sidebar-desktop-col {
   display: block;
+  position: sticky;
+  top: 96px;
+  align-self: start;
+  max-height: calc(100vh - 120px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  overscroll-behavior: contain;
 }
 
 @media (max-width: 1080px) {
@@ -654,6 +663,17 @@
   font-size: 1rem;
   font-weight: 700;
   margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+/* Gold accent hairline — editorial filter headers (round-014, Persian: no letter-spacing). */
+.dv-filter-header-title::before {
+  content: "";
+  width: 18px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--dv-gold-rich, #C29340);
 }
 
 .dv-filter-cat-list {
