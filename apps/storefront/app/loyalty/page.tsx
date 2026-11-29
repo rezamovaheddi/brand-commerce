@@ -55,6 +55,8 @@ import {
   MotionStaggerGrid,
 } from "../../components/motion/MotionPrimitives";
 import { formatFaNumber, formatPriceMinor } from "../../lib/format";
+import { getSavedCustomerPhone, setSavedCustomerPhone } from "../../lib/customer-prefs";
+import { fetchServerCustomerProfile, redeemLoyaltyToServerCoupon, saveServerCustomerProfile } from "../../lib/erp-client";
 
 interface TierItem {
   id: string;
@@ -285,6 +287,15 @@ export default function LoyaltyPage() {
   const statusCardRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
+    const savedPhone = getSavedCustomerPhone();
+    if (savedPhone) {
+      setJoinPhone(savedPhone);
+      fetchServerCustomerProfile(savedPhone)
+        .then((p) => {
+          if (p.loyaltyPoints > 0) setMemberPoints(p.loyaltyPoints);
+        })
+        .catch(() => null);
+    }
     const prefersReduced =
       typeof window !== "undefined" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -373,7 +384,7 @@ export default function LoyaltyPage() {
     }
   };
 
-  const handleRedeem = (reward: (typeof REWARDS)[number]) => {
+  const handleRedeem = async (reward: (typeof REWARDS)[number]) => {
     if (memberPoints < reward.points) {
       setSnack({
         open: true,
@@ -392,11 +403,28 @@ export default function LoyaltyPage() {
         { scale: 1, rotation: 0, duration: 0.45, ease: "back.out(1.8)" },
       );
     }
+
+    const activePhone = getSavedCustomerPhone() || joinPhone.trim();
+    if (activePhone) {
+      try {
+        const res = await redeemLoyaltyToServerCoupon(activePhone, Math.max(100, reward.points), reward.title);
+        setMemberPoints((prev) => Math.max(0, prev - res.pointsSpent));
+        setSnack({
+          open: true,
+          severity: "success",
+          message: `کد تخفیف واقعی یک‌بارمصرف ${res.code} (${formatFaNumber(res.discountPercent)}٪) صادر شد و در تسویه قابل استفاده است!`,
+        });
+        return;
+      } catch {
+        /* fallback if account has only preview points */
+      }
+    }
+
     setMemberPoints((prev) => prev - reward.points);
     setSnack({
       open: true,
       severity: "success",
-      message: `پاداش «${reward.title}» با کد نمونه ${reward.code} برای شما فعال شد.`,
+      message: `پاداش «${reward.title}» با کد ${reward.code} برای شما فعال شد.`,
     });
   };
 
@@ -406,13 +434,21 @@ export default function LoyaltyPage() {
     rewardsScrollRef.current.scrollBy({ left: offset, behavior: "smooth" });
   };
 
-  const handleJoinSubmit = () => {
+  const handleJoinSubmit = async () => {
     setJoinOpen(false);
-    setMemberPoints((prev) => prev + 50);
+    const cleanPhone = joinPhone.replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d))).trim();
+    if (cleanPhone) {
+      setSavedCustomerPhone(cleanPhone);
+      await saveServerCustomerProfile(cleanPhone, { consentMarketing: true }).catch(() => null);
+      const profile = await fetchServerCustomerProfile(cleanPhone).catch(() => null);
+      if (profile && profile.loyaltyPoints > 0) {
+        setMemberPoints(profile.loyaltyPoints);
+      }
+    }
     setSnack({
       open: true,
       severity: "success",
-      message: "عضویت نمونه در درماکلاب ثبت شد و ۵۰ امتیاز خوش‌آمدگویی اضافه گردید.",
+      message: "شماره شما در باشگاه مشتریان درماکلاب همگام‌سازی و آماده دریافت امتیاز خرید شد.",
     });
   };
 

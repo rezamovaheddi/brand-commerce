@@ -7,6 +7,7 @@ import {
 import { ConfigService } from '@nestjs/config';
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { Payment, SandboxCallback, type PayOrderResponse } from '@bc/contracts';
+import { calculateLoyaltyTier } from '@bc/domain';
 import { PrismaService } from '../../prisma/prisma.service';
 import { OrdersService } from '../orders/orders.service';
 import { toOrderContract } from '../orders/order.mapper';
@@ -24,13 +25,6 @@ const PAYMENT_SELECT = {
   createdAt: true,
 } as const;
 
-/**
- * Sandbox payment adapter (P3). Every record is marked provider='sandbox' +
- * isSandbox=true (literal in the contract) — this is NEVER real money and the
- * UI must label it SANDBOX. The real PSP adapter replaces this module without
- * touching the order state machine, the HMAC verification pattern or the
- * idempotency rules.
- */
 @Injectable()
 export class PaymentsService {
   constructor(
@@ -48,6 +42,102 @@ export class PaymentsService {
     return this.config.get<string>('PAYMENT_SANDBOX_MODE') === 'true';
   }
 
+  private async recordSaleAccountingAndLoyalty(orderId: string, paidAmountMinor: number): Promise<void> {
+    const prismaAny = this.prisma as unknown as {
+      order?: { findUnique: (args: Record<string, unknown>) => Promise<{ id: string; phone: string; fullName: string; lines: Array<{ quantity: number; unitCostMinor?: number }> } | null> };
+      glAccount?: {
+        findMany: (args: Record<string, unknown>) => Promise<Array<{ id: string; code: string }>>;
+        update: (args: Record<string, unknown>) => Promise<unknown>;
+      };
+      glJournalEntry?: {
+        create: (args: Record<string, unknown>) => Promise<unknown>;
+      };
+      customerProfile?: {
+        upsert: (args: Record<string, unknown>) => Promise<{ id: string; loyaltyPoints: number }>;
+        update: (args: Record<string, unknown>) => Promise<unknown>;
+      };
+      loyaltyLedger?: {
+        create: (args: Record<string, unknown>) => Promise<unknown>;
+      };
+    };
+
+    if (!prismaAny.order?.findUnique) return;
+    const order = await prismaAny.order.findUnique({
+      where: { id: orderId },
+      include: { lines: true },
+    });
+    if (!order) return;
+
+    // 1. Balanced Double-Entry GL Journal (1010 Cash DR / 4000 Revenue CR + COGS)
+    if (prismaAny.glAccount && prismaAny.glJournalEntry && paidAmountMinor > 0) {
+      const accs = await prismaAny.glAccount.findMany({
+        where: { code: { in: ['1010', '4000', '5000', '1400'] } },
+      });
+      const byCode = new Map(accs.map((a) => [a.code, a.id]));
+      const cashId = byCode.get('1010');
+      const revId = byCode.get('4000');
+      const cogsId = byCode.get('5000');
+      const invId = byCode.get('1400');
+
+      const totalCogs = order.lines.reduce((s, l) => s + (l.unitCostMinor ?? 0) * l.quantity, 0);
+      const journalLines: Array<{ accountId: string; debitMinor: number; creditMinor: number; memo: string }> = [];
+      if (cashId && revId) {
+        journalLines.push(
+          { accountId: cashId, debitMinor: paidAmountMinor, creditMinor: 0, memo: `دریافت سفارش ${orderId}` },
+          { accountId: revId, debitMinor: 0, creditMinor: paidAmountMinor, memo: `فروش سفارش ${orderId}` },
+        );
+      }
+      if (cogsId && invId && totalCogs > 0) {
+        journalLines.push(
+          { accountId: cogsId, debitMinor: totalCogs, creditMinor: 0, memo: `بهای تمام‌شده ${orderId}` },
+          { accountId: invId, debitMinor: 0, creditMinor: totalCogs, memo: `خروج موجودی ${orderId}` },
+        );
+      }
+      if (journalLines.length >= 2) {
+        await prismaAny.glJournalEntry.create({
+          data: {
+            entryNo: `JE-SALE-${orderId.slice(-8)}-${Date.now().toString(36).toUpperCase()}`,
+            description: `ثبت فروش و درآمد سفارش ${orderId}`,
+            refType: 'ORDER',
+            refId: orderId,
+            postedBy: 'payment-gateway',
+            lines: { create: journalLines },
+          },
+        });
+        if (cashId) await prismaAny.glAccount.update({ where: { id: cashId }, data: { balanceMinor: { increment: paidAmountMinor } } });
+        if (revId) await prismaAny.glAccount.update({ where: { id: revId }, data: { balanceMinor: { increment: paidAmountMinor } } });
+        if (cogsId && totalCogs > 0) await prismaAny.glAccount.update({ where: { id: cogsId }, data: { balanceMinor: { increment: totalCogs } } });
+        if (invId && totalCogs > 0) await prismaAny.glAccount.update({ where: { id: invId }, data: { balanceMinor: { decrement: totalCogs } } });
+      }
+    }
+
+    // 2. Loyalty Points Accrual (1 pt per 10,000 IRR paid)
+    if (prismaAny.customerProfile && prismaAny.loyaltyLedger) {
+      const earned = Math.max(10, Math.floor(paidAmountMinor / 10_000));
+      const profile = await prismaAny.customerProfile.upsert({
+        where: { phone: order.phone },
+        update: { fullName: order.fullName },
+        create: { phone: order.phone, fullName: order.fullName },
+      });
+      const newPoints = profile.loyaltyPoints + earned;
+      const tier = calculateLoyaltyTier(newPoints);
+      await prismaAny.customerProfile.update({
+        where: { id: profile.id },
+        data: { loyaltyPoints: newPoints, loyaltyTier: tier },
+      });
+      await prismaAny.loyaltyLedger.create({
+        data: {
+          customerId: profile.id,
+          deltaPoints: earned,
+          reason: 'EARN_ORDER_PAID',
+          refType: 'ORDER',
+          refId: orderId,
+          note: `امتیاز خرید سفارش ${orderId}`,
+        },
+      });
+    }
+  }
+
   /** Starts a sandbox payment for a DRAFT order (DRAFT → AWAITING_PAYMENT). */
   async pay(orderId: string, idempotencyKey?: string): Promise<PayOrderResponse> {
     if (idempotencyKey) {
@@ -60,12 +150,12 @@ export class PaymentsService {
       }
     }
 
-    // Transition is domain-guarded: only DRAFT → AWAITING_PAYMENT passes.
     const order = await this.ordersService.transition(orderId, 'AWAITING_PAYMENT');
+    const payableAmount = order.totalMinor && order.totalMinor > 0 ? order.totalMinor : order.subtotalMinor;
     const paymentRow = await this.prisma.payment.create({
       data: {
         orderId,
-        amountMinor: order.subtotalMinor,
+        amountMinor: payableAmount,
         currency: order.currency,
         status: 'PENDING',
         provider: 'sandbox',
@@ -77,10 +167,6 @@ export class PaymentsService {
     return { order, payment: toPaymentContract(paymentRow as unknown as PaymentRow) };
   }
 
-  /**
-   * Gateway callback with REAL HMAC-SHA256 verification over `${id}.${result}`
-   * (timing-safe comparison). Sandbox confirmations use the same code path.
-   */
   async callback(paymentId: string, body: SandboxCallback): Promise<Payment> {
     const expected = createHmac('sha256', this.sandboxSecret())
       .update(`${paymentId}.${body.result}`)
@@ -96,8 +182,8 @@ export class PaymentsService {
       if (body.result === 'succeeded') {
         await this.prisma.payment.update({ where: { id: paymentId }, data: { status: 'SUCCEEDED' } });
         await this.ordersService.transition(row.orderId, 'PAID');
-        // P5-lite: the reservation becomes a real stock deduction (ledger SALE).
         await this.inventoryService.convertToSale(row.orderId);
+        await this.recordSaleAccountingAndLoyalty(row.orderId, row.amountMinor);
         row.status = 'SUCCEEDED';
       } else {
         await this.prisma.payment.update({ where: { id: paymentId }, data: { status: 'FAILED' } });
@@ -105,8 +191,6 @@ export class PaymentsService {
       }
       return toPaymentContract(row);
     }
-    // Idempotent replay of the same terminal result is answered as-is; any
-    // other move out of a terminal state is rejected.
     const terminal = row.status === 'SUCCEEDED' ? 'succeeded' : 'failed';
     if (body.result === terminal) {
       return toPaymentContract(row);
@@ -114,10 +198,8 @@ export class PaymentsService {
     throw new BadRequestException('این پرداخت در وضعیت نهایی است');
   }
 
-  /** Sandbox-only convenience: computes the signature and calls callback(). */
   async sandboxConfirm(paymentId: string, result: 'succeeded' | 'failed'): Promise<Payment> {
     if (!this.sandboxModeEnabled()) {
-      // Hidden in production: without sandbox mode this route must not exist.
       throw new NotFoundException();
     }
     const signature = createHmac('sha256', this.sandboxSecret())
@@ -126,22 +208,20 @@ export class PaymentsService {
     return this.callback(paymentId, { result, signature });
   }
 
-  /** Sandbox refund (SUCCEEDED → REFUNDED) + order PAID → REFUNDED. */
+  async get(paymentId: string): Promise<Payment> {
+    return toPaymentContract(await this.getPaymentRow(paymentId));
+  }
+
   async refund(paymentId: string): Promise<PayOrderResponse> {
     const row = await this.getPaymentRow(paymentId);
     if (row.status !== 'SUCCEEDED') {
       throw new BadRequestException('این وضعیت پرداخت قابل بازگشت نیست');
     }
-    await this.prisma.payment.update({ where: { id: paymentId }, data: { status: 'REFUNDED' } });
     const order = await this.ordersService.transition(row.orderId, 'REFUNDED');
-    // P5-lite: sandbox refund restocks the goods (ledger RESTOCK).
+    await this.prisma.payment.update({ where: { id: paymentId }, data: { status: 'REFUNDED' } });
     await this.inventoryService.restockForOrder(row.orderId);
     row.status = 'REFUNDED';
     return { order, payment: toPaymentContract(row) };
-  }
-
-  async get(paymentId: string): Promise<Payment> {
-    return toPaymentContract(await this.getPaymentRow(paymentId));
   }
 
   private async getPaymentRow(paymentId: string): Promise<PaymentRow> {
@@ -155,14 +235,17 @@ export class PaymentsService {
     return row as unknown as PaymentRow;
   }
 
-  private async responseFor(row: PaymentRow): Promise<PayOrderResponse> {
-    const orderRow = await this.prisma.order.findUnique({
-      where: { id: row.orderId },
+  private async responseFor(paymentRow: PaymentRow): Promise<PayOrderResponse> {
+    const order = await this.prisma.order.findUnique({
+      where: { id: paymentRow.orderId },
       include: { lines: true },
     });
-    if (!orderRow) {
+    if (!order) {
       throw new NotFoundException('سفارش یافت نشد');
     }
-    return { order: toOrderContract(orderRow), payment: toPaymentContract(row) };
+    return {
+      order: toOrderContract(order as unknown as Parameters<typeof toOrderContract>[0]),
+      payment: toPaymentContract(paymentRow),
+    };
   }
 }

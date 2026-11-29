@@ -13,15 +13,18 @@ import {
   type CustomerAddress,
 } from "../../lib/customer-prefs";
 import { formatFaNumber, formatPrice } from "../../lib/format";
+import { validateServerCoupon } from "../../lib/erp-client";
 
 export default function CheckoutPage() {
   const router = useRouter();
   const { cart, status, add, update, remove, refresh } = useCart();
   const [currentStep, setCurrentStep] = useState<1 | 2 | 3>(1);
 
-  // Coupon state
+  // Coupon state (server-authoritative via POST /promos/validate)
   const [couponInput, setCouponInput] = useState("");
   const [appliedCoupon, setAppliedCoupon] = useState<string | null>(null);
+  const [serverDiscountMinor, setServerDiscountMinor] = useState(0);
+  const [serverShippingMinor, setServerShippingMinor] = useState<number | null>(null);
   const [couponStatus, setCouponStatus] = useState("کدی انتخاب نشده است.");
 
   // Guest shipping state
@@ -78,6 +81,19 @@ export default function CheckoutPage() {
   const totalItemCount = cart?.itemCount ?? 0;
   const currency = cart?.currency ?? "IRR";
 
+  useEffect(() => {
+    if (!appliedCoupon || totalMinor <= 0 || serverDiscountMinor > 0) return;
+    void validateServerCoupon(appliedCoupon, totalMinor)
+      .then((res) => {
+        if (res.valid) {
+          setServerDiscountMinor(res.discountMinor);
+          setServerShippingMinor(res.shippingMinor);
+          setCouponStatus(`کد ${appliedCoupon} اعمال شد — ${res.titleFa ?? ""}`);
+        }
+      })
+      .catch(() => null);
+  }, [appliedCoupon, totalMinor, serverDiscountMinor]);
+
   // 2-stage milestone: Stage 1 = 2,500,000 IRR, Stage 2 = 4,500,000 IRR
   const milestoneStage1 = 2_500_000;
   const milestoneStage2 = 4_500_000;
@@ -122,23 +138,37 @@ export default function CheckoutPage() {
     }
   };
 
-  const handleApplyCoupon = () => {
+  const handleApplyCoupon = async () => {
     const code = couponInput.trim().toUpperCase();
-    if (code === "DERMALIGHT10" || code === "DERMAVIA10" || code === "GOLDVIP15" || code === "SILVER7" || code === "DIAMOND20") {
-      setAppliedCoupon(code);
-      setCouponStatus(`کد ${code} تایید و در پرونده سفارش ثبت شد.`);
+    if (!code) {
+      setCouponStatus("ابتدا کد تخفیف را وارد کنید.");
+      return;
+    }
+    try {
+      const validated = await validateServerCoupon(code, totalMinor);
+      setAppliedCoupon(validated.code);
+      setServerDiscountMinor(validated.discountMinor);
+      setServerShippingMinor(validated.shippingMinor);
+      setCouponStatus(
+        `${validated.titleFa} تایید شد (${formatPrice(validated.discountMinor, currency)} کسر می‌گردد).`,
+      );
       try {
-        localStorage.setItem("dermavia_v6_selected_coupon", code);
+        localStorage.setItem("dermavia_v6_selected_coupon", validated.code);
       } catch {
         // Ignore
       }
-    } else {
-      setCouponStatus("کد واردشده معتبر نیست. کدهای فعال نمونه: DERMALIGHT10، GOLDVIP15، SILVER7");
+    } catch (err) {
+      setAppliedCoupon(null);
+      setServerDiscountMinor(0);
+      setServerShippingMinor(null);
+      setCouponStatus(err instanceof Error ? err.message : "کد تخفیف معتبر نیست.");
     }
   };
 
   const handleRemoveCoupon = () => {
     setAppliedCoupon(null);
+    setServerDiscountMinor(0);
+    setServerShippingMinor(null);
     setCouponInput("");
     setCouponStatus("کدی انتخاب نشده است.");
     try {
@@ -212,6 +242,7 @@ export default function CheckoutPage() {
     try {
       const created = await checkout({
         cartId: cart.id,
+        ...(appliedCoupon ? { couponCode: appliedCoupon } : {}),
         address: {
           fullName: guestForm.fullName.trim(),
           phone: cleanMobile,
@@ -727,9 +758,23 @@ export default function CheckoutPage() {
               <span>جمع اقلام</span>
               <strong id="checkoutSubtotal">{formatPrice(totalMinor, currency)}</strong>
             </div>
+            {serverDiscountMinor > 0 && (
+              <div>
+                <span>تخفیف سرور ({appliedCoupon})</span>
+                <strong style={{ color: "#166534" }}>−{formatPrice(serverDiscountMinor, currency)}</strong>
+              </div>
+            )}
             <div>
               <span>هزینه ارسال</span>
-              <strong id="checkoutShipping">{totalMinor >= milestoneStage1 ? "رایگان" : "۵۵۰٬۰۰۰ ریال"}</strong>
+              <strong id="checkoutShipping">
+                {serverShippingMinor !== null
+                  ? serverShippingMinor === 0
+                    ? "رایگان"
+                    : formatPrice(serverShippingMinor, currency)
+                  : totalMinor >= milestoneStage1
+                    ? "رایگان"
+                    : "۵۵۰٬۰۰۰ ریال"}
+              </strong>
             </div>
             <div>
               <span>کد باشگاه</span>
@@ -737,7 +782,12 @@ export default function CheckoutPage() {
             </div>
             <div className="is-total">
               <span>مبلغ قابل تایید</span>
-              <strong id="checkoutTotal">{formatPrice(totalMinor, currency)}</strong>
+              <strong id="checkoutTotal">
+                {formatPrice(
+                  Math.max(0, totalMinor - serverDiscountMinor) + (serverShippingMinor ?? 0),
+                  currency,
+                )}
+              </strong>
             </div>
             <small>مبالغ مستقیماً از قیمت‌گذاری سرور (Catalog API) محاسبه شده‌اند.</small>
           </div>

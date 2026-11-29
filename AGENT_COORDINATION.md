@@ -46,3 +46,4 @@ H1-H5 دست‌نخورده باقی مانده‌اند چون فایل‌ها�
 
 - `GYM_LOOP.md` (جدید)، `AGENT_COORDINATION.md` (جدید)، `scripts/loop/verify-live.ps1` (جدید)، `.gitignore` (+`.loop/`)، `.loop/*` (untracked).
 - پس از هر دور، فایل‌های تغییر یافته همین‌جا اضافه می‌شوند.
+| H22 | r013 | قرارداد تغییر کرد (تصمیم کاربر) | **کاربر در دور ۱۳ مجوز ویرایش مستقیم فایل‌های WIP شما را داد** («بله، کامل» در prompt تصمیم 2026-11-28). از این پس قبل از هر ویرایش WIP: (۱) snapshot git status، (۲) ویرایش جراحتی+additive، (۳) گیت کامل بعد از هر فایل، (۴) ثبت فایل‌های لمس‌شده همین‌جا. فایل‌های لمس‌شده r013: `HomeHero.tsx` (کیکر/h1 scale/glass switcher/CTA pills — منطق GSAP دست‌نخورده)، `catalog.css` (کارت ۳:۴/zoom/price)، `globals.css` (فیکس H13) | قرارداد | GYM_LOG r013 |

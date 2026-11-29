@@ -18,52 +18,79 @@ enum ProductStatus {
 }
 
 model Category {
-  id        String    @id @default(cuid())
-  slug      String    @unique
-  nameFa    String
-  nameEn    String
-  isActive  Boolean   @default(true)
-  products  Product[]
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
-}
-
-model Product {
-  id            String         @id @default(cuid())
-  slug          String         @unique
+  id            String    @id @default(cuid())
+  slug          String    @unique
   nameFa        String
   nameEn        String
   descriptionFa String?
-  descriptionEn String?
-  status        ProductStatus  @default(DRAFT)
+  imageUrl      String?
+  sortOrder     Int       @default(0)
+  isActive      Boolean   @default(true)
+  products      Product[]
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}
+
+model Product {
+  id                  String         @id @default(cuid())
+  slug                String         @unique
+  nameFa              String
+  nameEn              String
+  descriptionFa       String?
+  descriptionEn       String?
+  brand               String         @default("DERMALIGHT")
+  badgeFa             String?
+  imageUrl            String?
+  compareAtPriceMinor Int?
+  volumeLabel         String?
+  skinTypesJson       Json?
+  concernsJson        Json?
+  benefitsJson        Json?
+  inciText            String?
+  usageFa             String?
+  cautionsFa          String?
+  phLevel             String?
+  originCountry       String?        @default("ایران — کلین‌روم ISO 22716")
+  isFeatured          Boolean        @default(false)
+  isNew               Boolean        @default(false)
+  metaTitle           String?
+  metaDescription     String?
+  sortOrder           Int            @default(0)
+  status              ProductStatus  @default(DRAFT)
   // true ⇒ seed/sample data; production must never display these as real catalog
-  isSample      Boolean        @default(true)
-  category      Category?      @relation(fields: [categoryId], references: [id])
-  categoryId    String?
-  variants      ProductVariant[]
-  createdAt     DateTime       @default(now())
-  updatedAt     DateTime       @updatedAt
+  isSample            Boolean        @default(true)
+  category            Category?      @relation(fields: [categoryId], references: [id])
+  categoryId          String?
+  variants            ProductVariant[]
+  createdAt           DateTime       @default(now())
+  updatedAt           DateTime       @updatedAt
 
   @@index([categoryId])
   @@index([status])
 }
 
 model ProductVariant {
-  id         String        @id @default(cuid())
-  sku        String        @unique
-  product    Product       @relation(fields: [productId], references: [id], onDelete: Cascade)
-  productId  String
-  titleFa    String
-  titleEn    String
+  id                  String        @id @default(cuid())
+  sku                 String        @unique
+  product             Product       @relation(fields: [productId], references: [id], onDelete: Cascade)
+  productId           String
+  titleFa             String
+  titleEn             String
   // Minor units (IRR rial). Real pricing/taxation is a pending business decision.
-  priceMinor Int
-  currency   String        @default("IRR")
-  isDefault  Boolean       @default(false)
-  status     ProductStatus @default(DRAFT)
-  createdAt  DateTime      @default(now())
-  updatedAt  DateTime      @updatedAt
-  cartItems  CartItem[]
-  inventory  InventoryItem?
+  priceMinor          Int
+  unitCostMinor       Int           @default(0)
+  compareAtPriceMinor Int?
+  barcode             String?
+  isColdChain         Boolean       @default(false)
+  minShelfLifeDays    Int           @default(30)
+  currency            String        @default("IRR")
+  isDefault           Boolean       @default(false)
+  status              ProductStatus @default(DRAFT)
+  createdAt           DateTime      @default(now())
+  updatedAt           DateTime      @updatedAt
+  cartItems           CartItem[]
+  inventory           InventoryItem?
+  lots                InventoryLot[]
 
   @@index([productId])
 }
@@ -120,6 +147,17 @@ model Order {
   currency      String      @default("IRR")
   itemCount     Int
   subtotalMinor Int
+  discountMinor Int         @default(0)
+  shippingMinor Int         @default(0)
+  taxMinor      Int         @default(0)
+  totalMinor    Int         @default(0)
+  couponCode    String?
+  carrierName   String?
+  trackingCode  String?
+  shippedAt     DateTime?
+  deliveredAt   DateTime?
+  invoiceNo     String?
+  customerNote  String?
   // Shipping address snapshot (guest checkout) — Iranian market fields pending
   // final market decision (D-01): kept plain text, normalized at the boundary.
   fullName      String
@@ -130,13 +168,15 @@ model Order {
   addressLine   String
   lines         OrderLine[]
   payments      Payment[]
+  returns       ReturnRequest[]
+  receipts      PaymentReceipt[]
   createdAt     DateTime    @default(now())
   updatedAt     DateTime    @updatedAt
 }
 
 model OrderLine {
-  id             String @id @default(cuid())
-  order          Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  id             String  @id @default(cuid())
+  order          Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
   orderId        String
   variantId      String
   sku            String
@@ -146,6 +186,8 @@ model OrderLine {
   titleEn        String
   quantity       Int
   unitPriceMinor Int
+  unitCostMinor  Int     @default(0)
+  lotNumber      String?
   currency       String
   lineTotalMinor Int
 
@@ -516,6 +558,537 @@ model AuditLog {
 
   @@index([entityType, entityId])
   @@index([action])
+  @@index([createdAt])
+}
+
+// ============================================================================
+// UNIFIED PLATFORM IDENTITY, CMS & ERP MODELS
+// ============================================================================
+
+model StaffUser {
+  id           String         @id @default(cuid())
+  username     String         @unique
+  email        String?        @unique
+  displayName  String
+  role         String         @default("SUPER_ADMIN")
+  passwordHash String
+  isActive     Boolean        @default(true)
+  mfaEnabled   Boolean        @default(false)
+  lastLoginAt  DateTime?
+  sessions     StaffSession[]
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+}
+
+model StaffSession {
+  id          String    @id @default(cuid())
+  staffUser   StaffUser @relation(fields: [staffUserId], references: [id], onDelete: Cascade)
+  staffUserId String
+  tokenHash   String    @unique
+  expiresAt   DateTime
+  revokedAt   DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@index([staffUserId])
+}
+
+// ---- Unified CMS Layer ------------------------------------------------------
+
+enum EditorialStatus {
+  DRAFT
+  IN_REVIEW
+  SCHEDULED
+  PUBLISHED
+  ARCHIVED
+}
+
+enum MenuLocation {
+  HEADER
+  FOOTER_SHOP
+  FOOTER_COMPANY
+  FOOTER_PANEL
+}
+
+enum ClaimStatus {
+  DRAFT
+  UNDER_REVIEW
+  APPROVED
+  PUBLISHED
+  EXPIRED
+  RECALLED
+}
+
+model SiteBlock {
+  id          String   @id @default(cuid())
+  key         String   @unique
+  titleFa     String
+  group       String   @default("storefront")
+  dataJson    Json
+  isPublished Boolean  @default(true)
+  version     Int      @default(1)
+  updatedBy   String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([group])
+}
+
+model CmsPage {
+  id           String            @id @default(cuid())
+  slug         String            @unique
+  titleFa      String
+  titleEn      String?
+  summaryFa    String?
+  status       EditorialStatus   @default(DRAFT)
+  sectionsJson Json
+  seoJson      Json?
+  focusKeyword String?
+  seoScore     Int               @default(0)
+  publishedAt  DateTime?
+  scheduledAt  DateTime?
+  createdBy    String?
+  updatedBy    String?
+  revisions    CmsPageRevision[]
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+
+  @@index([status])
+}
+
+model CmsPageRevision {
+  id           String   @id @default(cuid())
+  page         CmsPage  @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  pageId       String
+  revisionNo   Int
+  titleFa      String
+  sectionsJson Json
+  seoJson      Json?
+  note         String?
+  createdBy    String?
+  createdAt    DateTime @default(now())
+
+  @@unique([pageId, revisionNo])
+  @@index([pageId])
+}
+
+model CmsArticle {
+  id              String               @id @default(cuid())
+  slug            String               @unique
+  titleFa         String
+  titleEn         String?
+  excerptFa       String
+  bodyMd          String
+  category        String               @default("علم پوست")
+  tagsJson        Json?
+  coverImageUrl   String?
+  readTimeMin     Int                  @default(4)
+  authorName      String               @default("تحریریه علمی درمالایت")
+  relatedSkusJson Json?
+  status          EditorialStatus      @default(DRAFT)
+  focusKeyword    String?
+  seoScore        Int                  @default(0)
+  metaTitle       String?
+  metaDescription String?
+  isFeatured      Boolean              @default(false)
+  publishedAt     DateTime?
+  revisions       CmsArticleRevision[]
+  createdAt       DateTime             @default(now())
+  updatedAt       DateTime             @updatedAt
+
+  @@index([status])
+  @@index([category])
+}
+
+model CmsArticleRevision {
+  id         String     @id @default(cuid())
+  article    CmsArticle @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  articleId  String
+  revisionNo Int
+  titleFa    String
+  bodyMd     String
+  note       String?
+  createdBy  String?
+  createdAt  DateTime   @default(now())
+
+  @@unique([articleId, revisionNo])
+  @@index([articleId])
+}
+
+model SiteMenuItem {
+  id           String       @id @default(cuid())
+  location     MenuLocation @default(HEADER)
+  labelFa      String
+  href         String
+  badgeFa      String?
+  sortOrder    Int          @default(0)
+  isActive     Boolean      @default(true)
+  openInNewTab Boolean      @default(false)
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  @@index([location, sortOrder])
+}
+
+model FaqItem {
+  id         String   @id @default(cuid())
+  category   String   @default("SUPPORT")
+  questionFa String
+  answerFa   String
+  sortOrder  Int      @default(0)
+  isActive   Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([category, isActive])
+}
+
+model MediaAsset {
+  id        String   @id @default(cuid())
+  filename  String
+  titleFa   String
+  altFa     String   @default("")
+  folder    String   @default("general")
+  mime      String
+  sizeBytes Int
+  url       String?
+  dataBytes Bytes?
+  createdBy String?
+  createdAt DateTime @default(now())
+
+  @@index([folder])
+}
+
+model ClinicalClaim {
+  id               String      @id @default(cuid())
+  productId        String?
+  productSku       String?
+  batchCode        String
+  claimStatementFa String
+  claimStatementEn String?
+  evidenceRef      String
+  status           ClaimStatus @default(DRAFT)
+  reviewerNote     String?
+  expiresAt        DateTime?
+  publishedAt      DateTime?
+  createdAt        DateTime    @default(now())
+  updatedAt        DateTime    @updatedAt
+
+  @@index([status])
+  @@index([productSku])
+}
+
+model SeoRedirect {
+  id         String   @id @default(cuid())
+  sourcePath String   @unique
+  targetPath String
+  statusCode Int      @default(301)
+  isActive   Boolean  @default(true)
+  hits       Int      @default(0)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+// ---- Unified ERP Layer ------------------------------------------------------
+
+enum LotStatus {
+  QUARANTINE
+  RELEASED
+  REJECTED
+  RECALLED
+  EXPIRED
+}
+
+enum PurchaseOrderStatus {
+  DRAFT
+  APPROVED
+  ORDERED
+  PARTIAL_RECEIVED
+  RECEIVED
+  CANCELLED
+}
+
+enum ThreeWayMatchStatus {
+  PENDING
+  MATCHED
+  VARIANCE
+}
+
+enum ReturnStatus {
+  REQUESTED
+  APPROVED_RESTOCK
+  APPROVED_QUARANTINE
+  REJECTED
+  REFUNDED
+}
+
+enum DiscountType {
+  PERCENT
+  FIXED_MINOR
+}
+
+enum GlAccountType {
+  ASSET
+  LIABILITY
+  EQUITY
+  REVENUE
+  EXPENSE
+}
+
+enum ReceiptReviewStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model Warehouse {
+  id          String          @id @default(cuid())
+  code        String          @unique
+  nameFa      String
+  city        String          @default("تهران")
+  isColdChain Boolean         @default(false)
+  isDefault   Boolean         @default(false)
+  isActive    Boolean         @default(true)
+  lots        InventoryLot[]
+  pos         PurchaseOrder[]
+  grns        GoodsReceipt[]
+  createdAt   DateTime        @default(now())
+}
+
+model InventoryLot {
+  id              String         @id @default(cuid())
+  variant         ProductVariant @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  variantId       String
+  warehouse       Warehouse      @relation(fields: [warehouseId], references: [id])
+  warehouseId     String
+  lotNumber       String         @unique
+  unitCostMinor   Int            @default(0)
+  onHand          Int            @default(0)
+  reserved        Int            @default(0)
+  quarantined     Int            @default(0)
+  manufactureDate String
+  expiryDate      String
+  status          LotStatus      @default(QUARANTINE)
+  coaHash         String?
+  createdById     String?
+  releasedById    String?
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  @@index([variantId, status, expiryDate])
+  @@index([warehouseId])
+}
+
+model Supplier {
+  id           String          @id @default(cuid())
+  code         String          @unique
+  nameFa       String
+  contactName  String
+  phone        String
+  email        String?
+  city         String?
+  leadTimeDays Int             @default(7)
+  paymentTerms String?
+  isActive     Boolean         @default(true)
+  pos          PurchaseOrder[]
+  createdAt    DateTime        @default(now())
+}
+
+model PurchaseOrder {
+  id            String              @id @default(cuid())
+  poNumber      String              @unique
+  supplier      Supplier            @relation(fields: [supplierId], references: [id])
+  supplierId    String
+  warehouse     Warehouse           @relation(fields: [warehouseId], references: [id])
+  warehouseId   String
+  status        PurchaseOrderStatus @default(DRAFT)
+  subtotalMinor Int                 @default(0)
+  currency      String              @default("IRR")
+  expectedDate  DateTime?
+  note          String?
+  lines         PurchaseOrderLine[]
+  receipts      GoodsReceipt[]
+  createdAt     DateTime            @default(now())
+  updatedAt     DateTime            @updatedAt
+
+  @@index([status])
+}
+
+model PurchaseOrderLine {
+  id             String        @id @default(cuid())
+  po             PurchaseOrder @relation(fields: [poId], references: [id], onDelete: Cascade)
+  poId           String
+  variantId      String
+  sku            String
+  productNameFa  String
+  orderedQty     Int
+  receivedQty    Int           @default(0)
+  unitCostMinor  Int
+  lineTotalMinor Int
+
+  @@index([poId])
+}
+
+model GoodsReceipt {
+  id                   String              @id @default(cuid())
+  grnNumber            String              @unique
+  po                   PurchaseOrder       @relation(fields: [poId], references: [id])
+  poId                 String
+  warehouse            Warehouse           @relation(fields: [warehouseId], references: [id])
+  warehouseId          String
+  invoiceRef           String?
+  invoiceSubtotalMinor Int?
+  threeWayStatus       ThreeWayMatchStatus @default(PENDING)
+  note                 String?
+  receivedById         String?
+  createdAt            DateTime            @default(now())
+
+  @@index([poId])
+}
+
+model ReturnRequest {
+  id             String              @id @default(cuid())
+  rmaNumber      String              @unique
+  order          Order               @relation(fields: [orderId], references: [id])
+  orderId        String
+  customerPhone  String
+  reasonFa       String
+  status         ReturnStatus        @default(REQUESTED)
+  resolutionNote String?
+  refundMinor    Int                 @default(0)
+  reviewedById   String?
+  items          ReturnRequestItem[]
+  createdAt      DateTime            @default(now())
+  updatedAt      DateTime            @updatedAt
+
+  @@index([orderId])
+  @@index([status])
+}
+
+model ReturnRequestItem {
+  id              String        @id @default(cuid())
+  returnRequest   ReturnRequest @relation(fields: [returnRequestId], references: [id], onDelete: Cascade)
+  returnRequestId String
+  variantId       String
+  sku             String
+  quantity        Int
+  condition       String        @default("UNOPENED")
+
+  @@index([returnRequestId])
+}
+
+model PromoCoupon {
+  id               String       @id @default(cuid())
+  code             String       @unique
+  titleFa          String
+  discountType     DiscountType @default(PERCENT)
+  value            Int
+  minOrderMinor    Int          @default(0)
+  maxDiscountMinor Int?
+  maxUses          Int?
+  usedCount        Int          @default(0)
+  isActive         Boolean      @default(true)
+  expiresAt        DateTime?
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+}
+
+model CustomerProfile {
+  id                String          @id @default(cuid())
+  phone             String          @unique
+  fullName          String?
+  email             String?
+  skinType          String?
+  concernsJson      Json?
+  allergies         String?
+  addressesJson     Json?
+  wishlistSlugsJson Json?
+  loyaltyPoints     Int             @default(0)
+  loyaltyTier       String          @default("PEARL")
+  notesJson         Json?
+  consentMarketing  Boolean         @default(true)
+  loyaltyLedger     LoyaltyLedger[]
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+}
+
+model LoyaltyLedger {
+  id          String          @id @default(cuid())
+  customer    CustomerProfile @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  customerId  String
+  deltaPoints Int
+  reason      String
+  refType     String
+  refId       String
+  note        String?
+  createdAt   DateTime        @default(now())
+
+  @@index([customerId, createdAt])
+}
+
+model GlAccount {
+  id           String          @id @default(cuid())
+  code         String          @unique
+  nameFa       String
+  type         GlAccountType
+  balanceMinor Int             @default(0)
+  lines        GlJournalLine[]
+  createdAt    DateTime        @default(now())
+}
+
+model GlJournalEntry {
+  id          String          @id @default(cuid())
+  entryNo     String          @unique
+  description String
+  refType     String
+  refId       String
+  postedBy    String?
+  lines       GlJournalLine[]
+  createdAt   DateTime        @default(now())
+
+  @@index([refType, refId])
+}
+
+model GlJournalLine {
+  id          String         @id @default(cuid())
+  entry       GlJournalEntry @relation(fields: [entryId], references: [id], onDelete: Cascade)
+  entryId     String
+  account     GlAccount      @relation(fields: [accountId], references: [id])
+  accountId   String
+  debitMinor  Int            @default(0)
+  creditMinor Int            @default(0)
+  memo        String?
+
+  @@index([entryId])
+  @@index([accountId])
+}
+
+model PaymentReceipt {
+  id            String              @id @default(cuid())
+  order         Order               @relation(fields: [orderId], references: [id])
+  orderId       String
+  customerPhone String
+  trackingCode  String
+  amountMinor   Int
+  bankLast4     String?
+  status        ReceiptReviewStatus @default(PENDING)
+  reviewNote    String?
+  createdAt     DateTime            @default(now())
+  reviewedAt    DateTime?
+
+  @@index([orderId])
+  @@index([status])
+}
+
+model EntityChangeLog {
+  id          String   @id @default(cuid())
+  entityType  String
+  entityId    String
+  operation   String
+  actorId     String
+  changesJson Json
+  createdAt   DateTime @default(now())
+
+  @@index([entityType, entityId])
   @@index([createdAt])
 }
 

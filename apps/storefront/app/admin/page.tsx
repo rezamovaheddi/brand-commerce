@@ -20,7 +20,6 @@ import {
   adminUpdateVariantErp,
   clearAdminKey,
   getAdminKey,
-  setAdminKey,
   type AdminCatalogProduct,
   type AdminInventory,
   type AdminOrderList,
@@ -55,6 +54,21 @@ import {
   type AdminTicketRow,
 } from "../../lib/support-client";
 import { formatFaNumber, formatPrice } from "../../lib/format";
+import { erpGetAlerts, getStoredStaffActor, hasBackofficeSession, type OperationalAlertItem } from "../../lib/erp-client";
+import BackofficeAuthGate from "../../components/admin/BackofficeAuthGate";
+import BackofficeWorkspaceShell, { type BackofficeNavGroup } from "../../components/admin/BackofficeWorkspaceShell";
+import {
+  EntityChangesPanel,
+  ErpAnalyticsBiPanel,
+  ErpCustomersCrmPanel,
+  ErpDataExchangePanel,
+  ErpStaffRbacPanel,
+  FinancePromosRmaPanel,
+  OrdersKanbanPanel,
+  PimCatalogPanel,
+  SuppliersProcurementPanel,
+  WarehousesFefoPanel,
+} from "../../components/admin/ErpAdvancedTabs";
 
 /**
  * BOOTSTRAP operator console (backoffice-lite). Auth = shared admin key in
@@ -72,7 +86,23 @@ const STATUS_LABELS: Record<string, string> = {
   REFUNDED: "بازگشت وجه",
 };
 
-type Section = "orders" | "inventory" | "catalog" | "b2b" | "rfq" | "org" | "crm" | "telemetry" | "audit";
+type Section =
+  | "orders"
+  | "inventory"
+  | "catalog"
+  | "warehouses"
+  | "suppliers"
+  | "finance"
+  | "analytics"
+  | "customers"
+  | "staff"
+  | "exchange"
+  | "b2b"
+  | "rfq"
+  | "org"
+  | "crm"
+  | "telemetry"
+  | "audit";
 
 function downloadCsv(filename: string, headers: string[], rows: Array<Array<string | number>>) {
   const esc = (v: string | number) => `"${String(v).replace(/"/g, '""')}"`;
@@ -102,9 +132,10 @@ const LEAD_STATUS_LABELS: Record<string, string> = {
 };
 
 export default function AdminPage() {
-  const [key, setKey] = useState<string>("");
   const [authed, setAuthed] = useState<boolean>(false);
   const [section, setSection] = useState<Section>("orders");
+  const [ordersView, setOrdersView] = useState<"kanban" | "list">("kanban");
+  const [alerts, setAlerts] = useState<OperationalAlertItem[]>([]);
   const [orders, setOrders] = useState<AdminOrderList | null>(null);
   const [summary, setSummary] = useState<AdminSummary | null>(null);
   const [catalogProducts, setCatalogProducts] = useState<AdminCatalogProduct[] | null>(null);
@@ -157,10 +188,13 @@ export default function AdminPage() {
       setError(null);
       try {
         void adminGetSummary().then(setSummary).catch(() => {});
+        void erpGetAlerts().then((r) => setAlerts(r.alerts)).catch(() => {});
         if (which === "orders") {
           setOrders(await adminListOrders(orderPage, filter || undefined));
-        } else if (which === "catalog") {
+        } else if (which === "catalog" || which === "warehouses" || which === "suppliers") {
           setCatalogProducts(await adminListCatalogProducts());
+        } else if (which === "finance" || which === "analytics" || which === "customers" || which === "staff" || which === "exchange") {
+          /* loaded inside dedicated ERP panels */
         } else if (which === "b2b") {
           setB2bApps(await adminListB2BApplications());
         } else if (which === "rfq") {
@@ -200,8 +234,12 @@ export default function AdminPage() {
   );
 
   useEffect(() => {
-    if (getAdminKey()) {
+    if (hasBackofficeSession() || getAdminKey()) {
       setAuthed(true);
+    }
+    if (typeof window !== "undefined") {
+      const requestedTab = new URLSearchParams(window.location.search).get("tab") as Section | null;
+      if (requestedTab) setSection(requestedTab);
     }
   }, []);
 
@@ -210,13 +248,6 @@ export default function AdminPage() {
       void loadSection(section, page, statusFilter);
     }
   }, [authed, section, page, statusFilter, loadSection]);
-
-  const handleLogin = (event: React.FormEvent<HTMLFormElement>): void => {
-    event.preventDefault();
-    setAdminKey(key.trim());
-    setError(null);
-    setAuthed(true);
-  };
 
   const handleAdjust = async (variantId: string): Promise<void> => {
     if (adjust.variantId !== variantId) {
@@ -529,82 +560,139 @@ export default function AdminPage() {
     }
   };
 
-  // ---- key gate -------------------------------------------------------------
+  // ---- key / RBAC auth gate -----------------------------------------------
   if (!authed) {
     return (
-      <div className="container dv-page dv-admin" style={{ paddingBlock: "48px" }}>
-        <div className="dv-b2b-card" style={{ maxWidth: 480, margin: "0 auto", padding: 32 }}>
-          <h1 style={{ margin: "0 0 12px", color: "var(--dv-navy, #172343)", fontSize: "1.6rem" }}>کنسول اپراتور</h1>
-          <div className="dv-order-banner" role="note" style={{ marginBottom: 20 }}>
-            کنسول بوت‌استرپ — احراز هویت با کلید مشترک؛ RBAC واقعی در فاز P4 جایگزین
-            می‌شود. اگر کلید ادمین در API تنظیم نشده باشد، این کنسول غیرفعال است.
-          </div>
-          <form className="dv-checkout-form dv-admin-login" onSubmit={handleLogin} style={{ maxWidth: "100%" }}>
-            <label htmlFor="admin-key" className="dv-checkout-label">کلید ادمین</label>
-            <input
-              id="admin-key"
-              type="password"
-              dir="ltr"
-              className="dv-checkout-input"
-              value={key}
-              onChange={(event) => setKey(event.target.value)}
-              autoComplete="off"
-              required
-            />
-            <button type="submit" className="dv-btn dv-btn-gold dv-btn-block" style={{ marginTop: 8 }}>
-              ورود به کنسول
-            </button>
-            {error !== null ? (
-              <p className="dv-cart-feedback-error" role="alert">
-                {error}
-              </p>
-            ) : null}
-          </form>
-        </div>
-      </div>
+      <BackofficeAuthGate
+        title="کنسول یکپارچه ERP و عملیات درمالایت"
+        subtitle="برای مدیریت سفارش‌ها (کانبان و لیست)، کاتالوگ و PIM، انبارداری و بچ FEFO، تامین و خرید، حسابداری دوطرفه، B2B و CRM وارد شوید."
+        onAuthenticated={() => setAuthed(true)}
+      />
     );
   }
 
+  const activeActor = getStoredStaffActor();
+
+  const erpGroups: BackofficeNavGroup[] = [
+    {
+      id: "sales-crm",
+      title: "فروش و مشتریان",
+      items: [
+        { id: "orders", label: "سفارش‌ها و ارسال", hint: "کانبان، فاکتور و فیش‌ها", badge: summary?.ordersTotal ?? orders?.total ?? 0 },
+        { id: "customers", label: "باشگاه مشتریان و امتیازات", hint: "پرونده ۳۶۰ و درماکلاب" },
+        { id: "crm", label: "پشتیبانی و تیکت‌ها", hint: "تیکت‌ها و فرم تماس", badge: crmTicketRows?.length ?? 0 },
+      ],
+    },
+    {
+      id: "catalog-supply",
+      title: "کالا، انبار و تامین",
+      items: [
+        { id: "catalog", label: "محصولات و قیمت‌گذاری", hint: "افزودن کالا، قیمت و دسته‌ها" },
+        { id: "inventory", label: "موجودی و دفتر انبار", hint: "شارژ سریع و تعدیل" },
+        { id: "warehouses", label: "انبارها و بچ‌های کلین‌روم", hint: "کنترل انقضا FEFO و QA" },
+        { id: "suppliers", label: "تامین‌کنندگان و خرید", hint: "سفارش خرید و رسید انبار" },
+      ],
+    },
+    {
+      id: "finance-bi",
+      title: "مالی و گزارش‌ها",
+      items: [
+        { id: "analytics", label: "گزارش سودآوری و فروش (BI)", hint: "درآمد، بهای تمام‌شده و سود" },
+        { id: "finance", label: "دفترکل، تخفیف و مرجوعی", hint: "تراز آزمایشی، کوپن و RMA" },
+        { id: "exchange", label: "بروزرسانی گروهی اکسل/CSV", hint: "پیش‌نمایش و اعمال انبار" },
+      ],
+    },
+    {
+      id: "b2b",
+      title: "همکاری سازمانی و عمده (B2B)",
+      items: [
+        { id: "b2b", label: "درخواست‌های نمایندگی", badge: b2bApps?.length ?? 0 },
+        { id: "rfq", label: "استعلام قیمت عمده (RFQ)", badge: rfqRows?.length ?? 0 },
+        { id: "org", label: "سازمان‌ها و کلید دسترسی", badge: orgRows?.length ?? 0 },
+      ],
+    },
+    {
+      id: "system",
+      title: "تیم و تنظیمات سیستم",
+      items: [
+        { id: "staff", label: "تیم مدیریت و دسترسی‌ها", hint: "نقش‌های پرسنلی" },
+        { id: "telemetry", label: "سلامت سرور و پایگاه‌داده", badge: telemetry?.status === "healthy" ? "سالم" : "بررسی" },
+        { id: "audit", label: "تاریخچه تغییرات و ممیزی", badge: auditLogs?.length ?? 0 },
+      ],
+    },
+  ];
+
   // ---- console --------------------------------------------------------------
   return (
-    <div className="container dv-page dv-admin">
-      <nav className="dv-breadcrumb" aria-label="مسیر صفحه" style={{ marginBottom: 14 }}>
-        <Link href="/">خانه</Link>
-        <span aria-hidden="true">/</span>
-        <span aria-current="page">کنسول عملیات ERP و Backoffice</span>
-      </nav>
+    <BackofficeWorkspaceShell
+      mode="erp"
+      title="پیشخوان یکپارچه مدیریت فروشگاه و عملیات (ERP)"
+      subtitle="مدیریت ساده سفارش‌ها، کالاها، انبار، حسابداری، مشتریان و همکاری سازمانی از یک منوی دسته‌بندی‌شده"
+      actorName={activeActor?.displayName}
+      activeId={section}
+      onSelect={(id) => setSection(id as Section)}
+      groups={erpGroups}
+      onLogout={() => {
+        clearAdminKey();
+        setAuthed(false);
+      }}
+    >
+      {/* Next-Best-Action Operational Alert Banner */}
+      {alerts.length > 0 && (
+        <div
+          role="region"
+          aria-label="هشدارهای اولویت‌دار عملیاتی"
+          style={{
+            marginBottom: 18,
+            padding: "12px 16px",
+            borderRadius: 16,
+            background: "#FFF8EB",
+            border: "1px solid #F4D996",
+            display: "flex",
+            flexWrap: "wrap",
+            gap: 10,
+            alignItems: "center",
+            justifyContent: "space-between",
+          }}
+        >
+          <strong style={{ fontSize: "0.86rem", color: "#8A5A14" }}>اقدام‌های اولویت‌دار سیستم:</strong>
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+            {alerts.map((al) => (
+              <button
+                key={`${al.targetTab}-${al.titleFa}`}
+                type="button"
+                onClick={() => setSection(al.targetTab as Section)}
+                style={{
+                  minHeight: 34,
+                  padding: "0 12px",
+                  borderRadius: 999,
+                  border: "1px solid rgba(122, 75, 96, 0.35)",
+                  background: al.severity === "CRITICAL" ? "#FEE2E2" : "#FFFFFF",
+                  color: al.severity === "CRITICAL" ? "#991B1B" : "#172343",
+                  fontSize: "0.78rem",
+                  fontWeight: 700,
+                  cursor: "pointer",
+                  fontFamily: "inherit",
+                }}
+              >
+                {al.titleFa} ({formatFaNumber(al.count)})
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
 
-      <div className="dv-order-head" style={{ marginBottom: 20 }}>
-        <div>
-          <h1 style={{ margin: "0 0 6px", color: "var(--dv-navy)", fontSize: "1.75rem" }}>پیشخوان یکپارچه ERP و مدیریت پلتفرم</h1>
-          <p className="dv-muted" style={{ margin: 0, fontSize: "0.9rem" }}>
-            مدیریت چرخه سفارش‌ها، قیمت‌گذاری کاتالوگ، لجر انبارداری، استعلام‌های B2B/OEM و CRM
-          </p>
-        </div>
-        <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-          <Link
-            href="/admin/governance"
-            className="dv-btn dv-btn-gold"
-            style={{ minHeight: 44, textDecoration: "none", display: "inline-flex", alignItems: "center" }}
-          >
-            استودیو CMS و حاکمیت بالینی ←
-          </Link>
-          <button
-            type="button"
-            className="dv-btn"
-            style={{ background: "var(--dv-paper, #FAF7F3)", border: "1px solid var(--dv-sand, #D8C8BC)", color: "var(--dv-danger, #A12B2B)", minHeight: 44 }}
-            onClick={() => {
-              clearAdminKey();
-              setAuthed(false);
-            }}
-          >
-            خروج از پنل
-          </button>
-        </div>
+      {/* Quick Action Shortcuts for Non-Technical Operators */}
+      <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 16 }}>
+        <button type="button" className="dv-admin-tab" onClick={() => setSection("catalog")}>+ افزودن محصول جدید</button>
+        <button type="button" className="dv-admin-tab" onClick={() => setSection("orders")}>سفارش‌های منتظر ارسال</button>
+        <button type="button" className="dv-admin-tab" onClick={() => setSection("finance")}>ایجاد کد تخفیف و دفترکل</button>
+        <button type="button" className="dv-admin-tab" onClick={() => setSection("customers")}>امتیازات باشگاه مشتریان</button>
+        <Link href="/admin/cms?tab=pages" className="dv-admin-tab" style={{ textDecoration: "none" }}>ویرایش صفحات در CMS ↗</Link>
       </div>
 
       {/* Live DB KPI Overview */}
-      <div className="dv-admin-kpis">
+      <div className="dv-admin-kpis" style={{ marginBottom: 20 }}>
         <div className="dv-admin-kpi accent-navy">
           <div style={{ fontSize: "1.35rem", fontWeight: 800, color: "var(--dv-navy, #172343)" }}>
             {summary ? formatPrice(summary.revenuePaidMinor, "IRR") : `${formatFaNumber(orders?.total ?? 0)} سفارش`}
@@ -638,100 +726,6 @@ export default function AdminPage() {
         </div>
       </div>
 
-      {/* Tab Navigation */}
-      <div className="dv-admin-tabs-nav" role="tablist" aria-label="بخش‌های کنسول">
-        <button
-          type="button"
-          role="tab"
-          aria-selected={section === "orders"}
-          className={`dv-admin-tab-btn ${section === "orders" ? "is-active" : ""}`}
-          onClick={() => setSection("orders")}
-        >
-          سفارش‌ها و ارسال
-          <span className="dv-admin-tab-count">{summary?.ordersTotal ?? orders?.total ?? 0}</span>
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={section === "inventory"}
-          className={`dv-admin-tab-btn ${section === "inventory" ? "is-active" : ""}`}
-          onClick={() => setSection("inventory")}
-        >
-          موجودی و لجر انبار
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={section === "catalog"}
-          className={`dv-admin-tab-btn ${section === "catalog" ? "is-active" : ""}`}
-          onClick={() => setSection("catalog")}
-        >
-          قیمت‌گذاری و کاتالوگ ERP
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={section === "b2b"}
-          className={`dv-admin-tab-btn ${section === "b2b" ? "is-active" : ""}`}
-          onClick={() => setSection("b2b")}
-        >
-          درخواست‌های نمایندگی
-          <span className="dv-admin-tab-count">{b2bApps?.length ?? 0}</span>
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={section === "rfq"}
-          className={`dv-admin-tab-btn ${section === "rfq" ? "is-active" : ""}`}
-          onClick={() => setSection("rfq")}
-        >
-          استعلام قیمت (RFQ)
-          <span className="dv-admin-tab-count">{rfqRows?.length ?? 0}</span>
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={section === "org"}
-          className={`dv-admin-tab-btn ${section === "org" ? "is-active" : ""}`}
-          onClick={() => setSection("org")}
-        >
-          سازمان‌ها و اعضا
-          <span className="dv-admin-tab-count">{orgRows?.length ?? 0}</span>
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={section === "crm"}
-          className={`dv-admin-tab-btn ${section === "crm" ? "is-active" : ""}`}
-          onClick={() => setSection("crm")}
-        >
-          CRM و پشتیبانی
-          <span className="dv-admin-tab-count">{crmTicketRows?.length ?? 0}</span>
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={section === "telemetry"}
-          className={`dv-admin-tab-btn ${section === "telemetry" ? "is-active" : ""}`}
-          onClick={() => setSection("telemetry")}
-        >
-          تله‌متری و سلامت
-          <span className="dv-admin-tab-count" style={{ background: telemetry?.status === "healthy" ? "var(--dv-success, #276749)" : "var(--dv-warning, #8A5A14)", color: "#FFFFFF" }}>
-            {telemetry?.status === "healthy" ? "سالم" : "بررسی"}
-          </span>
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={section === "audit"}
-          className={`dv-admin-tab-btn ${section === "audit" ? "is-active" : ""}`}
-          onClick={() => setSection("audit")}
-        >
-          لاگ‌های ممیزی
-          <span className="dv-admin-tab-count">{auditLogs?.length ?? 0}</span>
-        </button>
-      </div>
-
       <p className="dv-order-announce" role="status" aria-live="polite">
         {notice}
       </p>
@@ -744,7 +738,33 @@ export default function AdminPage() {
 
       {section === "orders" ? (
         <section aria-label="سفارش‌ها">
-          <div className="dv-admin-filter" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 12 }}>
+          <div style={{ display: "flex", gap: 8, marginBottom: 14, flexWrap: "wrap", alignItems: "center" }}>
+            <button
+              type="button"
+              className={ordersView === "kanban" ? "dv-btn dv-btn-gold" : "dv-admin-tab"}
+              onClick={() => setOrdersView("kanban")}
+            >
+              نمای برد کانبان + کد رهگیری + فیش واریزی
+            </button>
+            <button
+              type="button"
+              className={ordersView === "list" ? "dv-btn dv-btn-gold" : "dv-admin-tab"}
+              onClick={() => setOrdersView("list")}
+            >
+              نمای جدول کلاسیک + فیلتر صفحه‌بندی
+            </button>
+          </div>
+          {ordersView === "kanban" ? (
+            <OrdersKanbanPanel
+              orders={orders}
+              onRefresh={() => loadSection("orders", page, statusFilter)}
+              flash={(ok, msg) => {
+                if (ok) { setNotice(msg); setError(null); } else { setError(msg); }
+              }}
+            />
+          ) : (
+            <>
+              <div className="dv-admin-filter" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 12 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
               <label htmlFor="status-filter">فیلتر وضعیت:</label>
               <select
@@ -880,6 +900,8 @@ export default function AdminPage() {
               </button>
             </div>
           ) : null}
+            </>
+          )}
         </section>
       ) : section === "rfq" ? (
         <section aria-label="درخواست‌های قیمت">
@@ -1528,6 +1550,15 @@ export default function AdminPage() {
         </section>
       ) : section === "catalog" ? (
         <section aria-label="قیمت‌گذاری و کاتالوگ ERP">
+          <div style={{ marginBottom: 22 }}>
+            <PimCatalogPanel
+              products={catalogProducts}
+              onRefresh={() => loadSection("catalog", page, statusFilter)}
+              flash={(ok, msg) => {
+                if (ok) { setNotice(msg); setError(null); } else { setError(msg); }
+              }}
+            />
+          </div>
           {catalogProducts !== null && catalogProducts.length > 0 ? (
             <div style={{ display: "grid", gap: 14 }}>
               {catalogProducts.map((prod) => (
@@ -1608,7 +1639,7 @@ export default function AdminPage() {
             <div className="dv-empty">محصولی برای مدیریت ERP یافت نشد.</div>
           )}
         </section>
-      ) : (
+      ) : section === "inventory" ? (
         <section aria-label="موجودی و دفتر">
           {inventory && inventory.length > 0 && (
             <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 12 }}>
@@ -1752,7 +1783,7 @@ export default function AdminPage() {
             </>
           ) : null}
         </section>
-      )}
+      ) : null}
 
       {section === "telemetry" && (
         <section className="dv-admin-section">
@@ -1900,8 +1931,79 @@ export default function AdminPage() {
           ) : (
             <div className="dv-empty">هیچ لاگ ممیزی جدیدی ثبت نشده است.</div>
           )}
+          <div style={{ marginTop: 22 }}>
+            <EntityChangesPanel />
+          </div>
         </section>
       )}
-    </div>
+
+      {section === "warehouses" && (
+        <section aria-label="انبارها و بچ FEFO">
+          <WarehousesFefoPanel
+            products={catalogProducts}
+            flash={(ok, msg) => {
+              if (ok) { setNotice(msg); setError(null); } else { setError(msg); }
+            }}
+          />
+        </section>
+      )}
+
+      {section === "suppliers" && (
+        <section aria-label="تامین و خرید">
+          <SuppliersProcurementPanel
+            products={catalogProducts}
+            flash={(ok, msg) => {
+              if (ok) { setNotice(msg); setError(null); } else { setError(msg); }
+            }}
+          />
+        </section>
+      )}
+
+      {section === "finance" && (
+        <section aria-label="حسابداری مالی، تخفیف‌ها و مرجوعی">
+          <FinancePromosRmaPanel
+            flash={(ok, msg) => {
+              if (ok) { setNotice(msg); setError(null); } else { setError(msg); }
+            }}
+          />
+        </section>
+      )}
+
+      {section === "analytics" && (
+        <section aria-label="هوش تجاری و تحلیل مالی">
+          <ErpAnalyticsBiPanel />
+        </section>
+      )}
+
+      {section === "customers" && (
+        <section aria-label="پرونده مشتریان ۳۶۰ و باشگاه درماکلاب">
+          <ErpCustomersCrmPanel
+            flash={(ok, msg) => {
+              if (ok) { setNotice(msg); setError(null); } else { setError(msg); }
+            }}
+          />
+        </section>
+      )}
+
+      {section === "staff" && (
+        <section aria-label="تیم مدیریت و نقش‌های دسترسی">
+          <ErpStaffRbacPanel
+            flash={(ok, msg) => {
+              if (ok) { setNotice(msg); setError(null); } else { setError(msg); }
+            }}
+          />
+        </section>
+      )}
+
+      {section === "exchange" && (
+        <section aria-label="تبادل گروهی داده‌های انبار CSV">
+          <ErpDataExchangePanel
+            flash={(ok, msg) => {
+              if (ok) { setNotice(msg); setError(null); } else { setError(msg); }
+            }}
+          />
+        </section>
+      )}
+    </BackofficeWorkspaceShell>
   );
 }

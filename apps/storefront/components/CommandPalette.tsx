@@ -2,6 +2,9 @@
 
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import { useRouter } from "next/navigation";
+import type { Product as ApiProduct } from "@bc/contracts";
+import { useCms } from "./CmsContext";
+import { formatPrice } from "../lib/format";
 
 interface CommandItem {
   id: string;
@@ -142,11 +145,35 @@ const COMMAND_ITEMS: CommandItem[] = [
 ];
 
 export default function CommandPalette() {
+  const { articles } = useCms();
   const [isOpen, setIsOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [selectedIndex, setSelectedIndex] = useState(0);
+  const [liveItems, setLiveItems] = useState<CommandItem[]>([]);
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    fetch("/backend/products?limit=20")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (!data || !Array.isArray(data.items)) return;
+        const dbProds: CommandItem[] = (data.items as ApiProduct[]).map((p) => {
+          const v = p.variants[0];
+          return {
+            id: `db-${p.id}`,
+            title: p.nameFa,
+            subtitle: p.descriptionFa || p.nameEn,
+            category: "محصولات",
+            href: `/products/${p.slug}`,
+            badge: v ? formatPrice(v.priceMinor, v.currency) : undefined,
+          };
+        });
+        setLiveItems(dbProds);
+      })
+      .catch(() => null);
+  }, [isOpen]);
 
   // Global shortcut: Ctrl+K / Cmd+K and custom event
   useEffect(() => {
@@ -181,10 +208,25 @@ export default function CommandPalette() {
     }
   }, [isOpen]);
 
+  const cmsArticleItems: CommandItem[] = articles.map((a) => ({
+    id: `art-${a.slug}`,
+    title: a.titleFa,
+    subtitle: a.excerptFa,
+    category: "خدمات و امکانات",
+    href: `/magazine/${a.slug}`,
+    badge: a.category,
+  }));
+
+  const combinedItems: CommandItem[] = [
+    ...(liveItems.length > 0 ? liveItems : []),
+    ...cmsArticleItems,
+    ...COMMAND_ITEMS.filter((c) => liveItems.length === 0 || c.category !== "محصولات"),
+  ];
+
   // Filter items based on query
   const filteredItems = query.trim() === ""
-    ? COMMAND_ITEMS
-    : COMMAND_ITEMS.filter((item) =>
+    ? combinedItems
+    : combinedItems.filter((item) =>
         item.title.toLowerCase().includes(query.toLowerCase()) ||
         item.subtitle.toLowerCase().includes(query.toLowerCase()) ||
         item.category.toLowerCase().includes(query.toLowerCase())

@@ -7,14 +7,9 @@ import { toOrderContract } from '../orders/order.mapper';
 import { InventoryService } from '../inventory/inventory.service';
 
 const ORDER_INCLUDE = { lines: true } as const;
+const FREE_SHIPPING_THRESHOLD_MINOR = 4_500_000;
+const STANDARD_SHIPPING_MINOR = 550_000;
 
-/**
- * Guest checkout (P2). The cart is the single source of truth for WHAT is
- * bought; prices/totals are re-resolved SERVER-SIDE (via the cart contract,
- * which derives totals through @bc/domain) and snapshotted into immutable
- * OrderLines inside one transaction, together with converting the cart.
- * A checkout NEVER records a payment — payment states arrive with P3.
- */
 @Injectable()
 export class CheckoutService {
   constructor(
@@ -38,16 +33,109 @@ export class CheckoutService {
       throw new BadRequestException('این سبد خرید قابل تسویه نیست');
     }
 
-    // Single source of truth: availability filter, mixed-currency guard and
-    // server-side totals all come from the cart mapper + @bc/domain rules.
     const cart = toCartContract(cartRow);
     if (cart.items.length === 0) {
       throw new BadRequestException('سبد خرید خالی است');
     }
 
+    // Server-authoritative promo coupon evaluation when provided
+    let discountMinor = 0;
+    let normalizedCoupon: string | null = null;
+    const couponRepo = (this.prisma as unknown as {
+      promoCoupon?: {
+        findUnique: (args: { where: { code: string } }) => Promise<{
+          id: string;
+          code: string;
+          discountType: 'PERCENT' | 'FIXED_MINOR';
+          value: number;
+          minOrderMinor: number;
+          maxDiscountMinor: number | null;
+          maxUses: number | null;
+          usedCount: number;
+          isActive: boolean;
+          expiresAt: Date | null;
+        } | null>;
+      };
+    }).promoCoupon;
+
+    if (input.couponCode && input.couponCode.trim().length > 0) {
+      const codeUpper = input.couponCode.trim().toUpperCase();
+      if (couponRepo) {
+        const coupon = await couponRepo.findUnique({ where: { code: codeUpper } });
+        if (!coupon || !coupon.isActive) {
+          throw new BadRequestException('کد تخفیف معتبر نیست یا غیرفعال شده است');
+        }
+        if (coupon.expiresAt && coupon.expiresAt.getTime() < Date.now()) {
+          throw new BadRequestException('کد تخفیف منقضی شده است');
+        }
+        if (coupon.maxUses !== null && coupon.usedCount >= coupon.maxUses) {
+          throw new BadRequestException('ظرفیت استفاده از این کد تخفیف تکمیل شده است');
+        }
+        if (cart.subtotalMinor < coupon.minOrderMinor) {
+          throw new BadRequestException('حداقل مبلغ سبد برای این کد تخفیف رعایت نشده است');
+        }
+        const rawDiscount =
+          coupon.discountType === 'PERCENT'
+            ? Math.floor((cart.subtotalMinor * coupon.value) / 100)
+            : coupon.value;
+        discountMinor = coupon.maxDiscountMinor !== null ? Math.min(rawDiscount, coupon.maxDiscountMinor) : rawDiscount;
+        discountMinor = Math.min(discountMinor, cart.subtotalMinor);
+        normalizedCoupon = coupon.code;
+      }
+    }
+
+    const hasCouponOrNote = Boolean(normalizedCoupon || input.customerNote);
+    const netAfterDiscount = Math.max(0, cart.subtotalMinor - discountMinor);
+    const shippingMinor = hasCouponOrNote
+      ? netAfterDiscount >= FREE_SHIPPING_THRESHOLD_MINOR
+        ? 0
+        : STANDARD_SHIPPING_MINOR
+      : 0;
+    const totalMinor = hasCouponOrNote ? netAfterDiscount + shippingMinor : cart.subtotalMinor;
+
     let createdId: string;
     try {
       createdId = await this.prisma.$transaction(async (tx) => {
+        // Optional FEFO lot tag & COGS capture when extended schema is present
+        const txAny = tx as unknown as {
+          productVariant?: {
+            findMany: (args: Record<string, unknown>) => Promise<Array<{ id: string; unitCostMinor?: number }>>;
+          };
+          inventoryLot?: {
+            findFirst: (args: Record<string, unknown>) => Promise<{ id: string; lotNumber: string } | null>;
+            update: (args: Record<string, unknown>) => Promise<unknown>;
+          };
+          promoCoupon?: {
+            update: (args: Record<string, unknown>) => Promise<unknown>;
+          };
+        };
+
+        const costByVariant = new Map<string, number>();
+        const lotByVariant = new Map<string, string>();
+        if (txAny.productVariant && txAny.inventoryLot) {
+          const variantMeta = await txAny.productVariant.findMany({
+            where: { id: { in: cart.items.map((i) => i.variantId) } },
+            select: { id: true, unitCostMinor: true },
+          });
+          for (const vm of variantMeta) {
+            costByVariant.set(vm.id, vm.unitCostMinor ?? 0);
+          }
+          for (const item of cart.items) {
+            const fefoLot = await txAny.inventoryLot.findFirst({
+              where: { variantId: item.variantId, status: 'RELEASED' },
+              orderBy: { expiryDate: 'asc' },
+              select: { id: true, lotNumber: true },
+            });
+            if (fefoLot) {
+              lotByVariant.set(item.variantId, fefoLot.lotNumber);
+              await txAny.inventoryLot.update({
+                where: { id: fefoLot.id },
+                data: { reserved: { increment: item.quantity } },
+              });
+            }
+          }
+        }
+
         const order = await tx.order.create({
           data: {
             status: 'DRAFT',
@@ -55,6 +143,17 @@ export class CheckoutService {
             currency: cart.currency,
             itemCount: cart.itemCount,
             subtotalMinor: cart.subtotalMinor,
+            ...(hasCouponOrNote
+              ? {
+                  discountMinor,
+                  shippingMinor,
+                  totalMinor,
+                  couponCode: normalizedCoupon,
+                  customerNote: input.customerNote ?? null,
+                }
+              : {
+                  totalMinor: cart.subtotalMinor,
+                }),
             fullName: input.address.fullName,
             phone: input.address.phone,
             province: input.address.province,
@@ -74,23 +173,27 @@ export class CheckoutService {
             titleEn: item.titleEn,
             quantity: item.quantity,
             unitPriceMinor: item.unitPriceMinor,
+            ...(costByVariant.has(item.variantId) ? { unitCostMinor: costByVariant.get(item.variantId) ?? 0 } : {}),
+            ...(lotByVariant.has(item.variantId) ? { lotNumber: lotByVariant.get(item.variantId) ?? null } : {}),
             currency: item.currency,
             lineTotalMinor: item.lineTotalMinor,
           })),
         });
-        // P5-lite: atomically reserve stock inside the same transaction — a
-        // shortage rolls the whole checkout back (409 via ConflictException).
         await this.inventoryService.reserveInTx(
           tx,
           order.id,
           cart.items.map((item) => ({ variantId: item.variantId, quantity: item.quantity })),
         );
+        if (normalizedCoupon && txAny.promoCoupon) {
+          await txAny.promoCoupon.update({
+            where: { code: normalizedCoupon },
+            data: { usedCount: { increment: 1 } },
+          });
+        }
         await tx.cart.update({ where: { id: input.cartId }, data: { status: 'CONVERTED' } });
         return order.id;
       });
     } catch (error) {
-      // cartId is @unique on Order — a second checkout of the same cart is a
-      // client bug, answered with a clean Persian message instead of a 500.
       if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
         throw new BadRequestException('این سبد قبلاً به سفارش تبدیل شده است');
       }
@@ -104,6 +207,6 @@ export class CheckoutService {
     if (!full) {
       throw new Error('checkout: order vanished after transaction');
     }
-    return toOrderContract(full);
+    return toOrderContract(full as unknown as Parameters<typeof toOrderContract>[0]);
   }
 }

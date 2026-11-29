@@ -1,10 +1,9 @@
 import { z } from "zod";
 import { ApiErrorSchema, type AuditLog, type SystemTelemetry } from "@bc/contracts";
+import { clearStaffAuth, getAdminHeaders } from "./erp-client";
 
 /**
- * Bootstrap admin console transport (browser only). The key lives in
- * sessionStorage per tab-session and is sent as `x-admin-key`. This is
- * bootstrap tooling — real RBAC lands in P4.
+ * Unified backoffice admin transport (supports both Staff Session tokens and bootstrap x-admin-key).
  */
 
 export class AdminApiError extends Error {
@@ -23,7 +22,7 @@ export function getAdminKey(): string | null {
   if (typeof window === "undefined") {
     return null;
   }
-  return window.sessionStorage.getItem(KEY_STORAGE);
+  return window.sessionStorage.getItem(KEY_STORAGE) || window.sessionStorage.getItem("bc_staff_token");
 }
 
 export function setAdminKey(key: string): void {
@@ -31,16 +30,16 @@ export function setAdminKey(key: string): void {
 }
 
 export function clearAdminKey(): void {
-  window.sessionStorage.removeItem(KEY_STORAGE);
+  clearStaffAuth();
 }
 
 async function request<T>(path: string, init: RequestInit, parse: (body: unknown) => T | null): Promise<T> {
-  const key = getAdminKey() ?? "";
+  const authHeaders = getAdminHeaders();
   let response: Response;
   try {
     response = await fetch(`${BASE}${path}`, {
       ...init,
-      headers: { "Content-Type": "application/json", "x-admin-key": key, ...(init.headers ?? {}) },
+      headers: { "Content-Type": "application/json", ...authHeaders, ...(init.headers ?? {}) },
     });
   } catch {
     throw new AdminApiError("سرویس ادمین در دسترس نیست.", 0);

@@ -7,6 +7,7 @@ import { useCart } from "./cart/CartProvider";
 import { useCompare } from "./CompareContext";
 import { formatFaNumber } from "../lib/format";
 import DermalightLogo from "./DermalightLogo";
+import { useCms } from "./CmsContext";
 
 interface HeaderProps {
   onOpenConsultation?: () => void;
@@ -83,7 +84,8 @@ export default function Header({ onOpenConsultation: _onOpenConsultation }: Head
     return () => clearTimeout(timer);
   }, [searchQuery]);
 
-  const navLinks = [
+  const { menus } = useCms();
+  const defaultNavLinks = [
     { href: "/products", label: "محصولات" },
     { href: "/magazine", label: "مجله" },
     { href: "/loyalty", label: "باشگاه مشتریان" },
@@ -92,6 +94,10 @@ export default function Header({ onOpenConsultation: _onOpenConsultation }: Head
     { href: "/contact", label: "تماس" },
     { href: "/design-system", label: "سیستم طراحی" },
   ];
+  const navLinks =
+    menus.header.length > 0
+      ? menus.header.map((m) => ({ href: m.href, label: m.labelFa }))
+      : defaultNavLinks;
 
   return (
     <>

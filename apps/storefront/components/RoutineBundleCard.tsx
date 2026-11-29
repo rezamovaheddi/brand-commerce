@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Image from "next/image";
+import type { Product as ApiProduct } from "@bc/contracts";
 import { useCart } from "./cart/CartProvider";
 import { formatPriceMinor } from "../lib/format";
 
@@ -18,26 +19,26 @@ const BUNDLE_ITEMS: BundleItem[] = [
   {
     step: "مرحله ۱: پاکسازی ملایم",
     sku: "DMV-CLN-150",
-    title: "ژل و فوم شست‌وشوی Sensibio",
-    brand: "بایودرما",
+    title: "فوم شست‌وشوی ملایم درمالایت",
+    brand: "درمالایت",
     image: "/images/product_cleanser.png",
-    priceMinor: 1_950_000,
+    priceMinor: 1_890_000,
   },
   {
     step: "مرحله ۲: آبرسانی سلولی",
     sku: "DMV-SRM-30H",
-    title: "سرم هیالورونیک اسید B5",
-    brand: "لاروش پوزای",
+    title: "سرم هیالورونیک اسید درمالایت",
+    brand: "درمالایت",
     image: "/images/product_serum_b5.png",
-    priceMinor: 3_250_000,
+    priceMinor: 3_450_000,
   },
   {
     step: "مرحله ۳: محافظت UV",
-    sku: "DMV-SUN-50F",
-    title: "ضد آفتاب فلوئید مدال اس",
-    brand: "ویشی",
+    sku: "DMV-SUN-50",
+    title: "فلوئید ضدآفتاب SPF50 درمالایت",
+    brand: "درمالایت",
     image: "/images/catalog/laroche_anthelios.jpeg",
-    priceMinor: 2_890_000,
+    priceMinor: 3_650_000,
   },
 ];
 
@@ -66,16 +67,39 @@ function SparkleIcon({ color = "currentColor", size = 16 }: { color?: string; si
 export default function RoutineBundleCard() {
   const [isAdding, setIsAdding] = useState(false);
   const [isAdded, setIsAdded] = useState(false);
+  const [items, setItems] = useState<BundleItem[]>(BUNDLE_ITEMS);
   const { add, openDrawer } = useCart();
 
-  const totalRawPrice = BUNDLE_ITEMS.reduce((sum, it) => sum + it.priceMinor, 0); // 8,090,000 IRR
+  useEffect(() => {
+    fetch("/backend/products?limit=20")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (!data || !Array.isArray(data.items) || data.items.length === 0) return;
+        const dbList = data.items as ApiProduct[];
+        setItems(
+          BUNDLE_ITEMS.map((item) => {
+            const match = dbList.find((p) => p.variants.some((v) => v.sku === item.sku));
+            if (!match) return item;
+            const v = match.variants.find((vr) => vr.sku === item.sku) ?? match.variants[0];
+            return {
+              ...item,
+              title: match.nameFa,
+              priceMinor: v?.priceMinor ?? item.priceMinor,
+            };
+          }),
+        );
+      })
+      .catch(() => null);
+  }, []);
+
+  const totalRawPrice = items.reduce((sum, it) => sum + it.priceMinor, 0);
   const discountRate = 0.15; // 15% discount
-  const bundlePrice = Math.round(totalRawPrice * (1 - discountRate)); // ~6,876,500 IRR
+  const bundlePrice = Math.round(totalRawPrice * (1 - discountRate));
 
   const handleAddBundle = async () => {
     setIsAdding(true);
     try {
-      for (const item of BUNDLE_ITEMS) {
+      for (const item of items) {
         await add(item.sku, 1);
       }
       setIsAdded(true);
@@ -161,7 +185,7 @@ export default function RoutineBundleCard() {
             marginBottom: 28,
           }}
         >
-          {BUNDLE_ITEMS.map((item) => (
+          {items.map((item) => (
             <div
               key={item.sku}
               style={{

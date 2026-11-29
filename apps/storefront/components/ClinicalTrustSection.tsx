@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { useCms } from "./CmsContext";
 
 interface TrustBadge {
   icon: React.ReactNode;
@@ -119,6 +120,20 @@ const TRUST_BADGES: TrustBadge[] = [
 ];
 
 export default function ClinicalTrustSection() {
+  const { blocks } = useCms();
+  const cmsTrust = blocks["home.trust"] as
+    | { pillars?: Array<{ title: string; detail: string }> }
+    | undefined;
+  const dynamicBadges =
+    cmsTrust?.pillars && cmsTrust.pillars.length > 0
+      ? cmsTrust.pillars.map((p, idx) => ({
+          icon: TRUST_BADGES[idx % TRUST_BADGES.length]!.icon,
+          title: p.title,
+          description: p.detail,
+          badge: "زنده از CMS",
+        }))
+      : TRUST_BADGES;
+
   return (
     <section
       aria-label="تعهدات و ضمانت‌های درموکازمتیک درمالایت"
@@ -167,7 +182,7 @@ export default function ClinicalTrustSection() {
             gap: 20,
           }}
         >
-          {TRUST_BADGES.map((b, idx) => (
+          {dynamicBadges.map((b, idx) => (
             <div
               key={idx}
               style={{

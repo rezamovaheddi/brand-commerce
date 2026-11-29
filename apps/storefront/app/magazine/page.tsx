@@ -11,6 +11,49 @@ import {
   toggleArticleBookmark,
   type MagazineArticle,
 } from "../../lib/magazine-data";
+import { fetchPublicArticles, type CmsArticleDto } from "../../lib/cms-client";
+
+function mapCmsArticleToMagazine(a: CmsArticleDto, idx: number): MagazineArticle {
+  const tones = ["navy", "warm", "lilac"] as const;
+  const paragraphs = a.bodyMd
+    .split(/\n{2,}/)
+    .map((block): [string, string] => {
+      const lines = block.trim().split("\n");
+      const heading = lines[0]?.startsWith("#") ? lines[0].replace(/^#+\s*/, "").trim() : "تحلیل علمی";
+      const bodyText = lines[0]?.startsWith("#") ? lines.slice(1).join(" ").trim() || heading : block.trim();
+      return [heading, bodyText];
+    })
+    .filter((pair) => pair[1].length > 0);
+  const skus = Array.isArray(a.relatedSkusJson) ? a.relatedSkusJson : [];
+  return {
+    id: a.slug,
+    category: a.category,
+    topic: a.category.includes("آبرسان") || a.category.includes("صبح") ? "routine" : "science",
+    title: a.titleFa,
+    summary: a.excerptFa,
+    minutes: a.readTimeMin,
+    author: a.authorName,
+    publishedAt: a.publishedAt ? new Date(a.publishedAt).toLocaleDateString("fa-IR") : "۱۴۰۵/۰۸/۰۱",
+    tone: tones[idx % tones.length],
+    glyph: "✦",
+    body: paragraphs.length > 0 ? paragraphs : [["نمای کلی", a.excerptFa]],
+    products: skus.map((sku) => ({
+      name: `فرمولاسیون درمالایت (${sku})`,
+      volume: "نسخه استاندارد کلینیکی",
+      sku,
+      slug: sku.includes("CLN-150")
+        ? "ethereal-gentle-cleanser"
+        : sku.includes("SRM-30H")
+          ? "ethereal-hyaluronic-serum"
+          : sku.includes("SRM-30C")
+            ? "ethereal-vitamin-c-serum"
+            : sku.includes("SUN-50")
+              ? "ethereal-sunscreen-spf50"
+              : "ethereal-barrier-moisturizer",
+    })),
+    status: "PUBLISHED",
+  };
+}
 
 export default function MagazinePage() {
   const { add, openDrawer } = useCart();
@@ -24,6 +67,13 @@ export default function MagazinePage() {
   useEffect(() => {
     setArticles(loadPublishedArticles());
     setBookmarks(getBookmarkedArticleIds());
+    fetchPublicArticles()
+      .then((res) => {
+        if (res.items.length > 0) {
+          setArticles(res.items.map(mapCmsArticleToMagazine));
+        }
+      })
+      .catch(() => null);
   }, []);
 
   useEffect(() => {

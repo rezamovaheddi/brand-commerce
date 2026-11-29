@@ -1,11 +1,13 @@
 "use client";
 
 import { useState, useEffect, type ReactNode } from "react";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Header from "./Header";
 import CartDrawer from "./CartDrawer";
 import SkinConsultationModal from "./SkinConsultationModal";
 import { CanopyProvider } from "./CanopyContext";
+import { CmsProvider, FrontendAdminBar, useCms } from "./CmsContext";
 import { CompareProvider } from "./CompareContext";
 import FloatingCompareBar from "./FloatingCompareBar";
 import CommandPalette from "./CommandPalette";
@@ -13,13 +15,63 @@ import DermaBotChatWidget from "./DermaBotChatWidget";
 import MobileBottomNav from "./MobileBottomNav";
 import DermaLuckyWheelModal from "./DermaLuckyWheelModal";
 
+function LiveAnnouncementStrip() {
+  const pathname = usePathname();
+  const { blocks } = useCms();
+  const isHome = pathname === "/";
+  const ann = blocks["site.announcement"] as
+    | { active?: boolean; textFa?: string; badgeFa?: string; ctaLabelFa?: string; ctaHref?: string }
+    | undefined;
+
+  if (ann && ann.active === false) {
+    return <FrontendAdminBar inAnnouncementStack={false} />;
+  }
+
+  if (isHome && !ann?.textFa) {
+    return <FrontendAdminBar inAnnouncementStack={false} />;
+  }
+
+  return (
+    <>
+      <div
+        className="dv-preview-strip"
+        style={{
+          position: "relative",
+          zIndex: 20,
+          marginTop: "clamp(80px, 9vw, 98px)",
+          textAlign: "center",
+          letterSpacing: 0,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          gap: 10,
+          flexWrap: "wrap",
+        }}
+      >
+        {ann?.badgeFa && (
+          <span style={{ padding: "2px 8px", borderRadius: 999, background: "rgba(122, 75, 96, 0.14)", color: "#7A4B60", fontWeight: 700, fontSize: "0.74rem" }}>
+            {ann.badgeFa}
+          </span>
+        )}
+        <span>
+          {ann?.textFa ||
+            "نسخه پیش‌نمایش — محتوای برند، ادعاهای محصول، اطلاعات علمی و کانال‌های تماس باید با اسناد رسمی تأیید شوند."}
+        </span>
+        {ann?.ctaHref && ann?.ctaLabelFa && (
+          <Link href={ann.ctaHref} style={{ color: "#7A4B60", fontWeight: 700, textDecoration: "underline", fontSize: "0.8rem" }}>
+            {ann.ctaLabelFa}
+          </Link>
+        )}
+      </div>
+      <FrontendAdminBar inAnnouncementStack />
+    </>
+  );
+}
+
 export default function StorefrontShell({ children }: { children: ReactNode }) {
   const [isConsultationOpen, setIsConsultationOpen] = useState(false);
   const [isWheelOpen, setIsWheelOpen] = useState(false);
-  const pathname = usePathname();
-  const isHome = pathname === "/";
 
-  // Event listener for opening lucky wheel from banners or gamification CTAs
   useEffect(() => {
     function handleOpenWheel() {
       setIsWheelOpen(true);
@@ -31,59 +83,34 @@ export default function StorefrontShell({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <CanopyProvider>
-      <CompareProvider>
-        {/* Frosted Cream Capsule Header */}
-        <Header onOpenConsultation={() => setIsConsultationOpen(true)} />
+    <CmsProvider>
+      <CanopyProvider>
+        <CompareProvider>
+          <Header onOpenConsultation={() => setIsConsultationOpen(true)} />
 
-        {/* Global Preview Banner Strip on Content/Commerce Pages */}
-        {!isHome && (
-          <div
-            className="dv-preview-strip"
-            style={{
-              position: "relative",
-              zIndex: 20,
-              marginTop: "clamp(80px, 9vw, 98px)",
-              textAlign: "center",
-              letterSpacing: 0,
-            }}
-          >
-            نسخه پیش‌نمایش — محتوای برند، ادعاهای محصول، اطلاعات علمی و کانال‌های تماس باید با اسناد رسمی تأیید شوند.
-          </div>
-        )}
+          <LiveAnnouncementStrip />
 
-        {/* Main Content */}
-        <main id="main">
-          {children}
-        </main>
+          <main id="main">
+            {children}
+          </main>
 
-        {/* Global Slide-over Luxury Cart Drawer */}
-        <CartDrawer />
+          <CartDrawer />
+          <MobileBottomNav />
+          <FloatingCompareBar />
+          <DermaBotChatWidget />
+          <CommandPalette />
 
-        {/* Mobile Ergonomic 5-Item Bottom Nav (< 768px only) */}
-        <MobileBottomNav />
+          <SkinConsultationModal
+            isOpen={isConsultationOpen}
+            onClose={() => setIsConsultationOpen(false)}
+          />
 
-        {/* Floating Formulation Compare Bar (Active when products queued) */}
-        <FloatingCompareBar />
-
-        {/* DermaBot AI Skin Consultant Chat Widget */}
-        <DermaBotChatWidget />
-
-        {/* Global Spotlight Command Palette (Cmd+K / Ctrl+K) */}
-        <CommandPalette />
-
-        {/* Smart Skin Consultation Quiz Modal */}
-        <SkinConsultationModal
-          isOpen={isConsultationOpen}
-          onClose={() => setIsConsultationOpen(false)}
-        />
-
-        {/* DermaClub VIP Lucky Rewards Wheel Modal */}
-        <DermaLuckyWheelModal
-          isOpen={isWheelOpen}
-          onClose={() => setIsWheelOpen(false)}
-        />
-      </CompareProvider>
-    </CanopyProvider>
+          <DermaLuckyWheelModal
+            isOpen={isWheelOpen}
+            onClose={() => setIsWheelOpen(false)}
+          />
+        </CompareProvider>
+      </CanopyProvider>
+    </CmsProvider>
   );
 }

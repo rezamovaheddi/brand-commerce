@@ -15,6 +15,8 @@ import { AdminModule } from './modules/admin/admin.module';
 import { B2bModule } from './modules/b2b/b2b.module';
 import { SupportModule } from './modules/support/support.module';
 import { FeaturesModule } from './modules/features/features.module';
+import { CmsModule } from './modules/cms/cms.module';
+import { ErpModule } from './modules/erp/erp.module';
 
 @Module({
   imports: [
@@ -37,6 +39,8 @@ import { FeaturesModule } from './modules/features/features.module';
     B2bModule,
     SupportModule,
     FeaturesModule,
+    CmsModule,
+    ErpModule,
   ],
   providers: [
     { provide: APP_FILTER, useClass: AllExceptionsFilter },

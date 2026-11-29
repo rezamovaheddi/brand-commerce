@@ -16,22 +16,15 @@ import {
   type PayOrderResult,
 } from "../../../lib/payment-client";
 import { useCart } from "../../../components/cart/CartProvider";
+import { customerCreateReturn, fetchOrderHistory, submitOrderReceipt } from "../../../lib/erp-client";
 import { formatFaNumber, formatPrice } from "../../../lib/format";
 
-/**
- * Order detail page (client): fetches one order by id, renders lines, totals,
- * address, and the SANDBOX payment flow (pay → gateway simulator → refund).
- * HONEST PAYMENT RULE: every payment element is labeled SANDBOX — the platform
- * never moves real money and never presents a simulated payment as real.
- * NotFound is an honest card, never fake 404 content.
- */
-
-/** Persian labels for known statuses; unknown statuses render raw (defensive:
- * the API may ship a new state before the schema/UI catches up). */
 const STATUS_LABELS: Record<string, string> = {
   DRAFT: "پیش‌نویس",
   AWAITING_PAYMENT: "در انتظار پرداخت",
   PAID: "پرداخت‌شده",
+  SHIPPED: "ارسال‌شده",
+  DELIVERED: "تحویل داده شده",
   CANCELLED: "لغو شده",
   REFUNDED: "بازگشت وجه",
 };
@@ -56,6 +49,10 @@ export default function OrderPage({ params }: OrderPageProps) {
 
   const [order, setOrder] = useState<Order | null>(null);
   const [reordering, setReordering] = useState(false);
+  const [receiptCode, setReceiptCode] = useState("");
+  const [receiptBankLast4, setReceiptBankLast4] = useState("");
+  const [rmaReason, setRmaReason] = useState("");
+  const [showRmaBox, setShowRmaBox] = useState(false);
   /** Last known sandbox payment (kept from UI actions; may be null after reload). */
   const [payment, setPayment] = useState<Payment | null>(null);
   const [loadState, setLoadState] = useState<LoadState>("loading");
@@ -78,6 +75,22 @@ export default function OrderPage({ params }: OrderPageProps) {
       const fetched = await getOrder(id);
       setOrder(fetched);
       setLoadState("ready");
+      const history = await fetchOrderHistory(fetched.id).catch(() => null);
+      if (history?.payments && history.payments.length > 0 && !payment) {
+        const latest = history.payments[0];
+        if (latest) {
+          setPayment({
+            id: latest.id,
+            orderId: fetched.id,
+            amountMinor: latest.amountMinor,
+            currency: latest.currency,
+            status: latest.status as Payment["status"],
+            provider: latest.provider,
+            isSandbox: true,
+            createdAt: latest.createdAt,
+          });
+        }
+      }
       try {
         const raw = localStorage.getItem("dermalight_recent_orders");
         const prev: string[] = raw ? JSON.parse(raw) : [];
@@ -361,11 +374,119 @@ export default function OrderPage({ params }: OrderPageProps) {
               <span>تعداد اقلام</span>
               <span>{formatFaNumber(order.itemCount)}</span>
             </div>
+            {(order.discountMinor ?? 0) > 0 && (
+              <div className="dv-cart-totals-row">
+                <span>تخفیف ({order.couponCode})</span>
+                <span style={{ color: "#166534" }}>−{formatPrice(order.discountMinor ?? 0, order.currency)}</span>
+              </div>
+            )}
+            {(order.shippingMinor ?? 0) > 0 && (
+              <div className="dv-cart-totals-row">
+                <span>هزینه ارسال</span>
+                <span>{formatPrice(order.shippingMinor ?? 0, order.currency)}</span>
+              </div>
+            )}
             <div className="dv-cart-totals-row dv-cart-grand">
-              <span>جمع کل</span>
-              <span>{formatPrice(order.subtotalMinor, order.currency)}</span>
+              <span>مبلغ نهایی سفارش</span>
+              <span>{formatPrice((order.totalMinor && order.totalMinor > 0 ? order.totalMinor : order.subtotalMinor), order.currency)}</span>
             </div>
+            {order.trackingCode && (
+              <div className="dv-cart-totals-row">
+                <span>کد رهگیری مرسوله ({order.carrierName || "ارسال ویژه"})</span>
+                <strong dir="ltr">{order.trackingCode}</strong>
+              </div>
+            )}
           </div>
+
+          {(status === "DRAFT" || status === "AWAITING_PAYMENT") && (
+            <div style={{ marginTop: 14, padding: 14, borderRadius: 14, background: "#FAF7F3", border: "1px solid var(--dv-sand, #D8C8BC)" }}>
+              <strong style={{ display: "block", marginBottom: 8, fontSize: "0.9rem", color: "#172343" }}>
+                ثبت فیش واریز کارت‌به‌کارت (تایید توسط واحد مالی ERP)
+              </strong>
+              <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                <input
+                  type="text"
+                  aria-label="کد پیگیری بانکی فیش"
+                  placeholder="کد پیگیری / مرجع شاپرک"
+                  value={receiptCode}
+                  onChange={(e) => setReceiptCode(e.target.value)}
+                  style={{ flex: 2, minWidth: 160, minHeight: 42, padding: "0 12px", borderRadius: 10, border: "1px solid #D8C8BC" }}
+                />
+                <input
+                  type="text"
+                  aria-label="چهار رقم آخر کارت واریزکننده"
+                  placeholder="۴ رقم آخر کارت"
+                  value={receiptBankLast4}
+                  onChange={(e) => setReceiptBankLast4(e.target.value)}
+                  style={{ width: 130, minHeight: 42, padding: "0 12px", borderRadius: 10, border: "1px solid #D8C8BC" }}
+                />
+                <button
+                  type="button"
+                  className="dv-btn dv-btn-gold"
+                  onClick={async () => {
+                    if (!receiptCode.trim()) return;
+                    try {
+                      await submitOrderReceipt(order.id, {
+                        customerPhone: order.address.phone,
+                        trackingCode: receiptCode.trim(),
+                        amountMinor: order.totalMinor && order.totalMinor > 0 ? order.totalMinor : order.subtotalMinor,
+                        bankLast4: receiptBankLast4.trim() || undefined,
+                      });
+                      setReceiptCode("");
+                      setAnnouncement("فیش واریزی شما در واحد مالی ERP ثبت شد و پس از تایید، سفارش ارسال می‌شود.");
+                    } catch {
+                      setActionError("خطا در ثبت فیش واریزی.");
+                    }
+                  }}
+                >
+                  ارسال فیش برای تایید مالی
+                </button>
+              </div>
+            </div>
+          )}
+
+          {(status === "PAID" || status === "SHIPPED" || status === "DELIVERED") && (
+            <div style={{ marginTop: 14 }}>
+              <button type="button" className="dv-outline-btn" onClick={() => setShowRmaBox((prev) => !prev)}>
+                {showRmaBox ? "بستن فرم مرجوعی" : "ثبت درخواست مرجوعی کالا (RMA)"}
+              </button>
+              {showRmaBox && (
+                <div style={{ marginTop: 10, padding: 14, borderRadius: 14, background: "#FAF7F3", border: "1px solid #D8C8BC", display: "grid", gap: 8 }}>
+                  <input
+                    type="text"
+                    aria-label="دلیل درخواست مرجوعی"
+                    placeholder="توضیح علت مرجوعی (مثلاً پلمب محصول باز نشده و قصد تعویض دارم)"
+                    value={rmaReason}
+                    onChange={(e) => setRmaReason(e.target.value)}
+                    style={{ minHeight: 42, padding: "0 12px", borderRadius: 10, border: "1px solid #D8C8BC" }}
+                  />
+                  <button
+                    type="button"
+                    className="dv-btn dv-btn-gold"
+                    onClick={async () => {
+                      const firstLine = order.lines[0];
+                      if (!firstLine || rmaReason.trim().length < 4) return;
+                      try {
+                        await customerCreateReturn({
+                          orderId: order.id,
+                          customerPhone: order.address.phone,
+                          reasonFa: rmaReason.trim(),
+                          items: [{ variantId: firstLine.variantId, sku: firstLine.sku, quantity: 1, condition: "UNOPENED" }],
+                        });
+                        setShowRmaBox(false);
+                        setRmaReason("");
+                        setAnnouncement("درخواست مرجوعی (RMA) در سیستم انبار و کنترل کیفیت ERP ثبت شد.");
+                      } catch {
+                        setActionError("خطا در ثبت درخواست مرجوعی.");
+                      }
+                    }}
+                  >
+                    ارسال درخواست مرجوعی به QA
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
 
           {/* ---- SANDBOX payment section --------------------------------- */}
           <section className="dv-pay-section" aria-label="پرداخت آزمایشی">

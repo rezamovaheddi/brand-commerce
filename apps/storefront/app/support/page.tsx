@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import type { Ticket, TicketCategory } from "@bc/contracts";
+import { useCms } from "../../components/CmsContext";
 import {
   CartApiError,
   createLead,
@@ -77,6 +78,7 @@ const FAQS = [
 ];
 
 export default function SupportPage() {
+  const { faqs: cmsFaqs } = useCms();
   const [tab, setTab] = useState<"ticket" | "lead" | "track">("ticket");
   const [ticketForm, setTicketForm] = useState(EMPTY_TICKET);
   const [leadForm, setLeadForm] = useState(EMPTY_LEAD);
@@ -659,7 +661,10 @@ export default function SupportPage() {
         </p>
 
         <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-          {FAQS.map((faq, index) => {
+          {(cmsFaqs.length > 0
+            ? [...cmsFaqs.map((f) => ({ q: f.questionFa, a: f.answerFa })), ...FAQS]
+            : FAQS
+          ).map((faq, index) => {
             const isOpen = expandedFaq === index;
             return (
               <div

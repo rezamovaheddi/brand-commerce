@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import { useCms } from "../../components/CmsContext";
 
 interface TimelineStep {
   step: string;
@@ -76,6 +77,8 @@ const LAB_STANDARDS = [
 ];
 
 export default function AboutPage() {
+  const { blocks } = useCms();
+  const aboutStory = blocks["about.story"] as { heroTitleFa?: string; heroLeadFa?: string; labCityFa?: string } | undefined;
   const [activeStep, setActiveStep] = useState(0);
   const [activeStandard, setActiveStandard] = useState(LAB_STANDARDS[0].id);
   const currentStep = TIMELINE_STEPS[activeStep];
@@ -93,10 +96,11 @@ export default function AboutPage() {
       {/* Hero */}
       <section className="dv-about-hero">
         <div className="dv-about-copy">
-          <span className="dv-section-kicker">THE DERMALIGHT PHILOSOPHY</span>
-          <h1>زیباییِ پایدار، با شفافیت در جزئیات علمی</h1>
+          <span className="dv-section-kicker">{aboutStory?.labCityFa || "THE DERMALIGHT PHILOSOPHY"}</span>
+          <h1>{aboutStory?.heroTitleFa || "زیباییِ پایدار، با شفافیت در جزئیات علمی"}</h1>
           <p>
-            درمالایت (DERMALIGHT) با تکیه بر رویکرد درموکازمتیک مبتنی بر شواهد شکل گرفته است؛ جایی که هر فرمولاسیون پیش از عرضه، از فیلتر سخت‌گیرانه سازگاری پوستی، شفافیت INCI و استانداردهای کلین‌روم عبور می‌کند.
+            {aboutStory?.heroLeadFa ||
+              "درمالایت (DERMALIGHT) با تکیه بر رویکرد درموکازمتیک مبتنی بر شواهد شکل گرفته است؛ جایی که هر فرمولاسیون پیش از عرضه، از فیلتر سخت‌گیرانه سازگاری پوستی، شفافیت INCI و استانداردهای کلین‌روم عبور می‌کند."}
           </p>
           <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
             <Link className="dv-primary-btn" href="/products">

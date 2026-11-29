@@ -1,6 +1,5 @@
 import { Order } from '@bc/contracts';
 
-/** Order status literals matching the Prisma OrderStatus enum and OrderStatusSchema. */
 export type OrderStatusLiteral =
   | 'DRAFT'
   | 'CANCELLED'
@@ -10,12 +9,6 @@ export type OrderStatusLiteral =
   | 'DELIVERED'
   | 'REFUNDED';
 
-/**
- * Structural row types kept independent of the generated Prisma client so the
- * mapper stays a pure, trivially unit-testable function (same approach as the
- * carts module). Prisma rows (order include lines) are structurally assignable
- * to these.
- */
 export interface OrderLineRow {
   variantId: string;
   sku: string;
@@ -24,7 +17,6 @@ export interface OrderLineRow {
   titleFa: string;
   titleEn: string;
   quantity: number;
-  /** Server-resolved unit price in minor units, snapshotted at checkout time. */
   unitPriceMinor: number;
   currency: string;
   lineTotalMinor: number;
@@ -36,23 +28,26 @@ export interface OrderRowWithLines {
   currency: string;
   itemCount: number;
   subtotalMinor: number;
-  /** Shipping address snapshot columns, flattened on the Order table. */
+  discountMinor?: number;
+  shippingMinor?: number;
+  taxMinor?: number;
+  totalMinor?: number;
+  couponCode?: string | null;
+  carrierName?: string | null;
+  trackingCode?: string | null;
+  shippedAt?: Date | null;
+  deliveredAt?: Date | null;
+  invoiceNo?: string | null;
   fullName: string;
   phone: string;
   province: string;
   city: string;
   postalCode: string;
   addressLine: string;
-  /** Prisma DateTime — mapped to an ISO string on the contract. */
   createdAt: Date;
   lines: readonly OrderLineRow[];
 }
 
-/**
- * Maps a Prisma order row (with its immutable line snapshots) to the shared
- * Order contract. Pure: no I/O, no Prisma types, deterministic output. The
- * nested address object is rebuilt from the flattened snapshot columns.
- */
 export function toOrderContract(row: OrderRowWithLines): Order {
   return {
     id: row.id,
@@ -60,6 +55,16 @@ export function toOrderContract(row: OrderRowWithLines): Order {
     currency: row.currency,
     itemCount: row.itemCount,
     subtotalMinor: row.subtotalMinor,
+    ...(row.discountMinor !== undefined ? { discountMinor: row.discountMinor } : {}),
+    ...(row.shippingMinor !== undefined ? { shippingMinor: row.shippingMinor } : {}),
+    ...(row.taxMinor !== undefined ? { taxMinor: row.taxMinor } : {}),
+    ...(row.totalMinor !== undefined ? { totalMinor: row.totalMinor } : {}),
+    ...(row.couponCode !== undefined ? { couponCode: row.couponCode } : {}),
+    ...(row.carrierName !== undefined ? { carrierName: row.carrierName } : {}),
+    ...(row.trackingCode !== undefined ? { trackingCode: row.trackingCode } : {}),
+    ...(row.shippedAt !== undefined ? { shippedAt: row.shippedAt ? row.shippedAt.toISOString() : null } : {}),
+    ...(row.deliveredAt !== undefined ? { deliveredAt: row.deliveredAt ? row.deliveredAt.toISOString() : null } : {}),
+    ...(row.invoiceNo !== undefined ? { invoiceNo: row.invoiceNo } : {}),
     address: {
       fullName: row.fullName,
       phone: row.phone,
@@ -68,7 +73,18 @@ export function toOrderContract(row: OrderRowWithLines): Order {
       postalCode: row.postalCode,
       addressLine: row.addressLine,
     },
-    lines: row.lines.map((line) => ({ ...line })),
+    lines: row.lines.map((line) => ({
+      variantId: line.variantId,
+      sku: line.sku,
+      productNameFa: line.productNameFa,
+      productNameEn: line.productNameEn,
+      titleFa: line.titleFa,
+      titleEn: line.titleEn,
+      quantity: line.quantity,
+      unitPriceMinor: line.unitPriceMinor,
+      currency: line.currency,
+      lineTotalMinor: line.lineTotalMinor,
+    })),
     createdAt: row.createdAt.toISOString(),
   };
 }

@@ -1,21 +1,17 @@
 import { Product, ProductStatus } from '@bc/contracts';
 
-/**
- * Structural row types kept independent of the generated Prisma client so the
- * mapper is a pure function that is trivially unit-testable. Prisma rows
- * (product + include variants/category) are structurally assignable to these.
- */
 export interface ProductVariantRow {
   id: string;
   sku: string;
   titleFa: string;
   titleEn: string;
-  /** Minor currency units (e.g. IRR rial). */
   priceMinor: number;
+  unitCostMinor?: number;
+  compareAtPriceMinor?: number | null;
+  isColdChain?: boolean;
   currency: string;
   isDefault: boolean;
   status: ProductStatus;
-  /** P5-lite inventory row (optional include): null ⇒ treated as out of stock. */
   inventory: { onHand: number; reserved: number } | null;
 }
 
@@ -27,17 +23,35 @@ export interface ProductRowWithRelations {
   descriptionFa: string | null;
   descriptionEn: string | null;
   status: ProductStatus;
-  /** true ⇒ clearly-marked sample/seed data. */
   isSample: boolean;
+  brand?: string;
+  badgeFa?: string | null;
+  imageUrl?: string | null;
+  compareAtPriceMinor?: number | null;
+  volumeLabel?: string | null;
+  skinTypesJson?: unknown;
+  concernsJson?: unknown;
+  benefitsJson?: unknown;
+  inciText?: string | null;
+  usageFa?: string | null;
+  cautionsFa?: string | null;
+  phLevel?: string | null;
+  originCountry?: string | null;
+  isFeatured?: boolean;
+  isNew?: boolean;
   category: { slug: string; nameFa: string; nameEn: string } | null;
   variants: readonly ProductVariantRow[];
 }
 
-/**
- * Maps a Prisma product row (with variants and category included) to the
- * shared API contract. Pure: no I/O, no Prisma types, deterministic output.
- */
-export function toContract(row: ProductRowWithRelations): Product {
+function asStringArray(value: unknown): string[] | undefined {
+  if (!Array.isArray(value)) return undefined;
+  return value.filter((item): item is string => typeof item === 'string');
+}
+
+export function toContract(
+  row: ProductRowWithRelations,
+  meta?: { activeClaimsCount?: number; hasRecalledBatch?: boolean },
+): Product {
   return {
     id: row.id,
     slug: row.slug,
@@ -56,6 +70,9 @@ export function toContract(row: ProductRowWithRelations): Product {
       titleFa: variant.titleFa,
       titleEn: variant.titleEn,
       priceMinor: variant.priceMinor,
+      ...(variant.unitCostMinor !== undefined ? { unitCostMinor: variant.unitCostMinor } : {}),
+      ...(variant.compareAtPriceMinor !== undefined ? { compareAtPriceMinor: variant.compareAtPriceMinor } : {}),
+      ...(variant.isColdChain !== undefined ? { isColdChain: variant.isColdChain } : {}),
       currency: variant.currency,
       isDefault: variant.isDefault,
       status: variant.status,
@@ -64,5 +81,22 @@ export function toContract(row: ProductRowWithRelations): Product {
         variant.inventory ? variant.inventory.onHand - variant.inventory.reserved : 0,
       ),
     })),
+    ...(row.brand !== undefined ? { brand: row.brand } : {}),
+    ...(row.badgeFa !== undefined ? { badgeFa: row.badgeFa } : {}),
+    ...(row.imageUrl !== undefined ? { imageUrl: row.imageUrl } : {}),
+    ...(row.compareAtPriceMinor !== undefined ? { compareAtPriceMinor: row.compareAtPriceMinor } : {}),
+    ...(row.volumeLabel !== undefined ? { volumeLabel: row.volumeLabel } : {}),
+    ...(asStringArray(row.skinTypesJson) !== undefined ? { skinTypes: asStringArray(row.skinTypesJson) } : {}),
+    ...(asStringArray(row.concernsJson) !== undefined ? { concerns: asStringArray(row.concernsJson) } : {}),
+    ...(asStringArray(row.benefitsJson) !== undefined ? { benefits: asStringArray(row.benefitsJson) } : {}),
+    ...(row.inciText !== undefined ? { inciText: row.inciText } : {}),
+    ...(row.usageFa !== undefined ? { usageFa: row.usageFa } : {}),
+    ...(row.cautionsFa !== undefined ? { cautionsFa: row.cautionsFa } : {}),
+    ...(row.phLevel !== undefined ? { phLevel: row.phLevel } : {}),
+    ...(row.originCountry !== undefined ? { originCountry: row.originCountry } : {}),
+    ...(row.isFeatured !== undefined ? { isFeatured: row.isFeatured } : {}),
+    ...(row.isNew !== undefined ? { isNew: row.isNew } : {}),
+    ...(meta?.activeClaimsCount !== undefined ? { activeClaimsCount: meta.activeClaimsCount } : {}),
+    ...(meta?.hasRecalledBatch !== undefined ? { hasRecalledBatch: meta.hasRecalledBatch } : {}),
   };
 }

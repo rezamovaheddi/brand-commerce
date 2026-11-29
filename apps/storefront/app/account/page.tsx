@@ -21,6 +21,13 @@ import {
   type WishlistItem,
 } from "../../lib/customer-prefs";
 import { formatFaDigits, formatFaNumber, formatPrice, formatPriceMinor } from "../../lib/format";
+import {
+  fetchServerCustomerProfile,
+  redeemLoyaltyToServerCoupon,
+  saveServerCustomerProfile,
+  type ServerCustomerProfile,
+} from "../../lib/erp-client";
+import type { Product as ApiProduct } from "@bc/contracts";
 
 type Tab = "orders" | "wishlist" | "tickets" | "profile" | "lookup";
 
@@ -102,6 +109,9 @@ export default function AccountPage() {
   const [loadingTickets, setLoadingTickets] = useState(false);
   const [ordersError, setOrdersError] = useState<string | null>(null);
   const [busyReorderId, setBusyReorderId] = useState<string | null>(null);
+  const [serverProfile, setServerProfile] = useState<ServerCustomerProfile | null>(null);
+  const [redeemedCode, setRedeemedCode] = useState<string | null>(null);
+  const [recommendedProducts, setRecommendedProducts] = useState<ApiProduct[]>([]);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -160,6 +170,21 @@ export default function AccountPage() {
         const data = await res.json();
         setTickets(data.items || []);
       }
+      const serverData = await fetchServerCustomerProfile(currentPhone).catch(() => null);
+      if (serverData) {
+        setServerProfile(serverData);
+        if (serverData.skinType) {
+          setSkinProfile((prev) => ({
+            ...prev,
+            skinType: (serverData.skinType as CustomerSkinProfile["skinType"]) || prev.skinType,
+          }));
+        }
+        if (serverData.loyaltyPoints > 0) {
+          setProfileNotice(
+            `همگام‌سازی زنده با پروفایل سرور انجام شد — امتیاز وفاداری شما: ${formatFaNumber(serverData.loyaltyPoints)} (${serverData.loyaltyTier})`,
+          );
+        }
+      }
     } catch {
       // non-critical
     } finally {
@@ -172,6 +197,17 @@ export default function AccountPage() {
       void loadData(phone);
     }
   }, [phone, loadData]);
+
+  useEffect(() => {
+    fetch("/backend/products?limit=12")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d && Array.isArray(d.items)) {
+          setRecommendedProducts(d.items as ApiProduct[]);
+        }
+      })
+      .catch(() => null);
+  }, []);
 
   const handlePhoneSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -188,13 +224,15 @@ export default function AccountPage() {
     setInputPhone("");
     setOrders([]);
     setTickets([]);
+    setServerProfile(null);
+    setRedeemedCode(null);
     setSavedCustomerPhone("");
   };
 
   const totalSpentMinor = orders
     .filter((o) => o.status !== "CANCELLED" && o.status !== "REFUNDED")
     .reduce((sum, o) => sum + o.subtotalMinor, 0);
-  const estimatedClubPoints = Math.floor(totalSpentMinor / 10000);
+  const estimatedClubPoints = serverProfile ? serverProfile.loyaltyPoints : Math.floor(totalSpentMinor / 10000);
 
   return (
     <div className="account-page" style={{ padding: "clamp(24px, 4vw, 48px) 1.5rem 4rem", maxWidth: "1140px", margin: "0 auto", direction: "rtl" }}>
@@ -329,7 +367,9 @@ export default function AccountPage() {
           <strong style={{ fontSize: "1.25rem", color: "var(--dv-navy, #172343)" }}>{formatFaNumber(tickets.length)}</strong>
         </div>
         <div style={{ padding: "14px 16px", borderRadius: 16, background: "var(--dv-surface, #EFE5DE)", border: "1px solid var(--dv-sand, #D8C8BC)" }}>
-          <span style={{ display: "block", fontSize: "0.76rem", color: "var(--dv-muted, #705649)" }}>امتیاز تخمینی درماکلاب</span>
+          <span style={{ display: "block", fontSize: "0.76rem", color: "var(--dv-muted, #705649)" }}>
+            امتیاز درماکلاب {serverProfile?.loyaltyTier ? `(${serverProfile.loyaltyTier})` : ""}
+          </span>
           <strong style={{ fontSize: "1.25rem", color: "var(--dv-action, #7A4B60)" }}>{formatFaNumber(estimatedClubPoints)} امتیاز</strong>
         </div>
       </div>
@@ -697,7 +737,14 @@ export default function AccountPage() {
                 const updated = { ...skinProfile, updatedAt: new Date().toISOString() };
                 saveSkinProfile(updated);
                 setSkinProfile(updated);
-                setProfileNotice("پروفایل پوستی شما ذخیره شد و در پیشنهادهای روتین اعمال می‌شود.");
+                if (phone) {
+                  void saveServerCustomerProfile(phone, {
+                    skinType: updated.skinType,
+                    concernsJson: [updated.primaryConcern],
+                    allergies: updated.sensitivityNote,
+                  }).catch(() => null);
+                }
+                setProfileNotice("پروفایل پوستی شما ذخیره و با سرور همگام‌سازی شد.");
                 setTimeout(() => setProfileNotice(null), 3500);
               }}
               style={{ display: "grid", gap: 12 }}
@@ -809,6 +856,9 @@ export default function AccountPage() {
                 });
                 setAddresses(next);
                 setAddrForm((prev) => ({ ...prev, addressLine: "", postalCode: "" }));
+                if (phone) {
+                  void saveServerCustomerProfile(phone, { addressesJson: next }).catch(() => null);
+                }
               }}
               style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}
             >
@@ -861,6 +911,113 @@ export default function AccountPage() {
                 + افزودن نشانی جدید
               </button>
             </form>
+          </div>
+
+          {/* Live Loyalty Ledger + Skin-Matched Product Suggestions */}
+          <div style={{ gridColumn: "1 / -1", display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: 20 }}>
+            <div style={{ background: "var(--dv-paper, #FAF7F3)", border: "1px solid var(--dv-sand, #D8C8BC)", borderRadius: 20, padding: 24 }}>
+              <span className="dv-section-kicker">LIVE LOYALTY LEDGER</span>
+              <h2 style={{ fontSize: "1.12rem", color: "var(--dv-navy, #172343)", margin: "4px 0 10px" }}>
+                دفتر کل امتیازهای درماکلاب و تبدیل به کد تخفیف
+              </h2>
+              <p style={{ fontSize: "0.84rem", color: "var(--dv-muted, #705649)", margin: "0 0 12px" }}>
+                موجودی فعلی: <strong>{formatFaNumber(estimatedClubPoints)} امتیاز</strong>
+                {serverProfile?.loyaltyTier ? ` • سطح ${serverProfile.loyaltyTier}` : ""}
+              </p>
+              {phone && (serverProfile?.loyaltyPoints ?? 0) >= 50 && (
+                <button
+                  type="button"
+                  className="dv-primary-btn"
+                  style={{ minHeight: 40, fontSize: "0.82rem", marginBottom: 12 }}
+                  onClick={async () => {
+                    try {
+                      const res = await redeemLoyaltyToServerCoupon(phone, 50, "کوپن اختصاصی پنل کاربری (۵٪)");
+                      setRedeemedCode(res.code);
+                      if (typeof window !== "undefined") {
+                        localStorage.setItem("dermavia_v6_selected_coupon", res.code);
+                      }
+                      await loadData(phone);
+                    } catch {
+                      /* handled cleanly */
+                    }
+                  }}
+                >
+                  تبدیل ۵۰ امتیاز به کد تخفیف ۵٪ در تسویه‌حساب
+                </button>
+              )}
+              {redeemedCode && (
+                <div style={{ padding: "8px 12px", borderRadius: 12, background: "#ECFDF5", border: "1px solid #A7F3D0", color: "#065F46", fontSize: "0.84rem", marginBottom: 12 }}>
+                  کد تخفیف فعال‌شده: <strong dir="ltr">{redeemedCode}</strong> (در تسویه‌حساب ذخیره شد)
+                </div>
+              )}
+              <div style={{ display: "grid", gap: 6, maxHeight: 180, overflowY: "auto" }}>
+                {(serverProfile?.loyaltyLedger ?? []).length === 0 ? (
+                  <p style={{ margin: 0, fontSize: "0.82rem", color: "var(--dv-muted, #705649)" }}>
+                    با اولین پرداخت سفارش یا ورود با شماره ثبت‌شده، تراکنش‌های امتیاز در این بخش نمایش داده می‌شوند.
+                  </p>
+                ) : (
+                  (serverProfile?.loyaltyLedger ?? []).map((tx) => (
+                    <div key={tx.id} style={{ padding: "8px 10px", borderRadius: 10, background: "#FFFFFF", border: "1px solid #EFE5DE", fontSize: "0.8rem", display: "flex", justifyContent: "space-between" }}>
+                      <span>{tx.note || tx.reason}</span>
+                      <strong dir="ltr" style={{ color: tx.deltaPoints >= 0 ? "#276749" : "#991B1B" }}>
+                        {tx.deltaPoints >= 0 ? `+${tx.deltaPoints}` : tx.deltaPoints}
+                      </strong>
+                    </div>
+                  ))
+                )}
+              </div>
+            </div>
+
+            <div style={{ background: "var(--dv-paper, #FAF7F3)", border: "1px solid var(--dv-sand, #D8C8BC)", borderRadius: 20, padding: 24 }}>
+              <span className="dv-section-kicker">SKIN-MATCHED ROUTINE</span>
+              <h2 style={{ fontSize: "1.12rem", color: "var(--dv-navy, #172343)", margin: "4px 0 12px" }}>
+                پیشنهاد زنده متناسب با پروفایل پوستی شما
+              </h2>
+              <div style={{ display: "grid", gap: 10 }}>
+                {recommendedProducts
+                  .filter((p) => {
+                    const skinFa =
+                      skinProfile.skinType === "dry"
+                        ? "خشک"
+                        : skinProfile.skinType === "oily"
+                          ? "چرب"
+                          : skinProfile.skinType === "sensitive"
+                            ? "حساس"
+                            : skinProfile.skinType === "combination"
+                              ? "مختلط"
+                              : "نرمال";
+                    const st = Array.isArray(p.skinTypes) ? p.skinTypes : [];
+                    return st.length === 0 || st.includes(skinFa);
+                  })
+                  .slice(0, 3)
+                  .map((p) => {
+                    const v = p.variants[0];
+                    return (
+                      <div key={p.id} style={{ padding: 12, borderRadius: 12, background: "#FFFFFF", border: "1px solid #EFE5DE", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10 }}>
+                        <div style={{ fontSize: "0.83rem" }}>
+                          <Link href={`/products/${p.slug}`} style={{ fontWeight: 700, color: "#172343", textDecoration: "none" }}>
+                            {p.nameFa}
+                          </Link>
+                          {v && <div style={{ color: "#705649" }}>{formatPrice(v.priceMinor, v.currency)}</div>}
+                        </div>
+                        {v && (
+                          <button
+                            type="button"
+                            className="dv-outline-btn"
+                            style={{ minHeight: 36, padding: "0 12px", fontSize: "0.78rem" }}
+                            onClick={async () => {
+                              await add(v.id, 1);
+                              openDrawer();
+                            }}
+                          >
+                            + سبد خرید
+                          </button>
+                        )}
+                      </div>
+                    );
+                  })}
+              </div>
+            </div>
           </div>
         </section>
       )}

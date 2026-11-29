@@ -16,6 +16,9 @@ export const ProductVariantSchema = z.object({
   /** Price in minor units (e.g. IRR rial). Currency & pricing rules are a
    *  PENDING BUSINESS DECISION — see docs/governance/PENDING_BUSINESS_DECISIONS.fa.md */
   priceMinor: z.number().int().nonnegative(),
+  unitCostMinor: z.number().int().nonnegative().optional(),
+  compareAtPriceMinor: z.number().int().nonnegative().nullable().optional(),
+  isColdChain: z.boolean().optional(),
   currency: z.string().length(3),
   isDefault: z.boolean(),
   status: ProductStatusSchema,
@@ -43,6 +46,23 @@ export const ProductSchema = z.object({
   isSample: z.boolean(),
   category: CategoryRefSchema.nullable(),
   variants: z.array(ProductVariantSchema),
+  brand: z.string().optional(),
+  badgeFa: z.string().nullable().optional(),
+  imageUrl: z.string().nullable().optional(),
+  compareAtPriceMinor: z.number().int().nonnegative().nullable().optional(),
+  volumeLabel: z.string().nullable().optional(),
+  skinTypes: z.array(z.string()).optional(),
+  concerns: z.array(z.string()).optional(),
+  benefits: z.array(z.string()).optional(),
+  inciText: z.string().nullable().optional(),
+  usageFa: z.string().nullable().optional(),
+  cautionsFa: z.string().nullable().optional(),
+  phLevel: z.string().nullable().optional(),
+  originCountry: z.string().nullable().optional(),
+  isFeatured: z.boolean().optional(),
+  isNew: z.boolean().optional(),
+  activeClaimsCount: z.number().int().nonnegative().optional(),
+  hasRecalledBatch: z.boolean().optional(),
 });
 export type Product = z.infer<typeof ProductSchema>;
 
@@ -171,6 +191,8 @@ export type CheckoutAddress = z.infer<typeof CheckoutAddressSchema>;
 export const CheckoutRequestSchema = z.object({
   cartId: z.string().min(1).max(64),
   address: CheckoutAddressSchema,
+  couponCode: z.string().max(40).optional(),
+  customerNote: z.string().max(300).optional(),
 });
 export type CheckoutRequest = z.infer<typeof CheckoutRequestSchema>;
 
@@ -208,6 +230,16 @@ export const OrderSchema = z.object({
   currency: z.string().length(3),
   itemCount: z.number().int().nonnegative(),
   subtotalMinor: z.number().int().nonnegative(),
+  discountMinor: z.number().int().nonnegative().optional(),
+  shippingMinor: z.number().int().nonnegative().optional(),
+  taxMinor: z.number().int().nonnegative().optional(),
+  totalMinor: z.number().int().nonnegative().optional(),
+  couponCode: z.string().nullable().optional(),
+  carrierName: z.string().nullable().optional(),
+  trackingCode: z.string().nullable().optional(),
+  shippedAt: z.string().nullable().optional(),
+  deliveredAt: z.string().nullable().optional(),
+  invoiceNo: z.string().nullable().optional(),
   address: CheckoutAddressSchema,
   lines: z.array(OrderLineSchema),
   createdAt: z.string(),
@@ -746,5 +778,6 @@ export * from "./events";
 export * from "./content-governance";
 export * from "./feature-flags";
 export * from "./integrations";
+export * from "./erp-cms";
 
 

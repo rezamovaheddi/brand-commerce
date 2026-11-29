@@ -4,8 +4,13 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { CartApiError, createLead, createTicket } from "../../lib/support-client";
 import { setSavedCustomerPhone } from "../../lib/customer-prefs";
+import { useCms } from "../../components/CmsContext";
 
 export default function ContactPage() {
+  const { blocks, faqs } = useCms();
+  const contactBlock = blocks["contact.info"] as
+    | { phone?: string; email?: string; hoursFa?: string }
+    | undefined;
   const [formData, setFormData] = useState({
     name: "",
     mobile: "",
@@ -379,15 +384,15 @@ export default function ContactPage() {
             <p>در ساعات کاری، کارشناسان علمی و پشتیبانی سفارشات به صورت مستقیم پاسخگو هستند.</p>
             <div className="dv-contact-channel">
               <span>تلفن پشتیبانی</span>
-              <strong dir="ltr">۰۲۱-۸۸۹۹۰۰۲۲</strong>
+              <strong dir="ltr">{contactBlock?.phone ?? "۰۲۱-۸۸۹۹۰۰۲۲"}</strong>
             </div>
             <div className="dv-contact-channel">
               <span>ایمیل رسمی</span>
-              <strong dir="ltr">care@dermalight.ir</strong>
+              <strong dir="ltr">{contactBlock?.email ?? "care@dermalight.ir"}</strong>
             </div>
             <div className="dv-contact-channel">
               <span>ساعات پاسخ‌گویی</span>
-              <strong>شنبه تا چهارشنبه ۹ الی ۱۸</strong>
+              <strong>{contactBlock?.hoursFa ?? "شنبه تا چهارشنبه ۹ الی ۱۸"}</strong>
             </div>
             <div style={{ marginTop: 14, display: "flex", gap: 8, flexWrap: "wrap" }}>
               <Link href="/support" className="dv-outline-btn" style={{ width: "100%", justifyContent: "center" }}>
@@ -422,6 +427,12 @@ export default function ContactPage() {
           <p>پاسخ پرسش‌های رایج پیش از ثبت سفارش یا دریافت مشاوره بالینی.</p>
         </div>
         <div className="dv-faq-list">
+          {faqs.map((faq) => (
+            <details key={faq.id} name="contact-faq">
+              <summary>{faq.questionFa}</summary>
+              <p>{faq.answerFa}</p>
+            </details>
+          ))}
           <details name="contact-faq">
             <summary>چطور ترکیبات INCI و پرونده علمی یک محصول را بررسی کنم؟</summary>
             <p>در صفحه هر محصول فهرست کامل INCI، سطح pH، روش مصرف و هشدارهای سازگاری درج شده است. همچنین می‌توانید چند محصول را هم‌زمان در میز مقایسه بررسی کنید.</p>

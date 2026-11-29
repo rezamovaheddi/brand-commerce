@@ -1,9 +1,9 @@
 # Architecture Fitness & Import Boundary Enforcement Report (TASK-180)
 
-Generated at: 2026-11-25T13:37:54.735Z  
+Generated at: 2026-11-28T09:16:54.652Z  
 Configuration File: `.dependency-cruiser.cjs`  
 Policy Specification: `architecture-fitness-rules-v2.2.json`  
-Audited Source Files: 152 modules  
+Audited Source Files: 169 modules  
 
 ---
 

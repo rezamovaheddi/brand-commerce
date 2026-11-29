@@ -1,8 +1,37 @@
+"use client";
+
 import React from "react";
 import Link from "next/link";
 import DermalightLogo from "./DermalightLogo";
+import { useCms } from "./CmsContext";
 
 export default function Footer() {
+  const { menus, blocks } = useCms();
+  const contactInfo = blocks["contact.info"] as
+    | { phone?: string; email?: string; addressFa?: string }
+    | undefined;
+  const shopLinks =
+    menus.footerShop.length > 0
+      ? menus.footerShop.map((m) => ({ href: m.href, label: m.labelFa }))
+      : [
+          { href: "/products", label: "کاتالوگ کامل محصولات" },
+          { href: "/magazine", label: "مجله علمی درماتولوژی" },
+          { href: "/loyalty", label: "باشگاه مشتریان VIP مروارید" },
+          { href: "/compare", label: "میز مقایسه فرمولاسیون" },
+          { href: "/design-system", label: "نظام طراحی زنده (DTCG Tokens)" },
+        ];
+  const serviceLinks =
+    [...menus.footerCompany, ...menus.footerPanel].length > 0
+      ? [...menus.footerCompany, ...menus.footerPanel].map((m) => ({ href: m.href, label: m.labelFa }))
+      : [
+          { href: "/account", label: "پنل کاربری و پروفایل مشتری" },
+          { href: "/orders", label: "پیگیری سریع سفارش و فاکتور" },
+          { href: "/b2b/portal", label: "پورتال اعضای سازمانی، استعلام و B2B" },
+          { href: "/b2b/apply", label: "درخواست نمایندگی و پخش مویرگی" },
+          { href: "/support", label: "پشتیبانی و تیکت CRM" },
+          { href: "/admin", label: "کنسول عملیات ERP و انبار" },
+          { href: "/admin/cms", label: "استودیو CMS و حاکمیت بالینی" },
+        ];
   return (
     <footer
       className="dermalight-footer"
@@ -226,31 +255,13 @@ export default function Footer() {
                 gap: 12,
               }}
             >
-              <li>
-                <Link href="/products" className="dermalight-footer-link" style={{ color: "var(--dv-ink-soft, #584A3E)", fontSize: "0.88rem", letterSpacing: 0 }}>
-                  کاتالوگ کامل محصولات
-                </Link>
-              </li>
-              <li>
-                <Link href="/magazine" className="dermalight-footer-link" style={{ color: "var(--dv-ink-soft, #584A3E)", fontSize: "0.88rem", letterSpacing: 0 }}>
-                  مجله علمی درماتولوژی
-                </Link>
-              </li>
-              <li>
-                <Link href="/loyalty" className="dermalight-footer-link" style={{ color: "var(--dv-ink-soft, #584A3E)", fontSize: "0.88rem", letterSpacing: 0 }}>
-                  باشگاه مشتریان VIP مروارید
-                </Link>
-              </li>
-              <li>
-                <Link href="/compare" className="dermalight-footer-link" style={{ color: "var(--dv-ink-soft, #584A3E)", fontSize: "0.88rem", letterSpacing: 0 }}>
-                  میز مقایسه فرمولاسیون
-                </Link>
-              </li>
-              <li>
-                <Link href="/design-system" className="dermalight-footer-link" style={{ color: "var(--dv-ink-soft, #584A3E)", fontSize: "0.88rem", letterSpacing: 0 }}>
-                  نظام طراحی زنده (DTCG Tokens)
-                </Link>
-              </li>
+              {shopLinks.map((item) => (
+                <li key={`${item.href}-${item.label}`}>
+                  <Link href={item.href} className="dermalight-footer-link" style={{ color: "var(--dv-ink-soft, #584A3E)", fontSize: "0.88rem", letterSpacing: 0 }}>
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
             </ul>
           </div>
 
@@ -277,41 +288,22 @@ export default function Footer() {
                 gap: 12,
               }}
             >
-              <li>
-                <Link href="/account" className="dermalight-footer-link" style={{ color: "var(--dv-ink-soft, #584A3E)", fontSize: "0.88rem", letterSpacing: 0 }}>
-                  پنل کاربری و پروفایل مشتری
-                </Link>
-              </li>
-              <li>
-                <Link href="/orders" className="dermalight-footer-link" style={{ color: "var(--dv-ink-soft, #584A3E)", fontSize: "0.88rem", letterSpacing: 0 }}>
-                  پیگیری سریع سفارش و فاکتور
-                </Link>
-              </li>
-              <li>
-                <Link href="/b2b/portal" className="dermalight-footer-link" style={{ color: "var(--dv-action, #7A4B60)", fontSize: "0.88rem", fontWeight: 600, letterSpacing: 0 }}>
-                  پورتال اعضای سازمانی، استعلام و B2B
-                </Link>
-              </li>
-              <li>
-                <Link href="/b2b/apply" className="dermalight-footer-link" style={{ color: "var(--dv-ink-soft, #584A3E)", fontSize: "0.88rem", letterSpacing: 0 }}>
-                  درخواست نمایندگی و پخش مویرگی
-                </Link>
-              </li>
-              <li>
-                <Link href="/support" className="dermalight-footer-link" style={{ color: "var(--dv-ink-soft, #584A3E)", fontSize: "0.88rem", letterSpacing: 0 }}>
-                  پشتیبانی و تیکت CRM
-                </Link>
-              </li>
-              <li>
-                <Link href="/admin" className="dermalight-footer-link" style={{ color: "var(--dv-navy, #172343)", fontSize: "0.86rem", fontWeight: 600, letterSpacing: 0 }}>
-                  کنسول عملیات ERP و انبار
-                </Link>
-              </li>
-              <li>
-                <Link href="/admin/governance" className="dermalight-footer-link" style={{ color: "var(--dv-navy, #172343)", fontSize: "0.86rem", fontWeight: 600, letterSpacing: 0 }}>
-                  سیستم CMS و حاکمیت بالینی
-                </Link>
-              </li>
+              {serviceLinks.map((item) => (
+                <li key={`${item.href}-${item.label}`}>
+                  <Link
+                    href={item.href}
+                    className="dermalight-footer-link"
+                    style={{
+                      color: item.href.startsWith("/admin") ? "var(--dv-navy, #172343)" : "var(--dv-ink-soft, #584A3E)",
+                      fontSize: "0.88rem",
+                      fontWeight: item.href.startsWith("/admin") || item.href.startsWith("/b2b") ? 600 : 400,
+                      letterSpacing: 0,
+                    }}
+                  >
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
             </ul>
           </div>
 
@@ -346,7 +338,7 @@ export default function Footer() {
                   </svg>
                 </span>
                 <span style={{ fontSize: "0.88rem", color: "var(--dv-muted, #705649)", lineHeight: 1.6, letterSpacing: 0 }}>
-                  تهران، خیابان ولیعصر، نرسیده به پارک ساعی، برج سرو ساعی، طبقه ۸
+                  {contactInfo?.addressFa ?? "تهران، خیابان ولیعصر، نرسیده به پارک ساعی، برج سرو ساعی، طبقه ۸"}
                 </span>
               </div>
 
@@ -365,7 +357,7 @@ export default function Footer() {
                   </svg>
                 </span>
                 <a
-                  href="tel:02188990022"
+                  href={`tel:${(contactInfo?.phone ?? "02188990022").replace(/[^0-9+]/g, "")}`}
                   style={{
                     color: "var(--dv-navy, #172343)",
                     fontSize: "0.92rem",
@@ -373,7 +365,7 @@ export default function Footer() {
                     direction: "ltr",
                   }}
                 >
-                  ۰۲۱-۸۸۹۹۰۰۲۲
+                  {contactInfo?.phone ?? "۰۲۱-۸۸۹۹۰۰۲۲"}
                 </a>
               </div>
 
@@ -393,10 +385,10 @@ export default function Footer() {
                   </svg>
                 </span>
                 <a
-                  href="mailto:info@dermalight.ir"
+                  href={`mailto:${contactInfo?.email ?? "info@dermalight.ir"}`}
                   style={{ color: "var(--dv-ink-soft, #584A3E)", fontSize: "0.88rem", direction: "ltr" }}
                 >
-                  info@dermalight.ir
+                  {contactInfo?.email ?? "info@dermalight.ir"}
                 </a>
               </div>
             </div>

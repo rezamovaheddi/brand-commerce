@@ -1,13 +1,15 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import type { Product as ApiProduct } from "@bc/contracts";
 import { useCart } from "./cart/CartProvider";
 import { useCompare } from "./CompareContext";
 import QuickViewModal, { type QuickViewProduct } from "./QuickViewModal";
 import TiltCard3D from "./TiltCard3D";
 import { recordViewedProduct } from "./RecentlyViewed";
+import { getWishlist, toggleWishlistItem } from "../lib/customer-prefs";
 import { formatPriceMinor } from "../lib/format";
 
 interface SpecialProduct {
@@ -102,6 +104,57 @@ export default function SpecialOffers() {
   const [addingId, setAddingId] = useState<string | null>(null);
   const [wishlist, setWishlist] = useState<Record<string, boolean>>({});
   const [quickViewProduct, setQuickViewProduct] = useState<QuickViewProduct | null>(null);
+  const [liveItems, setLiveItems] = useState<SpecialProduct[]>(SPECIAL_PRODUCTS);
+
+  useEffect(() => {
+    const saved = getWishlist();
+    const map: Record<string, boolean> = {};
+    for (const w of saved) {
+      map[w.sku] = true;
+      map[w.slug] = true;
+    }
+    setWishlist(map);
+
+    fetch("/backend/products?limit=20")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (!data || !Array.isArray(data.items) || data.items.length === 0) return;
+        const dbList = data.items as ApiProduct[];
+        setLiveItems(
+          SPECIAL_PRODUCTS.map((card) => {
+            const normalizedSku = card.sku === "DMV-SUN-50F" ? "DMV-SUN-50" : card.sku;
+            const normalizedSlug =
+              card.slug === "ethereal-fluid-sunscreen-spf50"
+                ? "ethereal-sunscreen-spf50"
+                : card.slug === "ethereal-barrier-cream"
+                  ? "ethereal-barrier-moisturizer"
+                  : card.slug;
+            const match = dbList.find(
+              (p) =>
+                p.slug === normalizedSlug ||
+                p.slug === card.slug ||
+                p.variants.some((v) => v.sku === normalizedSku || v.sku === card.sku),
+            );
+            if (!match) return card;
+            const v =
+              match.variants.find((vr) => vr.sku === normalizedSku || vr.sku === card.sku) ??
+              match.variants[0];
+            return {
+              ...card,
+              slug: match.slug,
+              sku: v?.sku ?? normalizedSku,
+              title: match.nameFa,
+              priceMinor: v?.priceMinor ?? card.priceMinor,
+              originalPriceMinor: match.compareAtPriceMinor ?? card.originalPriceMinor,
+              volume: match.volumeLabel ?? v?.titleFa ?? card.volume,
+              phLevel: match.phLevel ?? card.phLevel,
+              description: match.descriptionFa ?? card.description,
+            };
+          }),
+        );
+      })
+      .catch(() => null);
+  }, []);
 
   const handleAddToCart = async (product: SpecialProduct) => {
     setAddingId(product.id);
@@ -125,10 +178,22 @@ export default function SpecialOffers() {
     }
   };
 
-  const toggleWishlist = (id: string, e: React.MouseEvent) => {
+  const toggleWishlist = (product: SpecialProduct, e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    setWishlist((prev) => ({ ...prev, [id]: !prev[id] }));
+    toggleWishlistItem({
+      sku: product.sku,
+      slug: product.slug,
+      name: product.title,
+      image: product.image,
+      priceMinor: product.priceMinor,
+      categoryName: product.categoryName,
+    });
+    setWishlist((prev) => ({
+      ...prev,
+      [product.id]: !prev[product.id] && !prev[product.sku],
+      [product.sku]: !prev[product.sku],
+    }));
   };
 
   const handleCardClick = (product: SpecialProduct) => {
@@ -213,8 +278,8 @@ export default function SpecialOffers() {
             marginBottom: "clamp(36px, 5vw, 52px)",
           }}
         >
-          {SPECIAL_PRODUCTS.map((item) => {
-            const isWished = wishlist[item.id];
+          {liveItems.map((item) => {
+            const isWished = Boolean(wishlist[item.id] || wishlist[item.sku] || wishlist[item.slug]);
             const isAdding = addingId === item.id;
             const inCompare = isInCompare(item.id);
 
@@ -362,7 +427,7 @@ export default function SpecialOffers() {
                       {/* Wishlist Button */}
                       <button
                         type="button"
-                        onClick={(e) => toggleWishlist(item.id, e)}
+                        onClick={(e) => toggleWishlist(item, e)}
                         aria-label="نشان کردن"
                         title={isWished ? "حذف از نشان‌شده‌ها" : "نشان کردن محصول"}
                         style={{

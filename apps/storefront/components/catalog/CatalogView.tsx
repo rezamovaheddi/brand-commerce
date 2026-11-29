@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useEffect, useState, useMemo } from "react";
 import Link from "next/link";
+import type { Product as ApiProduct } from "@bc/contracts";
 import CatalogHeaderBar from "./CatalogHeaderBar";
 import CatalogSidebar from "./CatalogSidebar";
 import CatalogProductCard from "./CatalogProductCard";
@@ -151,6 +152,51 @@ export default function CatalogView({
   const [searchQuery, setSearchQuery] = useState<string>(initialQuery);
   const [isMobileDrawerOpen, setIsMobileDrawerOpen] = useState(false);
   const [quickViewProduct, setQuickViewProduct] = useState<QuickViewProduct | null>(null);
+  const [liveProducts, setLiveProducts] = useState<CatalogProduct[] | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/backend/products?limit=50")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (!active || !data || !Array.isArray(data.items) || data.items.length === 0) return;
+        const mapped: CatalogProduct[] = (data.items as ApiProduct[]).map((apiProd) => {
+          const defVar = apiProd.variants.find((v) => v.isDefault) ?? apiProd.variants[0];
+          const existingStatic = CATALOG_PRODUCTS.find(
+            (cp) => cp.slug === apiProd.slug || (defVar && cp.id === defVar.sku),
+          );
+          const priceToman = defVar ? Math.round(defVar.priceMinor / 10) : existingStatic?.price ?? 250000;
+          const oldToman = apiProd.compareAtPriceMinor ? Math.round(apiProd.compareAtPriceMinor / 10) : existingStatic?.oldPrice;
+          return {
+            id: defVar?.sku ?? apiProd.slug,
+            slug: apiProd.slug,
+            title: apiProd.nameFa,
+            brand: apiProd.brand || existingStatic?.brand || "درمالایت",
+            brandKey: existingStatic?.brandKey ?? "dermalight",
+            category: apiProd.category?.slug ?? existingStatic?.category ?? "serums",
+            price: priceToman,
+            oldPrice: oldToman ?? undefined,
+            currency: "تومان",
+            popularity: existingStatic?.popularity ?? 95,
+            isNew: apiProd.isNew ?? existingStatic?.isNew ?? false,
+            ...(apiProd.badgeFa
+              ? { badge: { type: "new" as const, text: apiProd.badgeFa } }
+              : existingStatic?.badge
+                ? { badge: existingStatic.badge }
+                : {}),
+            skinTypes: existingStatic?.skinTypes ?? ["all"],
+            specialFeatures: existingStatic?.specialFeatures ?? ["clinical"],
+            image: apiProd.imageUrl || existingStatic?.image || "/images/v6/product-serum.png",
+            hasShare: existingStatic?.hasShare ?? true,
+          };
+        });
+        setLiveProducts(mapped);
+      })
+      .catch(() => null);
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const hasActiveFilters =
     selectedCategory !== null ||
@@ -196,9 +242,10 @@ export default function CatalogView({
   const activeCategoryObj = CATALOG_CATEGORIES.find((c) => c.id === selectedCategory);
   const title = activeCategoryObj ? activeCategoryObj.nameFa : "مراقبت پوست";
 
-  // Filtered & Sorted Products
+  // Filtered & Sorted Products (DB-live first, seamless fallback if offline)
+  const sourceProducts = liveProducts ?? CATALOG_PRODUCTS;
   const filteredProducts = useMemo(() => {
-    return CATALOG_PRODUCTS.filter((product) => {
+    return sourceProducts.filter((product) => {
       // Category filter
       if (selectedCategory && product.category !== selectedCategory) {
         return false;
@@ -241,6 +288,7 @@ export default function CatalogView({
       return (b.isNew ? 1 : 0) - (a.isNew ? 1 : 0);
     });
   }, [
+    sourceProducts,
     selectedCategory,
     selectedBrands,
     selectedSkinTypes,
