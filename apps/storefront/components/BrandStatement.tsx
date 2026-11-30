@@ -38,21 +38,21 @@ export default function BrandStatement() {
           style={{
             fontSize: "clamp(1.9rem, 3.4vw, 2.5rem)",
             fontWeight: 800,
-            color: "var(--dv-navy, #172343)",
+            color: "var(--dv-navy, #3D1F2D)",
             lineHeight: 1.4,
             margin: "14px 0 10px",
             maxWidth: "30ch",
           }}
         >
           صحتِ بالینی، در قالبِ یک{" "}
-          <span className="dv-display-en" style={{ color: "var(--dv-action, #7a4b60)", fontSize: "1.12em" }}>
+          <span className="dv-display-en" style={{ color: "var(--dv-action, #5C2E42)", fontSize: "1.12em" }}>
             Atelier
           </span>{" "}
           آرایشی‌ـ‌دارویی
         </h2>
         <p
           style={{
-            color: "var(--dv-text-secondary, #55493e)",
+            color: "var(--dv-text-secondary, #594F53)",
             maxWidth: "62ch",
             fontSize: "1.02rem",
             margin: 0,
@@ -87,7 +87,7 @@ export default function BrandStatement() {
               }}
             >
               <StatIcon icon={stat.icon} />
-              <div style={{ fontWeight: 800, color: "var(--dv-navy, #172343)" }}>{stat.title}</div>
+              <div style={{ fontWeight: 800, color: "var(--dv-navy, #3D1F2D)" }}>{stat.title}</div>
               <div style={{ fontSize: "0.85rem", color: "var(--dv-muted, #705649)" }}>{stat.desc}</div>
             </div>
           </Reveal>

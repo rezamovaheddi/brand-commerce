@@ -10,17 +10,19 @@ export default function Footer() {
   const contactInfo = blocks["contact.info"] as
     | { phone?: string; email?: string; addressFa?: string }
     | undefined;
+  // Storefront footer is customer-facing only: backoffice tools (/admin, /design-system)
+  // are never rendered here, regardless of whether menus come from CMS or fallback.
+  const isStaffHref = (href: string) => href.startsWith("/admin") || href.startsWith("/design-system");
   const shopLinks =
     menus.footerShop.length > 0
-      ? menus.footerShop.map((m) => ({ href: m.href, label: m.labelFa }))
+      ? menus.footerShop.filter((m) => !isStaffHref(m.href)).map((m) => ({ href: m.href, label: m.labelFa }))
       : [
           { href: "/products", label: "کاتالوگ کامل محصولات" },
           { href: "/magazine", label: "مجله علمی درماتولوژی" },
-          { href: "/loyalty", label: "باشگاه مشتریان VIP مروارید" },
+          { href: "/loyalty", label: "باشگاه مشتریان درمالایت" },
           { href: "/compare", label: "میز مقایسه فرمولاسیون" },
-          { href: "/design-system", label: "نظام طراحی زنده (DTCG Tokens)" },
         ];
-  const serviceLinks =
+  const serviceLinksRaw =
     [...menus.footerCompany, ...menus.footerPanel].length > 0
       ? [...menus.footerCompany, ...menus.footerPanel].map((m) => ({ href: m.href, label: m.labelFa }))
       : [
@@ -28,16 +30,16 @@ export default function Footer() {
           { href: "/orders", label: "پیگیری سریع سفارش و فاکتور" },
           { href: "/b2b/portal", label: "پورتال اعضای سازمانی، استعلام و B2B" },
           { href: "/b2b/apply", label: "درخواست نمایندگی و پخش مویرگی" },
-          { href: "/support", label: "پشتیبانی و تیکت CRM" },
-          { href: "/admin", label: "کنسول عملیات ERP و انبار" },
-          { href: "/admin/cms", label: "استودیو CMS و حاکمیت بالینی" },
+          { href: "/support", label: "پشتیبانی و ثبت تیکت" },
         ];
+  const serviceLinks = serviceLinksRaw.filter((item) => !isStaffHref(item.href));
+  const jalaliYear = new Intl.DateTimeFormat("fa-IR", { year: "numeric" }).format(new Date());
   return (
     <footer
       className="dermalight-footer"
       style={{
-        background: "var(--dv-paper, #FAF7F3)",
-        borderTop: "1px solid var(--dv-sand, #D8C8BC)",
+        background: "var(--dv-paper, #FFFFFF)",
+        borderTop: "1px solid var(--dv-sand, #E8E2DC)",
         paddingTop: "clamp(48px, 6vw, 72px)",
         paddingBottom: "36px",
         width: "100%",
@@ -54,7 +56,7 @@ export default function Footer() {
             gap: 20,
             paddingBottom: 36,
             marginBottom: 44,
-            borderBottom: "1px solid var(--dv-line, rgba(70, 52, 31, 0.14))",
+            borderBottom: "1px solid var(--dv-line, rgba(31, 26, 28, 0.14))",
           }}
         >
           <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
@@ -63,9 +65,9 @@ export default function Footer() {
                 width: 44,
                 height: 44,
                 borderRadius: 12,
-                background: "var(--dv-surface, #EFE5DE)",
-                border: "1px solid var(--dv-sand, #D8C8BC)",
-                color: "var(--dv-action, #7A4B60)",
+                background: "var(--dv-surface, #F2EEE9)",
+                border: "1px solid var(--dv-sand, #E8E2DC)",
+                color: "var(--dv-action, #5C2E42)",
                 display: "inline-flex",
                 alignItems: "center",
                 justifyContent: "center",
@@ -78,7 +80,7 @@ export default function Footer() {
               </svg>
             </span>
             <div>
-              <strong style={{ display: "block", fontSize: "0.95rem", color: "var(--dv-navy, #172343)", letterSpacing: 0 }}>فرمولاسیون گیاهی و بالینی</strong>
+              <strong style={{ display: "block", fontSize: "0.95rem", color: "var(--dv-navy, #3D1F2D)", letterSpacing: 0 }}>فرمولاسیون گیاهی و بالینی</strong>
               <span style={{ fontSize: "0.8rem", color: "var(--dv-muted, #705649)", letterSpacing: 0 }}>فاقد پارابن، سولفات و عطرهای مصنوعی</span>
             </div>
           </div>
@@ -89,9 +91,9 @@ export default function Footer() {
                 width: 44,
                 height: 44,
                 borderRadius: 12,
-                background: "var(--dv-surface, #EFE5DE)",
-                border: "1px solid var(--dv-sand, #D8C8BC)",
-                color: "var(--dv-navy, #172343)",
+                background: "var(--dv-surface, #F2EEE9)",
+                border: "1px solid var(--dv-sand, #E8E2DC)",
+                color: "var(--dv-navy, #3D1F2D)",
                 display: "inline-flex",
                 alignItems: "center",
                 justifyContent: "center",
@@ -108,7 +110,7 @@ export default function Footer() {
               </svg>
             </span>
             <div>
-              <strong style={{ display: "block", fontSize: "0.95rem", color: "var(--dv-navy, #172343)", letterSpacing: 0 }}>تأییدیه تست درماتولوژیک</strong>
+              <strong style={{ display: "block", fontSize: "0.95rem", color: "var(--dv-navy, #3D1F2D)", letterSpacing: 0 }}>تأییدیه تست درماتولوژیک</strong>
               <span style={{ fontSize: "0.8rem", color: "var(--dv-muted, #705649)", letterSpacing: 0 }}>غیرکومدون‌زا و مناسب حساس‌ترین پوست‌ها</span>
             </div>
           </div>
@@ -119,9 +121,9 @@ export default function Footer() {
                 width: 44,
                 height: 44,
                 borderRadius: 12,
-                background: "var(--dv-surface, #EFE5DE)",
-                border: "1px solid var(--dv-sand, #D8C8BC)",
-                color: "var(--dv-navy, #172343)",
+                background: "var(--dv-surface, #F2EEE9)",
+                border: "1px solid var(--dv-sand, #E8E2DC)",
+                color: "var(--dv-navy, #3D1F2D)",
                 display: "inline-flex",
                 alignItems: "center",
                 justifyContent: "center",
@@ -138,7 +140,7 @@ export default function Footer() {
               </svg>
             </span>
             <div>
-              <strong style={{ display: "block", fontSize: "0.95rem", color: "var(--dv-navy, #172343)", letterSpacing: 0 }}>حفظ زنجیره سرد و کیفیت</strong>
+              <strong style={{ display: "block", fontSize: "0.95rem", color: "var(--dv-navy, #3D1F2D)", letterSpacing: 0 }}>حفظ زنجیره سرد و کیفیت</strong>
               <span style={{ fontSize: "0.8rem", color: "var(--dv-muted, #705649)", letterSpacing: 0 }}>انبارداری استاندارد و ارسال با کنترل دما</span>
             </div>
           </div>
@@ -149,9 +151,9 @@ export default function Footer() {
                 width: 44,
                 height: 44,
                 borderRadius: 12,
-                background: "var(--dv-surface, #EFE5DE)",
-                border: "1px solid var(--dv-sand, #D8C8BC)",
-                color: "var(--dv-action, #7A4B60)",
+                background: "var(--dv-surface, #F2EEE9)",
+                border: "1px solid var(--dv-sand, #E8E2DC)",
+                color: "var(--dv-action, #5C2E42)",
                 display: "inline-flex",
                 alignItems: "center",
                 justifyContent: "center",
@@ -164,7 +166,7 @@ export default function Footer() {
               </svg>
             </span>
             <div>
-              <strong style={{ display: "block", fontSize: "0.95rem", color: "var(--dv-navy, #172343)", letterSpacing: 0 }}>ضمانت اصالت و بچ نامبر</strong>
+              <strong style={{ display: "block", fontSize: "0.95rem", color: "var(--dv-navy, #3D1F2D)", letterSpacing: 0 }}>ضمانت اصالت و بچ نامبر</strong>
               <span style={{ fontSize: "0.8rem", color: "var(--dv-muted, #705649)", letterSpacing: 0 }}>رهگیری داسیه بهداشتی و برچسب اصالت TTAC</span>
             </div>
           </div>
@@ -188,7 +190,7 @@ export default function Footer() {
             <p
               style={{
                 fontSize: "0.88rem",
-                color: "var(--dv-ink-soft, #584A3E)",
+                color: "var(--dv-ink-soft, #594F53)",
                 lineHeight: 1.8,
                 letterSpacing: 0,
                 marginBottom: 20,
@@ -204,12 +206,12 @@ export default function Footer() {
                   display: "inline-block",
                   padding: "4px 10px",
                   borderRadius: 999,
-                  background: "var(--dv-rose-mist, #F2DDE6)",
-                  color: "var(--dv-action, #7A4B60)",
+                  background: "var(--dv-rose-mist, #F6EFF2)",
+                  color: "var(--dv-action, #5C2E42)",
                   fontSize: "0.74rem",
                   fontWeight: 600,
                   letterSpacing: 0,
-                  border: "1px solid rgba(122, 75, 96, 0.25)",
+                  border: "1px solid rgba(92, 46, 66, 0.25)",
                 }}
               >
                 گواهی Cruelty-Free
@@ -219,12 +221,12 @@ export default function Footer() {
                   display: "inline-block",
                   padding: "4px 10px",
                   borderRadius: 999,
-                  background: "var(--dv-success-bg, #EFF8F3)",
-                  color: "var(--dv-success, #276749)",
+                  background: "var(--dv-success-bg, #EBF3EF)",
+                  color: "var(--dv-success, #2B5E4B)",
                   fontSize: "0.74rem",
                   fontWeight: 600,
                   letterSpacing: 0,
-                  border: "1px solid rgba(39, 103, 73, 0.22)",
+                  border: "1px solid rgba(43, 94, 75, 0.22)",
                 }}
               >
                 ۱۰۰٪ وگان
@@ -238,7 +240,7 @@ export default function Footer() {
               style={{
                 fontSize: "0.95rem",
                 fontWeight: 700,
-                color: "var(--dv-navy, #172343)",
+                color: "var(--dv-navy, #3D1F2D)",
                 letterSpacing: 0,
                 marginBottom: 16,
               }}
@@ -257,7 +259,7 @@ export default function Footer() {
             >
               {shopLinks.map((item) => (
                 <li key={`${item.href}-${item.label}`}>
-                  <Link href={item.href} className="dermalight-footer-link" style={{ color: "var(--dv-ink-soft, #584A3E)", fontSize: "0.88rem", letterSpacing: 0 }}>
+                  <Link href={item.href} className="dermalight-footer-link" style={{ color: "var(--dv-ink-soft, #594F53)", fontSize: "0.88rem", letterSpacing: 0, display: "inline-flex", alignItems: "center", minHeight: 44 }}>
                     {item.label}
                   </Link>
                 </li>
@@ -271,7 +273,7 @@ export default function Footer() {
               style={{
                 fontSize: "0.95rem",
                 fontWeight: 700,
-                color: "var(--dv-navy, #172343)",
+                color: "var(--dv-navy, #3D1F2D)",
                 letterSpacing: 0,
                 marginBottom: 16,
               }}
@@ -294,10 +296,13 @@ export default function Footer() {
                     href={item.href}
                     className="dermalight-footer-link"
                     style={{
-                      color: item.href.startsWith("/admin") ? "var(--dv-navy, #172343)" : "var(--dv-ink-soft, #584A3E)",
+                      color: "var(--dv-ink-soft, #594F53)",
                       fontSize: "0.88rem",
-                      fontWeight: item.href.startsWith("/admin") || item.href.startsWith("/b2b") ? 600 : 400,
+                      fontWeight: item.href.startsWith("/b2b") ? 600 : 400,
                       letterSpacing: 0,
+                      display: "inline-flex",
+                      alignItems: "center",
+                      minHeight: 44,
                     }}
                   >
                     {item.label}
@@ -313,7 +318,7 @@ export default function Footer() {
               style={{
                 fontSize: "0.95rem",
                 fontWeight: 700,
-                color: "var(--dv-navy, #172343)",
+                color: "var(--dv-navy, #3D1F2D)",
                 letterSpacing: 0,
                 marginBottom: 16,
               }}
@@ -324,7 +329,7 @@ export default function Footer() {
               <div style={{ display: "flex", alignItems: "flex-start", gap: 10 }}>
                 <span
                   style={{
-                    color: "var(--dv-action, #7A4B60)",
+                    color: "var(--dv-action, #5C2E42)",
                     display: "inline-flex",
                     alignItems: "center",
                     justifyContent: "center",
@@ -345,7 +350,7 @@ export default function Footer() {
               <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                 <span
                   style={{
-                    color: "var(--dv-action, #7A4B60)",
+                    color: "var(--dv-action, #5C2E42)",
                     display: "inline-flex",
                     alignItems: "center",
                     justifyContent: "center",
@@ -359,7 +364,7 @@ export default function Footer() {
                 <a
                   href={`tel:${(contactInfo?.phone ?? "02188990022").replace(/[^0-9+]/g, "")}`}
                   style={{
-                    color: "var(--dv-navy, #172343)",
+                    color: "var(--dv-navy, #3D1F2D)",
                     fontSize: "0.92rem",
                     fontWeight: 600,
                     direction: "ltr",
@@ -372,7 +377,7 @@ export default function Footer() {
               <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                 <span
                   style={{
-                    color: "var(--dv-action, #7A4B60)",
+                    color: "var(--dv-action, #5C2E42)",
                     display: "inline-flex",
                     alignItems: "center",
                     justifyContent: "center",
@@ -386,7 +391,7 @@ export default function Footer() {
                 </span>
                 <a
                   href={`mailto:${contactInfo?.email ?? "info@dermalight.ir"}`}
-                  style={{ color: "var(--dv-ink-soft, #584A3E)", fontSize: "0.88rem", direction: "ltr" }}
+                  style={{ color: "var(--dv-ink-soft, #594F53)", fontSize: "0.88rem", direction: "ltr" }}
                 >
                   {contactInfo?.email ?? "info@dermalight.ir"}
                 </a>
@@ -404,7 +409,7 @@ export default function Footer() {
             flexWrap: "wrap",
             gap: 16,
             paddingTop: 24,
-            borderTop: "1px solid var(--dv-line, rgba(70, 52, 31, 0.14))",
+            borderTop: "1px solid var(--dv-line, rgba(31, 26, 28, 0.14))",
           }}
         >
           {/* Copyright */}
@@ -415,7 +420,7 @@ export default function Footer() {
               letterSpacing: 0,
             }}
           >
-            © ۱۴۰۳ تمامی حقوق مادی و معنوی متعلق به درمالایت (DERMALIGHT) است.
+            © {jalaliYear} تمامی حقوق مادی و معنوی متعلق به درمالایت (DERMALIGHT) است.
           </span>
 
           {/* Trust Badges */}
@@ -424,10 +429,10 @@ export default function Footer() {
               style={{
                 padding: "6px 14px",
                 borderRadius: 10,
-                background: "var(--dv-surface, #EFE5DE)",
-                border: "1px solid var(--dv-sand, #D8C8BC)",
+                background: "var(--dv-surface, #F2EEE9)",
+                border: "1px solid var(--dv-sand, #E8E2DC)",
                 fontSize: "0.74rem",
-                color: "var(--dv-ink-soft, #584A3E)",
+                color: "var(--dv-ink-soft, #594F53)",
                 fontWeight: 600,
                 letterSpacing: 0,
               }}
@@ -438,10 +443,10 @@ export default function Footer() {
               style={{
                 padding: "6px 14px",
                 borderRadius: 10,
-                background: "var(--dv-surface, #EFE5DE)",
-                border: "1px solid var(--dv-sand, #D8C8BC)",
+                background: "var(--dv-surface, #F2EEE9)",
+                border: "1px solid var(--dv-sand, #E8E2DC)",
                 fontSize: "0.74rem",
-                color: "var(--dv-ink-soft, #584A3E)",
+                color: "var(--dv-ink-soft, #594F53)",
                 fontWeight: 600,
                 letterSpacing: 0,
               }}
@@ -452,10 +457,10 @@ export default function Footer() {
               style={{
                 padding: "6px 14px",
                 borderRadius: 10,
-                background: "var(--dv-surface, #EFE5DE)",
-                border: "1px solid var(--dv-sand, #D8C8BC)",
+                background: "var(--dv-surface, #F2EEE9)",
+                border: "1px solid var(--dv-sand, #E8E2DC)",
                 fontSize: "0.74rem",
-                color: "var(--dv-ink-soft, #584A3E)",
+                color: "var(--dv-ink-soft, #594F53)",
                 fontWeight: 600,
                 letterSpacing: 0,
               }}

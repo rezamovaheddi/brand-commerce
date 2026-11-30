@@ -76,7 +76,7 @@ export default function ClinicalFilmSection() {
       aria-labelledby="clinical-film-heading"
       style={{
         padding: "72px 0 84px",
-        background: "linear-gradient(180deg, rgba(216,200,188,0.16), rgba(250,247,243,0.9))",
+        background: "linear-gradient(180deg, rgba(232,226,220,0.16), rgba(249,247,244,0.9))",
       }}
     >
       <div className="dv-container" style={{ maxWidth: 1180, marginInline: "auto", paddingInline: 24 }}>
@@ -95,11 +95,11 @@ export default function ClinicalFilmSection() {
               marginTop: 12,
               padding: "6px 16px",
               borderRadius: 999,
-              border: "1px solid var(--dv-sand, #D8C8BC)",
-              background: "var(--dv-paper, #FAF7F3)",
+              border: "1px solid var(--dv-sand, #E8E2DC)",
+              background: "var(--dv-paper, #FFFFFF)",
               fontSize: "0.82rem",
               fontWeight: 600,
-              color: "var(--dv-muted, #6E5F52)",
+              color: "var(--dv-muted, #594F53)",
             }}
           >
             📖 پیوستِ کتاب کاتالوگ — صفحات متحرک
@@ -110,12 +110,12 @@ export default function ClinicalFilmSection() {
               margin: "14px 0 10px",
               fontSize: "clamp(1.5rem, 3vw, 2.1rem)",
               fontWeight: 800,
-              color: "var(--dv-ink, #172343)",
+              color: "var(--dv-ink, #3D1F2D)",
             }}
           >
             کتابخانهٔ علمی درمالایت
           </h2>
-          <p style={{ margin: "0 auto", maxWidth: 640, color: "var(--dv-muted, #6E5F52)", lineHeight: 1.9 }}>
+          <p style={{ margin: "0 auto", maxWidth: 640, color: "var(--dv-muted, #594F53)", lineHeight: 1.9 }}>
             سه انیمیشن بالینی از مکانیزم اثر فرمولاسیون‌ها — از تحویل مواد مؤثره تا اکسیژن‌رسانی سلولی و
             مقایسهٔ قبل/بعد. هر فیلم به قفسهٔ مرتبطش در کاتالوگ گره خورده است.
           </p>
@@ -140,9 +140,9 @@ export default function ClinicalFilmSection() {
                   flexDirection: "column",
                   borderRadius: "var(--dv-radius-card, 18px)",
                   overflow: "hidden",
-                  background: "var(--dv-paper, #FAF7F3)",
-                  border: "1px solid var(--dv-sand, #D8C8BC)",
-                  boxShadow: "var(--dv-shadow-sm, 0 4px 14px rgba(35,26,21,0.06))",
+                  background: "var(--dv-paper, #FFFFFF)",
+                  border: "1px solid var(--dv-sand, #E8E2DC)",
+                  boxShadow: "var(--dv-shadow-sm, 0 4px 14px rgba(31,26,28,0.06))",
                 }}
               >
                 <div
@@ -184,7 +184,7 @@ export default function ClinicalFilmSection() {
                           display: "flex",
                           alignItems: "center",
                           justifyContent: "center",
-                          background: "linear-gradient(180deg, rgba(23,35,67,0.05), rgba(23,35,67,0.35))",
+                          background: "linear-gradient(180deg, rgba(61,31,45,0.05), rgba(61,31,45,0.35))",
                           border: "none",
                           cursor: "pointer",
                         }}
@@ -198,10 +198,10 @@ export default function ClinicalFilmSection() {
                             width: 56,
                             height: 56,
                             borderRadius: 999,
-                            background: "rgba(250,247,243,0.92)",
-                            color: "var(--dv-ink, #172343)",
+                            background: "rgba(249,247,244,0.92)",
+                            color: "var(--dv-ink, #3D1F2D)",
                             fontSize: 20,
-                            boxShadow: "0 6px 18px rgba(23,35,67,0.28)",
+                            boxShadow: "0 6px 18px rgba(61,31,45,0.28)",
                           }}
                         >
                           ▶
@@ -214,10 +214,10 @@ export default function ClinicalFilmSection() {
                           insetInlineStart: 12,
                           padding: "4px 12px",
                           borderRadius: 999,
-                          background: "rgba(250,247,243,0.9)",
+                          background: "rgba(249,247,244,0.9)",
                           fontSize: "0.75rem",
                           fontWeight: 700,
-                          color: "var(--dv-ink, #172343)",
+                          color: "var(--dv-ink, #3D1F2D)",
                         }}
                       >
                         {film.chapter}
@@ -227,10 +227,10 @@ export default function ClinicalFilmSection() {
                 </div>
 
                 <div style={{ padding: "16px 18px 18px", display: "flex", flexDirection: "column", gap: 8, flex: 1 }}>
-                  <h3 style={{ margin: 0, fontSize: "1.02rem", fontWeight: 800, color: "var(--dv-ink, #172343)" }}>
+                  <h3 style={{ margin: 0, fontSize: "1.02rem", fontWeight: 800, color: "var(--dv-ink, #3D1F2D)" }}>
                     {film.title}
                   </h3>
-                  <p style={{ margin: 0, fontSize: "0.88rem", lineHeight: 1.85, color: "var(--dv-muted, #6E5F52)", flex: 1 }}>
+                  <p style={{ margin: 0, fontSize: "0.88rem", lineHeight: 1.85, color: "var(--dv-muted, #594F53)", flex: 1 }}>
                     {film.caption}
                   </p>
                   <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
@@ -249,9 +249,9 @@ export default function ClinicalFilmSection() {
                           minHeight: 44,
                           padding: "8px 16px",
                           borderRadius: 999,
-                          border: "1px solid var(--dv-sand, #D8C8BC)",
+                          border: "1px solid var(--dv-sand, #E8E2DC)",
                           background: "transparent",
-                          color: "var(--dv-ink, #172343)",
+                          color: "var(--dv-ink, #3D1F2D)",
                           fontSize: "0.85rem",
                           fontWeight: 700,
                           cursor: "pointer",

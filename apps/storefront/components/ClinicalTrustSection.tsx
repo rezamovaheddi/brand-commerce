@@ -18,7 +18,7 @@ const TRUST_BADGES: TrustBadge[] = [
         height="24"
         viewBox="0 0 24 24"
         fill="none"
-        stroke="var(--dv-action, #7A4B60)"
+        stroke="var(--dv-action, #5C2E42)"
         strokeWidth="2"
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -39,7 +39,7 @@ const TRUST_BADGES: TrustBadge[] = [
         height="24"
         viewBox="0 0 24 24"
         fill="none"
-        stroke="var(--dv-action, #7A4B60)"
+        stroke="var(--dv-action, #5C2E42)"
         strokeWidth="2"
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -60,7 +60,7 @@ const TRUST_BADGES: TrustBadge[] = [
         height="24"
         viewBox="0 0 24 24"
         fill="none"
-        stroke="var(--dv-action, #7A4B60)"
+        stroke="var(--dv-action, #5C2E42)"
         strokeWidth="2"
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -81,7 +81,7 @@ const TRUST_BADGES: TrustBadge[] = [
         height="24"
         viewBox="0 0 24 24"
         fill="none"
-        stroke="var(--dv-action, #7A4B60)"
+        stroke="var(--dv-action, #5C2E42)"
         strokeWidth="2"
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -102,7 +102,7 @@ const TRUST_BADGES: TrustBadge[] = [
         height="24"
         viewBox="0 0 24 24"
         fill="none"
-        stroke="var(--dv-action, #7A4B60)"
+        stroke="var(--dv-action, #5C2E42)"
         strokeWidth="2"
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -140,9 +140,9 @@ export default function ClinicalTrustSection() {
       style={{
         width: "100%",
         padding: "clamp(36px, 6vw, 64px) 16px",
-        backgroundColor: "var(--dv-canvas, #F7F0E9)",
-        borderTop: "1px solid var(--dv-sand, #D8C8BC)",
-        borderBottom: "1px solid var(--dv-sand, #D8C8BC)",
+        backgroundColor: "var(--dv-canvas, #F9F7F4)",
+        borderTop: "1px solid var(--dv-sand, #E8E2DC)",
+        borderBottom: "1px solid var(--dv-sand, #E8E2DC)",
       }}
       dir="rtl"
     >
@@ -154,11 +154,11 @@ export default function ClinicalTrustSection() {
               fontWeight: 800,
               padding: "4px 14px",
               borderRadius: 9999,
-              backgroundColor: "var(--dv-rose-mist, #F2DDE6)",
-              color: "var(--dv-action, #7A4B60)",
+              backgroundColor: "var(--dv-rose-mist, #F6EFF2)",
+              color: "var(--dv-action, #5C2E42)",
               display: "inline-block",
               marginBottom: 10,
-              border: "1px solid var(--dv-sand, #D8C8BC)",
+              border: "1px solid var(--dv-sand, #E8E2DC)",
             }}
           >
             استانداردهای طلایی سلامت و توزیع درموکازمتیک
@@ -167,11 +167,11 @@ export default function ClinicalTrustSection() {
             style={{
               fontSize: "clamp(1.25rem, 2.5vw, 1.75rem)",
               fontWeight: 800,
-              color: "var(--dv-navy, #172343)",
+              color: "var(--dv-navy, #3D1F2D)",
               letterSpacing: 0,
             }}
           >
-            چرا متخصصان پوست به درمالایت اعتماد دارند؟
+            شفافیت کامل، از ترکیبات تا بچ ساخت
           </h2>
         </div>
 
@@ -186,14 +186,14 @@ export default function ClinicalTrustSection() {
             <div
               key={idx}
               style={{
-                backgroundColor: "var(--dv-paper, #FAF7F3)",
+                backgroundColor: "var(--dv-paper, #FFFFFF)",
                 borderRadius: 20,
-                border: "1px solid var(--dv-sand, #D8C8BC)",
+                border: "1px solid var(--dv-sand, #E8E2DC)",
                 padding: "24px 20px",
                 display: "flex",
                 flexDirection: "column",
                 justifyContent: "space-between",
-                boxShadow: "0 4px 16px rgba(35, 26, 21, 0.04)",
+                boxShadow: "0 4px 16px rgba(31, 26, 28, 0.04)",
                 transition: "all 0.25s ease",
               }}
             >
@@ -204,7 +204,7 @@ export default function ClinicalTrustSection() {
                       width: 44,
                       height: 44,
                       borderRadius: 14,
-                      backgroundColor: "var(--dv-rose-mist, #F2DDE6)",
+                      backgroundColor: "var(--dv-rose-mist, #F6EFF2)",
                       display: "flex",
                       alignItems: "center",
                       justifyContent: "center",
@@ -216,11 +216,11 @@ export default function ClinicalTrustSection() {
                     style={{
                       fontSize: "0.68rem",
                       fontWeight: 700,
-                      color: "var(--dv-action, #7A4B60)",
+                      color: "var(--dv-action, #5C2E42)",
                       padding: "2px 8px",
                       borderRadius: 9999,
-                      backgroundColor: "var(--dv-rose-mist, #F2DDE6)",
-                      border: "1px solid var(--dv-sand, #D8C8BC)",
+                      backgroundColor: "var(--dv-rose-mist, #F6EFF2)",
+                      border: "1px solid var(--dv-sand, #E8E2DC)",
                     }}
                   >
                     {b.badge}
@@ -231,7 +231,7 @@ export default function ClinicalTrustSection() {
                   style={{
                     fontSize: "0.92rem",
                     fontWeight: 800,
-                    color: "var(--dv-ink, #231A15)",
+                    color: "var(--dv-ink, #1F1A1C)",
                     marginBottom: 8,
                     letterSpacing: 0,
                   }}

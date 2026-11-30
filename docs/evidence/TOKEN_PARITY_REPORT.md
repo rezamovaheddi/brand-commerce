@@ -1,6 +1,6 @@
 # گزارش ممیزی انطباق توکن‌های طراحی (DTCG Token Parity Report) — TASK-186
 
-تاریخ صدور: 2026-11-24T06:11:31.859Z  
+تاریخ صدور: 2026-11-29T14:53:55.140Z  
 مشخصات منبع: `tokens/brand.tokens.json` (استاندارد DTCG 2025.10)  
 تعداد کل توکن‌های شناسایی‌شده: **106 توکن**  
 
@@ -20,14 +20,14 @@
 
 ```css
 /* نمونه متغیرهای تولیدشده */
-  --dtcg-color-primitives-canvas: #F7F0E9;
-  --dtcg-color-primitives-surface: #EFE5DE;
-  --dtcg-color-primitives-paper: #FAF7F3;
+  --dtcg-color-primitives-canvas: #F9F7F4;
+  --dtcg-color-primitives-surface: #F2EEE9;
+  --dtcg-color-primitives-paper: #FFFFFF;
   --dtcg-color-primitives-white: #FFFFFF;
-  --dtcg-color-primitives-ink: #492E22;
+  --dtcg-color-primitives-ink: #1F1A1C;
   --dtcg-color-primitives-textmuted: #705649;
-  --dtcg-color-primitives-brandrose: #C38AA3;
-  --dtcg-color-primitives-rosemid: #DDA7BE;
+  --dtcg-color-primitives-brandrose: #C9A875;
+  --dtcg-color-primitives-rosemid: #E8DCC8;
 ```
 
 ---

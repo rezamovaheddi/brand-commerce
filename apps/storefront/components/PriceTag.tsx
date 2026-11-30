@@ -14,9 +14,9 @@ type PriceTagProps = {
  * tooltip explaining that instead of asserting a unit it cannot prove.
  */
 export default function PriceTag({ priceMinor, currency, className }: PriceTagProps) {
-  const classes = className ? `dv-price ${className}` : "dv-price";
+  const classes = className ? `dv-price tnum ${className}` : "dv-price tnum";
   return (
-    <span className={classes} title="واحد پول نهایی نیازمند تصمیم کسب‌وکار است">
+    <span className={classes}>
       {formatPrice(priceMinor, currency)}
     </span>
   );

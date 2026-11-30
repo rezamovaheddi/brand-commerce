@@ -69,7 +69,7 @@ export default function CartDrawer() {
         {/* Drawer Header */}
         <div className="cart-drawer-header">
           <div className="cart-drawer-header-title">
-            <h2 id="cartDrawerTitle" style={{ letterSpacing: 0 }}>سبد خرید لوکس</h2>
+            <h2 id="cartDrawerTitle" style={{ letterSpacing: 0 }}>سبد خرید</h2>
             <span className="cart-drawer-count">
               {cart?.itemCount ? `${formatFaNumber(cart.itemCount)} محصول انتخابی` : "سبد خالی است"}
             </span>
@@ -142,7 +142,25 @@ export default function CartDrawer() {
             <div className="cart-items-list">
               {cart.items.map((item) => (
                 <div key={item.variantId} className="cart-item-card">
-                  <div className="cart-item-info">
+                  {/* Same arch-thumb language as the full cart page. */}
+                  <span className="dv-cart-thumb" style={{ width: 48 }} aria-hidden="true">
+                    <svg
+                      viewBox="0 0 24 32"
+                      width="22"
+                      height="30"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.4"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <path d="M9 2h6" />
+                      <path d="M10 2v4l-2 3v19a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2V9l-2-3V2" />
+                      <path d="M8 15h8" />
+                      <path d="M8 20h8" />
+                    </svg>
+                  </span>
+                  <div className="cart-item-info" style={{ minWidth: 0 }}>
                     <h4 className="cart-item-title">{item.productNameFa}</h4>
                     <span className="cart-item-variant">{item.titleFa}</span>
                     <span className="cart-item-price dv-num">{formatPriceMinor(item.unitPriceMinor)}</span>

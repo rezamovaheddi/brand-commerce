@@ -67,6 +67,12 @@ export default function DermaBotChatWidget() {
   }, [messages, isTyping]);
 
   useEffect(() => {
+    const handleOpenAdvisor = () => setIsOpen((prev) => !prev);
+    window.addEventListener("dermalight:open-advisor", handleOpenAdvisor);
+    return () => window.removeEventListener("dermalight:open-advisor", handleOpenAdvisor);
+  }, []);
+
+  useEffect(() => {
     if (!isOpen) return;
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
@@ -134,7 +140,7 @@ export default function DermaBotChatWidget() {
           bottom: 24,
           left: 24,
           zIndex: 90,
-          display: "flex",
+          display: "none",
           alignItems: "center",
           gap: 10,
         }}
@@ -148,10 +154,10 @@ export default function DermaBotChatWidget() {
             width: 56,
             height: 56,
             borderRadius: "50%",
-            background: "linear-gradient(135deg, var(--dv-action, #7A4B60) 0%, var(--dv-navy, #172343) 100%)",
-            color: "#FFFFFF",
+            background: "linear-gradient(135deg, var(--dv-action, #5C2E42) 0%, var(--dv-navy, #3D1F2D) 100%)",
+            color: "var(--dv-paper)",
             border: "2px solid rgba(255, 255, 255, 0.8)",
-            boxShadow: "0 10px 30px rgba(122, 75, 96, 0.35), 0 0 0 1px rgba(0, 0, 0, 0.05)",
+            boxShadow: "0 10px 30px rgba(92, 46, 66, 0.35), 0 0 0 1px rgba(31, 26, 28, 0.05)",
             cursor: "pointer",
             display: "flex",
             alignItems: "center",
@@ -200,15 +206,15 @@ export default function DermaBotChatWidget() {
             onClick={() => setIsOpen(true)}
             style={{
               cursor: "pointer",
-              background: "var(--dv-paper, #FAF7F3)",
+              background: "var(--dv-paper, #FFFFFF)",
               padding: "8px 14px",
               borderRadius: 20,
-              boxShadow: "0 6px 20px rgba(35, 26, 21, 0.1)",
-              border: "1px solid var(--dv-sand, #D8C8BC)",
+              boxShadow: "0 6px 20px rgba(31, 26, 28, 0.1)",
+              border: "1px solid var(--dv-sand, #E8E2DC)",
               fontSize: "0.82rem",
               fontWeight: 700,
               letterSpacing: 0,
-              color: "var(--dv-navy, #172343)",
+              color: "var(--dv-navy, #3D1F2D)",
               display: "flex",
               alignItems: "center",
               gap: 6,
@@ -217,7 +223,7 @@ export default function DermaBotChatWidget() {
           >
             <span
               style={{
-                color: "var(--dv-action, #7A4B60)",
+                color: "var(--dv-action, #5C2E42)",
                 display: "inline-flex",
                 alignItems: "center",
               }}
@@ -254,10 +260,10 @@ export default function DermaBotChatWidget() {
             width: "calc(100vw - 48px)",
             maxWidth: 380,
             height: "min(520px, calc(100vh - 120px))",
-            backgroundColor: "var(--dv-paper, #FAF7F3)",
+            backgroundColor: "var(--dv-paper, #FFFFFF)",
             borderRadius: 24,
-            border: "1px solid var(--dv-sand, #D8C8BC)",
-            boxShadow: "0 25px 50px -12px rgba(23, 35, 67, 0.25), 0 0 0 1px rgba(70, 52, 31, 0.06)",
+            border: "1px solid var(--dv-sand, #E8E2DC)",
+            boxShadow: "0 25px 50px -12px rgba(61, 31, 45, 0.25), 0 0 0 1px rgba(31, 26, 28, 0.06)",
             display: "flex",
             flexDirection: "column",
             overflow: "hidden",
@@ -270,8 +276,8 @@ export default function DermaBotChatWidget() {
           <div
             style={{
               padding: "16px 20px",
-              background: "linear-gradient(135deg, var(--dv-action, #7A4B60) 0%, var(--dv-navy, #172343) 100%)",
-              color: "#FFFFFF",
+              background: "linear-gradient(135deg, var(--dv-action, #5C2E42) 0%, var(--dv-navy, #3D1F2D) 100%)",
+              color: "var(--dv-paper)",
               display: "flex",
               alignItems: "center",
               justifyContent: "space-between",
@@ -315,7 +321,7 @@ export default function DermaBotChatWidget() {
               style={{
                 background: "transparent",
                 border: "none",
-                color: "#FFFFFF",
+                color: "var(--dv-paper)",
                 cursor: "pointer",
                 padding: 4,
                 display: "inline-flex",
@@ -339,7 +345,7 @@ export default function DermaBotChatWidget() {
               display: "flex",
               flexDirection: "column",
               gap: 12,
-              background: "var(--dv-canvas, #F7F0E9)",
+              background: "var(--dv-canvas, #F9F7F4)",
             }}
           >
             {messages.map((m) => (
@@ -357,13 +363,13 @@ export default function DermaBotChatWidget() {
                   style={{
                     padding: "10px 14px",
                     borderRadius: 16,
-                    backgroundColor: m.sender === "user" ? "var(--dv-action, #7A4B60)" : "#FFFFFF",
-                    color: m.sender === "user" ? "#FFFFFF" : "var(--dv-ink, #231A15)",
+                    backgroundColor: m.sender === "user" ? "var(--dv-action, #5C2E42)" : "var(--dv-paper)",
+                    color: m.sender === "user" ? "var(--dv-paper)" : "var(--dv-ink, #1F1A1C)",
                     fontSize: "0.86rem",
                     lineHeight: 1.6,
                     letterSpacing: 0,
-                    border: m.sender === "user" ? "none" : "1px solid var(--dv-sand, #D8C8BC)",
-                    boxShadow: m.sender === "user" ? "0 4px 12px rgba(122, 75, 96, 0.25)" : "0 2px 6px rgba(35, 26, 21, 0.03)",
+                    border: m.sender === "user" ? "none" : "1px solid var(--dv-sand, #E8E2DC)",
+                    boxShadow: m.sender === "user" ? "0 4px 12px rgba(92, 46, 66, 0.25)" : "0 2px 6px rgba(31, 26, 28, 0.03)",
                   }}
                 >
                   {m.text}
@@ -373,32 +379,32 @@ export default function DermaBotChatWidget() {
                 {m.recommendation && (
                   <div
                     style={{
-                      backgroundColor: "#FFFFFF",
-                      border: "1px solid var(--dv-sand, #D8C8BC)",
+                      backgroundColor: "var(--dv-paper)",
+                      border: "1px solid var(--dv-sand, #E8E2DC)",
                       borderRadius: 14,
                       padding: 10,
                       display: "flex",
                       flexDirection: "column",
                       gap: 6,
-                      boxShadow: "0 4px 12px rgba(35, 26, 21, 0.05)",
+                      boxShadow: "0 4px 12px rgba(31, 26, 28, 0.05)",
                     }}
                   >
-                    <span style={{ fontSize: "0.72rem", color: "var(--dv-action, #7A4B60)", fontWeight: 700, letterSpacing: 0 }}>
+                    <span style={{ fontSize: "0.72rem", color: "var(--dv-action, #5C2E42)", fontWeight: 700, letterSpacing: 0 }}>
                       پیشنهاد فرمولاسیون اختصاصی:
                     </span>
-                    <span style={{ fontSize: "0.84rem", fontWeight: 700, color: "var(--dv-ink, #231A15)", letterSpacing: 0 }}>
+                    <span style={{ fontSize: "0.84rem", fontWeight: 700, color: "var(--dv-ink, #1F1A1C)", letterSpacing: 0 }}>
                       {m.recommendation.title}
                     </span>
                     <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginTop: 4 }}>
-                      <span style={{ fontSize: "0.82rem", fontWeight: 800, color: "var(--dv-action, #7A4B60)", letterSpacing: 0 }}>
+                      <span style={{ fontSize: "0.82rem", fontWeight: 800, color: "var(--dv-action, #5C2E42)", letterSpacing: 0 }}>
                         {m.recommendation.price}
                       </span>
                       <button
                         type="button"
                         onClick={() => handleAddRecommended(m.recommendation!.sku)}
                         style={{
-                          background: "var(--dv-action, #7A4B60)",
-                          color: "#FFFFFF",
+                          background: "var(--dv-action, #5C2E42)",
+                          color: "var(--dv-paper)",
                           border: "none",
                           borderRadius: 10,
                           padding: "6px 12px",
@@ -420,8 +426,8 @@ export default function DermaBotChatWidget() {
               <div
                 style={{
                   alignSelf: "flex-end",
-                  background: "#FFFFFF",
-                  border: "1px solid var(--dv-sand, #D8C8BC)",
+                  background: "var(--dv-paper)",
+                  border: "1px solid var(--dv-sand, #E8E2DC)",
                   padding: "8px 14px",
                   borderRadius: 14,
                   fontSize: "0.8rem",
@@ -442,8 +448,8 @@ export default function DermaBotChatWidget() {
           <div
             style={{
               padding: "8px 12px",
-              background: "var(--dv-paper, #FAF7F3)",
-              borderTop: "1px solid var(--dv-line, rgba(70, 52, 31, 0.14))",
+              background: "var(--dv-paper, #FFFFFF)",
+              borderTop: "1px solid var(--dv-line, rgba(31, 26, 28, 0.14))",
               display: "flex",
               gap: 6,
               overflowX: "auto",
@@ -461,13 +467,13 @@ export default function DermaBotChatWidget() {
                 type="button"
                 onClick={() => handleSend(chip.query)}
                 style={{
-                  background: "var(--dv-surface, #EFE5DE)",
-                  border: "1px solid var(--dv-sand, #D8C8BC)",
+                  background: "var(--dv-surface, #F2EEE9)",
+                  border: "1px solid var(--dv-sand, #E8E2DC)",
                   borderRadius: 9999,
                   padding: "5px 11px",
                   fontSize: "0.72rem",
                   letterSpacing: 0,
-                  color: "var(--dv-navy, #172343)",
+                  color: "var(--dv-navy, #3D1F2D)",
                   cursor: "pointer",
                   fontWeight: 600,
                   display: "inline-flex",
@@ -476,15 +482,15 @@ export default function DermaBotChatWidget() {
                 }}
               >
                 {chip.icon === "drop" ? (
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--dv-action, #7A4B60)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--dv-action, #5C2E42)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" />
                   </svg>
                 ) : chip.icon === "spark" ? (
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--dv-action, #7A4B60)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--dv-action, #5C2E42)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2z" />
                   </svg>
                 ) : chip.icon === "sun" ? (
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--dv-gold, #6F4A14)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--dv-gold, #8A6B3F)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <circle cx="12" cy="12" r="4" />
                     <path d="M12 2v2" />
                     <path d="M12 20v2" />
@@ -494,7 +500,7 @@ export default function DermaBotChatWidget() {
                     <path d="M20 12h2" />
                   </svg>
                 ) : (
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--dv-navy, #172343)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--dv-navy, #3D1F2D)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" />
                     <path d="m3.3 7 8.7 5 8.7-5" />
                     <path d="M12 22V12" />
@@ -513,8 +519,8 @@ export default function DermaBotChatWidget() {
             }}
             style={{
               padding: "10px 14px",
-              background: "var(--dv-paper, #FAF7F3)",
-              borderTop: "1px solid var(--dv-sand, #D8C8BC)",
+              background: "var(--dv-paper, #FFFFFF)",
+              borderTop: "1px solid var(--dv-sand, #E8E2DC)",
               display: "flex",
               alignItems: "center",
               gap: 8,
@@ -533,7 +539,7 @@ export default function DermaBotChatWidget() {
                 letterSpacing: 0,
                 background: "transparent",
                 fontFamily: "var(--font-vazir), Vazirmatn, sans-serif",
-                color: "var(--dv-ink, #231A15)",
+                color: "var(--dv-ink, #1F1A1C)",
               }}
             />
             <button
@@ -541,8 +547,8 @@ export default function DermaBotChatWidget() {
               disabled={!input.trim()}
               aria-label="ارسال پیام"
               style={{
-                background: input.trim() ? "var(--dv-action, #7A4B60)" : "var(--dv-sand, #D8C8BC)",
-                color: "#FFFFFF",
+                background: input.trim() ? "var(--dv-action, #5C2E42)" : "var(--dv-sand, #E8E2DC)",
+                color: "var(--dv-paper)",
                 border: "none",
                 borderRadius: 10,
                 width: 40,

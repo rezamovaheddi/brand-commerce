@@ -31,8 +31,11 @@ interface BackofficeWorkspaceShellProps {
 }
 
 /**
- * Unified, user-friendly RTL Backoffice Shell (adapted from itrip-platform AdminShell
- * and Strapi / Medusa / Odoo grouped sidebar workspace patterns).
+ * Unified RTL backoffice shell (Cycle-26 canon): one paper/hairline topbar +
+ * sidebar language shared by the ERP console, CMS studio and governance
+ * panels. Plum active nav via plum-tint background, serif panel titles,
+ * staff identity chip, danger-outline logout, 44px touch targets, and a
+ * single-column stack at tablet/phone widths so document overflow stays 0.
  */
 export default function BackofficeWorkspaceShell({
   mode,
@@ -88,87 +91,57 @@ export default function BackofficeWorkspaceShell({
         gap: 20,
       }}
     >
-      {/* Responsive Shell Grid via CSS class */}
-      <style>{`
-        .dv-bo-grid {
-          display: grid;
-          grid-template-columns: 272px minmax(0, 1fr);
-          gap: 20px;
-          align-items: start;
-        }
-        .dv-bo-split {
-          display: grid;
-          grid-template-columns: minmax(260px, 330px) minmax(0, 1fr);
-          gap: 20px;
-          align-items: start;
-        }
-        .dv-bo-mobile-btn { display: none; }
-        @media (max-width: 1120px) {
-          .dv-bo-split { grid-template-columns: minmax(0, 1fr); }
-        }
-        @media (max-width: 960px) {
-          .dv-bo-grid { grid-template-columns: minmax(0, 1fr); }
-          .dv-bo-mobile-btn { display: inline-flex; }
-          .dv-bo-sidebar { display: none; }
-          .dv-bo-sidebar.is-open { display: grid; }
-        }
-      `}</style>
-
-      {/* Top Workspace Header */}
-      <header
-        style={{
-          background: "linear-gradient(135deg, #172343 0%, #2B1F2E 100%)",
-          color: "#FAF7F3",
-          borderRadius: 22,
-          padding: "20px 24px",
-          display: "flex",
-          flexWrap: "wrap",
-          justifyContent: "space-between",
-          alignItems: "center",
-          gap: 14,
-          boxShadow: "0 12px 30px rgba(23, 35, 67, 0.14)",
-        }}
-      >
-        <div>
+      {/* Top workspace header — paper, hairline, serif title */}
+      <header className="dv-bo-topbar">
+        <div style={{ minWidth: 0 }}>
+          <nav aria-label="مسیر صفحه" style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap", marginBottom: 8, fontSize: "0.74rem", color: "var(--dv-ink-faint)" }}>
+            <Link href="/" style={{ color: "var(--dv-ink-soft)", textDecoration: "none", fontWeight: 600 }}>
+              فروشگاه درمالایت
+            </Link>
+            <span aria-hidden="true">/</span>
+            <span>پنل مدیریت</span>
+            <span aria-hidden="true">/</span>
+            <span style={{ color: "var(--dv-plum)", fontWeight: 700 }}>
+              {mode === "erp" ? "کنسول ERP" : "استودیو CMS"}
+            </span>
+          </nav>
           <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", marginBottom: 6 }}>
-            <span
-              style={{
-                padding: "3px 10px",
-                borderRadius: 999,
-                background: "rgba(244, 217, 150, 0.16)",
-                color: "#F4D996",
-                fontSize: "0.75rem",
-                fontWeight: 700,
-              }}
-            >
+            <span className="dv-bo-eyebrow">
               {mode === "erp" ? "میز کار عملیات و فروش (ERP)" : "استودیو تولید محتوا (CMS)"}
             </span>
             {actorName && (
-              <span style={{ fontSize: "0.78rem", color: "#E8DDD4" }}>اپراتور فعال: {actorName}</span>
+              <span className="dv-bo-chip">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+                  <circle cx="12" cy="7" r="4" />
+                </svg>
+                اپراتور فعال: {actorName}
+              </span>
             )}
           </div>
-          <h1 style={{ margin: "0 0 4px", fontSize: "clamp(1.25rem, 2.2vw, 1.65rem)", fontWeight: 800, color: "#FFFFFF" }}>
-            {title}
-          </h1>
-          <p style={{ margin: 0, fontSize: "0.85rem", color: "#EFE5DE" }}>{subtitle}</p>
+          <h1 className="dv-bo-title">{title}</h1>
+          <p className="dv-bo-subtitle">{subtitle}</p>
         </div>
 
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
           <button
             type="button"
             className="dv-bo-mobile-btn"
+            aria-expanded={mobileMenuOpen}
+            aria-controls="dv-bo-sidebar-nav"
             onClick={() => setMobileMenuOpen((v) => !v)}
             style={{
-              minHeight: 42,
+              minHeight: "var(--dv-touch)",
               padding: "0 14px",
-              borderRadius: 999,
-              border: "1px solid rgba(255,255,255,0.28)",
-              background: "rgba(255,255,255,0.12)",
-              color: "#FFFFFF",
+              borderRadius: "var(--dv-radius-pill)",
+              border: "1px solid var(--dv-hairline)",
+              background: "var(--dv-paper)",
+              color: "var(--dv-plum)",
               fontWeight: 700,
               cursor: "pointer",
               fontFamily: "inherit",
               alignItems: "center",
+              fontSize: "0.82rem",
             }}
           >
             {mobileMenuOpen ? "بستن منو" : "منوی بخش‌ها ☰"}
@@ -176,75 +149,25 @@ export default function BackofficeWorkspaceShell({
           {headerActions}
           <Link
             href={mode === "erp" ? "/admin/cms" : "/admin"}
-            style={{
-              minHeight: 42,
-              padding: "0 16px",
-              borderRadius: 999,
-              background: "#F4D996",
-              color: "#172343",
-              fontWeight: 800,
-              textDecoration: "none",
-              display: "inline-flex",
-              alignItems: "center",
-              fontSize: "0.84rem",
-            }}
+            className="dv-bo-link-pill dv-bo-link-pill--plum"
           >
             {mode === "erp" ? "استودیو محتوا و CMS ←" : "کنسول عملیات ERP ←"}
           </Link>
-          <Link
-            href="/"
-            style={{
-              minHeight: 42,
-              padding: "0 14px",
-              borderRadius: 999,
-              border: "1px solid rgba(255,255,255,0.25)",
-              color: "#FAF7F3",
-              textDecoration: "none",
-              display: "inline-flex",
-              alignItems: "center",
-              fontSize: "0.82rem",
-              fontWeight: 600,
-            }}
-          >
+          <Link href="/" className="dv-bo-link-pill">
             مشاهده فروشگاه ↗
           </Link>
-          <button
-            type="button"
-            onClick={onLogout}
-            style={{
-              minHeight: 42,
-              padding: "0 14px",
-              borderRadius: 999,
-              border: "1px solid rgba(255,255,255,0.25)",
-              background: "transparent",
-              color: "#FCA5A5",
-              cursor: "pointer",
-              fontFamily: "inherit",
-              fontSize: "0.82rem",
-              fontWeight: 700,
-            }}
-          >
+          <button type="button" className="dv-bo-logout" onClick={onLogout}>
             خروج
           </button>
         </div>
       </header>
 
       <div className="dv-bo-grid">
-        {/* Grouped RTL Sidebar */}
+        {/* Grouped RTL sidebar */}
         <aside
+          id="dv-bo-sidebar-nav"
           aria-label="منوی ناوبری میز کار"
           className={`dv-bo-sidebar ${mobileMenuOpen ? "is-open" : ""}`}
-          style={{
-            background: "#FFFFFF",
-            border: "1px solid var(--dv-sand, #D8C8BC)",
-            borderRadius: 20,
-            padding: 16,
-            boxShadow: "0 10px 28px rgba(35, 26, 21, 0.05)",
-            position: "sticky",
-            top: 96,
-            display: "grid",
-            gap: 14,
-          }}
         >
           <input
             ref={searchInputRef}
@@ -253,56 +176,22 @@ export default function BackofficeWorkspaceShell({
             value={sidebarSearch}
             onChange={(e) => setSidebarSearch(e.target.value)}
             placeholder="جستجوی بخش (Ctrl+K)..."
-            style={{
-              width: "100%",
-              minHeight: 40,
-              padding: "6px 12px",
-              borderRadius: 12,
-              border: "1px solid #D8C8BC",
-              background: "#FAF7F3",
-              fontFamily: "inherit",
-              fontSize: "0.82rem",
-            }}
+            className="dv-bo-input"
+            style={{ minHeight: 40, fontSize: "0.82rem" }}
           />
 
           <nav style={{ display: "grid", gap: 14 }}>
             {filteredGroups.map((group) => (
               <div key={group.id}>
-                <div
-                  style={{
-                    fontSize: "0.74rem",
-                    fontWeight: 800,
-                    color: "#705649",
-                    padding: "0 8px 6px",
-                    borderBottom: "1px solid #EFE5DE",
-                    marginBottom: 6,
-                  }}
-                >
-                  {group.title}
-                </div>
+                <div className="dv-bo-nav-group-title">{group.title}</div>
                 <div style={{ display: "grid", gap: 4 }}>
                   {group.items.map((item) => {
                     const active = activeId === item.id;
                     if (item.href) {
                       return (
-                        <Link
-                          key={item.id}
-                          href={item.href}
-                          style={{
-                            display: "flex",
-                            justifyContent: "space-between",
-                            alignItems: "center",
-                            padding: "9px 12px",
-                            borderRadius: 12,
-                            textDecoration: "none",
-                            color: "#172343",
-                            background: "#FAF7F3",
-                            fontSize: "0.84rem",
-                            fontWeight: 600,
-                          }}
-                        >
+                        <Link key={item.id} href={item.href} className="dv-bo-nav-item">
                           <span>{item.label}</span>
-                          <span style={{ fontSize: "0.75rem", color: "#7A4B60" }}>↗</span>
+                          <span style={{ fontSize: "0.75rem" }} aria-hidden="true">↗</span>
                         </Link>
                       );
                     }
@@ -310,58 +199,31 @@ export default function BackofficeWorkspaceShell({
                       <button
                         key={item.id}
                         type="button"
+                        className={`dv-bo-nav-item${active ? " is-active" : ""}`}
+                        aria-current={active ? "page" : undefined}
                         onClick={() => {
                           onSelect(item.id);
                           setMobileMenuOpen(false);
                         }}
-                        style={{
-                          width: "100%",
-                          textAlign: "right",
-                          display: "flex",
-                          justifyContent: "space-between",
-                          alignItems: "center",
-                          gap: 8,
-                          padding: "9px 12px",
-                          minHeight: 40,
-                          borderRadius: 12,
-                          border: "none",
-                          cursor: "pointer",
-                          fontFamily: "inherit",
-                          fontSize: "0.84rem",
-                          fontWeight: active ? 800 : 600,
-                          background: active ? "#7A4B60" : "transparent",
-                          color: active ? "#FFFFFF" : "#172343",
-                          transition: "background 0.15s ease",
-                        }}
                       >
-                        <div>
-                          <div>{item.label}</div>
+                        <span style={{ minWidth: 0 }}>
+                          <span style={{ display: "block" }}>{item.label}</span>
                           {item.hint && (
-                            <div
+                            <span
                               style={{
+                                display: "block",
                                 fontSize: "0.71rem",
-                                opacity: active ? 0.88 : 0.65,
+                                color: active ? "var(--dv-plum-muted)" : "var(--dv-ink-faint)",
                                 fontWeight: 400,
                                 marginTop: 1,
                               }}
                             >
                               {item.hint}
-                            </div>
+                            </span>
                           )}
-                        </div>
+                        </span>
                         {item.badge !== undefined && (
-                          <span
-                            style={{
-                              padding: "2px 8px",
-                              borderRadius: 999,
-                              fontSize: "0.72rem",
-                              fontWeight: 700,
-                              background: active ? "rgba(255,255,255,0.22)" : "#EFE5DE",
-                              color: active ? "#FFFFFF" : "#7A4B60",
-                            }}
-                          >
-                            {item.badge}
-                          </span>
+                          <span className="dv-bo-nav-badge">{item.badge}</span>
                         )}
                       </button>
                     );
@@ -372,7 +234,7 @@ export default function BackofficeWorkspaceShell({
           </nav>
         </aside>
 
-        {/* Main Workspace Content */}
+        {/* Main workspace content */}
         <main style={{ minWidth: 0 }}>{children}</main>
       </div>
     </div>

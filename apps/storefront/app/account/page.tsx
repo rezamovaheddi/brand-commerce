@@ -15,7 +15,6 @@ import {
   saveCustomerAddress,
   saveSkinProfile,
   setSavedCustomerPhone,
-  toggleWishlistItem,
   type CustomerAddress,
   type CustomerSkinProfile,
   type WishlistItem,
@@ -33,12 +32,12 @@ type Tab = "orders" | "wishlist" | "tickets" | "profile" | "lookup";
 
 const STATUS_LABELS: Record<string, { label: string; color: string }> = {
   DRAFT: { label: "پیش‌نویس", color: "var(--dv-muted, #705649)" },
-  AWAITING_PAYMENT: { label: "در انتظار پرداخت", color: "var(--dv-action, #7A4B60)" },
-  PAID: { label: "پرداخت‌شده", color: "var(--dv-success, #276749)" },
-  CANCELLED: { label: "لغو شده", color: "var(--dv-danger, #A12B2B)" },
-  REFUNDED: { label: "بازگشت وجه", color: "var(--dv-action, #7A4B60)" },
-  SHIPPED: { label: "ارسال‌شده", color: "var(--dv-navy, #172343)" },
-  DELIVERED: { label: "تحویل داده شده", color: "var(--dv-success, #276749)" },
+  AWAITING_PAYMENT: { label: "در انتظار پرداخت", color: "var(--dv-action, #5C2E42)" },
+  PAID: { label: "پرداخت‌شده", color: "var(--dv-success, #2B5E4B)" },
+  CANCELLED: { label: "لغو شده", color: "var(--dv-danger, #9E3B3B)" },
+  REFUNDED: { label: "بازگشت وجه", color: "var(--dv-action, #5C2E42)" },
+  SHIPPED: { label: "ارسال‌شده", color: "var(--dv-navy, #3D1F2D)" },
+  DELIVERED: { label: "تحویل داده شده", color: "var(--dv-success, #2B5E4B)" },
 };
 
 const TICKET_STATUS_LABELS: Record<string, string> = {
@@ -48,33 +47,6 @@ const TICKET_STATUS_LABELS: Record<string, string> = {
   RESOLVED: "پاسخ داده شده",
   CLOSED: "بسته شده",
 };
-
-const SAMPLE_WISHLIST: Array<Omit<WishlistItem, "addedAt">> = [
-  {
-    sku: "DMV-SRM-30H",
-    slug: "ethereal-hyaluronic-serum",
-    name: "سرم آبرسان هیالورونیک اسید چندوزنی درمالایت",
-    image: "/images/hero/item_dropper.png",
-    priceMinor: 3_250_000,
-    categoryName: "سرم‌های درمانی",
-  },
-  {
-    sku: "DMV-CLN-150",
-    slug: "ethereal-gentle-cleanser",
-    name: "فوم شست‌وشوی ملایم درمالایت",
-    image: "/images/hero/item_pump.png",
-    priceMinor: 1_950_000,
-    categoryName: "پاک‌کننده‌های ملایم",
-  },
-  {
-    sku: "DMV-MST-50",
-    slug: "ethereal-barrier-moisturizer",
-    name: "کرم مرطوب‌کننده و بازسازی سد دفاعی",
-    image: "/images/hero/item_jar.png",
-    priceMinor: 2_390_000,
-    categoryName: "مرطوب‌کننده‌های بالینی",
-  },
-];
 
 export default function AccountPage() {
   const { add, openDrawer } = useCart();
@@ -104,6 +76,8 @@ export default function AccountPage() {
     postalCode: "",
     addressLine: "",
   });
+  /** Inline validation for the address form (same rules as checkout). */
+  const [addrErrors, setAddrErrors] = useState<Record<string, string>>({});
   const [profileNotice, setProfileNotice] = useState<string | null>(null);
   const [loadingOrders, setLoadingOrders] = useState(false);
   const [loadingTickets, setLoadingTickets] = useState(false);
@@ -245,7 +219,7 @@ export default function AccountPage() {
       {/* Header Banner */}
       <section style={{ textAlign: "center", marginBottom: "2rem" }}>
         <SampleBadge />
-        <h1 style={{ fontSize: "clamp(1.6rem, 2.8vw, 2.1rem)", color: "var(--dv-navy, #172343)", margin: "0.8rem 0 0.4rem", fontFamily: "var(--font-vazirmatn)" }}>
+        <h1 style={{ fontSize: "clamp(1.6rem, 2.8vw, 2.1rem)", color: "var(--dv-navy, #3D1F2D)", margin: "0.8rem 0 0.4rem", fontFamily: "var(--font-vazirmatn)" }}>
           پورتال مشتریان و کلینیک شخصی درمالایت
         </h1>
         <p style={{ color: "var(--dv-muted, #705649)", maxWidth: "660px", margin: "0 auto", fontSize: "0.95rem" }}>
@@ -256,17 +230,17 @@ export default function AccountPage() {
       {/* Phone Login / Identity Bar */}
       <section
         style={{
-          background: "var(--dv-paper, #FAF7F3)",
-          border: "1.5px solid var(--dv-sand, #D8C8BC)",
+          background: "var(--dv-paper, #FFFFFF)",
+          border: "1.5px solid var(--dv-sand, #E8E2DC)",
           borderRadius: "22px",
           padding: "1.5rem",
           marginBottom: "1.5rem",
-          boxShadow: "0 8px 24px rgba(35, 26, 21, 0.04)",
+          boxShadow: "0 8px 24px rgba(31, 26, 28, 0.04)",
         }}
       >
         <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "1rem" }}>
           <div>
-            <h2 style={{ fontSize: "1.1rem", margin: "0 0 0.25rem", color: "var(--dv-navy, #172343)" }}>
+            <h2 style={{ fontSize: "1.1rem", margin: "0 0 0.25rem", color: "var(--dv-navy, #3D1F2D)" }}>
               {phone ? `حساب فعال: ${formatFaDigits(phone)}` : "ورود سریع با شماره تلفن همراه"}
             </h2>
             <p style={{ fontSize: "0.85rem", color: "var(--dv-muted, #705649)", margin: 0 }}>
@@ -288,15 +262,15 @@ export default function AccountPage() {
                 type="button"
                 onClick={handleClearPhone}
                 style={{
-                  background: "#FFFFFF",
-                  border: "1.5px solid var(--dv-sand, #D8C8BC)",
-                  borderRadius: "12px",
+                  background: "var(--dv-danger-bg, #FCEEEE)",
+                  border: "1px solid rgba(158, 59, 59, 0.35)",
+                  borderRadius: "var(--dv-radius-sm, 12px)",
                   padding: "0.6rem 1.25rem",
                   minHeight: 44,
-                  color: "var(--dv-ink, #231A15)",
+                  color: "var(--dv-danger, #9E3B3B)",
                   cursor: "pointer",
                   fontSize: "0.85rem",
-                  fontWeight: 600,
+                  fontWeight: 700,
                 }}
               >
                 تغییر شماره / خروج
@@ -314,20 +288,20 @@ export default function AccountPage() {
                   padding: "0.65rem 1rem",
                   minHeight: 44,
                   borderRadius: "12px",
-                  border: "1.5px solid var(--dv-sand, #D8C8BC)",
+                  border: "1.5px solid var(--dv-sand, #E8E2DC)",
                   fontSize: "0.95rem",
                   direction: "ltr",
                   width: "min(220px, 100%)",
                   flex: "1 1 180px",
-                  background: "#FFFFFF",
-                  color: "var(--dv-ink, #231A15)",
+                  background: "var(--dv-paper, #FFFFFF)",
+                  color: "var(--dv-ink, #1F1A1C)",
                 }}
               />
               <button
                 type="submit"
                 style={{
-                  background: "var(--dv-action, #7A4B60)",
-                  color: "#ffffff",
+                  background: "var(--dv-action, #5C2E42)",
+                  color: "var(--dv-canvas, #F9F7F4)",
                   border: "none",
                   borderRadius: "12px",
                   padding: "0.65rem 1.35rem",
@@ -335,7 +309,7 @@ export default function AccountPage() {
                   fontSize: "0.9rem",
                   cursor: "pointer",
                   fontWeight: 700,
-                  boxShadow: "0 4px 12px rgba(122, 75, 96, 0.22)",
+                  boxShadow: "0 4px 12px rgba(92, 46, 66, 0.22)",
                 }}
               >
                 ورود و بازیابی
@@ -354,28 +328,28 @@ export default function AccountPage() {
           marginBottom: "1.75rem",
         }}
       >
-        <div style={{ padding: "14px 16px", borderRadius: 16, background: "var(--dv-surface, #EFE5DE)", border: "1px solid var(--dv-sand, #D8C8BC)" }}>
+        <div style={{ padding: "14px 16px", borderRadius: 16, background: "var(--dv-surface, #F2EEE9)", border: "1px solid var(--dv-sand, #E8E2DC)" }}>
           <span style={{ display: "block", fontSize: "0.76rem", color: "var(--dv-muted, #705649)" }}>تعداد سفارش‌ها</span>
-          <strong style={{ fontSize: "1.25rem", color: "var(--dv-navy, #172343)" }}>{formatFaNumber(orders.length)}</strong>
+          <strong style={{ fontSize: "1.25rem", color: "var(--dv-navy, #3D1F2D)" }}>{formatFaNumber(orders.length)}</strong>
         </div>
-        <div style={{ padding: "14px 16px", borderRadius: 16, background: "var(--dv-surface, #EFE5DE)", border: "1px solid var(--dv-sand, #D8C8BC)" }}>
+        <div style={{ padding: "14px 16px", borderRadius: 16, background: "var(--dv-surface, #F2EEE9)", border: "1px solid var(--dv-sand, #E8E2DC)" }}>
           <span style={{ display: "block", fontSize: "0.76rem", color: "var(--dv-muted, #705649)" }}>اقلام لیست علاقه‌مندی</span>
-          <strong style={{ fontSize: "1.25rem", color: "var(--dv-action, #7A4B60)" }}>{formatFaNumber(wishlist.length)}</strong>
+          <strong style={{ fontSize: "1.25rem", color: "var(--dv-action, #5C2E42)" }}>{formatFaNumber(wishlist.length)}</strong>
         </div>
-        <div style={{ padding: "14px 16px", borderRadius: 16, background: "var(--dv-surface, #EFE5DE)", border: "1px solid var(--dv-sand, #D8C8BC)" }}>
+        <div style={{ padding: "14px 16px", borderRadius: 16, background: "var(--dv-surface, #F2EEE9)", border: "1px solid var(--dv-sand, #E8E2DC)" }}>
           <span style={{ display: "block", fontSize: "0.76rem", color: "var(--dv-muted, #705649)" }}>تیکت‌های پشتیبانی</span>
-          <strong style={{ fontSize: "1.25rem", color: "var(--dv-navy, #172343)" }}>{formatFaNumber(tickets.length)}</strong>
+          <strong style={{ fontSize: "1.25rem", color: "var(--dv-navy, #3D1F2D)" }}>{formatFaNumber(tickets.length)}</strong>
         </div>
-        <div style={{ padding: "14px 16px", borderRadius: 16, background: "var(--dv-surface, #EFE5DE)", border: "1px solid var(--dv-sand, #D8C8BC)" }}>
+        <div style={{ padding: "14px 16px", borderRadius: 16, background: "var(--dv-surface, #F2EEE9)", border: "1px solid var(--dv-sand, #E8E2DC)" }}>
           <span style={{ display: "block", fontSize: "0.76rem", color: "var(--dv-muted, #705649)" }}>
             امتیاز درماکلاب {serverProfile?.loyaltyTier ? `(${serverProfile.loyaltyTier})` : ""}
           </span>
-          <strong style={{ fontSize: "1.25rem", color: "var(--dv-action, #7A4B60)" }}>{formatFaNumber(estimatedClubPoints)} امتیاز</strong>
+          <strong style={{ fontSize: "1.25rem", color: "var(--dv-action, #5C2E42)" }}>{formatFaNumber(estimatedClubPoints)} امتیاز</strong>
         </div>
       </div>
 
       {/* Tabs Navigation */}
-      <div role="tablist" aria-label="بخش‌های پنل کاربری" style={{ display: "flex", flexWrap: "wrap", gap: "0.35rem", borderBottom: "1.5px solid var(--dv-sand, #D8C8BC)", marginBottom: "2rem" }}>
+      <div role="tablist" aria-label="بخش‌های پنل کاربری" style={{ display: "flex", flexWrap: "wrap", gap: "0.35rem", borderBottom: "1.5px solid var(--dv-sand, #E8E2DC)", marginBottom: "2rem" }}>
         {[
           { id: "orders" as const, label: `سفارش‌های من (${formatFaNumber(orders.length)})` },
           { id: "wishlist" as const, label: `علاقه‌مندی‌ها (${formatFaNumber(wishlist.length)})` },
@@ -394,8 +368,8 @@ export default function AccountPage() {
               minHeight: 44,
               background: "transparent",
               border: "none",
-              borderBottom: activeTab === t.id ? "2.5px solid var(--dv-action, #7A4B60)" : "2.5px solid transparent",
-              color: activeTab === t.id ? "var(--dv-action, #7A4B60)" : "var(--dv-muted, #705649)",
+              borderBottom: activeTab === t.id ? "2.5px solid var(--dv-action, #5C2E42)" : "2.5px solid transparent",
+              color: activeTab === t.id ? "var(--dv-action, #5C2E42)" : "var(--dv-muted, #705649)",
               fontWeight: activeTab === t.id ? 800 : 500,
               cursor: "pointer",
               fontSize: "0.92rem",
@@ -414,7 +388,7 @@ export default function AccountPage() {
               در حال فراخوانی اطلاعات سفارش‌ها…
             </div>
           ) : ordersError ? (
-            <div style={{ padding: "1.5rem", background: "var(--dv-danger-bg, #FDF2F2)", color: "var(--dv-danger, #A12B2B)", border: "1px solid rgba(161, 43, 43, 0.2)", borderRadius: "16px", textAlign: "center" }}>
+            <div style={{ padding: "1.5rem", background: "var(--dv-danger-bg, #FCEEEE)", color: "var(--dv-danger, #9E3B3B)", border: "1px solid rgba(158, 59, 59, 0.2)", borderRadius: "16px", textAlign: "center" }}>
               {ordersError}
             </div>
           ) : orders.length === 0 ? (
@@ -422,12 +396,12 @@ export default function AccountPage() {
               style={{
                 textAlign: "center",
                 padding: "3.5rem 1.5rem",
-                background: "var(--dv-paper, #FAF7F3)",
-                border: "1.5px dashed var(--dv-sand, #D8C8BC)",
+                background: "var(--dv-paper, #FFFFFF)",
+                border: "1.5px dashed var(--dv-sand, #E8E2DC)",
                 borderRadius: "22px",
               }}
             >
-              <h3 style={{ fontSize: "1.2rem", margin: "0 0 0.5rem", color: "var(--dv-navy, #172343)" }}>
+              <h3 style={{ fontSize: "1.2rem", margin: "0 0 0.5rem", color: "var(--dv-navy, #3D1F2D)" }}>
                 {phone ? "سفارشی برای این شماره ثبت نشده است" : "شماره تماس خود را وارد نکرده‌اید"}
               </h3>
               <p style={{ color: "var(--dv-muted, #705649)", fontSize: "0.9rem", maxWidth: "450px", margin: "0 auto 1.5rem" }}>
@@ -435,7 +409,7 @@ export default function AccountPage() {
                   ? "می‌توانید کاتالوگ محصولات درمالایت را مرور کرده و سفارش جدیدی ثبت کنید."
                   : "از بخش بالای صفحه شماره موبایل خود را وارد نمایید یا سفارش را با شناسه اختصاصی رهگیری کنید."}
               </p>
-              <Link href="/products" className="dv-primary-btn" style={{ textDecoration: "none" }}>
+              <Link href="/products" className="dv-btn" style={{ textDecoration: "none" }}>
                 مشاهده محصولات درمالایت
               </Link>
             </div>
@@ -447,8 +421,8 @@ export default function AccountPage() {
                   <article
                     key={order.id}
                     style={{
-                      background: "var(--dv-paper, #FAF7F3)",
-                      border: "1px solid var(--dv-sand, #D8C8BC)",
+                      background: "var(--dv-paper, #FFFFFF)",
+                      border: "1px solid var(--dv-sand, #E8E2DC)",
                       borderRadius: "18px",
                       padding: "1.5rem 1.75rem",
                       display: "flex",
@@ -456,12 +430,12 @@ export default function AccountPage() {
                       alignItems: "center",
                       justifyContent: "space-between",
                       gap: "1.25rem",
-                      boxShadow: "var(--dv-shadow-sm, 0 4px 14px rgba(35, 26, 21, 0.04))",
+                      boxShadow: "var(--dv-shadow-sm, 0 4px 14px rgba(31, 26, 28, 0.04))",
                     }}
                   >
                     <div>
                       <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", marginBottom: "0.5rem" }}>
-                        <span style={{ fontSize: "0.95rem", fontWeight: 700, color: "var(--dv-navy, #172343)" }}>
+                        <span style={{ fontSize: "0.95rem", fontWeight: 700, color: "var(--dv-navy, #3D1F2D)" }}>
                           سفارش #{order.id.slice(-8)}
                         </span>
                         <span
@@ -469,8 +443,8 @@ export default function AccountPage() {
                             fontSize: "0.75rem",
                             padding: "0.25rem 0.7rem",
                             borderRadius: "9999px",
-                            background: "var(--dv-surface, #EFE5DE)",
-                            border: "1px solid var(--dv-line, rgba(70, 52, 31, 0.14))",
+                            background: "var(--dv-surface, #F2EEE9)",
+                            border: "1px solid var(--dv-line, rgba(31, 26, 28, 0.14))",
                             color: statusMeta.color,
                             fontWeight: 700,
                           }}
@@ -478,10 +452,10 @@ export default function AccountPage() {
                           {statusMeta.label}
                         </span>
                       </div>
-                      <p style={{ margin: "0 0 0.35rem", fontSize: "0.86rem", color: "var(--dv-ink-soft, #584A3E)" }}>
+                      <p style={{ margin: "0 0 0.35rem", fontSize: "0.86rem", color: "var(--dv-ink-soft, #594F53)" }}>
                         اقلام: {formatFaNumber(order.itemCount)} عدد | گیرنده: {order.address.fullName} ({order.address.city})
                       </p>
-                      <p style={{ margin: 0, fontSize: "0.95rem", fontWeight: 700, color: "var(--dv-navy, #172343)" }}>
+                      <p style={{ margin: 0, fontSize: "0.95rem", fontWeight: 700, color: "var(--dv-navy, #3D1F2D)" }}>
                         مبلغ سفارش: {formatPrice(order.subtotalMinor, order.currency)}
                       </p>
                     </div>
@@ -508,18 +482,8 @@ export default function AccountPage() {
                       </button>
                       <Link
                         href={`/orders/${order.id}`}
-                        style={{
-                          display: "inline-flex",
-                          alignItems: "center",
-                          minHeight: 44,
-                          background: "var(--dv-action, #7A4B60)",
-                          color: "#ffffff",
-                          padding: "0.6rem 1.35rem",
-                          borderRadius: "12px",
-                          textDecoration: "none",
-                          fontSize: "0.85rem",
-                          fontWeight: 700,
-                        }}
+                        className="dv-btn"
+                        style={{ minHeight: 44, padding: "6px 16px", fontSize: "0.85rem", textDecoration: "none" }}
                       >
                         رهگیری و فاکتور
                       </Link>
@@ -536,35 +500,22 @@ export default function AccountPage() {
       {activeTab === "wishlist" && (
         <section id="wishlist" aria-label="لیست علاقه‌مندی‌ها">
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 12, marginBottom: 18 }}>
-            <h2 style={{ fontSize: "1.2rem", margin: 0, color: "var(--dv-navy, #172343)" }}>
+            <h2 style={{ fontSize: "1.2rem", margin: 0, color: "var(--dv-navy, #3D1F2D)" }}>
               محصولات و فرمولاسیون‌های نشان‌شده
             </h2>
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-              <button
-                type="button"
-                className="dv-outline-btn"
-                style={{ minHeight: 40, padding: "6px 14px", fontSize: "0.82rem" }}
-                onClick={() => {
-                  SAMPLE_WISHLIST.forEach((s) => {
-                    if (!wishlist.some((w) => w.sku === s.sku)) toggleWishlistItem(s);
-                  });
-                  setWishlist(getWishlist());
-                }}
-              >
-                + افزودن بسته منتخب درمالایت به لیست
-              </button>
-              <Link href="/products" className="dv-primary-btn" style={{ minHeight: 40, padding: "6px 14px", fontSize: "0.82rem", textDecoration: "none" }}>
+              <Link href="/products" className="dv-btn" style={{ minHeight: 44, padding: "6px 14px", fontSize: "0.82rem", textDecoration: "none" }}>
                 مرور کاتالوگ
               </Link>
             </div>
           </div>
 
           {wishlist.length === 0 ? (
-            <div style={{ padding: "3rem 1.5rem", textAlign: "center", borderRadius: 22, background: "var(--dv-paper, #FAF7F3)", border: "1.5px dashed var(--dv-sand, #D8C8BC)" }}>
+            <div style={{ padding: "3rem 1.5rem", textAlign: "center", borderRadius: 22, background: "var(--dv-paper, #FFFFFF)", border: "1.5px dashed var(--dv-sand, #E8E2DC)" }}>
               <p style={{ color: "var(--dv-muted, #705649)", marginBottom: 14 }}>
                 هنوز محصولی به لیست علاقه‌مندی‌های شما اضافه نشده است.
               </p>
-              <Link href="/products" className="dv-primary-btn" style={{ textDecoration: "none" }}>
+              <Link href="/products" className="dv-btn" style={{ textDecoration: "none" }}>
                 انتخاب محصول از کاتالوگ
               </Link>
             </div>
@@ -574,8 +525,8 @@ export default function AccountPage() {
                 <article
                   key={item.sku}
                   style={{
-                    background: "var(--dv-paper, #FAF7F3)",
-                    border: "1px solid var(--dv-sand, #D8C8BC)",
+                    background: "var(--dv-paper, #FFFFFF)",
+                    border: "1px solid var(--dv-sand, #E8E2DC)",
                     borderRadius: 18,
                     padding: 18,
                     display: "flex",
@@ -590,13 +541,13 @@ export default function AccountPage() {
                       alt={item.name}
                       width={56}
                       height={56}
-                      style={{ width: 56, height: 56, objectFit: "contain", borderRadius: 12, background: "var(--dv-surface, #EFE5DE)", padding: 4 }}
+                      style={{ width: 56, height: 56, objectFit: "contain", borderRadius: 12, background: "var(--dv-surface, #F2EEE9)", padding: 4 }}
                     />
                     <div style={{ minWidth: 0 }}>
-                      <span style={{ display: "block", fontSize: "0.74rem", color: "var(--dv-action, #7A4B60)", fontWeight: 700 }}>
+                      <span style={{ display: "block", fontSize: "0.74rem", color: "var(--dv-action, #5C2E42)", fontWeight: 700 }}>
                         {item.categoryName || "مراقبت تخصصی"}
                       </span>
-                      <Link href={`/products/${item.slug}`} style={{ fontSize: "0.92rem", fontWeight: 800, color: "var(--dv-navy, #172343)", textDecoration: "none" }}>
+                      <Link href={`/products/${item.slug}`} style={{ fontSize: "0.92rem", fontWeight: 800, color: "var(--dv-navy, #3D1F2D)", textDecoration: "none" }}>
                         {item.name}
                       </Link>
                       {typeof item.priceMinor === "number" && (
@@ -609,8 +560,8 @@ export default function AccountPage() {
                   <div style={{ display: "flex", gap: 8 }}>
                     <button
                       type="button"
-                      className="dv-primary-btn"
-                      style={{ flex: 1, minHeight: 40, fontSize: "0.82rem", padding: "6px 12px" }}
+                      className="dv-btn"
+                      style={{ flex: 1, minHeight: 44, fontSize: "0.82rem", padding: "6px 12px" }}
                       onClick={async () => {
                         await add(item.sku, 1);
                         openDrawer();
@@ -621,7 +572,7 @@ export default function AccountPage() {
                     <button
                       type="button"
                       className="dv-outline-btn"
-                      style={{ minHeight: 40, padding: "6px 12px", fontSize: "0.8rem" }}
+                      style={{ minHeight: 44, padding: "6px 12px", fontSize: "0.8rem" }}
                       onClick={() => setWishlist(removeWishlistItem(item.sku))}
                     >
                       حذف
@@ -638,10 +589,10 @@ export default function AccountPage() {
       {activeTab === "tickets" && (
         <section>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "1rem", marginBottom: "1.5rem" }}>
-            <h2 style={{ fontSize: "1.2rem", margin: 0, color: "var(--dv-navy, #172343)" }}>
+            <h2 style={{ fontSize: "1.2rem", margin: 0, color: "var(--dv-navy, #3D1F2D)" }}>
               پیام‌ها و تیکت‌های پشتیبانی
             </h2>
-            <Link href="/support" className="dv-primary-btn" style={{ minHeight: 44, textDecoration: "none", fontSize: "0.85rem" }}>
+            <Link href="/support" className="dv-btn" style={{ minHeight: 44, textDecoration: "none", fontSize: "0.85rem" }}>
               + ثبت تیکت جدید
             </Link>
           </div>
@@ -655,15 +606,15 @@ export default function AccountPage() {
               style={{
                 textAlign: "center",
                 padding: "3rem 1.5rem",
-                background: "var(--dv-paper, #FAF7F3)",
-                border: "1.5px dashed var(--dv-sand, #D8C8BC)",
+                background: "var(--dv-paper, #FFFFFF)",
+                border: "1.5px dashed var(--dv-sand, #E8E2DC)",
                 borderRadius: "22px",
               }}
             >
               <p style={{ color: "var(--dv-muted, #705649)", margin: "0 0 1rem" }}>
                 هیچ پیام یا تیکت فعالی با این شماره ثبت نشده است.
               </p>
-              <Link href="/support" className="dv-primary-btn" style={{ textDecoration: "none" }}>
+              <Link href="/support" className="dv-btn" style={{ textDecoration: "none" }}>
                 تماس با واحد پشتیبانی و مشاوره
               </Link>
             </div>
@@ -673,8 +624,8 @@ export default function AccountPage() {
                 <article
                   key={t.id}
                   style={{
-                    background: "var(--dv-paper, #FAF7F3)",
-                    border: "1px solid var(--dv-sand, #D8C8BC)",
+                    background: "var(--dv-paper, #FFFFFF)",
+                    border: "1px solid var(--dv-sand, #E8E2DC)",
                     borderRadius: "18px",
                     padding: "1.35rem 1.65rem",
                     display: "flex",
@@ -682,12 +633,12 @@ export default function AccountPage() {
                     alignItems: "center",
                     justifyContent: "space-between",
                     gap: "1rem",
-                    boxShadow: "var(--dv-shadow-sm, 0 4px 14px rgba(35, 26, 21, 0.04))",
+                    boxShadow: "var(--dv-shadow-sm, 0 4px 14px rgba(31, 26, 28, 0.04))",
                   }}
                 >
                   <div>
                     <div style={{ display: "flex", alignItems: "center", gap: "0.6rem", marginBottom: "0.35rem" }}>
-                      <span style={{ fontWeight: 700, color: "var(--dv-navy, #172343)" }}>
+                      <span style={{ fontWeight: 700, color: "var(--dv-navy, #3D1F2D)" }}>
                         {t.subject || "بدون عنوان"}
                       </span>
                       <span
@@ -695,8 +646,8 @@ export default function AccountPage() {
                           fontSize: "0.75rem",
                           padding: "0.2rem 0.65rem",
                           borderRadius: "9999px",
-                          background: t.status === "CLOSED" ? "var(--dv-surface, #EFE5DE)" : "var(--dv-success-bg, #EFF8F3)",
-                          color: t.status === "CLOSED" ? "var(--dv-muted, #705649)" : "var(--dv-success, #276749)",
+                          background: t.status === "CLOSED" ? "var(--dv-surface, #F2EEE9)" : "var(--dv-success-bg, #EBF3EF)",
+                          color: t.status === "CLOSED" ? "var(--dv-muted, #705649)" : "var(--dv-success, #2B5E4B)",
                           fontWeight: 700,
                         }}
                       >
@@ -726,9 +677,9 @@ export default function AccountPage() {
       {activeTab === "profile" && (
         <section id="profile" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(310px, 1fr))", gap: 20 }}>
           {/* Skin Profile */}
-          <div style={{ background: "var(--dv-paper, #FAF7F3)", border: "1px solid var(--dv-sand, #D8C8BC)", borderRadius: 20, padding: 24 }}>
+          <div style={{ background: "var(--dv-paper, #FFFFFF)", border: "1px solid var(--dv-sand, #E8E2DC)", borderRadius: 20, padding: 24 }}>
             <span className="dv-section-kicker">PERSONAL SKIN DOSSIER</span>
-            <h2 style={{ fontSize: "1.15rem", color: "var(--dv-navy, #172343)", margin: "4px 0 14px" }}>
+            <h2 style={{ fontSize: "1.15rem", color: "var(--dv-navy, #3D1F2D)", margin: "4px 0 14px" }}>
               پروفایل پوستی شخصی
             </h2>
             <form
@@ -749,12 +700,12 @@ export default function AccountPage() {
               }}
               style={{ display: "grid", gap: 12 }}
             >
-              <label style={{ fontSize: "0.84rem", fontWeight: 700, color: "var(--dv-navy, #172343)" }}>
+              <label style={{ fontSize: "0.84rem", fontWeight: 700, color: "var(--dv-navy, #3D1F2D)" }}>
                 نوع پوست
                 <select
                   value={skinProfile.skinType}
                   onChange={(e) => setSkinProfile((p) => ({ ...p, skinType: e.target.value as CustomerSkinProfile["skinType"] }))}
-                  style={{ width: "100%", marginTop: 6, minHeight: 42, padding: "6px 12px", borderRadius: 10, border: "1px solid var(--dv-sand, #D8C8BC)", background: "#FFFFFF" }}
+                  style={{ width: "100%", marginTop: 6, minHeight: 44, padding: "6px 12px", borderRadius: 10, border: "1px solid var(--dv-sand, #E8E2DC)", background: "var(--dv-paper, #FFFFFF)" }}
                 >
                   <option value="normal">عادی و متعادل</option>
                   <option value="dry">خشک و دهیدراته</option>
@@ -764,12 +715,12 @@ export default function AccountPage() {
                 </select>
               </label>
 
-              <label style={{ fontSize: "0.84rem", fontWeight: 700, color: "var(--dv-navy, #172343)" }}>
+              <label style={{ fontSize: "0.84rem", fontWeight: 700, color: "var(--dv-navy, #3D1F2D)" }}>
                 دغدغه اصلی مراقبت
                 <select
                   value={skinProfile.primaryConcern}
                   onChange={(e) => setSkinProfile((p) => ({ ...p, primaryConcern: e.target.value as CustomerSkinProfile["primaryConcern"] }))}
-                  style={{ width: "100%", marginTop: 6, minHeight: 42, padding: "6px 12px", borderRadius: 10, border: "1px solid var(--dv-sand, #D8C8BC)", background: "#FFFFFF" }}
+                  style={{ width: "100%", marginTop: 6, minHeight: 44, padding: "6px 12px", borderRadius: 10, border: "1px solid var(--dv-sand, #E8E2DC)", background: "var(--dv-paper, #FFFFFF)" }}
                 >
                   <option value="hydration">آبرسانی عمقی و رفع کشیدگی</option>
                   <option value="barrier">ترمیم سد دفاعی و التهاب</option>
@@ -779,19 +730,19 @@ export default function AccountPage() {
                 </select>
               </label>
 
-              <label style={{ fontSize: "0.84rem", fontWeight: 700, color: "var(--dv-navy, #172343)" }}>
+              <label style={{ fontSize: "0.84rem", fontWeight: 700, color: "var(--dv-navy, #3D1F2D)" }}>
                 هدف روتین و یادداشت حساسیت‌ها
                 <textarea
                   rows={3}
                   value={skinProfile.sensitivityNote}
                   onChange={(e) => setSkinProfile((p) => ({ ...p, sensitivityNote: e.target.value }))}
                   placeholder="مثلاً: حساسیت به اسانس، مصرف شبانه‌ی سرم هیالورونیک..."
-                  style={{ width: "100%", marginTop: 6, padding: "8px 12px", borderRadius: 10, border: "1px solid var(--dv-sand, #D8C8BC)", background: "#FFFFFF" }}
+                  style={{ width: "100%", marginTop: 6, padding: "8px 12px", borderRadius: 10, border: "1px solid var(--dv-sand, #E8E2DC)", background: "var(--dv-paper, #FFFFFF)" }}
                 />
               </label>
 
               <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center", marginTop: 4 }}>
-                <button type="submit" className="dv-primary-btn" style={{ minHeight: 44, fontSize: "0.86rem" }}>
+                <button type="submit" className="dv-btn" style={{ minHeight: 44, fontSize: "0.86rem" }}>
                   ذخیره پروفایل پوستی
                 </button>
                 <Link href="/products" className="dv-outline-btn" style={{ minHeight: 44, fontSize: "0.82rem", textDecoration: "none" }}>
@@ -799,7 +750,7 @@ export default function AccountPage() {
                 </Link>
               </div>
               {profileNotice && (
-                <p role="status" style={{ margin: 0, fontSize: "0.82rem", fontWeight: 700, color: "var(--dv-success, #276749)" }}>
+                <p role="status" style={{ margin: 0, fontSize: "0.82rem", fontWeight: 700, color: "var(--dv-success, #2B5E4B)" }}>
                   ✓ {profileNotice}
                 </p>
               )}
@@ -807,19 +758,19 @@ export default function AccountPage() {
           </div>
 
           {/* Address Book */}
-          <div style={{ background: "var(--dv-paper, #FAF7F3)", border: "1px solid var(--dv-sand, #D8C8BC)", borderRadius: 20, padding: 24 }}>
+          <div style={{ background: "var(--dv-paper, #FFFFFF)", border: "1px solid var(--dv-sand, #E8E2DC)", borderRadius: 20, padding: 24 }}>
             <span className="dv-section-kicker">SHIPPING ADDRESS BOOK</span>
-            <h2 style={{ fontSize: "1.15rem", color: "var(--dv-navy, #172343)", margin: "4px 0 14px" }}>
+            <h2 style={{ fontSize: "1.15rem", color: "var(--dv-navy, #3D1F2D)", margin: "4px 0 14px" }}>
               دفترچه نشانی‌های تحویل (تکمیل خودکار در تسویه)
             </h2>
 
             {addresses.length > 0 && (
               <div style={{ display: "grid", gap: 10, marginBottom: 16 }}>
                 {addresses.map((a) => (
-                  <div key={a.id} style={{ padding: 12, borderRadius: 12, background: "#FFFFFF", border: "1px solid var(--dv-sand, #D8C8BC)", display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 10 }}>
+                  <div key={a.id} style={{ padding: 12, borderRadius: 12, background: "var(--dv-paper, #FFFFFF)", border: "1px solid var(--dv-sand, #E8E2DC)", display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 10 }}>
                     <div style={{ fontSize: "0.84rem" }}>
-                      <strong style={{ color: "var(--dv-navy, #172343)" }}>{a.label} — {a.fullName}</strong>
-                      <div style={{ color: "var(--dv-ink-soft, #584A3E)", marginTop: 2 }}>
+                      <strong style={{ color: "var(--dv-navy, #3D1F2D)" }}>{a.label} — {a.fullName}</strong>
+                      <div style={{ color: "var(--dv-ink-soft, #594F53)", marginTop: 2 }}>
                         {a.province}، {a.city} — {a.addressLine}
                       </div>
                       <small style={{ color: "var(--dv-muted, #705649)" }} dir="ltr">
@@ -829,7 +780,7 @@ export default function AccountPage() {
                     <button
                       type="button"
                       onClick={() => setAddresses(removeCustomerAddress(a.id))}
-                      style={{ background: "none", border: "none", color: "var(--dv-danger, #A12B2B)", cursor: "pointer", fontSize: "0.78rem", fontWeight: 700 }}
+                      style={{ background: "none", border: "none", color: "var(--dv-danger, #9E3B3B)", cursor: "pointer", fontSize: "0.78rem", fontWeight: 700 }}
                     >
                       حذف
                     </button>
@@ -841,16 +792,34 @@ export default function AccountPage() {
             <form
               onSubmit={(e) => {
                 e.preventDefault();
-                if (!addrForm.fullName.trim() || !addrForm.addressLine.trim()) return;
+                // Same rules as checkout — one validation language across forms.
+                const errors: Record<string, string> = {};
+                if (addrForm.fullName.trim().length < 2) {
+                  errors.fullName = "نام تحویل‌گیرنده باید حداقل ۲ نویسه باشد.";
+                }
                 const cleanPhone = addrForm.phone.replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d))).trim();
+                if (cleanPhone && !/^09\d{9}$/.test(cleanPhone)) {
+                  errors.phone = "شماره همراه باید ۱۱ رقم بوده و با ۰۹ آغاز شود.";
+                }
                 const cleanPostal = addrForm.postalCode.replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d))).trim();
+                if (cleanPostal && !/^\d{10}$/.test(cleanPostal)) {
+                  errors.postalCode = "کد پستی باید دقیقاً ۱۰ رقم باشد.";
+                }
+                if (addrForm.addressLine.trim().length < 5) {
+                  errors.addressLine = "نشانی کامل پستی باید حداقل ۵ نویسه باشد.";
+                }
+                if (Object.keys(errors).length > 0) {
+                  setAddrErrors(errors);
+                  return;
+                }
+                setAddrErrors({});
                 const next = saveCustomerAddress({
                   label: addrForm.label.trim() || "نشانی",
                   fullName: addrForm.fullName.trim(),
                   phone: cleanPhone || phone || "09120000000",
                   province: addrForm.province.trim() || "تهران",
                   city: addrForm.city.trim() || "تهران",
-                  postalCode: /^\d{10}$/.test(cleanPostal) ? cleanPostal : "1966734511",
+                  postalCode: cleanPostal || "نامشخص",
                   addressLine: addrForm.addressLine.trim(),
                   isDefault: true,
                 });
@@ -861,53 +830,122 @@ export default function AccountPage() {
                 }
               }}
               style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}
+              noValidate
             >
-              <input
-                type="text"
-                placeholder="عنوان (مثلاً منزل / مطب)"
-                value={addrForm.label}
-                onChange={(e) => setAddrForm((p) => ({ ...p, label: e.target.value }))}
-                style={{ minHeight: 40, padding: "6px 10px", borderRadius: 10, border: "1px solid var(--dv-sand, #D8C8BC)", background: "#FFFFFF" }}
-              />
-              <input
-                type="text"
-                required
-                placeholder="نام تحویل‌گیرنده"
-                value={addrForm.fullName}
-                onChange={(e) => setAddrForm((p) => ({ ...p, fullName: e.target.value }))}
-                style={{ minHeight: 40, padding: "6px 10px", borderRadius: 10, border: "1px solid var(--dv-sand, #D8C8BC)", background: "#FFFFFF" }}
-              />
-              <input
-                type="text"
-                placeholder="استان"
-                value={addrForm.province}
-                onChange={(e) => setAddrForm((p) => ({ ...p, province: e.target.value }))}
-                style={{ minHeight: 40, padding: "6px 10px", borderRadius: 10, border: "1px solid var(--dv-sand, #D8C8BC)", background: "#FFFFFF" }}
-              />
-              <input
-                type="text"
-                placeholder="شهر"
-                value={addrForm.city}
-                onChange={(e) => setAddrForm((p) => ({ ...p, city: e.target.value }))}
-                style={{ minHeight: 40, padding: "6px 10px", borderRadius: 10, border: "1px solid var(--dv-sand, #D8C8BC)", background: "#FFFFFF" }}
-              />
-              <input
-                type="text"
-                dir="ltr"
-                placeholder="کد پستی ۱۰ رقمی"
-                value={addrForm.postalCode}
-                onChange={(e) => setAddrForm((p) => ({ ...p, postalCode: e.target.value }))}
-                style={{ gridColumn: "1 / -1", minHeight: 40, padding: "6px 10px", borderRadius: 10, border: "1px solid var(--dv-sand, #D8C8BC)", background: "#FFFFFF" }}
-              />
-              <input
-                type="text"
-                required
-                placeholder="نشانی کامل پستی"
-                value={addrForm.addressLine}
-                onChange={(e) => setAddrForm((p) => ({ ...p, addressLine: e.target.value }))}
-                style={{ gridColumn: "1 / -1", minHeight: 40, padding: "6px 10px", borderRadius: 10, border: "1px solid var(--dv-sand, #D8C8BC)", background: "#FFFFFF" }}
-              />
-              <button type="submit" className="dv-outline-btn" style={{ gridColumn: "1 / -1", minHeight: 42, fontSize: "0.84rem" }}>
+              {/* Baymard form rules: visible label per field, error copy below the
+                  input, autofill-friendly names/types, 44px+ touch height. */}
+              {(
+                [
+                  {
+                    id: "addrLabel",
+                    label: "عنوان نشانی",
+                    required: false,
+                    key: "label" as const,
+                    type: "text",
+                    placeholder: "مثلاً منزل / مطب",
+                    autoComplete: undefined,
+                    ltr: false,
+                  },
+                  {
+                    id: "addrFullName",
+                    label: "نام تحویل‌گیرنده",
+                    required: true,
+                    key: "fullName" as const,
+                    type: "text",
+                    placeholder: "نام و نام خانوادگی",
+                    autoComplete: "name",
+                    ltr: false,
+                  },
+                  {
+                    id: "addrPhone",
+                    label: "شماره همراه",
+                    required: false,
+                    key: "phone" as const,
+                    type: "tel",
+                    placeholder: "۰۹۱۲۱۲۳۴۵۶۷",
+                    autoComplete: "tel",
+                    ltr: false,
+                  },
+                  {
+                    id: "addrPostal",
+                    label: "کد پستی ۱۰ رقمی",
+                    required: false,
+                    key: "postalCode" as const,
+                    type: "text",
+                    placeholder: "۱۹۶۶۷۳۴۵۱۱",
+                    autoComplete: "postal-code",
+                    ltr: true,
+                  },
+                ]
+              ).map((f) => (
+                <div key={f.id} className="dv-field" style={{ gridColumn: f.id === "addrPostal" ? "1 / -1" : "auto" }}>
+                  <label htmlFor={f.id}>
+                    {f.label}
+                    {f.required && <span aria-hidden="true"> *</span>}
+                  </label>
+                  <input
+                    id={f.id}
+                    name={f.id}
+                    type={f.type}
+                    inputMode={f.id === "addrPostal" ? "numeric" : f.id === "addrPhone" ? "tel" : undefined}
+                    autoComplete={f.autoComplete}
+                    dir={f.ltr ? "ltr" : undefined}
+                    placeholder={f.placeholder}
+                    aria-invalid={addrErrors[f.key] ? true : undefined}
+                    aria-describedby={addrErrors[f.key] ? `${f.id}Error` : undefined}
+                    value={addrForm[f.key]}
+                    onChange={(e) => setAddrForm((p) => ({ ...p, [f.key]: e.target.value }))}
+                  />
+                  {addrErrors[f.key] && (
+                    <small className="dv-field-error" id={`${f.id}Error`}>
+                      {addrErrors[f.key]}
+                    </small>
+                  )}
+                </div>
+              ))}
+              <div className="dv-field" style={{ gridColumn: "auto" }}>
+                <label htmlFor="addrProvince">استان</label>
+                <input
+                  id="addrProvince"
+                  name="addrProvince"
+                  type="text"
+                  autoComplete="address-level1"
+                  value={addrForm.province}
+                  onChange={(e) => setAddrForm((p) => ({ ...p, province: e.target.value }))}
+                />
+              </div>
+              <div className="dv-field">
+                <label htmlFor="addrCity">شهر</label>
+                <input
+                  id="addrCity"
+                  name="addrCity"
+                  type="text"
+                  autoComplete="address-level2"
+                  value={addrForm.city}
+                  onChange={(e) => setAddrForm((p) => ({ ...p, city: e.target.value }))}
+                />
+              </div>
+              <div className="dv-field dv-field-span">
+                <label htmlFor="addrLine">
+                  نشانی کامل پستی <span aria-hidden="true">*</span>
+                </label>
+                <textarea
+                  id="addrLine"
+                  name="addrLine"
+                  rows={2}
+                  autoComplete="street-address"
+                  aria-invalid={addrErrors.addressLine ? true : undefined}
+                  aria-describedby={addrErrors.addressLine ? "addrLineError" : undefined}
+                  value={addrForm.addressLine}
+                  onChange={(e) => setAddrForm((p) => ({ ...p, addressLine: e.target.value }))}
+                />
+                {addrErrors.addressLine && (
+                  <small className="dv-field-error" id="addrLineError">
+                    {addrErrors.addressLine}
+                  </small>
+                )}
+              </div>
+              <button type="submit" className="dv-outline-btn" style={{ gridColumn: "1 / -1", minHeight: 44, fontSize: "0.84rem" }}>
                 + افزودن نشانی جدید
               </button>
             </form>
@@ -915,9 +953,9 @@ export default function AccountPage() {
 
           {/* Live Loyalty Ledger + Skin-Matched Product Suggestions */}
           <div style={{ gridColumn: "1 / -1", display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: 20 }}>
-            <div style={{ background: "var(--dv-paper, #FAF7F3)", border: "1px solid var(--dv-sand, #D8C8BC)", borderRadius: 20, padding: 24 }}>
+            <div style={{ background: "var(--dv-paper, #FFFFFF)", border: "1px solid var(--dv-sand, #E8E2DC)", borderRadius: 20, padding: 24 }}>
               <span className="dv-section-kicker">LIVE LOYALTY LEDGER</span>
-              <h2 style={{ fontSize: "1.12rem", color: "var(--dv-navy, #172343)", margin: "4px 0 10px" }}>
+              <h2 style={{ fontSize: "1.12rem", color: "var(--dv-navy, #3D1F2D)", margin: "4px 0 10px" }}>
                 دفتر کل امتیازهای درماکلاب و تبدیل به کد تخفیف
               </h2>
               <p style={{ fontSize: "0.84rem", color: "var(--dv-muted, #705649)", margin: "0 0 12px" }}>
@@ -927,8 +965,8 @@ export default function AccountPage() {
               {phone && (serverProfile?.loyaltyPoints ?? 0) >= 50 && (
                 <button
                   type="button"
-                  className="dv-primary-btn"
-                  style={{ minHeight: 40, fontSize: "0.82rem", marginBottom: 12 }}
+                  className="dv-btn"
+                  style={{ minHeight: 44, fontSize: "0.82rem", marginBottom: 12 }}
                   onClick={async () => {
                     try {
                       const res = await redeemLoyaltyToServerCoupon(phone, 50, "کوپن اختصاصی پنل کاربری (۵٪)");
@@ -946,7 +984,7 @@ export default function AccountPage() {
                 </button>
               )}
               {redeemedCode && (
-                <div style={{ padding: "8px 12px", borderRadius: 12, background: "#ECFDF5", border: "1px solid #A7F3D0", color: "#065F46", fontSize: "0.84rem", marginBottom: 12 }}>
+                <div style={{ padding: "8px 12px", borderRadius: 12, background: "var(--dv-success-bg, #EBF3EF)", border: "1px solid var(--dv-sage-border, #CFE3D9)", color: "var(--dv-sage, #2B5E4B)", fontSize: "0.84rem", marginBottom: 12 }}>
                   کد تخفیف فعال‌شده: <strong dir="ltr">{redeemedCode}</strong> (در تسویه‌حساب ذخیره شد)
                 </div>
               )}
@@ -957,9 +995,9 @@ export default function AccountPage() {
                   </p>
                 ) : (
                   (serverProfile?.loyaltyLedger ?? []).map((tx) => (
-                    <div key={tx.id} style={{ padding: "8px 10px", borderRadius: 10, background: "#FFFFFF", border: "1px solid #EFE5DE", fontSize: "0.8rem", display: "flex", justifyContent: "space-between" }}>
+                    <div key={tx.id} style={{ padding: "8px 10px", borderRadius: 10, background: "var(--dv-paper, #FFFFFF)", border: "1px solid var(--dv-surface, #F2EEE9)", fontSize: "0.8rem", display: "flex", justifyContent: "space-between" }}>
                       <span>{tx.note || tx.reason}</span>
-                      <strong dir="ltr" style={{ color: tx.deltaPoints >= 0 ? "#276749" : "#991B1B" }}>
+                      <strong dir="ltr" style={{ color: tx.deltaPoints >= 0 ? "var(--dv-sage, #2B5E4B)" : "var(--dv-danger, #9E3B3B)" }}>
                         {tx.deltaPoints >= 0 ? `+${tx.deltaPoints}` : tx.deltaPoints}
                       </strong>
                     </div>
@@ -968,9 +1006,9 @@ export default function AccountPage() {
               </div>
             </div>
 
-            <div style={{ background: "var(--dv-paper, #FAF7F3)", border: "1px solid var(--dv-sand, #D8C8BC)", borderRadius: 20, padding: 24 }}>
+            <div style={{ background: "var(--dv-paper, #FFFFFF)", border: "1px solid var(--dv-sand, #E8E2DC)", borderRadius: 20, padding: 24 }}>
               <span className="dv-section-kicker">SKIN-MATCHED ROUTINE</span>
-              <h2 style={{ fontSize: "1.12rem", color: "var(--dv-navy, #172343)", margin: "4px 0 12px" }}>
+              <h2 style={{ fontSize: "1.12rem", color: "var(--dv-navy, #3D1F2D)", margin: "4px 0 12px" }}>
                 پیشنهاد زنده متناسب با پروفایل پوستی شما
               </h2>
               <div style={{ display: "grid", gap: 10 }}>
@@ -993,18 +1031,18 @@ export default function AccountPage() {
                   .map((p) => {
                     const v = p.variants[0];
                     return (
-                      <div key={p.id} style={{ padding: 12, borderRadius: 12, background: "#FFFFFF", border: "1px solid #EFE5DE", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10 }}>
+                      <div key={p.id} style={{ padding: 12, borderRadius: 12, background: "var(--dv-paper, #FFFFFF)", border: "1px solid var(--dv-surface, #F2EEE9)", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10 }}>
                         <div style={{ fontSize: "0.83rem" }}>
-                          <Link href={`/products/${p.slug}`} style={{ fontWeight: 700, color: "#172343", textDecoration: "none" }}>
+                          <Link href={`/products/${p.slug}`} style={{ fontWeight: 700, color: "var(--dv-plum-deep, #3D1F2D)", textDecoration: "none" }}>
                             {p.nameFa}
                           </Link>
-                          {v && <div style={{ color: "#705649" }}>{formatPrice(v.priceMinor, v.currency)}</div>}
+                          {v && <div style={{ color: "var(--dv-muted, #705649)" }}>{formatPrice(v.priceMinor, v.currency)}</div>}
                         </div>
                         {v && (
                           <button
                             type="button"
                             className="dv-outline-btn"
-                            style={{ minHeight: 36, padding: "0 12px", fontSize: "0.78rem" }}
+                            style={{ minHeight: 44, padding: "0 12px", fontSize: "0.78rem" }}
                             onClick={async () => {
                               await add(v.id, 1);
                               openDrawer();
@@ -1026,17 +1064,17 @@ export default function AccountPage() {
       {activeTab === "lookup" && (
         <section
           style={{
-            background: "var(--dv-paper, #FAF7F3)",
-            border: "1.5px solid var(--dv-sand, #D8C8BC)",
+            background: "var(--dv-paper, #FFFFFF)",
+            border: "1.5px solid var(--dv-sand, #E8E2DC)",
             borderRadius: "22px",
             padding: "2.25rem",
             maxWidth: "600px",
             margin: "0 auto",
             textAlign: "center",
-            boxShadow: "var(--dv-shadow-sm, 0 4px 14px rgba(35, 26, 21, 0.04))",
+            boxShadow: "var(--dv-shadow-sm, 0 4px 14px rgba(31, 26, 28, 0.04))",
           }}
         >
-          <h2 style={{ fontSize: "1.25rem", color: "var(--dv-navy, #172343)", margin: "0 0 0.5rem" }}>
+          <h2 style={{ fontSize: "1.25rem", color: "var(--dv-navy, #3D1F2D)", margin: "0 0 0.5rem" }}>
             رهگیری مستقیم مرسوله و فاکتور
           </h2>
           <p style={{ fontSize: "0.9rem", color: "var(--dv-muted, #705649)", marginBottom: "1.5rem" }}>
@@ -1062,19 +1100,19 @@ export default function AccountPage() {
                 padding: "0.75rem 1rem",
                 minHeight: 44,
                 borderRadius: "12px",
-                border: "1.5px solid var(--dv-sand, #D8C8BC)",
+                border: "1.5px solid var(--dv-sand, #E8E2DC)",
                 fontSize: "0.95rem",
                 direction: "ltr",
                 width: "min(280px, 100%)",
-                background: "#FFFFFF",
-                color: "var(--dv-ink, #231A15)",
+                background: "var(--dv-paper, #FFFFFF)",
+                color: "var(--dv-ink, #1F1A1C)",
               }}
             />
             <button
               type="submit"
               style={{
-                background: "var(--dv-action, #7A4B60)",
-                color: "#ffffff",
+                background: "var(--dv-action, #5C2E42)",
+                color: "var(--dv-canvas, #F9F7F4)",
                 border: "none",
                 borderRadius: "12px",
                 padding: "0.75rem 1.5rem",

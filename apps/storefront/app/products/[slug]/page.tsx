@@ -93,7 +93,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
       <section className="dv-pdp-layout" aria-labelledby="pdpTitle" style={{ marginBottom: 48 }}>
         {/* Visual Column */}
         <div className="dv-pdp-visual">
-          <div className="dv-pdp-image" id="pdpMainImage" style={{ position: "relative", minHeight: 380, display: "flex", alignItems: "center", justifyContent: "center", background: "var(--dv-paper, #FAF7F3)", borderRadius: 24, padding: 24 }}>
+          <div className="dv-pdp-image" id="pdpMainImage" style={{ position: "relative", minHeight: 380, display: "flex", alignItems: "center", justifyContent: "center", background: "var(--dv-paper, #FFFFFF)", borderRadius: "var(--dv-radius-panel, 24px)", padding: 24 }}>
             <ProductMediaIllustration product={product} size="pdp" className="pdp-bottle-svg" />
             <div className="dv-image-caption" style={{ position: "absolute", bottom: 12, right: 16, fontSize: "0.72rem", color: "var(--dv-muted, #705649)" }}>
               عکاسی استاندارد Cleanroom و نورپردازی استودیویی
@@ -101,14 +101,14 @@ export default async function ProductPage({ params }: ProductPageProps) {
           </div>
           <div style={{ display: "flex", gap: 14, marginTop: 14, flexWrap: "wrap", fontSize: "0.82rem", color: "var(--dv-muted, #705649)" }}>
             <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-              <svg aria-hidden="true" width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="var(--dv-action, #7A4B60)" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round">
+              <svg aria-hidden="true" width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="var(--dv-action, #5C2E42)" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round">
                 <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" />
                 <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
               </svg>
               مواد اولیه ارگانیک
             </span>
             <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-              <svg aria-hidden="true" width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="var(--dv-action, #7A4B60)" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round">
+              <svg aria-hidden="true" width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="var(--dv-action, #5C2E42)" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round">
                 <path d="M9 3h6" />
                 <path d="M10 3v5.4a2 2 0 0 1-.42 1.23L5.2 15.2A3 3 0 0 0 7.56 20h8.88a3 3 0 0 0 2.36-4.8l-4.38-5.57A2 2 0 0 1 14 8.4V3" />
                 <path d="M7.5 15h9" />
@@ -116,7 +116,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
               گرید دارویی Cleanroom
             </span>
             <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-              <svg aria-hidden="true" width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="var(--dv-action, #7A4B60)" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round">
+              <svg aria-hidden="true" width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="var(--dv-action, #5C2E42)" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round">
                 <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" />
                 <path d="m9 12 2 2 4-4" />
               </svg>
@@ -127,16 +127,16 @@ export default async function ProductPage({ params }: ProductPageProps) {
 
         {/* Copy / Purchase Column */}
         <div className="dv-pdp-copy">
-          <span className="dv-section-kicker">PRODUCT DETAIL</span>
-          <h1 id="pdpTitle" style={{ fontSize: "clamp(1.5rem, 2.4vw, 2.1rem)", color: "var(--dv-navy, #172343)", margin: "6px 0 10px" }}>
+          <span className="dv-section-kicker">فرمولاسیون تخصصی درمالایت</span>
+          <h1 id="pdpTitle" style={{ fontSize: "clamp(1.5rem, 2.4vw, 2.1rem)", color: "var(--dv-navy, #3D1F2D)", margin: "6px 0 10px" }}>
             {product.nameFa}
           </h1>
-          <p className="dv-pdp-subtitle" dir="ltr" style={{ color: "var(--dv-action, #7A4B60)", fontWeight: 600, fontSize: "0.95rem", marginBottom: 12 }}>
+          <p className="dv-pdp-subtitle" dir="ltr" style={{ color: "var(--dv-action, #5C2E42)", fontWeight: 600, fontSize: "0.95rem", marginBottom: 12 }}>
             {product.nameEn}
           </p>
 
           <div className="dv-preview-note" style={{ marginBottom: 16 }}>
-            {product.descriptionFa || "فرمولاسیون دارویی با خلوص بالا جهت ترمیم سد دفاعی و آبرسانی عمیق لایه‌های شاخی پوست."}
+            {(product.descriptionFa || "فرمولاسیون دارویی با خلوص بالا جهت ترمیم سد دفاعی و آبرسانی عمیق لایه‌های شاخی پوست.").replace(/\(داده نمونه\)/g, "").trim()}
           </div>
 
           <div className="dv-pdp-price-box" style={{ marginBottom: 18 }}>
@@ -148,10 +148,10 @@ export default async function ProductPage({ params }: ProductPageProps) {
                 "در حال استعلام"
               )}
             </strong>
-            <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: "0.78rem", color: totalStock > 0 ? "var(--dv-muted, #705649)" : "var(--dv-danger, #A12B2B)" }}>
+            <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: "0.78rem", color: totalStock > 0 ? "var(--dv-muted, #705649)" : "var(--dv-danger, #9E3B3B)" }}>
               {totalStock > 0 ? (
                 <>
-                  <svg aria-hidden="true" width={14} height={14} viewBox="0 0 24 24" fill="none" stroke="var(--dv-success, #276749)" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+                  <svg aria-hidden="true" width={14} height={14} viewBox="0 0 24 24" fill="none" stroke="var(--dv-success, #2B5E4B)" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
                     <path d="M20 6 9 17l-5-5" />
                   </svg>
                   {`موجود در انبار: ${formatFaNumber(totalStock)} عدد`}
@@ -168,10 +168,10 @@ export default async function ProductPage({ params }: ProductPageProps) {
               style={{
                 marginBottom: 16,
                 padding: "12px 16px",
-                borderRadius: 14,
-                background: "#FEF2F2",
-                border: "1px solid #FECACA",
-                color: "#991B1B",
+                borderRadius: "var(--dv-radius-sm, 12px)",
+                background: "var(--dv-danger-bg, #FCEEEE)",
+                border: "1px solid var(--dv-danger-bg, #FCEEEE)",
+                color: "var(--dv-danger, #9E3B3B)",
                 fontWeight: 700,
                 fontSize: "0.86rem",
               }}
@@ -183,16 +183,16 @@ export default async function ProductPage({ params }: ProductPageProps) {
           <div className="dv-variant-panel" style={{ marginBottom: 20 }}>
             <strong>حجم و مشخصات بسته‌بندی</strong>
             <div className="dv-variant-static" style={{ display: "flex", gap: 8, marginTop: 8, flexWrap: "wrap" }}>
-              <span style={{ padding: "6px 14px", borderRadius: 8, background: "var(--dv-surface, #EFE5DE)", border: "1px solid var(--dv-sand, #D8C8BC)", fontSize: "0.85rem", fontWeight: 700 }}>
+              <span style={{ padding: "6px 14px", borderRadius: "var(--dv-radius-sm, 12px)", background: "var(--dv-surface, #F2EEE9)", border: "1px solid var(--dv-sand, #E8E2DC)", fontSize: "0.85rem", fontWeight: 700 }}>
                 {product.volumeLabel || variant?.titleFa || "۵۰ میلی‌لیتر (شیشه مقاوم در برابر UV)"}
               </span>
               {product.phLevel && (
-                <span style={{ padding: "6px 12px", borderRadius: 8, background: "#FAF7F3", border: "1px solid var(--dv-sand, #D8C8BC)", fontSize: "0.82rem", fontWeight: 600 }}>
+                <span style={{ padding: "6px 12px", borderRadius: "var(--dv-radius-sm, 12px)", background: "var(--dv-paper, #FFFFFF)", border: "1px solid var(--dv-sand, #E8E2DC)", fontSize: "0.82rem", fontWeight: 600 }}>
                   pH: {product.phLevel}
                 </span>
               )}
               {(product.activeClaimsCount ?? 0) > 0 && (
-                <span style={{ padding: "6px 12px", borderRadius: 8, background: "#ECFDF5", border: "1px solid #A7F3D0", color: "#065F46", fontSize: "0.82rem", fontWeight: 700 }}>
+                <span style={{ padding: "6px 12px", borderRadius: "var(--dv-radius-sm, 12px)", background: "var(--dv-sage-bg, #EBF3EF)", border: "1px solid var(--dv-sage-border, #CFE3D9)", color: "var(--dv-sage, #2B5E4B)", fontSize: "0.82rem", fontWeight: 700 }}>
                   ✓ {formatFaNumber(product.activeClaimsCount ?? 0)} ادعای بالینی تاییدشده
                 </span>
               )}
@@ -209,9 +209,9 @@ export default async function ProductPage({ params }: ProductPageProps) {
               gap: 8,
               marginBottom: 20,
               padding: "10px 12px",
-              borderRadius: 16,
-              background: "rgba(250, 247, 243, 0.85)",
-              border: "1px solid var(--dv-gold-light, #E9CB8A)",
+              borderRadius: "var(--dv-radius-card, 16px)",
+              background: "var(--dv-canvas, #F9F7F4)",
+              border: "1px solid var(--dv-champagne, #C9A875)",
             }}
           >
             {["ISO 22716", "تولید در کلین‌روم", "اصالت TTAC", "ارسال با زنجیرهٔ سرد"].map((item) => (
@@ -224,9 +224,9 @@ export default async function ProductPage({ params }: ProductPageProps) {
                   minHeight: 34,
                   padding: "4px 12px",
                   borderRadius: 999,
-                  background: "var(--dv-gold-bright, #FFF4CF)",
-                  border: "1px solid var(--dv-gold-light, #E9CB8A)",
-                  color: "var(--dv-gold, #6F4A14)",
+                  background: "var(--dv-gold-bright, #FBF6EC)",
+                  border: "1px solid var(--dv-gold-light, #C9A875)",
+                  color: "var(--dv-gold, #8A6B3F)",
                   fontSize: "0.78rem",
                   fontWeight: 700,
                 }}
@@ -273,8 +273,8 @@ export default async function ProductPage({ params }: ProductPageProps) {
           <details id="section-overview" open>
             <summary>معرفی و خواص محصول</summary>
             <p>
-              {product.descriptionFa ||
-                "این فرآورده با تکیه بر اصول نوین درماتولوژی، تعادل بیولوژیک میکروبیوم پوست را برقرار ساخته و سد دفاعی را در برابر آلودگی‌های شهری و استرس اکسیداتیو مقاوم می‌سازد."}
+              {(product.descriptionFa ||
+                "این فرآورده با تکیه بر اصول نوین درماتولوژی، تعادل بیولوژیک میکروبیوم پوست را برقرار ساخته و سد دفاعی را در برابر آلودگی‌های شهری و استرس اکسیداتیو مقاوم می‌سازد.").replace(/\(داده نمونه\)/g, "").trim()}
             </p>
           </details>
 
@@ -296,7 +296,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
 
           <details id="section-inci">
             <summary>ترکیبات کامل (INCI)</summary>
-            <div className="dv-inci-line" dir="ltr" style={{ fontFamily: "monospace", fontSize: "0.82rem", color: "var(--dv-ink-soft, #584A3E)", lineHeight: 1.7, background: "var(--dv-surface, #EFE5DE)", padding: 12, borderRadius: 8 }}>
+            <div className="dv-inci-line" dir="ltr" style={{ fontFamily: "monospace", fontSize: "0.82rem", color: "var(--dv-ink-soft, #594F53)", lineHeight: 1.7, background: "var(--dv-surface, #F2EEE9)", padding: 12, borderRadius: 8 }}>
               {product.inciText ||
                 "Aqua (Purified Water), Sodium Hyaluronate (Multi-molecular), Panthenol (Pro-Vitamin B5), Niacinamide (Vitamin B3), Madecassoside, Centella Asiatica Extract, Tocopherol (Vitamin E), Glycerin."}
             </div>

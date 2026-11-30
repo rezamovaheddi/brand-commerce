@@ -119,7 +119,7 @@ export default function B2BApplyPage() {
   };
 
   const renderDocPanel = (application: B2BApplication): React.ReactNode => (
-    <div style={{ background: "var(--dv-paper, #FAF7F3)", border: "1px solid var(--dv-sand, #D8C8BC)", borderRadius: 16, padding: 20, marginBlock: 16 }}>
+    <div style={{ background: "var(--dv-paper, #FFFFFF)", border: "1px solid var(--dv-sand, #E8E2DC)", borderRadius: 16, padding: 20, marginBlock: 16 }}>
       <h4 style={{ margin: "0 0 10px", color: "var(--dv-navy)", fontSize: "0.95rem" }}>
         مدارک و پروانه‌های بارگذاری‌شده ({application.attachments.length}/3)
       </h4>
@@ -204,7 +204,7 @@ export default function B2BApplyPage() {
           <div className="dv-b2b-stat-label">ارسال همراه با سرتیفیکیت آنالیز و داسیه بهداشتی</div>
         </div>
         <div className="dv-b2b-stat-card">
-          <div className="dv-b2b-stat-num" style={{ fontSize: "1.2rem", color: "var(--dv-success, #276749)" }}>پکیج تستر و آموزش</div>
+          <div className="dv-b2b-stat-num" style={{ fontSize: "1.2rem", color: "var(--dv-success, #2B5E4B)" }}>پکیج تستر و آموزش</div>
           <div className="dv-b2b-stat-label">ارسال استندهای لوکس فروشگاهی و نمونه‌های بالینی</div>
         </div>
       </div>
@@ -217,8 +217,8 @@ export default function B2BApplyPage() {
         </p>
 
         {created !== null ? (
-          <div style={{ background: "var(--dv-success-bg, #EFF8F3)", border: "1px solid rgba(39, 103, 73, 0.3)", borderRadius: 16, padding: 28, textAlign: "center" }}>
-            <h3 style={{ color: "var(--dv-success, #276749)", margin: "0 0 10px" }}>✓ درخواست همکاری با موفقیت ثبت شد</h3>
+          <div style={{ background: "var(--dv-success-bg, #EBF3EF)", border: "1px solid rgba(43, 94, 75, 0.3)", borderRadius: 16, padding: 28, textAlign: "center" }}>
+            <h3 style={{ color: "var(--dv-success, #2B5E4B)", margin: "0 0 10px" }}>✓ درخواست همکاری با موفقیت ثبت شد</h3>
             <p style={{ fontSize: "1.05rem", margin: "0 0 8px" }}>
               شناسه پیگیری اختصاصی: <strong dir="ltr" style={{ color: "var(--dv-navy)" }}>{created.id}</strong>
             </p>
@@ -356,23 +356,23 @@ export default function B2BApplyPage() {
                 }
               })();
             }}
-            style={{ fontSize: "0.84rem", color: "var(--dv-action, #7A4B60)", fontWeight: 600, background: "none", border: "none", cursor: "pointer", padding: 0 }}
+            style={{ fontSize: "0.84rem", color: "var(--dv-action, #5C2E42)", fontWeight: 600, background: "none", border: "none", cursor: "pointer", padding: 0 }}
           >
             ✧ مشاهده نمونه پرونده فعال و مدارک پیوست (شناسه تستی cmwreuvgp...)
           </button>
         </div>
 
         {tracked !== null ? (
-          <div style={{ background: "var(--dv-paper, #FAF7F3)", border: "1px solid var(--dv-sand, #D8C8BC)", borderRadius: 16, padding: 22 }}>
+          <div style={{ background: "var(--dv-paper, #FFFFFF)", border: "1px solid var(--dv-sand, #E8E2DC)", borderRadius: 16, padding: 22 }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
               <strong>متقاضی: {tracked.orgName} ({tracked.contactName})</strong>
-              <span className="dv-badge" style={{ background: "var(--dv-navy)", color: "#fff" }}>
+              <span className="dv-badge" style={{ background: "var(--dv-navy)", color: "var(--dv-paper)" }}>
                 {STATUS_LABELS[tracked.status] ?? tracked.status}
               </span>
             </div>
             {tracked.reviewNote ? (
               <p style={{ margin: "10px 0", color: "var(--dv-ink-soft)", fontSize: "0.9rem", display: "flex", alignItems: "center", gap: 6 }}>
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--dv-action, #7A4B60)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--dv-action, #5C2E42)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
                 </svg>
                 <span>یادداشت کارشناس: <em>{tracked.reviewNote}</em></span>

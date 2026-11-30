@@ -31,8 +31,13 @@ export interface BookSpreadData {
 interface ThreeBookCanvasProps {
   spreads: BookSpreadData[];
   spreadIndex: number;
-  isZoomed: boolean;
+  isZoomed?: boolean;
+  zoomLevel?: number;
+  viewMode?: "double" | "single";
+  singleSide?: "right" | "left";
+  isFullscreen?: boolean;
   onTurnPage: (delta: number) => void;
+  onFlipSound?: () => void;
 }
 
 const PAGE_W = 4.08;
@@ -666,7 +671,7 @@ function drawCornerBotanical(
   ctx.lineTo(42, 0);
   ctx.stroke();
 
-  ctx.strokeStyle = "rgba(122, 75, 96, 0.34)";
+  ctx.strokeStyle = "rgba(92, 46, 66, 0.34)";
   ctx.lineWidth = 1.6;
   ctx.beginPath();
   ctx.moveTo(8, 28);
@@ -746,7 +751,7 @@ function createPageTexture(
 
   if (side === "right") {
     // Subtle Warm Plum top-right cloth ribbon marker
-    ctx.fillStyle = "#7A4B60";
+    ctx.fillStyle = "#5C2E42";
     ctx.beginPath();
     ctx.moveTo(W - 196, 0);
     ctx.lineTo(W - 144, 0);
@@ -757,7 +762,7 @@ function createPageTexture(
     ctx.fill();
 
     // Editorial chapter kicker
-    ctx.fillStyle = "#7A4B60";
+    ctx.fillStyle = "#5C2E42";
     ctx.font = `700 21px ${fontName}`;
     ctx.textAlign = "right";
     ctx.fillText(spread.chapter, W - 92, 108);
@@ -771,7 +776,7 @@ function createPageTexture(
     ctx.stroke();
 
     // Main title
-    ctx.fillStyle = "#172343";
+    ctx.fillStyle = "#3D1F2D";
     ctx.font = `800 46px ${fontName}`;
     ctx.fillText(spread.rightTitle, W - 92, 186);
 
@@ -784,20 +789,20 @@ function createPageTexture(
     curY += 36;
     spread.rightBullets.forEach((b, idx) => {
       // Soft plum-gold numbered medallion
-      ctx.fillStyle = "#EFE5DE";
+      ctx.fillStyle = "#F2EEE9";
       ctx.beginPath();
       ctx.arc(W - 110, curY - 10, 19, 0, Math.PI * 2);
       ctx.fill();
-      ctx.strokeStyle = "rgba(122, 75, 96, 0.38)";
+      ctx.strokeStyle = "rgba(92, 46, 66, 0.38)";
       ctx.lineWidth = 1.5;
       ctx.stroke();
 
-      ctx.fillStyle = "#7A4B60";
+      ctx.fillStyle = "#5C2E42";
       ctx.font = `700 18px ${fontName}`;
       ctx.textAlign = "center";
       ctx.fillText(faDigits[idx] ?? String(idx + 1), W - 110, curY - 4);
 
-      ctx.fillStyle = "#231A15";
+      ctx.fillStyle = "#1F1A1C";
       ctx.font = `500 25px ${fontName}`;
       curY = wrapText(ctx, b, W - 144, curY, W - 246, 40, "right");
       curY += 20;
@@ -808,7 +813,7 @@ function createPageTexture(
     drawRoundedRect(ctx, 88, cardY, W - 176, 256, 24);
     ctx.fillStyle = "rgba(255, 255, 255, 0.72)";
     ctx.fill();
-    ctx.strokeStyle = "#D8C8BC";
+    ctx.strokeStyle = "#E8E2DC";
     ctx.lineWidth = 1.8;
     ctx.stroke();
 
@@ -826,12 +831,12 @@ function createPageTexture(
       drawImageContain(ctx, img, 118, cardY + 34, 172, 188);
     }
 
-    ctx.fillStyle = "#7A4B60";
+    ctx.fillStyle = "#5C2E42";
     ctx.font = `700 19px ${fontName}`;
     ctx.textAlign = "right";
     ctx.fillText("محصول کانونی فصل", W - 122, cardY + 56);
 
-    ctx.fillStyle = "#172343";
+    ctx.fillStyle = "#3D1F2D";
     ctx.font = `800 32px ${fontName}`;
     ctx.fillText(spread.rightHighlightTitle, W - 122, cardY + 100);
 
@@ -855,12 +860,12 @@ function createPageTexture(
     ctx.fillText(spread.rightPageNum, 92, H - 64);
   } else {
     // Left Showcase Page (centered editorial layout)
-    ctx.fillStyle = "#7A4B60";
+    ctx.fillStyle = "#5C2E42";
     ctx.font = `700 20px ${fontName}`;
     ctx.textAlign = "center";
     ctx.fillText("گزیده علمی و ترکیبات", W / 2, 108);
 
-    ctx.fillStyle = "#172343";
+    ctx.fillStyle = "#3D1F2D";
     ctx.font = `800 44px ${fontName}`;
     ctx.fillText(spread.leftTitle, W / 2, 166);
 
@@ -883,7 +888,7 @@ function createPageTexture(
     ctx.stroke();
 
     // Soft plinth shadows under product images
-    ctx.fillStyle = "rgba(35, 26, 21, 0.08)";
+    ctx.fillStyle = "rgba(31, 26, 28, 0.08)";
     ctx.beginPath();
     ctx.ellipse(W / 2 + 160, stageY + stageH - 44, 110, 18, 0, 0, Math.PI * 2);
     ctx.fill();
@@ -908,20 +913,20 @@ function createPageTexture(
       drawRoundedRect(ctx, cx, cy, cardW, 466, 24);
       ctx.fillStyle = "rgba(255, 255, 255, 0.78)";
       ctx.fill();
-      ctx.strokeStyle = "#D8C8BC";
+      ctx.strokeStyle = "#E8E2DC";
       ctx.lineWidth = 1.8;
       ctx.stroke();
 
       // Subtle print folio badge
       drawRoundedRect(ctx, cx + cardW - 156, cy + 30, 122, 36, 18);
-      ctx.fillStyle = "#EFE5DE";
+      ctx.fillStyle = "#F2EEE9";
       ctx.fill();
       ctx.fillStyle = prod.btnColor;
       ctx.font = `700 18px ${fontName}`;
       ctx.textAlign = "center";
       ctx.fillText(idx === 0 ? "فرمول ۰۱" : "فرمول ۰۲", cx + cardW - 95, cy + 54);
 
-      ctx.fillStyle = "#172343";
+      ctx.fillStyle = "#3D1F2D";
       ctx.font = `800 31px ${fontName}`;
       ctx.textAlign = "right";
       ctx.fillText(prod.name, cx + cardW - 34, cy + 114);
@@ -979,8 +984,13 @@ function createPageTexture(
 export default function ThreeBookCanvas({
   spreads,
   spreadIndex,
-  isZoomed,
+  isZoomed = false,
+  zoomLevel,
+  viewMode = "double",
+  singleSide = "right",
+  isFullscreen = false,
   onTurnPage,
+  onFlipSound,
 }: ThreeBookCanvasProps) {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const [webglUnavailable, setWebglUnavailable] = useState(false);
@@ -1008,6 +1018,9 @@ export default function ThreeBookCanvas({
 
   const targetTiltRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
   const targetZoomRef = useRef<number>(1);
+  const targetPanXRef = useRef<number>(0);
+  const onFlipSoundRef = useRef(onFlipSound);
+  onFlipSoundRef.current = onFlipSound;
   const isFlippingRef = useRef<boolean>(false);
 
   // Interactive hover corner lift + drag-to-turn state
@@ -1039,8 +1052,17 @@ export default function ThreeBookCanvas({
   const skipNextAutoFlipRef = useRef<boolean>(false);
 
   useEffect(() => {
-    targetZoomRef.current = isZoomed ? 1.1 : 1;
-  }, [isZoomed]);
+    const baseZoom = zoomLevel ?? (isZoomed ? 1.18 : 1);
+    const modeScale = viewMode === "single" ? 1.38 : 1;
+    const effectiveZoom = baseZoom * modeScale;
+    targetZoomRef.current = effectiveZoom;
+    targetPanXRef.current =
+      viewMode === "single"
+        ? singleSide === "right"
+          ? -2.02 * effectiveZoom
+          : 2.02 * effectiveZoom
+        : 0;
+  }, [isZoomed, zoomLevel, viewMode, singleSide]);
 
   useEffect(() => {
     const container = mountRef.current;
@@ -1083,7 +1105,7 @@ export default function ThreeBookCanvas({
     applyCameraFraming(width, height);
 
     // Three-point warm clinical luxury lighting
-    const hemiLight = new THREE.HemisphereLight(0xfff9f0, 0xd8c8bc, 0.92);
+    const hemiLight = new THREE.HemisphereLight(0xfff9f0, 0xE8E2DC, 0.92);
     scene.add(hemiLight);
 
     const keyLight = new THREE.DirectionalLight(0xfffcf6, 1.38);
@@ -1093,7 +1115,7 @@ export default function ThreeBookCanvas({
     keyLight.shadow.mapSize.height = 1024;
     scene.add(keyLight);
 
-    const rimRose = new THREE.PointLight(0xc38aa3, 1.15, 18);
+    const rimRose = new THREE.PointLight(0xC9A875, 1.15, 18);
     rimRose.position.set(-5.8, 3.0, 4.2);
     scene.add(rimRose);
 
@@ -1121,7 +1143,7 @@ export default function ThreeBookCanvas({
     bookGroupRef.current = bookGroup;
 
     const coverMat = new THREE.MeshStandardMaterial({
-      color: 0x172343,
+      color: 0x3D1F2D,
       roughness: 0.44,
       metalness: 0.18,
     });
@@ -1382,6 +1404,7 @@ export default function ThreeBookCanvas({
         bookGroupRef.current.rotation.x += (targetX - bookGroupRef.current.rotation.x) * 0.08;
         bookGroupRef.current.rotation.y += (targetY - bookGroupRef.current.rotation.y) * 0.08;
         bookGroupRef.current.position.y = Math.sin(t * 1.15) * 0.03;
+        bookGroupRef.current.position.x += (targetPanXRef.current - bookGroupRef.current.position.x) * 0.1;
 
         const curScale = bookGroupRef.current.scale.x;
         const nextScale = curScale + (targetZoomRef.current - curScale) * 0.1;
@@ -1428,11 +1451,15 @@ export default function ThreeBookCanvas({
       renderer.setSize(w, h);
     };
     window.addEventListener("resize", handleResize);
+    const resizeObserver =
+      typeof ResizeObserver !== "undefined" ? new ResizeObserver(handleResize) : null;
+    resizeObserver?.observe(container);
 
     return () => {
       disposed = true;
       cancelAnimationFrame(rafId);
       window.removeEventListener("resize", handleResize);
+      resizeObserver?.disconnect();
       texturesRef.current.forEach((t) => {
         t.right.dispose();
         t.left.dispose();
@@ -1535,6 +1562,9 @@ export default function ThreeBookCanvas({
 
     const animState = { p: startProgress };
     gsap.killTweensOf(animState);
+    if (Math.abs(endProgress - startProgress) > 0.25) {
+      onFlipSoundRef.current?.();
+    }
 
     gsap.to(animState, {
       p: endProgress,
@@ -1611,12 +1641,12 @@ export default function ThreeBookCanvas({
           width: "100%",
           minHeight: 380,
           borderRadius: 24,
-          background: "linear-gradient(135deg, #172343 0%, #2C1E30 50%, #172343 100%)",
+          background: "linear-gradient(135deg, #3D1F2D 0%, #2C1E30 50%, #3D1F2D 100%)",
           padding: 18,
           display: "grid",
           gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))",
           gap: 14,
-          boxShadow: "0 24px 60px rgba(23, 35, 67, 0.16)",
+          boxShadow: "0 24px 60px rgba(61, 31, 45, 0.16)",
         }}
       >
         <article
@@ -1624,10 +1654,10 @@ export default function ThreeBookCanvas({
             background: "linear-gradient(90deg, #EDE3D3 0%, #FCF8F1 18%, #FCF8F1 100%)",
             borderRadius: 14,
             padding: 24,
-            color: "#172343",
+            color: "#3D1F2D",
           }}
         >
-          <p style={{ fontSize: "0.78rem", color: "#7A4B60", fontWeight: 700, marginBottom: 6 }}>
+          <p style={{ fontSize: "0.78rem", color: "#5C2E42", fontWeight: 700, marginBottom: 6 }}>
             {currentSpread.chapter}
           </p>
           <h3 style={{ fontSize: "1.25rem", fontWeight: 800, marginBottom: 8 }}>{currentSpread.rightTitle}</h3>
@@ -1638,7 +1668,7 @@ export default function ThreeBookCanvas({
             background: "linear-gradient(270deg, #EDE3D3 0%, #FCF8F1 18%, #FCF8F1 100%)",
             borderRadius: 14,
             padding: 24,
-            color: "#172343",
+            color: "#3D1F2D",
           }}
         >
           <h3 style={{ fontSize: "1.2rem", fontWeight: 800, marginBottom: 8 }}>{currentSpread.leftTitle}</h3>
@@ -1785,7 +1815,7 @@ export default function ThreeBookCanvas({
       title="گوشه صفحه را بکشید یا روی کتاب کلیک کنید تا ورق بخورد"
       style={{
         width: "100%",
-        height: "clamp(300px, 60vw, 600px)",
+        height: isFullscreen ? "calc(100vh - 110px)" : "clamp(340px, 58vw, 620px)",
         cursor: "grab",
         touchAction: "pan-y",
       }}

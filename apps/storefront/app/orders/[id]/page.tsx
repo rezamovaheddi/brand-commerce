@@ -238,7 +238,7 @@ export default function OrderPage({ params }: OrderPageProps) {
           <p className="dv-muted">
             ممکن است کد سفارش اشتباه باشد یا سفارش از سمت فروشگاه حذف شده باشد.
           </p>
-          <Link href="/products" className="dv-btn dv-btn-gold">
+          <Link href="/products" className="dv-btn">
             مشاهده محصولات
           </Link>
         </div>
@@ -296,7 +296,8 @@ export default function OrderPage({ params }: OrderPageProps) {
         کد سفارش: <span dir="ltr">{order.id}</span>
       </p>
 
-      {/* Visual Order Progress Stepper */}
+      {/* Visual Order Progress Stepper — done=sage, current=champagne;
+          cancelled/refunded orders swap it for the danger banner below. */}
       {status !== "CANCELLED" && status !== "REFUNDED" ? (
         <div className="dv-order-stepper" aria-label="مراحل وضعیت سفارش">
           <div className="dv-step is-done">
@@ -377,7 +378,7 @@ export default function OrderPage({ params }: OrderPageProps) {
             {(order.discountMinor ?? 0) > 0 && (
               <div className="dv-cart-totals-row">
                 <span>تخفیف ({order.couponCode})</span>
-                <span style={{ color: "#166534" }}>−{formatPrice(order.discountMinor ?? 0, order.currency)}</span>
+                <span style={{ color: "#2B5E4B" }}>−{formatPrice(order.discountMinor ?? 0, order.currency)}</span>
               </div>
             )}
             {(order.shippingMinor ?? 0) > 0 && (
@@ -399,8 +400,8 @@ export default function OrderPage({ params }: OrderPageProps) {
           </div>
 
           {(status === "DRAFT" || status === "AWAITING_PAYMENT") && (
-            <div style={{ marginTop: 14, padding: 14, borderRadius: 14, background: "#FAF7F3", border: "1px solid var(--dv-sand, #D8C8BC)" }}>
-              <strong style={{ display: "block", marginBottom: 8, fontSize: "0.9rem", color: "#172343" }}>
+            <div style={{ marginTop: 14, padding: 14, borderRadius: 14, background: "var(--dv-paper, #FFFFFF)", border: "1px solid var(--dv-hairline, #E8E2DC)" }}>
+              <strong style={{ display: "block", marginBottom: 8, fontSize: "0.9rem", color: "#3D1F2D" }}>
                 ثبت فیش واریز کارت‌به‌کارت (تایید توسط واحد مالی ERP)
               </strong>
               <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
@@ -410,7 +411,7 @@ export default function OrderPage({ params }: OrderPageProps) {
                   placeholder="کد پیگیری / مرجع شاپرک"
                   value={receiptCode}
                   onChange={(e) => setReceiptCode(e.target.value)}
-                  style={{ flex: 2, minWidth: 160, minHeight: 42, padding: "0 12px", borderRadius: 10, border: "1px solid #D8C8BC" }}
+                  style={{ flex: 2, minWidth: 160, minHeight: 44, padding: "0 12px", borderRadius: 10, border: "1px solid var(--dv-hairline, #E8E2DC)" }}
                 />
                 <input
                   type="text"
@@ -418,11 +419,11 @@ export default function OrderPage({ params }: OrderPageProps) {
                   placeholder="۴ رقم آخر کارت"
                   value={receiptBankLast4}
                   onChange={(e) => setReceiptBankLast4(e.target.value)}
-                  style={{ width: 130, minHeight: 42, padding: "0 12px", borderRadius: 10, border: "1px solid #D8C8BC" }}
+                  style={{ width: 130, minHeight: 44, padding: "0 12px", borderRadius: 10, border: "1px solid var(--dv-hairline, #E8E2DC)" }}
                 />
                 <button
                   type="button"
-                  className="dv-btn dv-btn-gold"
+                  className="dv-btn"
                   onClick={async () => {
                     if (!receiptCode.trim()) return;
                     try {
@@ -451,18 +452,18 @@ export default function OrderPage({ params }: OrderPageProps) {
                 {showRmaBox ? "بستن فرم مرجوعی" : "ثبت درخواست مرجوعی کالا (RMA)"}
               </button>
               {showRmaBox && (
-                <div style={{ marginTop: 10, padding: 14, borderRadius: 14, background: "#FAF7F3", border: "1px solid #D8C8BC", display: "grid", gap: 8 }}>
+                <div style={{ marginTop: 10, padding: 14, borderRadius: 14, background: "var(--dv-paper, #FFFFFF)", border: "1px solid var(--dv-hairline, #E8E2DC)", display: "grid", gap: 8 }}>
                   <input
                     type="text"
                     aria-label="دلیل درخواست مرجوعی"
                     placeholder="توضیح علت مرجوعی (مثلاً پلمب محصول باز نشده و قصد تعویض دارم)"
                     value={rmaReason}
                     onChange={(e) => setRmaReason(e.target.value)}
-                    style={{ minHeight: 42, padding: "0 12px", borderRadius: 10, border: "1px solid #D8C8BC" }}
+                    style={{ minHeight: 44, padding: "0 12px", borderRadius: 10, border: "1px solid var(--dv-hairline, #E8E2DC)" }}
                   />
                   <button
                     type="button"
-                    className="dv-btn dv-btn-gold"
+                    className="dv-btn"
                     onClick={async () => {
                       const firstLine = order.lines[0];
                       if (!firstLine || rmaReason.trim().length < 4) return;
@@ -621,7 +622,7 @@ export default function OrderPage({ params }: OrderPageProps) {
           type="button"
           className="dv-outline-btn"
           onClick={() => window.print()}
-          style={{ minHeight: 42, padding: "8px 16px", fontSize: "0.84rem" }}
+          style={{ minHeight: 44, padding: "8px 16px", fontSize: "0.84rem" }}
         >
           چاپ فاکتور سفارش
         </button>
@@ -642,14 +643,14 @@ export default function OrderPage({ params }: OrderPageProps) {
               setReordering(false);
             }
           }}
-          style={{ minHeight: 42, padding: "8px 16px", fontSize: "0.84rem" }}
+          style={{ minHeight: 44, padding: "8px 16px", fontSize: "0.84rem" }}
         >
           {reordering ? "در حال افزودن اقلام..." : "تکرار خرید مجدد"}
         </button>
         <Link
           href={`/support?orderId=${encodeURIComponent(order.id)}`}
           className="dv-outline-btn"
-          style={{ minHeight: 42, padding: "8px 16px", fontSize: "0.84rem", textDecoration: "none" }}
+          style={{ minHeight: 44, padding: "8px 16px", fontSize: "0.84rem", textDecoration: "none" }}
         >
           پشتیبانی برای این سفارش
         </Link>

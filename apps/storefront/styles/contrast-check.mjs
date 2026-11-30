@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
- * WCAG 2.1 AA / AAA Contrast Verification for Dermalight Warm Clinical Luxury Design Tokens
- * Checks luminance and contrast ratios against WCAG 2.1 standards:
- * - Normal text: minimum 4.5:1 (AA), 7.0:1 (AAA)
- * - Large text & UI components: minimum 3.0:1 (AA), 4.5:1 (AAA)
+ * WCAG 2.1 AA / AAA Contrast Verification — Dermalight 2.0 Unified Canon
+ * (plum/sage/champagne on warm alabaster). Values mirror styles/tokens.css.
+ *   Normal text: 4.5:1 (AA) · 7.0:1 (AAA)
+ *   Large text & UI components: 3.0:1 (AA) · 4.5:1 (AAA)
  */
 
 function lum(hex) {
@@ -20,61 +20,71 @@ function ratio(fg, bg) {
 }
 
 const tokens = {
-  // Storefront CSS Tokens
-  ink: '#231a15',
-  inkSoft: '#584a3e',
-  muted: '#55493e',
-  cream: '#f6f1e8',
-  paper: '#fffdf8',
-  parchment: '#f4efe6',
-  cosmic950: '#0c132b',
-  cosmic900: '#152147',
-  heroIvory: '#fffbf2',
-  heroChampagne: '#f4d996',
-  goldDeep: '#855e1c',
-  goldRich: '#c29340',
-  success: '#24523c',
-  danger: '#8d2e28',
+  // Runtime --dv-* canon values
+  ink: '#1f1a1c',
+  inkSecondary: '#594f53',
+  muted: '#705649',
+  canvas: '#f9f7f4',
+  surfaceLinen: '#f2eee9',
+  paper: '#ffffff',
+  plum: '#5c2e42',
+  plumDeep: '#3d1f2d',
+  sage: '#2b5e4b',
+  sageBg: '#ebf3ef',
+  champagneText: '#8a6b3f',
+  champagneDeep: '#7a5c33',
+  champagneBg: '#f7f2e8',
+  warningBg: '#fbf6ec',
+  terracotta: '#9e3b3b',
+  dangerBg: '#fceeee',
+  whisper: '#f6eff2',
 
-  // DTCG 2025.10 Tokens
-  dtcgInk: '#492E22',
-  dtcgMuted: '#705649',
-  dtcgCanvas: '#F7F0E9',
-  dtcgPaper: '#FAF7F3',
-  dtcgAction: '#7A4B60',
-  dtcgSuccess: '#276749',
-  dtcgDanger: '#A12B2B',
+  // DTCG mirrors (must stay in lockstep with brand.tokens.json)
+  dtcgInk: '#1F1A1C',
+  dtcgCanvas: '#F9F7F4',
+  dtcgPaper: '#FFFFFF',
+  dtcgAction: '#5C2E42',
+  dtcgSuccess: '#2B5E4B',
+  dtcgDanger: '#9E3B3B',
   dtcgDarkCanvas: '#211B1A',
-  dtcgDarkSurface: '#302624',
 };
 
 const checks = [
-  // Storefront Light Theme (Warm Clinical Cream/Parchment)
-  { name: 'Primary Ink on Cream Canvas', fg: 'ink', bg: 'cream', min: 4.5, target: 'AA' },
-  { name: 'Primary Ink on Paper Card', fg: 'ink', bg: 'paper', min: 4.5, target: 'AA' },
-  { name: 'Primary Ink on Parchment Surface', fg: 'ink', bg: 'parchment', min: 4.5, target: 'AA' },
-  { name: 'Soft Ink (Body copy) on Paper', fg: 'inkSoft', bg: 'paper', min: 4.5, target: 'AA' },
-  { name: 'Muted Ink on Cream Canvas', fg: 'muted', bg: 'cream', min: 4.5, target: 'AA' },
-  { name: 'Deep Gold on Cream Canvas', fg: 'goldDeep', bg: 'cream', min: 4.5, target: 'AA' },
-  { name: 'Success Accent on Cream Canvas', fg: 'success', bg: 'cream', min: 4.5, target: 'AA' },
-  { name: 'Danger Accent on Cream Canvas', fg: 'danger', bg: 'cream', min: 4.5, target: 'AA' },
+  // Runtime — text on surfaces
+  { name: 'Ink on Canvas', fg: 'ink', bg: 'canvas', min: 7.0, target: 'AAA' },
+  { name: 'Ink on Paper (card)', fg: 'ink', bg: 'paper', min: 7.0, target: 'AAA' },
+  { name: 'Ink on Linen Surface', fg: 'ink', bg: 'surfaceLinen', min: 7.0, target: 'AAA' },
+  { name: 'Ink-Secondary on Paper', fg: 'inkSecondary', bg: 'paper', min: 7.0, target: 'AAA' },
+  { name: 'Ink-Secondary on Canvas', fg: 'inkSecondary', bg: 'canvas', min: 7.0, target: 'AAA' },
+  { name: 'Muted on Canvas', fg: 'muted', bg: 'canvas', min: 4.5, target: 'AA' },
 
-  // Storefront Cosmic Dark Hero
-  { name: 'Ivory Hero Text on Cosmic 950', fg: 'heroIvory', bg: 'cosmic950', min: 7.0, target: 'AAA' },
-  { name: 'Champagne Hero Text on Cosmic 950', fg: 'heroChampagne', bg: 'cosmic950', min: 7.0, target: 'AAA' },
-  { name: 'Champagne Hero Text on Cosmic 900', fg: 'heroChampagne', bg: 'cosmic900', min: 7.0, target: 'AAA' },
+  // Runtime — brand accents
+  { name: 'Plum (Action) on Canvas', fg: 'plum', bg: 'canvas', min: 7.0, target: 'AAA' },
+  { name: 'Plum on Whisper Tint', fg: 'plum', bg: 'whisper', min: 4.5, target: 'AA' },
+  { name: 'Sage on Canvas', fg: 'sage', bg: 'canvas', min: 4.5, target: 'AA' },
+  { name: 'Sage on Sage Tint', fg: 'sage', bg: 'sageBg', min: 4.5, target: 'AA' },
+  { name: 'Terracotta (Danger) on Canvas', fg: 'terracotta', bg: 'canvas', min: 4.5, target: 'AA' },
+  { name: 'Terracotta on Danger Tint', fg: 'terracotta', bg: 'dangerBg', min: 4.5, target: 'AA' },
+  { name: 'Champagne Text on Canvas', fg: 'champagneText', bg: 'canvas', min: 4.5, target: 'AA' },
+  { name: 'Champagne Deep on Champagne Tint', fg: 'champagneDeep', bg: 'champagneBg', min: 4.5, target: 'AA' },
+  { name: 'Champagne Text on Warning Tint', fg: 'champagneText', bg: 'warningBg', min: 4.5, target: 'AA' },
 
-  // DTCG Canonical System
-  { name: 'DTCG Ink on DTCG Paper', fg: 'dtcgInk', bg: 'dtcgPaper', min: 7.0, target: 'AAA' },
+  // Runtime — inverse (button labels)
+  { name: 'White on Plum (CTA)', fg: 'paper', bg: 'plum', min: 7.0, target: 'AAA' },
+  { name: 'White on Plum-Deep', fg: 'paper', bg: 'plumDeep', min: 7.0, target: 'AAA' },
+  { name: 'White on Sage', fg: 'paper', bg: 'sage', min: 7.0, target: 'AAA' },
+
+  // DTCG mirrors (parity with brand.tokens.json)
   { name: 'DTCG Ink on DTCG Canvas', fg: 'dtcgInk', bg: 'dtcgCanvas', min: 7.0, target: 'AAA' },
-  { name: 'DTCG Action on DTCG Canvas', fg: 'dtcgAction', bg: 'dtcgCanvas', min: 4.5, target: 'AA' },
+  { name: 'DTCG Ink on DTCG Paper', fg: 'dtcgInk', bg: 'dtcgPaper', min: 7.0, target: 'AAA' },
+  { name: 'DTCG Action on DTCG Canvas', fg: 'dtcgAction', bg: 'dtcgCanvas', min: 7.0, target: 'AAA' },
   { name: 'DTCG Success on DTCG Canvas', fg: 'dtcgSuccess', bg: 'dtcgCanvas', min: 4.5, target: 'AA' },
   { name: 'DTCG Danger on DTCG Canvas', fg: 'dtcgDanger', bg: 'dtcgCanvas', min: 4.5, target: 'AA' },
-  { name: 'Hero Ivory on DTCG Dark Canvas', fg: 'heroIvory', bg: 'dtcgDarkCanvas', min: 7.0, target: 'AAA' },
+  { name: 'Canon Canvas Ink on DTCG Dark Canvas', fg: 'dtcgCanvas', bg: 'dtcgDarkCanvas', min: 7.0, target: 'AAA' },
 ];
 
 console.log('===============================================================');
-console.log('  DERMALIGHT — WARM CLINICAL LUXURY — WCAG 2.1 CONTRAST AUDIT  ');
+console.log('  DERMALIGHT 2.0 — UNIFIED CANON — WCAG 2.1 CONTRAST AUDIT     ');
 console.log('===============================================================\n');
 
 let failed = 0;

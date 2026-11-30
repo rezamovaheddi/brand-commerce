@@ -92,7 +92,6 @@ export default function Header({ onOpenConsultation: _onOpenConsultation }: Head
     { href: "/compare", label: "مقایسه" },
     { href: "/about", label: "درباره" },
     { href: "/contact", label: "تماس" },
-    { href: "/design-system", label: "سیستم طراحی" },
   ];
   const navLinks =
     menus.header.length > 0
@@ -128,7 +127,7 @@ export default function Header({ onOpenConsultation: _onOpenConsultation }: Head
               aria-label="باز کردن منوی موبایل"
               aria-expanded={isMobileMenuOpen}
             >
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--dv-navy, #172343)" strokeWidth="2.2" strokeLinecap="round">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--dv-navy, #3D1F2D)" strokeWidth="2.2" strokeLinecap="round">
                 <line x1="3" y1="12" x2="21" y2="12" />
                 <line x1="3" y1="6" x2="21" y2="6" />
                 <line x1="3" y1="18" x2="21" y2="18" />
@@ -156,8 +155,40 @@ export default function Header({ onOpenConsultation: _onOpenConsultation }: Head
             })}
           </nav>
 
-          {/* 3. Left side in RTL: Action Icons (Search, Profile, Wishlist, Cart) */}
+          {/* 3. Left side in RTL: Action Icons (Advisor, Search, Profile, Wishlist, Cart) */}
           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+            {/* Docked Smart Skin Advisor Button (Desktop) */}
+            <button
+              type="button"
+              onClick={() => {
+                if (typeof window !== "undefined") {
+                  window.dispatchEvent(new CustomEvent("dermalight:open-advisor"));
+                }
+              }}
+              className="dermalight-hide-mobile"
+              aria-label="مشاور هوشمند پوست"
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 5,
+                height: 38,
+                padding: "0 11px",
+                borderRadius: 9999,
+                background: "var(--dv-whisper, #F6EFF2)",
+                border: "1px solid var(--dv-plum-border, #E5D5DC)",
+                color: "var(--dv-action, #5C2E42)",
+                fontSize: "0.78rem",
+                fontWeight: 700,
+                whiteSpace: "nowrap",
+                cursor: "pointer",
+              }}
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z" />
+              </svg>
+              <span>مشاور پوست</span>
+            </button>
+
             {/* Live Search Icon Button */}
             <div ref={searchBoxRef} style={{ position: "relative" }}>
               <button
@@ -181,12 +212,12 @@ export default function Header({ onOpenConsultation: _onOpenConsultation }: Head
                     top: "calc(100% + 14px)",
                     left: 0,
                     width: 320,
-                    background: "rgba(250, 247, 243, 0.94)",
+                    background: "rgba(249, 247, 244, 0.94)",
                     backdropFilter: "blur(24px)",
                     WebkitBackdropFilter: "blur(24px)",
                     borderRadius: 20,
-                    boxShadow: "0 20px 48px rgba(122, 75, 96, 0.16)",
-                    border: "1px solid var(--dv-sand, #D8C8BC)",
+                    boxShadow: "0 20px 48px rgba(92, 46, 66, 0.16)",
+                    border: "1px solid var(--dv-sand, #E8E2DC)",
                     padding: 14,
                     zIndex: 200,
                   }}
@@ -202,10 +233,10 @@ export default function Header({ onOpenConsultation: _onOpenConsultation }: Head
                         width: "100%",
                         padding: "10px 14px",
                         borderRadius: 12,
-                        border: "1px solid var(--dv-sand, #D8C8BC)",
+                        border: "1px solid var(--dv-sand, #E8E2DC)",
                         fontSize: "0.88rem",
                         letterSpacing: 0,
-                        color: "var(--dv-ink, #231A15)",
+                        color: "var(--dv-ink, #1F1A1C)",
                         outline: "none",
                         fontFamily: "inherit",
                         background: "#FFFFFF",
@@ -230,11 +261,11 @@ export default function Header({ onOpenConsultation: _onOpenConsultation }: Head
                               borderRadius: 10,
                               fontSize: "0.88rem",
                               letterSpacing: 0,
-                              color: "var(--dv-ink, #231A15)",
+                              color: "var(--dv-ink, #1F1A1C)",
                               textDecoration: "none",
                               transition: "background 0.15s",
                             }}
-                            onMouseEnter={(e) => (e.currentTarget.style.background = "var(--dv-surface, #EFE5DE)")}
+                            onMouseEnter={(e) => (e.currentTarget.style.background = "var(--dv-surface, #F2EEE9)")}
                             onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}
                           >
                             {item.nameFa}
@@ -277,7 +308,7 @@ export default function Header({ onOpenConsultation: _onOpenConsultation }: Head
                   width: 6,
                   height: 6,
                   borderRadius: "50%",
-                  backgroundColor: "var(--dv-action, #7A4B60)",
+                  backgroundColor: "var(--dv-action, #5C2E42)",
                 }}
               />
             </Link>
@@ -305,7 +336,7 @@ export default function Header({ onOpenConsultation: _onOpenConsultation }: Head
                     width: 18,
                     height: 18,
                     borderRadius: "50%",
-                    backgroundColor: "var(--dv-action, #7A4B60)",
+                    backgroundColor: "var(--dv-action, #5C2E42)",
                     color: "#FFFFFF",
                     fontSize: "0.68rem",
                     fontWeight: 800,
@@ -348,11 +379,11 @@ export default function Header({ onOpenConsultation: _onOpenConsultation }: Head
               left: 20,
               right: 20,
               padding: "20px 24px",
-              background: "rgba(250, 247, 243, 0.96)",
+              background: "rgba(249, 247, 244, 0.96)",
               backdropFilter: "blur(24px)",
               borderRadius: 24,
-              boxShadow: "0 24px 60px rgba(23, 35, 67, 0.18)",
-              border: "1px solid var(--dv-sand, #D8C8BC)",
+              boxShadow: "0 24px 60px rgba(61, 31, 45, 0.18)",
+              border: "1px solid var(--dv-sand, #E8E2DC)",
               display: "flex",
               flexDirection: "column",
               gap: 12,
@@ -370,15 +401,15 @@ export default function Header({ onOpenConsultation: _onOpenConsultation }: Head
                     fontSize: "1rem",
                     fontWeight: isActive ? 700 : 600,
                     letterSpacing: 0,
-                    color: isActive ? "var(--dv-action, #7A4B60)" : "var(--dv-navy, #172343)",
-                    background: isActive ? "var(--dv-surface, #EFE5DE)" : "transparent",
+                    color: isActive ? "var(--dv-action, #5C2E42)" : "var(--dv-navy, #3D1F2D)",
+                    background: isActive ? "var(--dv-surface, #F2EEE9)" : "transparent",
                     padding: "10px 14px",
                     borderRadius: 12,
                     textDecoration: "none",
                     transition: "background 0.2s",
                   }}
-                  onMouseEnter={(e) => (e.currentTarget.style.background = "var(--dv-surface, #EFE5DE)")}
-                  onMouseLeave={(e) => (e.currentTarget.style.background = isActive ? "var(--dv-surface, #EFE5DE)" : "transparent")}
+                  onMouseEnter={(e) => (e.currentTarget.style.background = "var(--dv-surface, #F2EEE9)")}
+                  onMouseLeave={(e) => (e.currentTarget.style.background = isActive ? "var(--dv-surface, #F2EEE9)" : "transparent")}
                 >
                   {link.label}
                 </Link>

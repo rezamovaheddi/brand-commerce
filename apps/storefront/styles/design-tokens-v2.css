@@ -1,31 +1,32 @@
 /* Brand Commerce Platform v2.0.0 — derived from user-provided mood board.
    Dusty Rose is decorative; CTA uses a darker rose for WCAG AA contrast. */
+/* DEPRECATED as source of truth — see tokens.css (Dermalight 2.0 canon). Values aligned 2026-11-29. */
 :root {
   color-scheme: light;
-  --color-canvas: #F7F0E9;
-  --color-surface: #EFE5DE;
-  --color-paper: #FAF7F3;
+  --color-canvas: #F9F7F4;
+  --color-surface: #F2EEE9;
+  --color-paper: #FFFFFF;
   --color-white: #FFFFFF;
-  --color-ink: #492E22;
+  --color-ink: #3D1F2D;
   --color-text-muted: #705649;
-  --color-brand-rose: #C38AA3;
-  --color-rose-mid: #DDA7BE;
-  --color-blush: #E5C8D5;
-  --color-rose-mist: #F2DDE6;
-  --color-taupe: #A58A79;
-  --color-sand: #D8C8BC;
-  --color-charcoal: #55565B;
-  --color-grey: #8D8C91;
-  --color-silver: #C2C2C2;
-  --color-mist-grey: #E7E7E7;
-  --color-border-base: #E9DCD3;
+  --color-brand-rose: #C9A875;
+  --color-rose-mid: #E8DCC8;
+  --color-blush: #F7F2E8;
+  --color-rose-mist: #F6EFF2;
+  --color-taupe: #8C8085;
+  --color-sand: #E8E2DC;
+  --color-charcoal: #594F53;
+  --color-grey: #8C8085;
+  --color-silver: #E8E2DC;
+  --color-mist-grey: #F2EEE9;
+  --color-border-base: #E8E2DC;
   --color-on-action: #FFFFFF;
-  --color-action: #7A4B60;
-  --color-action-hover: #653C4F;
-  --color-success: #276749;
-  --color-warning: #8A5A14;
-  --color-danger: #A12B2B;
-  --color-info: #3B6074;
+  --color-action: #5C2E42;
+  --color-action-hover: #3D1F2D;
+  --color-success: #2B5E4B;
+  --color-warning: #8A6B3F;
+  --color-danger: #9E3B3B;
+  --color-info: #8A566C;
 
   --font-display-latin: "Cormorant Garamond", Georgia, serif;
   --font-ui-latin: "DM Sans", Arial, sans-serif;
@@ -51,8 +52,8 @@
   --radius-xl: 34px;
   --radius-pill: 999px;
 
-  --shadow-overlay: 0 16px 44px rgba(73, 46, 34, 0.14);
-  --shadow-card-hover: 0 14px 34px rgba(73, 46, 34, 0.08);
+  --shadow-overlay: 0 16px 44px rgba(61, 31, 45, 0.14);
+  --shadow-card-hover: 0 14px 34px rgba(61, 31, 45, 0.08);
   --content-max: 1280px;
   --touch-target: 44px;
 }
@@ -63,13 +64,13 @@
   --color-surface: #302624;
   --color-paper: #3A302E;
   --color-white: #403634;
-  --color-ink: #F7F0E9;
-  --color-text-muted: #D8C8BC;
+  --color-ink: #F9F7F4;
+  --color-text-muted: #E8E2DC;
   --color-border-base: #5B4842;
-  --color-on-action: #492E22;
-  --color-action: #DDA7BE;
-  --color-action-hover: #E5C8D5;
-  --color-brand-rose: #C38AA3;
+  --color-on-action: #3D1F2D;
+  --color-action: #E8DCC8;
+  --color-action-hover: #F7F2E8;
+  --color-brand-rose: #C9A875;
 }
 
 /* Base mapping for Tailwind v4. Tokens remain the source of truth. */

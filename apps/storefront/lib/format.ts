@@ -18,17 +18,11 @@ export function formatFaNumber(value: number): string {
 }
 
 /**
- * Formats a price given in minor units (e.g. rial) with Persian digits.
- *
- * NOTE: rial vs. toman presentation is a PENDING BUSINESS DECISION
- * (see docs/governance/PENDING_BUSINESS_DECISIONS.fa.md). Until the business
- * decides, the unit is rendered as the neutral ISO code "IRR" — the UI must
- * not claim "تومان" before conversion rules are settled. When the decision
- * lands, only this function needs to change.
+ * Formats a price given in minor units (rials) as clean Persian Toman.
  */
 export function formatPrice(priceMinor: number, currency = "IRR"): string {
-  const unit = currency === "IRR" ? "IRR" : currency;
-  return `${faNumberFormatter.format(priceMinor)} ${unit}`;
+  const toman = currency === "IRR" ? Math.round(priceMinor / 10) : priceMinor;
+  return `${faNumberFormatter.format(toman)} تومان`;
 }
 
 /** Convenience helper defaulting currency to IRR. */

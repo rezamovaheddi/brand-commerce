@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState, useMemo } from "react";
+import React, { useEffect, useState, useMemo, useCallback } from "react";
 import Link from "next/link";
 import type { Product as ApiProduct } from "@bc/contracts";
 import CatalogHeaderBar from "./CatalogHeaderBar";
@@ -9,7 +9,6 @@ import CatalogProductCard from "./CatalogProductCard";
 import CatalogPagination from "./CatalogPagination";
 import QuickViewModal, { type QuickViewProduct } from "../QuickViewModal";
 import {
-  CATALOG_PRODUCTS,
   CATALOG_CATEGORIES,
   SKIN_TYPES,
   SPECIAL_FEATURES,
@@ -23,7 +22,7 @@ interface CatalogViewProps {
 }
 
 const ITEMS_PER_PAGE = 6;
-const DEFAULT_MAX_PRICE = 5000000;
+const DEFAULT_MAX_PRICE = 50000000;
 
 const PRODUCT_CLINICAL_META: Record<
   string,
@@ -120,8 +119,8 @@ function mapCatalogProductToQuickView(p: CatalogProduct): QuickViewProduct {
     title: p.title,
     brand: p.brand,
     image: p.image,
-    priceMinor: p.price * 10,
-    originalPriceMinor: p.oldPrice ? p.oldPrice * 10 : undefined,
+    priceMinor: p.price,
+    originalPriceMinor: p.oldPrice,
     categoryName,
     description:
       meta?.description ??
@@ -152,51 +151,62 @@ export default function CatalogView({
   const [searchQuery, setSearchQuery] = useState<string>(initialQuery);
   const [isMobileDrawerOpen, setIsMobileDrawerOpen] = useState(false);
   const [quickViewProduct, setQuickViewProduct] = useState<QuickViewProduct | null>(null);
-  const [liveProducts, setLiveProducts] = useState<CatalogProduct[] | null>(null);
+  const [liveProducts, setLiveProducts] = useState<CatalogProduct[]>([]);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const fetchProducts = useCallback(async () => {
+    setIsLoading(true);
+    setError(null);
+    try {
+      const r = await fetch("/backend/products?limit=50");
+      if (!r.ok) {
+        throw new Error(`HTTP ${r.status}`);
+      }
+      const data = await r.json();
+      if (!data || !Array.isArray(data.items)) {
+        throw new Error("Invalid catalog response");
+      }
+      const mapped: CatalogProduct[] = (data.items as ApiProduct[]).map((apiProd) => {
+        const defVar = apiProd.variants.find((v) => v.isDefault) ?? apiProd.variants[0];
+        // CUR-01 (docs/governance/PENDING_BUSINESS_DECISIONS.fa.md): display prices
+        // stay in rial minor and render via the neutral "IRR" unit — same as
+        // PDP/cart/checkout through lib/format.ts. No rial↔toman re-scaling in UI.
+        const priceRial = defVar?.priceMinor ?? 0;
+        const oldRial = apiProd.compareAtPriceMinor ?? undefined;
+        return {
+          id: defVar?.sku ?? apiProd.slug,
+          slug: apiProd.slug,
+          title: apiProd.nameFa,
+          brand: apiProd.brand || "درمالایت",
+          brandKey: "dermalight",
+          category: apiProd.category?.slug ?? "serums",
+          price: priceRial,
+          oldPrice: oldRial,
+          currency: "IRR",
+          popularity: 95,
+          isNew: apiProd.isNew ?? false,
+          ...(apiProd.badgeFa
+            ? { badge: { type: "new" as const, text: apiProd.badgeFa } }
+            : {}),
+          skinTypes: ["all"],
+          specialFeatures: ["clinical"],
+          image: apiProd.imageUrl || "/images/v6/product-serum.png",
+          hasShare: true,
+        };
+      });
+      setLiveProducts(mapped);
+    } catch {
+      setLiveProducts([]);
+      setError("امکان دریافت لیست محصولات وجود ندارد. لطفاً دوباره تلاش کنید.");
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
-    let active = true;
-    fetch("/backend/products?limit=50")
-      .then((r) => (r.ok ? r.json() : null))
-      .then((data) => {
-        if (!active || !data || !Array.isArray(data.items) || data.items.length === 0) return;
-        const mapped: CatalogProduct[] = (data.items as ApiProduct[]).map((apiProd) => {
-          const defVar = apiProd.variants.find((v) => v.isDefault) ?? apiProd.variants[0];
-          const existingStatic = CATALOG_PRODUCTS.find(
-            (cp) => cp.slug === apiProd.slug || (defVar && cp.id === defVar.sku),
-          );
-          const priceToman = defVar ? Math.round(defVar.priceMinor / 10) : existingStatic?.price ?? 250000;
-          const oldToman = apiProd.compareAtPriceMinor ? Math.round(apiProd.compareAtPriceMinor / 10) : existingStatic?.oldPrice;
-          return {
-            id: defVar?.sku ?? apiProd.slug,
-            slug: apiProd.slug,
-            title: apiProd.nameFa,
-            brand: apiProd.brand || existingStatic?.brand || "درمالایت",
-            brandKey: existingStatic?.brandKey ?? "dermalight",
-            category: apiProd.category?.slug ?? existingStatic?.category ?? "serums",
-            price: priceToman,
-            oldPrice: oldToman ?? undefined,
-            currency: "تومان",
-            popularity: existingStatic?.popularity ?? 95,
-            isNew: apiProd.isNew ?? existingStatic?.isNew ?? false,
-            ...(apiProd.badgeFa
-              ? { badge: { type: "new" as const, text: apiProd.badgeFa } }
-              : existingStatic?.badge
-                ? { badge: existingStatic.badge }
-                : {}),
-            skinTypes: existingStatic?.skinTypes ?? ["all"],
-            specialFeatures: existingStatic?.specialFeatures ?? ["clinical"],
-            image: apiProd.imageUrl || existingStatic?.image || "/images/v6/product-serum.png",
-            hasShare: existingStatic?.hasShare ?? true,
-          };
-        });
-        setLiveProducts(mapped);
-      })
-      .catch(() => null);
-    return () => {
-      active = false;
-    };
-  }, []);
+    void fetchProducts();
+  }, [fetchProducts]);
 
   const hasActiveFilters =
     selectedCategory !== null ||
@@ -242,8 +252,8 @@ export default function CatalogView({
   const activeCategoryObj = CATALOG_CATEGORIES.find((c) => c.id === selectedCategory);
   const title = activeCategoryObj ? activeCategoryObj.nameFa : "مراقبت پوست";
 
-  // Filtered & Sorted Products (DB-live first, seamless fallback if offline)
-  const sourceProducts = liveProducts ?? CATALOG_PRODUCTS;
+  // Filtered & Sorted Products (DB-live only, no static fixture fallback)
+  const sourceProducts = liveProducts;
   const filteredProducts = useMemo(() => {
     return sourceProducts.filter((product) => {
       // Category filter
@@ -369,27 +379,70 @@ export default function CatalogView({
               onResetFilters={handleResetFilters}
             />
 
-            {displayItems.length === 0 ? (
+            {isLoading ? (
               <div
                 style={{
-                  background: "var(--dv-paper, #FAF7F3)",
+                  background: "var(--dv-paper, #FFFFFF)",
                   borderRadius: 24,
                   padding: "60px 24px",
                   textAlign: "center",
-                  border: "1px solid var(--dv-sand, #D8C8BC)",
+                  border: "1px solid var(--dv-sand, #E8E2DC)",
                 }}
+                role="status"
+                aria-live="polite"
               >
-                <p style={{ fontSize: "1.1rem", color: "var(--dv-muted, #705649)", marginBottom: 16 }}>
-                  محصولی با فیلترهای انتخابی یافت نشد.
+                <p style={{ fontSize: "1.05rem", color: "var(--dv-muted, #705649)" }}>
+                  در حال بارگذاری محصولات...
+                </p>
+              </div>
+            ) : error ? (
+              <div
+                style={{
+                  background: "var(--dv-paper, #FFFFFF)",
+                  borderRadius: 24,
+                  padding: "60px 24px",
+                  textAlign: "center",
+                  border: "1px solid var(--dv-sand, #E8E2DC)",
+                }}
+                role="alert"
+              >
+                <p style={{ fontSize: "1.05rem", color: "var(--dv-muted, #705649)", marginBottom: 16 }}>
+                  {error}
                 </p>
                 <button
                   type="button"
-                  onClick={handleResetFilters}
+                  onClick={() => void fetchProducts()}
                   className="dv-sort-btn is-active"
                   style={{ display: "inline-block" }}
                 >
-                  مشاهده همه محصولات
+                  تلاش مجدد
                 </button>
+              </div>
+            ) : displayItems.length === 0 ? (
+              <div
+                style={{
+                  background: "var(--dv-paper, #FFFFFF)",
+                  borderRadius: 24,
+                  padding: "60px 24px",
+                  textAlign: "center",
+                  border: "1px solid var(--dv-sand, #E8E2DC)",
+                }}
+              >
+                <p style={{ fontSize: "1.1rem", color: "var(--dv-muted, #705649)", marginBottom: hasActiveFilters ? 16 : 0 }}>
+                  {hasActiveFilters
+                    ? "محصولی با فیلترهای انتخابی یافت نشد."
+                    : "در حال حاضر محصولی برای نمایش وجود ندارد."}
+                </p>
+                {hasActiveFilters && (
+                  <button
+                    type="button"
+                    onClick={handleResetFilters}
+                    className="dv-sort-btn is-active"
+                    style={{ display: "inline-block" }}
+                  >
+                    مشاهده همه محصولات
+                  </button>
+                )}
               </div>
             ) : (
               <>

@@ -646,8 +646,8 @@ export default function AdminPage() {
             marginBottom: 18,
             padding: "12px 16px",
             borderRadius: 16,
-            background: "#FFF8EB",
-            border: "1px solid #F4D996",
+            background: "#FBF6EC",
+            border: "1px solid #C9A875",
             display: "flex",
             flexWrap: "wrap",
             gap: 10,
@@ -655,7 +655,7 @@ export default function AdminPage() {
             justifyContent: "space-between",
           }}
         >
-          <strong style={{ fontSize: "0.86rem", color: "#8A5A14" }}>اقدام‌های اولویت‌دار سیستم:</strong>
+          <strong style={{ fontSize: "0.86rem", color: "#8A6B3F" }}>اقدام‌های اولویت‌دار سیستم:</strong>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
             {alerts.map((al) => (
               <button
@@ -666,9 +666,9 @@ export default function AdminPage() {
                   minHeight: 34,
                   padding: "0 12px",
                   borderRadius: 999,
-                  border: "1px solid rgba(122, 75, 96, 0.35)",
-                  background: al.severity === "CRITICAL" ? "#FEE2E2" : "#FFFFFF",
-                  color: al.severity === "CRITICAL" ? "#991B1B" : "#172343",
+                  border: "1px solid rgba(92, 46, 66, 0.35)",
+                  background: al.severity === "CRITICAL" ? "#FCEEEE" : "#FFFFFF",
+                  color: al.severity === "CRITICAL" ? "#9E3B3B" : "#3D1F2D",
                   fontSize: "0.78rem",
                   fontWeight: 700,
                   cursor: "pointer",
@@ -694,7 +694,7 @@ export default function AdminPage() {
       {/* Live DB KPI Overview */}
       <div className="dv-admin-kpis" style={{ marginBottom: 20 }}>
         <div className="dv-admin-kpi accent-navy">
-          <div style={{ fontSize: "1.35rem", fontWeight: 800, color: "var(--dv-navy, #172343)" }}>
+          <div style={{ fontSize: "1.35rem", fontWeight: 800, color: "var(--dv-navy, #3D1F2D)" }}>
             {summary ? formatPrice(summary.revenuePaidMinor, "IRR") : `${formatFaNumber(orders?.total ?? 0)} سفارش`}
           </div>
           <div style={{ fontSize: "0.82rem", color: "var(--dv-muted, #705649)", marginTop: 4 }}>
@@ -703,7 +703,7 @@ export default function AdminPage() {
         </div>
 
         <div className="dv-admin-kpi accent-gold">
-          <div style={{ fontSize: "1.35rem", fontWeight: 800, color: "var(--dv-gold, #6F4A14)" }}>
+          <div style={{ fontSize: "1.35rem", fontWeight: 800, color: "var(--dv-gold, #8A6B3F)" }}>
             {formatFaNumber(summary?.lowStockCount ?? 0)} کالا
           </div>
           <div style={{ fontSize: "0.82rem", color: "var(--dv-muted, #705649)", marginTop: 4 }}>
@@ -712,14 +712,14 @@ export default function AdminPage() {
         </div>
 
         <div className="dv-admin-kpi accent-green">
-          <div style={{ fontSize: "1.35rem", fontWeight: 800, color: "var(--dv-success, #276749)" }}>
+          <div style={{ fontSize: "1.35rem", fontWeight: 800, color: "var(--dv-success, #2B5E4B)" }}>
             {formatFaNumber(summary?.pendingB2BCount ?? 0)} B2B / {formatFaNumber(summary?.pendingRfqCount ?? 0)} RFQ
           </div>
           <div style={{ fontSize: "0.82rem", color: "var(--dv-muted, #705649)", marginTop: 4 }}>پرونده‌های سازمانی منتظر اقدام</div>
         </div>
 
         <div className="dv-admin-kpi accent-purple">
-          <div style={{ fontSize: "1.35rem", fontWeight: 800, color: "var(--dv-action, #7A4B60)" }}>
+          <div style={{ fontSize: "1.35rem", fontWeight: 800, color: "var(--dv-action, #5C2E42)" }}>
             {formatFaNumber(summary?.openTicketsCount ?? crmTicketRows?.filter((t) => t.status === "OPEN" || t.status === "IN_PROGRESS").length ?? 0)} تیکت
           </div>
           <div style={{ fontSize: "0.82rem", color: "var(--dv-muted, #705649)", marginTop: 4 }}>تیکت‌های باز پشتیبانی و CRM</div>
@@ -804,7 +804,7 @@ export default function AdminPage() {
             <div className="dv-empty">سفارشی با این فیلتر یافت نشد.</div>
           ) : null}
           {orders !== null && orders.items.length > 0 ? (
-            <div style={{ overflowX: "auto", borderRadius: "var(--dv-radius-card, 18px)", border: "1px solid var(--dv-sand, #D8C8BC)", background: "var(--dv-paper, #FAF7F3)", boxShadow: "var(--dv-shadow-sm, 0 4px 14px rgba(35, 26, 21, 0.04))" }}>
+            <div style={{ overflowX: "auto", borderRadius: "var(--dv-radius-card, 18px)", border: "1px solid var(--dv-sand, #E8E2DC)", background: "var(--dv-paper, #FFFFFF)", boxShadow: "var(--dv-shadow-sm, 0 4px 14px rgba(31, 26, 28, 0.04))" }}>
               <table className="dv-admin-table" style={{ boxShadow: "none" }}>
                 <thead>
                   <tr>
@@ -861,7 +861,7 @@ export default function AdminPage() {
                               type="button"
                               disabled={busy}
                               className="dv-admin-tab"
-                              style={{ padding: "4px 10px", fontSize: "0.75rem", color: "var(--dv-danger, #A12B2B)" }}
+                              style={{ padding: "4px 10px", fontSize: "0.75rem", color: "var(--dv-danger, #9E3B3B)" }}
                               onClick={() => void handleOrderTransition(row.id, "CANCELLED")}
                             >
                               لغو سفارش
@@ -1080,7 +1080,7 @@ export default function AdminPage() {
             <div className="dv-empty">سازمانی وجود ندارد — با تأیید درخواست B2B ساخته می‌شود.</div>
           ) : null}
           {orgRows !== null ? (
-            <div style={{ overflowX: "auto", borderRadius: "var(--dv-radius-card, 18px)", border: "1px solid var(--dv-sand, #D8C8BC)", background: "var(--dv-paper, #FAF7F3)", boxShadow: "var(--dv-shadow-sm, 0 4px 14px rgba(35, 26, 21, 0.04))" }}>
+            <div style={{ overflowX: "auto", borderRadius: "var(--dv-radius-card, 18px)", border: "1px solid var(--dv-sand, #E8E2DC)", background: "var(--dv-paper, #FFFFFF)", boxShadow: "var(--dv-shadow-sm, 0 4px 14px rgba(31, 26, 28, 0.04))" }}>
               <table className="dv-admin-table" style={{ boxShadow: "none" }}>
                 <thead>
                   <tr>
@@ -1124,7 +1124,7 @@ export default function AdminPage() {
                 <div className="dv-empty">عضوی ثبت نشده است.</div>
               ) : null}
               {memberRows !== null ? (
-                <div style={{ overflowX: "auto", borderRadius: "14px", border: "1px solid var(--dv-sand, #D8C8BC)", background: "#FFFFFF" }}>
+                <div style={{ overflowX: "auto", borderRadius: "14px", border: "1px solid var(--dv-sand, #E8E2DC)", background: "#FFFFFF" }}>
                   <table className="dv-admin-table" style={{ boxShadow: "none" }}>
                   <thead>
                     <tr>
@@ -1192,7 +1192,7 @@ export default function AdminPage() {
                     {issuedKey.accessKey}
                   </p>
                   <p className="dv-muted" style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--dv-warning, #8A5A14)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--dv-warning, #8A6B3F)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                       <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
                       <path d="M12 9v4" />
                       <path d="M12 17h.01" />
@@ -1565,7 +1565,7 @@ export default function AdminPage() {
                 <article key={prod.id} className="dv-card dv-b2b-app">
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10, marginBottom: 12 }}>
                     <div>
-                      <h3 style={{ margin: 0, color: "var(--dv-navy, #172343)" }}>{prod.nameFa}</h3>
+                      <h3 style={{ margin: 0, color: "var(--dv-navy, #3D1F2D)" }}>{prod.nameFa}</h3>
                       <span className="dv-muted" style={{ fontSize: "0.82rem" }} dir="ltr">
                         {prod.slug} — {prod.categoryNameFa ?? "عمومی"}
                       </span>
@@ -1601,8 +1601,8 @@ export default function AdminPage() {
                             gap: 10,
                             padding: "10px 14px",
                             borderRadius: 12,
-                            background: "var(--dv-paper, #FAF7F3)",
-                            border: "1px solid var(--dv-sand, #D8C8BC)",
+                            background: "var(--dv-paper, #FFFFFF)",
+                            border: "1px solid var(--dv-sand, #E8E2DC)",
                           }}
                         >
                           <div style={{ fontSize: "0.85rem" }}>
@@ -1616,7 +1616,7 @@ export default function AdminPage() {
                               aria-label={`قیمت ${v.sku}`}
                               value={val}
                               onChange={(e) => setPriceEdits((p) => ({ ...p, [v.id]: e.target.value }))}
-                              style={{ width: 130, minHeight: 38, padding: "4px 10px", borderRadius: 8, border: "1px solid var(--dv-sand, #D8C8BC)", background: "#FFFFFF" }}
+                              style={{ width: 130, minHeight: 38, padding: "4px 10px", borderRadius: 8, border: "1px solid var(--dv-sand, #E8E2DC)", background: "#FFFFFF" }}
                             />
                             <button
                               type="button"
@@ -1659,7 +1659,7 @@ export default function AdminPage() {
             </div>
           )}
           {inventory !== null && inventory.length > 0 ? (
-            <div style={{ overflowX: "auto", borderRadius: "var(--dv-radius-card, 18px)", border: "1px solid var(--dv-sand, #D8C8BC)", background: "var(--dv-paper, #FAF7F3)", boxShadow: "var(--dv-shadow-sm, 0 4px 14px rgba(35, 26, 21, 0.04))" }}>
+            <div style={{ overflowX: "auto", borderRadius: "var(--dv-radius-card, 18px)", border: "1px solid var(--dv-sand, #E8E2DC)", background: "var(--dv-paper, #FFFFFF)", boxShadow: "var(--dv-shadow-sm, 0 4px 14px rgba(31, 26, 28, 0.04))" }}>
               <table className="dv-admin-table" style={{ boxShadow: "none" }}>
                 <thead>
                   <tr>
@@ -1679,7 +1679,7 @@ export default function AdminPage() {
                       <td>
                         {item.productNameFa}{" "}
                         {isLow && (
-                          <span style={{ fontSize: "0.7rem", padding: "2px 7px", borderRadius: 99, background: "var(--dv-danger-bg, #FDF2F2)", color: "var(--dv-danger, #A12B2B)", fontWeight: 700 }}>
+                          <span style={{ fontSize: "0.7rem", padding: "2px 7px", borderRadius: 99, background: "var(--dv-danger-bg, #FCEEEE)", color: "var(--dv-danger, #9E3B3B)", fontWeight: 700 }}>
                             کم‌موجودی
                           </span>
                         )}
@@ -1754,7 +1754,7 @@ export default function AdminPage() {
           {ledger !== null && ledger.length > 0 ? (
             <>
               <h2 className="dv-admin-ledger-title">دفتر موجودی (۱۰۰ ردیف آخر)</h2>
-              <div style={{ overflowX: "auto", borderRadius: "var(--dv-radius-card, 18px)", border: "1px solid var(--dv-sand, #D8C8BC)", background: "var(--dv-paper, #FAF7F3)", boxShadow: "var(--dv-shadow-sm, 0 4px 14px rgba(35, 26, 21, 0.04))" }}>
+              <div style={{ overflowX: "auto", borderRadius: "var(--dv-radius-card, 18px)", border: "1px solid var(--dv-sand, #E8E2DC)", background: "var(--dv-paper, #FFFFFF)", boxShadow: "var(--dv-shadow-sm, 0 4px 14px rgba(31, 26, 28, 0.04))" }}>
                 <table className="dv-admin-table" style={{ boxShadow: "none" }}>
                 <thead>
                   <tr>
@@ -1788,7 +1788,7 @@ export default function AdminPage() {
       {section === "telemetry" && (
         <section className="dv-admin-section">
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "1rem", marginBottom: "1.5rem" }}>
-            <h2 style={{ fontSize: "1.25rem", margin: 0, color: "var(--dv-navy, #172343)" }}>
+            <h2 style={{ fontSize: "1.25rem", margin: 0, color: "var(--dv-navy, #3D1F2D)" }}>
               داشبورد تله‌متری زنده و سلامت سیستم (SRE Observability GAP-033)
             </h2>
             <button
@@ -1812,28 +1812,28 @@ export default function AdminPage() {
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 16, marginBottom: 24 }}>
                 <div className="dv-b2b-card" style={{ padding: 20, marginBottom: 0, textAlign: "center" }}>
                   <div style={{ fontSize: "0.85rem", color: "var(--dv-muted, #705649)", marginBottom: 6 }}>وضعیت سرویس اصلی API</div>
-                  <div style={{ fontSize: "1.4rem", fontWeight: 800, color: telemetry.status === "healthy" ? "var(--dv-success, #276749)" : "var(--dv-danger, #A12B2B)" }}>
+                  <div style={{ fontSize: "1.4rem", fontWeight: 800, color: telemetry.status === "healthy" ? "var(--dv-success, #2B5E4B)" : "var(--dv-danger, #9E3B3B)" }}>
                     {telemetry.status === "healthy" ? "سالم (HEALTHY)" : "اختلال (DEGRADED)"}
                   </div>
                 </div>
 
                 <div className="dv-b2b-card" style={{ padding: 20, marginBottom: 0, textAlign: "center" }}>
                   <div style={{ fontSize: "0.85rem", color: "var(--dv-muted, #705649)", marginBottom: 6 }}>وضعیت اتصال پایگاه‌داده</div>
-                  <div style={{ fontSize: "1.4rem", fontWeight: 800, color: telemetry.database === "up" ? "var(--dv-success, #276749)" : "var(--dv-danger, #A12B2B)" }}>
+                  <div style={{ fontSize: "1.4rem", fontWeight: 800, color: telemetry.database === "up" ? "var(--dv-success, #2B5E4B)" : "var(--dv-danger, #9E3B3B)" }}>
                     {telemetry.database === "up" ? "متصل (UP - PG 16)" : "قطع (DOWN)"}
                   </div>
                 </div>
 
                 <div className="dv-b2b-card" style={{ padding: 20, marginBottom: 0, textAlign: "center" }}>
                   <div style={{ fontSize: "0.85rem", color: "var(--dv-muted, #705649)", marginBottom: 6 }}>زمان فعالیت پروسه (Uptime)</div>
-                  <div style={{ fontSize: "1.4rem", fontWeight: 800, color: "var(--dv-navy, #172343)" }} dir="ltr">
+                  <div style={{ fontSize: "1.4rem", fontWeight: 800, color: "var(--dv-navy, #3D1F2D)" }} dir="ltr">
                     {formatFaNumber(Math.floor(telemetry.uptime))} ثانیه
                   </div>
                 </div>
 
                 <div className="dv-b2b-card" style={{ padding: 20, marginBottom: 0, textAlign: "center" }}>
                   <div style={{ fontSize: "0.85rem", color: "var(--dv-muted, #705649)", marginBottom: 6 }}>مصرف حافظه رم (RSS)</div>
-                  <div style={{ fontSize: "1.4rem", fontWeight: 800, color: "var(--dv-action, #7A4B60)" }} dir="ltr">
+                  <div style={{ fontSize: "1.4rem", fontWeight: 800, color: "var(--dv-action, #5C2E42)" }} dir="ltr">
                     {telemetry.memory.rssMb} MB
                   </div>
                 </div>
@@ -1841,7 +1841,7 @@ export default function AdminPage() {
 
               {/* Detailed Breakdown */}
               <div className="dv-b2b-card" style={{ padding: 24 }}>
-                <h3 style={{ fontSize: "1.05rem", margin: "0 0 16px", color: "var(--dv-navy, #172343)" }}>جزئیات منابع سرور و پلتفرم</h3>
+                <h3 style={{ fontSize: "1.05rem", margin: "0 0 16px", color: "var(--dv-navy, #3D1F2D)" }}>جزئیات منابع سرور و پلتفرم</h3>
                 <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 16 }}>
                   <div>
                     <span style={{ fontSize: "0.85rem", color: "var(--dv-muted, #705649)" }}>نسخه نود پروسه:</span>
@@ -1871,7 +1871,7 @@ export default function AdminPage() {
       {section === "audit" && (
         <section className="dv-admin-section">
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "1rem", marginBottom: "1.5rem" }}>
-            <h2 style={{ fontSize: "1.25rem", margin: 0, color: "var(--dv-navy, #172343)" }}>
+            <h2 style={{ fontSize: "1.25rem", margin: 0, color: "var(--dv-navy, #3D1F2D)" }}>
               لاگ‌های ممیزی امنیتی و حاکمیتی (Audit Trail GAP-031)
             </h2>
             <button
@@ -1894,7 +1894,7 @@ export default function AdminPage() {
           </p>
 
           {auditLogs !== null && auditLogs.length > 0 ? (
-            <div style={{ overflowX: "auto", borderRadius: "var(--dv-radius-card, 18px)", border: "1px solid var(--dv-sand, #D8C8BC)", background: "var(--dv-paper, #FAF7F3)", boxShadow: "var(--dv-shadow-sm, 0 4px 14px rgba(35, 26, 21, 0.04))" }}>
+            <div style={{ overflowX: "auto", borderRadius: "var(--dv-radius-card, 18px)", border: "1px solid var(--dv-sand, #E8E2DC)", background: "var(--dv-paper, #FFFFFF)", boxShadow: "var(--dv-shadow-sm, 0 4px 14px rgba(31, 26, 28, 0.04))" }}>
               <table className="dv-admin-table" style={{ boxShadow: "none" }}>
                 <thead>
                   <tr>
@@ -1912,7 +1912,7 @@ export default function AdminPage() {
                     <tr key={log.id}>
                       <td dir="ltr">{log.id.slice(-8)}</td>
                       <td>
-                        <span className="dv-badge" style={{ background: "var(--dv-warning-bg, #FFF9ED)", color: "var(--dv-warning, #8A5A14)", border: "1px solid rgba(138, 90, 20, 0.25)" }}>
+                        <span className="dv-badge" style={{ background: "var(--dv-warning-bg, #FBF6EC)", color: "var(--dv-warning, #8A6B3F)", border: "1px solid rgba(122, 92, 51, 0.25)" }}>
                           {log.action}
                         </span>
                       </td>

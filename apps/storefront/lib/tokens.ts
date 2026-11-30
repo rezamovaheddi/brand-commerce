@@ -1,51 +1,52 @@
 /** AUTO-GENERATED FROM tokens/brand.tokens.json (DTCG 2025.10) — DO NOT EDIT DIRECTLY */
+/** 2026-11-29: values synced to the Dermalight 2.0 unified canon (see styles/tokens.css header). */
 export const DTCG_TOKENS = {
   /** color.primitives.canvas => --dtcg-color-primitives-canvas */
-  "colorPrimitivesCanvas": "#F7F0E9",
+  "colorPrimitivesCanvas": "#F9F7F4",
   /** color.primitives.surface => --dtcg-color-primitives-surface */
-  "colorPrimitivesSurface": "#EFE5DE",
+  "colorPrimitivesSurface": "#F2EEE9",
   /** color.primitives.paper => --dtcg-color-primitives-paper */
-  "colorPrimitivesPaper": "#FAF7F3",
+  "colorPrimitivesPaper": "#FFFFFF",
   /** color.primitives.white => --dtcg-color-primitives-white */
   "colorPrimitivesWhite": "#FFFFFF",
   /** color.primitives.ink => --dtcg-color-primitives-ink */
-  "colorPrimitivesInk": "#492E22",
+  "colorPrimitivesInk": "#1F1A1C",
   /** color.primitives.textMuted => --dtcg-color-primitives-textmuted */
   "colorPrimitivesTextMuted": "#705649",
   /** color.primitives.brandRose => --dtcg-color-primitives-brandrose */
-  "colorPrimitivesBrandRose": "#C38AA3",
+  "colorPrimitivesBrandRose": "#C9A875",
   /** color.primitives.roseMid => --dtcg-color-primitives-rosemid */
-  "colorPrimitivesRoseMid": "#DDA7BE",
+  "colorPrimitivesRoseMid": "#E8DCC8",
   /** color.primitives.blush => --dtcg-color-primitives-blush */
-  "colorPrimitivesBlush": "#E5C8D5",
+  "colorPrimitivesBlush": "#F7F2E8",
   /** color.primitives.roseMist => --dtcg-color-primitives-rosemist */
-  "colorPrimitivesRoseMist": "#F2DDE6",
+  "colorPrimitivesRoseMist": "#F6EFF2",
   /** color.primitives.taupe => --dtcg-color-primitives-taupe */
-  "colorPrimitivesTaupe": "#A58A79",
+  "colorPrimitivesTaupe": "#8C8085",
   /** color.primitives.sand => --dtcg-color-primitives-sand */
-  "colorPrimitivesSand": "#D8C8BC",
+  "colorPrimitivesSand": "#E8E2DC",
   /** color.primitives.charcoal => --dtcg-color-primitives-charcoal */
-  "colorPrimitivesCharcoal": "#55565B",
+  "colorPrimitivesCharcoal": "#594F53",
   /** color.primitives.grey => --dtcg-color-primitives-grey */
-  "colorPrimitivesGrey": "#8D8C91",
+  "colorPrimitivesGrey": "#8C8085",
   /** color.primitives.silver => --dtcg-color-primitives-silver */
-  "colorPrimitivesSilver": "#C2C2C2",
+  "colorPrimitivesSilver": "#E8E2DC",
   /** color.primitives.mistGrey => --dtcg-color-primitives-mistgrey */
-  "colorPrimitivesMistGrey": "#E7E7E7",
+  "colorPrimitivesMistGrey": "#F2EEE9",
   /** color.primitives.borderBase => --dtcg-color-primitives-borderbase */
-  "colorPrimitivesBorderBase": "#E9DCD3",
+  "colorPrimitivesBorderBase": "#E8E2DC",
   /** color.primitives.action => --dtcg-color-primitives-action */
-  "colorPrimitivesAction": "#7A4B60",
+  "colorPrimitivesAction": "#5C2E42",
   /** color.primitives.actionHover => --dtcg-color-primitives-actionhover */
-  "colorPrimitivesActionHover": "#653C4F",
+  "colorPrimitivesActionHover": "#3D1F2D",
   /** color.primitives.success => --dtcg-color-primitives-success */
-  "colorPrimitivesSuccess": "#276749",
+  "colorPrimitivesSuccess": "#2B5E4B",
   /** color.primitives.warning => --dtcg-color-primitives-warning */
-  "colorPrimitivesWarning": "#8A5A14",
+  "colorPrimitivesWarning": "#8A6B3F",
   /** color.primitives.danger => --dtcg-color-primitives-danger */
-  "colorPrimitivesDanger": "#A12B2B",
+  "colorPrimitivesDanger": "#9E3B3B",
   /** color.primitives.info => --dtcg-color-primitives-info */
-  "colorPrimitivesInfo": "#3B6074",
+  "colorPrimitivesInfo": "#8A566C",
   /** color.primitives.darkCanvas => --dtcg-color-primitives-darkcanvas */
   "colorPrimitivesDarkCanvas": "#211B1A",
   /** color.primitives.darkSurface => --dtcg-color-primitives-darksurface */
@@ -55,43 +56,43 @@ export const DTCG_TOKENS = {
   /** color.primitives.darkWhite => --dtcg-color-primitives-darkwhite */
   "colorPrimitivesDarkWhite": "#403634",
   /** color.primitives.darkInk => --dtcg-color-primitives-darkink */
-  "colorPrimitivesDarkInk": "#F7F0E9",
+  "colorPrimitivesDarkInk": "#F9F7F4",
   /** color.primitives.darkMuted => --dtcg-color-primitives-darkmuted */
-  "colorPrimitivesDarkMuted": "#D8C8BC",
+  "colorPrimitivesDarkMuted": "#E8E2DC",
   /** color.primitives.darkBorder => --dtcg-color-primitives-darkborder */
   "colorPrimitivesDarkBorder": "#5B4842",
   /** color.primitives.darkOnAction => --dtcg-color-primitives-darkonaction */
-  "colorPrimitivesDarkOnAction": "#492E22",
+  "colorPrimitivesDarkOnAction": "#1F1A1C",
   /** color.primitives.darkAction => --dtcg-color-primitives-darkaction */
-  "colorPrimitivesDarkAction": "#DDA7BE",
+  "colorPrimitivesDarkAction": "#E8DCC8",
   /** color.primitives.darkActionHover => --dtcg-color-primitives-darkactionhover */
-  "colorPrimitivesDarkActionHover": "#E5C8D5",
+  "colorPrimitivesDarkActionHover": "#F7F2E8",
   /** color.light.canvas => --dtcg-color-light-canvas */
-  "colorLightCanvas": "#F7F0E9",
+  "colorLightCanvas": "#F9F7F4",
   /** color.light.surface => --dtcg-color-light-surface */
-  "colorLightSurface": "#EFE5DE",
+  "colorLightSurface": "#F2EEE9",
   /** color.light.paper => --dtcg-color-light-paper */
-  "colorLightPaper": "#FAF7F3",
+  "colorLightPaper": "#FFFFFF",
   /** color.light.ink => --dtcg-color-light-ink */
-  "colorLightInk": "#492E22",
+  "colorLightInk": "#1F1A1C",
   /** color.light.textMuted => --dtcg-color-light-textmuted */
   "colorLightTextMuted": "#705649",
   /** color.light.border => --dtcg-color-light-border */
-  "colorLightBorder": "#E9DCD3",
+  "colorLightBorder": "#E8E2DC",
   /** color.light.action => --dtcg-color-light-action */
-  "colorLightAction": "#7A4B60",
+  "colorLightAction": "#5C2E42",
   /** color.light.onAction => --dtcg-color-light-onaction */
   "colorLightOnAction": "#FFFFFF",
   /** color.light.brand => --dtcg-color-light-brand */
-  "colorLightBrand": "#C38AA3",
+  "colorLightBrand": "#C9A875",
   /** color.light.success => --dtcg-color-light-success */
-  "colorLightSuccess": "#276749",
+  "colorLightSuccess": "#2B5E4B",
   /** color.light.warning => --dtcg-color-light-warning */
-  "colorLightWarning": "#8A5A14",
+  "colorLightWarning": "#8A6B3F",
   /** color.light.danger => --dtcg-color-light-danger */
-  "colorLightDanger": "#A12B2B",
+  "colorLightDanger": "#9E3B3B",
   /** color.light.info => --dtcg-color-light-info */
-  "colorLightInfo": "#3B6074",
+  "colorLightInfo": "#8A566C",
   /** color.dark.canvas => --dtcg-color-dark-canvas */
   "colorDarkCanvas": "#211B1A",
   /** color.dark.surface => --dtcg-color-dark-surface */
@@ -99,25 +100,25 @@ export const DTCG_TOKENS = {
   /** color.dark.paper => --dtcg-color-dark-paper */
   "colorDarkPaper": "#3A302E",
   /** color.dark.ink => --dtcg-color-dark-ink */
-  "colorDarkInk": "#F7F0E9",
+  "colorDarkInk": "#F9F7F4",
   /** color.dark.textMuted => --dtcg-color-dark-textmuted */
-  "colorDarkTextMuted": "#D8C8BC",
+  "colorDarkTextMuted": "#E8E2DC",
   /** color.dark.border => --dtcg-color-dark-border */
   "colorDarkBorder": "#5B4842",
   /** color.dark.action => --dtcg-color-dark-action */
-  "colorDarkAction": "#DDA7BE",
+  "colorDarkAction": "#E8DCC8",
   /** color.dark.onAction => --dtcg-color-dark-onaction */
-  "colorDarkOnAction": "#492E22",
+  "colorDarkOnAction": "#1F1A1C",
   /** color.dark.brand => --dtcg-color-dark-brand */
-  "colorDarkBrand": "#C38AA3",
+  "colorDarkBrand": "#C9A875",
   /** color.dark.success => --dtcg-color-dark-success */
-  "colorDarkSuccess": "#276749",
+  "colorDarkSuccess": "#2B5E4B",
   /** color.dark.warning => --dtcg-color-dark-warning */
-  "colorDarkWarning": "#8A5A14",
+  "colorDarkWarning": "#8A6B3F",
   /** color.dark.danger => --dtcg-color-dark-danger */
-  "colorDarkDanger": "#A12B2B",
+  "colorDarkDanger": "#9E3B3B",
   /** color.dark.info => --dtcg-color-dark-info */
-  "colorDarkInfo": "#3B6074",
+  "colorDarkInfo": "#8A566C",
   /** space.1 => --dtcg-space-1 */
   "space1": "4px",
   /** space.2 => --dtcg-space-2 */
@@ -143,11 +144,11 @@ export const DTCG_TOKENS = {
   /** space.24 => --dtcg-space-24 */
   "space24": "96px",
   /** radius.sm => --dtcg-radius-sm */
-  "radiusSm": "10px",
+  "radiusSm": "12px",
   /** radius.md => --dtcg-radius-md */
-  "radiusMd": "18px",
+  "radiusMd": "16px",
   /** radius.lg => --dtcg-radius-lg */
-  "radiusLg": "26px",
+  "radiusLg": "24px",
   /** radius.xl => --dtcg-radius-xl */
   "radiusXl": "34px",
   /** radius.pill => --dtcg-radius-pill */
@@ -195,7 +196,7 @@ export const DTCG_TOKENS = {
   /** motion.easing.emphasized => --dtcg-motion-easing-emphasized */
   "motionEasingEmphasized": "0.2,0,0,1",
   /** component.button.primaryBackground => --dtcg-component-button-primarybackground */
-  "componentButtonPrimaryBackground": "#7A4B60",
+  "componentButtonPrimaryBackground": "#5C2E42",
   /** component.button.primaryForeground => --dtcg-component-button-primaryforeground */
   "componentButtonPrimaryForeground": "#FFFFFF",
   /** component.button.minimumTouchTarget => --dtcg-component-button-minimumtouchtarget */
@@ -203,15 +204,15 @@ export const DTCG_TOKENS = {
   /** component.button.radius => --dtcg-component-button-radius */
   "componentButtonRadius": "999px",
   /** component.card.background => --dtcg-component-card-background */
-  "componentCardBackground": "#FAF7F3",
+  "componentCardBackground": "#FFFFFF",
   /** component.card.radius => --dtcg-component-card-radius */
-  "componentCardRadius": "26px",
+  "componentCardRadius": "24px",
   /** component.input.background => --dtcg-component-input-background */
   "componentInputBackground": "#FFFFFF",
   /** component.input.border => --dtcg-component-input-border */
-  "componentInputBorder": "#E9DCD3",
+  "componentInputBorder": "#E8E2DC",
   /** component.input.radius => --dtcg-component-input-radius */
-  "componentInputRadius": "18px",
+  "componentInputRadius": "16px",
 } as const;
 
 export type DtcgTokenKey = keyof typeof DTCG_TOKENS;

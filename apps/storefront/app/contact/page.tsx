@@ -233,10 +233,11 @@ export default function ContactPage() {
                   minLength={3}
                   value={formData.name}
                   onChange={handleInputChange}
+                  aria-invalid={formErrors.name ? true : undefined}
                   aria-describedby="contactNameError"
                 />
                 {formErrors.name && (
-                  <small className="dv-field-error" id="contactNameError">
+                  <small className="dv-field-error" id="contactNameError" role="alert">
                     {formErrors.name}
                   </small>
                 )}
@@ -257,13 +258,14 @@ export default function ContactPage() {
                   required
                   value={formData.mobile}
                   onChange={handleInputChange}
+                  aria-invalid={formErrors.mobile ? true : undefined}
                   aria-describedby="contactMobileHelp contactMobileError"
                 />
                 <small className="dv-field-help" id="contactMobileHelp">
                   برای پیگیری وضعیت تیکت یا هماهنگی پاسخ با کارشناس استفاده می‌شود.
                 </small>
                 {formErrors.mobile && (
-                  <small className="dv-field-error" id="contactMobileError">
+                  <small className="dv-field-error" id="contactMobileError" role="alert">
                     {formErrors.mobile}
                   </small>
                 )}
@@ -290,7 +292,7 @@ export default function ContactPage() {
                 <label htmlFor="contactTopic">
                   موضوع پیام <span aria-hidden="true">*</span>
                 </label>
-                <select id="contactTopic" name="topic" required value={formData.topic} onChange={handleInputChange}>
+                <select id="contactTopic" name="topic" required value={formData.topic} onChange={handleInputChange} aria-invalid={formErrors.topic ? true : undefined} aria-describedby="contactTopicError">
                   <option value="">انتخاب موضوع</option>
                   <option value="product">پرسش درباره محصول</option>
                   <option value="ingredients">ترکیبات و مستندات INCI</option>
@@ -299,7 +301,7 @@ export default function ContactPage() {
                   <option value="other">سایر موارد</option>
                 </select>
                 {formErrors.topic && (
-                  <small className="dv-field-error" id="contactTopicError">
+                  <small className="dv-field-error" id="contactTopicError" role="alert">
                     {formErrors.topic}
                   </small>
                 )}
@@ -319,11 +321,12 @@ export default function ContactPage() {
                   placeholder="موضوع و پرسش خود را بنویسید…"
                   value={formData.message}
                   onChange={handleInputChange}
+                  aria-invalid={formErrors.message ? true : undefined}
                   aria-describedby="contactMessageError contactMessageCount"
                 />
                 <div className="dv-field-foot">
                   {formErrors.message ? (
-                    <small className="dv-field-error" id="contactMessageError">
+                    <small className="dv-field-error" id="contactMessageError" role="alert">
                       {formErrors.message}
                     </small>
                   ) : <span />}
@@ -355,9 +358,9 @@ export default function ContactPage() {
                 aria-live="polite"
                 style={{
                   marginTop: 16,
-                  background: formStatus.ok ? "var(--dv-success-bg, #EFF8F3)" : "var(--dv-danger-bg, #FDF2F2)",
-                  borderColor: formStatus.ok ? "rgba(39, 103, 73, 0.35)" : "rgba(161, 43, 43, 0.35)",
-                  color: formStatus.ok ? "var(--dv-success, #276749)" : "var(--dv-danger, #A12B2B)",
+                  background: formStatus.ok ? "var(--dv-success-bg, #EBF3EF)" : "var(--dv-danger-bg, #FCEEEE)",
+                  borderColor: formStatus.ok ? "rgba(43, 94, 75, 0.35)" : "rgba(158, 59, 59, 0.35)",
+                  color: formStatus.ok ? "var(--dv-success, #2B5E4B)" : "var(--dv-danger, #9E3B3B)",
                 }}
               >
                 <p style={{ margin: 0, fontWeight: 700 }}>{formStatus.msg}</p>
@@ -402,9 +405,9 @@ export default function ContactPage() {
           </section>
 
           <section className="dv-contact-quiz-card" id="consultation">
-            <span className="dv-section-kicker" style={{ color: "#F4D996" }}>SKIN ROUTINE DISCOVERY</span>
-            <h2 style={{ color: "#FFF9F0" }}>دغدغه پوستی خود را سریع مشخص کنید</h2>
-            <p style={{ color: "#E8DFD2" }}>نتیجه این ارزیابی کوتاه به‌طور خودکار به متن پیام شما اضافه می‌شود تا مشاور دقیق‌تر راهنمایی کند.</p>
+            <span className="dv-section-kicker" style={{ color: "var(--dv-champagne)" }}>SKIN ROUTINE DISCOVERY</span>
+            <h2 style={{ color: "var(--dv-canvas)" }}>دغدغه پوستی خود را سریع مشخص کنید</h2>
+            <p style={{ color: "var(--dv-sand)" }}>نتیجه این ارزیابی کوتاه به‌طور خودکار به متن پیام شما اضافه می‌شود تا مشاور دقیق‌تر راهنمایی کند.</p>
             <button
               type="button"
               className="dv-outline-btn"
@@ -465,7 +468,7 @@ export default function ContactPage() {
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            backgroundColor: "rgba(23, 35, 67, 0.55)",
+            backgroundColor: "rgba(61, 31, 45, 0.55)",
             backdropFilter: "blur(8px)",
             padding: 16,
           }}
@@ -476,17 +479,17 @@ export default function ContactPage() {
               display: "block",
               width: "100%",
               maxWidth: 580,
-              backgroundColor: "var(--dv-paper, #FAF7F3)",
+              backgroundColor: "var(--dv-paper, #FFFFFF)",
               borderRadius: 24,
-              border: "1px solid var(--dv-sand, #D8C8BC)",
-              boxShadow: "var(--dv-shadow-lg, 0 24px 60px rgba(35, 26, 21, 0.14))",
+              border: "1px solid var(--dv-sand, #E8E2DC)",
+              boxShadow: "var(--dv-shadow-lg, 0 24px 60px rgba(31, 26, 28, 0.14))",
               overflow: "hidden",
             }}
           >
-            <div className="dv-dialog-head" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "20px 24px", borderBottom: "1px solid var(--dv-sand, #D8C8BC)" }}>
+            <div className="dv-dialog-head" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "20px 24px", borderBottom: "1px solid var(--dv-sand, #E8E2DC)" }}>
               <div>
                 <span className="dv-section-kicker">INITIAL DISCOVERY</span>
-                <h2 id="consultQuizTitle" style={{ margin: 0, fontSize: "1.2rem", color: "var(--dv-navy, #172343)" }}>پرسش‌های اولیه مشاوره</h2>
+                <h2 id="consultQuizTitle" style={{ margin: 0, fontSize: "1.2rem", color: "var(--dv-navy, #3D1F2D)" }}>پرسش‌های اولیه مشاوره</h2>
               </div>
               <button
                 type="button"
@@ -504,7 +507,7 @@ export default function ContactPage() {
 
             <form className="dv-dialog-body" id="consultationQuizForm" onSubmit={handleQuizSubmit} style={{ padding: "24px 28px" }}>
               <fieldset style={{ border: "none", padding: 0, marginBottom: 16 }}>
-                <legend style={{ fontWeight: 700, fontSize: "0.95rem", color: "var(--dv-navy, #172343)", marginBottom: 8 }}>۱. نوع پوست خود را چطور توصیف می‌کنید؟</legend>
+                <legend style={{ fontWeight: 700, fontSize: "0.95rem", color: "var(--dv-navy, #3D1F2D)", marginBottom: 8 }}>۱. نوع پوست خود را چطور توصیف می‌کنید؟</legend>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
                   <label><input type="radio" name="skin" value="dry" aria-label="پوست خشک" checked={quizAnswers.skin === "dry"} onChange={(e) => setQuizAnswers((p) => ({ ...p, skin: e.target.value }))} required /> خشک</label>
                   <label><input type="radio" name="skin" value="oily" aria-label="پوست چرب" checked={quizAnswers.skin === "oily"} onChange={(e) => setQuizAnswers((p) => ({ ...p, skin: e.target.value }))} /> چرب</label>
@@ -515,7 +518,7 @@ export default function ContactPage() {
               </fieldset>
 
               <fieldset style={{ border: "none", padding: 0, marginBottom: 16 }}>
-                <legend style={{ fontWeight: 700, fontSize: "0.95rem", color: "var(--dv-navy, #172343)", marginBottom: 8 }}>۲. مهم‌ترین موضوع گفت‌وگو چیست؟</legend>
+                <legend style={{ fontWeight: 700, fontSize: "0.95rem", color: "var(--dv-navy, #3D1F2D)", marginBottom: 8 }}>۲. مهم‌ترین موضوع گفت‌وگو چیست؟</legend>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
                   <label><input type="radio" name="concern" value="hydration" aria-label="دغدغه رطوبت و خشکی" checked={quizAnswers.concern === "hydration"} onChange={(e) => setQuizAnswers((p) => ({ ...p, concern: e.target.value }))} required /> رطوبت و خشکی</label>
                   <label><input type="radio" name="concern" value="texture" aria-label="دغدغه بافت و ظاهر پوست" checked={quizAnswers.concern === "texture"} onChange={(e) => setQuizAnswers((p) => ({ ...p, concern: e.target.value }))} /> بافت و ظاهر پوست</label>
@@ -525,7 +528,7 @@ export default function ContactPage() {
               </fieldset>
 
               <fieldset style={{ border: "none", padding: 0, marginBottom: 16 }}>
-                <legend style={{ fontWeight: 700, fontSize: "0.95rem", color: "var(--dv-navy, #172343)", marginBottom: 8 }}>۳. آیا حساسیت شناخته‌شده یا ملاحظه خاصی دارید؟</legend>
+                <legend style={{ fontWeight: 700, fontSize: "0.95rem", color: "var(--dv-navy, #3D1F2D)", marginBottom: 8 }}>۳. آیا حساسیت شناخته‌شده یا ملاحظه خاصی دارید؟</legend>
                 <div style={{ display: "flex", gap: 16 }}>
                   <label><input type="radio" name="sensitivity" value="yes" aria-label="دارای حساسیت پوستی" checked={quizAnswers.sensitivity === "yes"} onChange={(e) => setQuizAnswers((p) => ({ ...p, sensitivity: e.target.value }))} required /> بله</label>
                   <label><input type="radio" name="sensitivity" value="no" aria-label="بدون حساسیت پوستی" checked={quizAnswers.sensitivity === "no"} onChange={(e) => setQuizAnswers((p) => ({ ...p, sensitivity: e.target.value }))} /> خیر</label>

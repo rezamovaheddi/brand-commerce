@@ -227,7 +227,7 @@ export default function ProductMediaIllustration({
       <path d="M12 10H22V14H12V10Z" fill="#1c1913" />
       <rect x="20" y="14" width="20" height="10" fill="url(#cardPumpGold)" />
       <rect x="12" y="24" width="36" height="98" rx="8" fill="#ffffff" stroke="rgba(212, 175, 55, 0.4)" strokeWidth="1.5" />
-      <rect x="15" y="44" width="30" height="74" rx="5" fill="#FAF7F3" opacity="0.9" />
+      <rect x="15" y="44" width="30" height="74" rx="5" fill="#FFFFFF" opacity="0.9" />
       <path d="M16 30V114" stroke="#ffffff" strokeWidth="2" strokeLinecap="round" opacity="0.6" />
     </svg>
   );

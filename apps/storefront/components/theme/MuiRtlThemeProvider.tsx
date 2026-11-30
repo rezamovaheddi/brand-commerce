@@ -22,26 +22,26 @@ const rtlTheme = createTheme({
   },
   palette: {
     primary: {
-      main: "#7A4B60",
-      dark: "#653C4F",
-      light: "#C38AA3",
+      main: "#5C2E42",
+      dark: "#3D1F2D",
+      light: "#C9A875",
       contrastText: "#FFFFFF",
     },
     secondary: {
-      main: "#172343",
-      light: "#26365D",
-      dark: "#0F1830",
+      main: "#3D1F2D",
+      light: "#5C2E42",
+      dark: "#3D1F2D",
       contrastText: "#FFFFFF",
     },
     text: {
-      primary: "#231A15",
+      primary: "#1F1A1C",
       secondary: "#705649",
     },
     background: {
-      default: "#F7F0E9",
-      paper: "#FAF7F3",
+      default: "#F9F7F4",
+      paper: "#FFFFFF",
     },
-    divider: "#D8C8BC",
+    divider: "#E8E2DC",
   },
   shape: {
     borderRadius: 18,
@@ -54,7 +54,7 @@ const rtlTheme = createTheme({
           minHeight: 44,
           boxShadow: "none",
           "&:hover": {
-            boxShadow: "0 8px 24px rgba(122, 75, 96, 0.18)",
+            boxShadow: "0 8px 24px rgba(92, 46, 66, 0.18)",
           },
         },
       },
@@ -63,7 +63,7 @@ const rtlTheme = createTheme({
       styleOverrides: {
         root: {
           borderRadius: 20,
-          boxShadow: "0 8px 24px rgba(35, 26, 21, 0.06)",
+          boxShadow: "0 8px 24px rgba(31, 26, 28, 0.06)",
         },
       },
     },
@@ -71,8 +71,8 @@ const rtlTheme = createTheme({
       styleOverrides: {
         root: {
           borderRadius: "16px !important",
-          border: "1px solid #D8C8BC",
-          boxShadow: "0 4px 16px rgba(35, 26, 21, 0.06)",
+          border: "1px solid #E8E2DC",
+          boxShadow: "0 4px 16px rgba(31, 26, 28, 0.06)",
           "&::before": { display: "none" },
         },
       },

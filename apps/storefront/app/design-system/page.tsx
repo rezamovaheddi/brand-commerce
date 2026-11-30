@@ -21,22 +21,22 @@ function getContrastRatio(fg: string, bg: string): number {
 
 const COLOR_TOKENS = [
   { group: "Warm Clinical Luxury (بوم و سطوح اصلی)", tokens: [
-    { name: "--dv-canvas", hex: "#F7F0E9", label: "Canvas Warm Ivory", role: "پس‌زمینه بوم اصلی و صفحات" },
-    { name: "--dv-surface", hex: "#EFE5DE", label: "Surface Soft Cream", role: "سطوح کارت‌ها و سکشن‌ها" },
-    { name: "--dv-paper", hex: "#FAF7F3", label: "Paper Pure White", role: "کارت‌های محصول و پنل‌های متنی" },
-    { name: "--dv-sand", hex: "#D8C8BC", label: "Sand Warm Border", role: "حاشیه‌ها و خطوط تفکیک" },
+    { name: "--dv-canvas", hex: "#F9F7F4", label: "Canvas Warm Ivory", role: "پس‌زمینه بوم اصلی و صفحات" },
+    { name: "--dv-surface", hex: "#F2EEE9", label: "Surface Soft Cream", role: "سطوح کارت‌ها و سکشن‌ها" },
+    { name: "--dv-paper", hex: "#FFFFFF", label: "Paper Pure White", role: "کارت‌های محصول و پنل‌های متنی" },
+    { name: "--dv-sand", hex: "#E8E2DC", label: "Sand Warm Border", role: "حاشیه‌ها و خطوط تفکیک" },
   ]},
   { group: "Brand Accents & Primary Actions (رنگ‌های اکشن و شاخص)", tokens: [
-    { name: "--dv-action", hex: "#7A4B60", label: "Action Dark Mauve", role: "کلیدهای اصلی اکشن (CTA) با متن سفید" },
-    { name: "--dv-action-hover", hex: "#653C4F", label: "Action Pressed/Hover", role: "حالت فعال و هاور کلیدها" },
-    { name: "--dv-dusty-rose", hex: "#C38AA3", label: "Dusty Rose Accent", role: "نشان‌ها، بج‌ها و سطوح هایلایت" },
-    { name: "--dv-navy", hex: "#172343", label: "Clinical Deep Navy", role: "تیترهای اصلی و تمایز بالینی" },
+    { name: "--dv-action", hex: "#5C2E42", label: "Action Dark Mauve", role: "کلیدهای اصلی اکشن (CTA) با متن سفید" },
+    { name: "--dv-action-hover", hex: "#3D1F2D", label: "Action Pressed/Hover", role: "حالت فعال و هاور کلیدها" },
+    { name: "--dv-dusty-rose", hex: "#C9A875", label: "Dusty Rose Accent", role: "نشان‌ها، بج‌ها و سطوح هایلایت" },
+    { name: "--dv-navy", hex: "#3D1F2D", label: "Clinical Deep Navy", role: "تیترهای اصلی و تمایز بالینی" },
   ]},
   { group: "Text Inks (جوهر و نوشتار با کنتراست بالا)", tokens: [
-    { name: "--dv-ink", hex: "#231A15", label: "Espresso Ink Primary", role: "متن اصلی و تیترهای مشکی-قهوه‌ای" },
-    { name: "--dv-ink-soft", hex: "#584A3E", label: "Soft Espresso Text", role: "پاراگراف‌ها و شرح بالینی" },
+    { name: "--dv-ink", hex: "#1F1A1C", label: "Espresso Ink Primary", role: "متن اصلی و تیترهای مشکی-قهوه‌ای" },
+    { name: "--dv-ink-soft", hex: "#594F53", label: "Soft Espresso Text", role: "پاراگراف‌ها و شرح بالینی" },
     { name: "--dv-muted", hex: "#705649", label: "Muted Warm Slate", role: "متن کمکی و متا دیتای ثانویه" },
-    { name: "--dv-gold", hex: "#6F4A14", label: "Bronze Gold", role: "آیکون‌ها و المان‌های طلایی اصالت" },
+    { name: "--dv-gold", hex: "#8A6B3F", label: "Bronze Gold", role: "آیکون‌ها و المان‌های طلایی اصالت" },
   ]},
 ];
 
@@ -45,8 +45,8 @@ export default function DesignSystemPage() {
   const [script, setScript] = useState<"fa" | "latin">("fa");
 
   // Contrast lab states
-  const [fgColor, setFgColor] = useState("#231A15");
-  const [bgColor, setBgColor] = useState("#F7F0E9");
+  const [fgColor, setFgColor] = useState("#1F1A1C");
+  const [bgColor, setBgColor] = useState("#F9F7F4");
   const [textSize, setTextSize] = useState<"body" | "large">("body");
 
   const ratio = getContrastRatio(fgColor, bgColor);
@@ -174,15 +174,15 @@ export default function DesignSystemPage() {
         <div style={{ display: "flex", flexDirection: "column", gap: 28 }}>
           {COLOR_TOKENS.map((cat) => (
             <div key={cat.group}>
-              <h3 style={{ fontSize: "1.05rem", color: "var(--dv-navy, #172343)", marginBottom: 12 }}>{cat.group}</h3>
+              <h3 style={{ fontSize: "1.05rem", color: "var(--dv-navy, #3D1F2D)", marginBottom: 12 }}>{cat.group}</h3>
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 14 }}>
                 {cat.tokens.map((tok) => (
                   <div
                     key={tok.name}
                     style={{
-                      backgroundColor: "var(--dv-paper, #FAF7F3)",
+                      backgroundColor: "var(--dv-paper, #FFFFFF)",
                       borderRadius: 16,
-                      border: "1px solid var(--dv-sand, #D8C8BC)",
+                      border: "1px solid var(--dv-sand, #E8E2DC)",
                       padding: 14,
                       display: "flex",
                       gap: 12,
@@ -195,13 +195,13 @@ export default function DesignSystemPage() {
                         height: 48,
                         borderRadius: 10,
                         backgroundColor: tok.hex,
-                        border: "1px solid var(--dv-line, rgba(70, 52, 31, 0.14))",
+                        border: "1px solid var(--dv-line, rgba(31, 26, 28, 0.14))",
                         flexShrink: 0,
                       }}
                     />
                     <div>
-                      <strong style={{ display: "block", fontSize: "0.88rem", color: "var(--dv-navy, #172343)" }}>{tok.label}</strong>
-                      <code dir="ltr" style={{ fontSize: "0.76rem", color: "var(--dv-action, #7A4B60)", background: "var(--dv-rose-mist, #F2DDE6)", padding: "1px 6px", borderRadius: 4 }}>
+                      <strong style={{ display: "block", fontSize: "0.88rem", color: "var(--dv-navy, #3D1F2D)" }}>{tok.label}</strong>
+                      <code dir="ltr" style={{ fontSize: "0.76rem", color: "var(--dv-action, #5C2E42)", background: "var(--dv-rose-mist, #F6EFF2)", padding: "1px 6px", borderRadius: 4 }}>
                         {tok.hex}
                       </code>
                       <span style={{ display: "block", fontSize: "0.75rem", color: "var(--dv-muted, #705649)", marginTop: 2 }}>{tok.role}</span>
@@ -298,7 +298,7 @@ export default function DesignSystemPage() {
               <div>
                 <span>WCAG 2.1 Ratio</span>
                 <strong id="dsWcagRatio">{ratio.toFixed(2)}:1</strong>
-                <small id="dsWcagStatus" style={{ color: isAA ? "var(--dv-success, #276749)" : "var(--dv-danger, #A12B2B)", fontWeight: 700 }}>
+                <small id="dsWcagStatus" style={{ color: isAA ? "var(--dv-success, #2B5E4B)" : "var(--dv-danger, #9E3B3B)", fontWeight: 700 }}>
                   {isAAA ? "پاسخگوی AAA (فوق‌العاده)" : isAA ? "پاسخگوی AA (استاندارد)" : "رد شد (عدم انطباق)"}
                 </small>
               </div>

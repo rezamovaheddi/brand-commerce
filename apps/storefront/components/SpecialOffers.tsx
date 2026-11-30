@@ -215,7 +215,7 @@ export default function SpecialOffers() {
       style={{
         position: "relative",
         zIndex: 10,
-        backgroundColor: "var(--dv-paper, #FAF7F3)",
+        backgroundColor: "var(--dv-paper, #FFFFFF)",
         paddingBlock: "clamp(60px, 8vw, 96px)",
         width: "100%",
       }}
@@ -237,8 +237,8 @@ export default function SpecialOffers() {
               fontWeight: 800,
               padding: "4px 12px",
               borderRadius: 9999,
-              backgroundColor: "var(--dv-rose-mist, #F2DDE6)",
-              color: "var(--dv-action, #7A4B60)",
+              backgroundColor: "var(--dv-rose-mist, #F6EFF2)",
+              color: "var(--dv-action, #5C2E42)",
               display: "inline-block",
               marginBottom: 10,
             }}
@@ -249,7 +249,7 @@ export default function SpecialOffers() {
             style={{
               fontSize: "clamp(1.7rem, 2.7vw, 2.3rem)",
               fontWeight: 800,
-              color: "var(--dv-navy, #172343)",
+              color: "var(--dv-navy, #3D1F2D)",
               marginBottom: 10,
               letterSpacing: 0,
             }}
@@ -271,6 +271,7 @@ export default function SpecialOffers() {
 
         {/* 4 Product Cards Grid with TiltCard3D */}
         <div
+          className="dv-offers-grid"
           style={{
             display: "grid",
             gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))",
@@ -290,8 +291,8 @@ export default function SpecialOffers() {
                 style={{
                   backgroundColor: "#FFFFFF",
                   borderRadius: 22,
-                  border: "1px solid var(--dv-sand, #D8C8BC)",
-                  boxShadow: "var(--dv-shadow, 0 16px 40px rgba(35, 26, 21, 0.07))",
+                  border: "1px solid var(--dv-sand, #E8E2DC)",
+                  boxShadow: "var(--dv-shadow, 0 16px 40px rgba(31, 26, 28, 0.07))",
                   padding: "16px 16px 20px",
                   display: "flex",
                   flexDirection: "column",
@@ -307,8 +308,8 @@ export default function SpecialOffers() {
                       height: 240,
                       borderRadius: 16,
                       overflow: "hidden",
-                      backgroundColor: "var(--dv-paper, #FAF7F3)",
-                      border: "1px solid var(--dv-line, rgba(70, 52, 31, 0.14))",
+                      backgroundColor: "var(--dv-paper, #FFFFFF)",
+                      border: "1px solid var(--dv-line, rgba(31, 26, 28, 0.14))",
                       marginBottom: 16,
                     }}
                   >
@@ -330,11 +331,11 @@ export default function SpecialOffers() {
                           style={{
                             padding: "4px 10px",
                             borderRadius: 9999,
-                            backgroundColor: "var(--dv-danger, #A12B2B)",
+                            backgroundColor: "var(--dv-danger, #9E3B3B)",
                             color: "#FFFFFF",
                             fontSize: "0.72rem",
                             fontWeight: 800,
-                            boxShadow: "0 4px 10px rgba(161, 43, 43, 0.25)",
+                            boxShadow: "0 4px 10px rgba(158, 59, 59, 0.25)",
                             textAlign: "center",
                           }}
                         >
@@ -361,13 +362,13 @@ export default function SpecialOffers() {
                           borderRadius: "50%",
                           background: "rgba(255, 255, 255, 0.94)",
                           backdropFilter: "blur(6px)",
-                          border: "1px solid var(--dv-sand, #D8C8BC)",
+                          border: "1px solid var(--dv-sand, #E8E2DC)",
                           display: "flex",
                           alignItems: "center",
                           justifyContent: "center",
                           cursor: "pointer",
-                          color: "var(--dv-navy, #172343)",
-                          boxShadow: "0 2px 6px rgba(35, 26, 21, 0.06)",
+                          color: "var(--dv-navy, #3D1F2D)",
+                          boxShadow: "0 2px 6px rgba(31, 26, 28, 0.06)",
                         }}
                       >
                         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -404,15 +405,15 @@ export default function SpecialOffers() {
                           height: 36,
                           minHeight: 36,
                           borderRadius: "50%",
-                          background: inCompare ? "var(--dv-action, #7A4B60)" : "rgba(255, 255, 255, 0.94)",
-                          color: inCompare ? "#FFFFFF" : "var(--dv-navy, #172343)",
+                          background: inCompare ? "var(--dv-action, #5C2E42)" : "rgba(255, 255, 255, 0.94)",
+                          color: inCompare ? "#FFFFFF" : "var(--dv-navy, #3D1F2D)",
                           backdropFilter: "blur(6px)",
-                          border: "1px solid var(--dv-sand, #D8C8BC)",
+                          border: "1px solid var(--dv-sand, #E8E2DC)",
                           display: "flex",
                           alignItems: "center",
                           justifyContent: "center",
                           cursor: "pointer",
-                          boxShadow: "0 2px 6px rgba(35, 26, 21, 0.06)",
+                          boxShadow: "0 2px 6px rgba(31, 26, 28, 0.06)",
                         }}
                       >
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -435,23 +436,23 @@ export default function SpecialOffers() {
                           height: 36,
                           minHeight: 36,
                           borderRadius: "50%",
-                          background: isWished ? "var(--dv-danger-bg, #FDF2F2)" : "rgba(255, 255, 255, 0.94)",
-                          color: isWished ? "var(--dv-danger, #A12B2B)" : "var(--dv-navy, #172343)",
+                          background: isWished ? "var(--dv-danger-bg, #FCEEEE)" : "rgba(255, 255, 255, 0.94)",
+                          color: isWished ? "var(--dv-danger, #9E3B3B)" : "var(--dv-navy, #3D1F2D)",
                           backdropFilter: "blur(6px)",
-                          border: "1px solid var(--dv-sand, #D8C8BC)",
+                          border: "1px solid var(--dv-sand, #E8E2DC)",
                           display: "flex",
                           alignItems: "center",
                           justifyContent: "center",
                           cursor: "pointer",
-                          boxShadow: "0 2px 6px rgba(35, 26, 21, 0.06)",
+                          boxShadow: "0 2px 6px rgba(31, 26, 28, 0.06)",
                         }}
                       >
                         <svg
                           width="17"
                           height="17"
                           viewBox="0 0 24 24"
-                          fill={isWished ? "var(--dv-danger, #A12B2B)" : "none"}
-                          stroke={isWished ? "var(--dv-danger, #A12B2B)" : "currentColor"}
+                          fill={isWished ? "var(--dv-danger, #9E3B3B)" : "none"}
+                          stroke={isWished ? "var(--dv-danger, #9E3B3B)" : "currentColor"}
                           strokeWidth="1.7"
                           strokeLinecap="round"
                           strokeLinejoin="round"
@@ -469,7 +470,7 @@ export default function SpecialOffers() {
                       display: "block",
                       fontSize: "0.82rem",
                       fontWeight: 700,
-                      color: "var(--dv-action, #7A4B60)",
+                      color: "var(--dv-action, #5C2E42)",
                       marginBottom: 4,
                       textAlign: "right",
                     }}
@@ -482,7 +483,7 @@ export default function SpecialOffers() {
                     style={{
                       fontSize: "1rem",
                       fontWeight: 800,
-                      color: "var(--dv-navy, #172343)",
+                      color: "var(--dv-navy, #3D1F2D)",
                       lineHeight: 1.45,
                       marginBottom: 10,
                       minHeight: "2.9rem",
@@ -502,7 +503,7 @@ export default function SpecialOffers() {
                         {formatPriceMinor(item.originalPriceMinor)}
                       </span>
                     )}
-                    <span style={{ fontSize: "1.05rem", fontWeight: 800, color: "var(--dv-action, #7A4B60)" }}>
+                    <span style={{ fontSize: "1.05rem", fontWeight: 800, color: "var(--dv-action, #5C2E42)" }}>
                       {formatPriceMinor(item.priceMinor)}
                     </span>
                   </div>
@@ -512,7 +513,7 @@ export default function SpecialOffers() {
                 <div
                   style={{
                     paddingTop: 14,
-                    borderTop: "1px solid var(--dv-line, rgba(70, 52, 31, 0.14))",
+                    borderTop: "1px solid var(--dv-line, rgba(31, 26, 28, 0.14))",
                   }}
                 >
                   <button
@@ -524,7 +525,7 @@ export default function SpecialOffers() {
                       minHeight: 44,
                       padding: "10px 16px",
                       borderRadius: 14,
-                      backgroundColor: isAdding ? "var(--dv-success, #276749)" : "var(--dv-action, #7A4B60)",
+                      backgroundColor: isAdding ? "var(--dv-success, #2B5E4B)" : "var(--dv-action, #5C2E42)",
                       color: "#FFFFFF",
                       fontSize: "0.88rem",
                       fontWeight: 700,
@@ -534,7 +535,7 @@ export default function SpecialOffers() {
                       alignItems: "center",
                       justifyContent: "center",
                       gap: 8,
-                      boxShadow: "0 4px 14px rgba(122, 75, 96, 0.25)",
+                      boxShadow: "0 4px 14px rgba(92, 46, 66, 0.25)",
                       transition: "all 0.2s ease",
                     }}
                   >
@@ -573,13 +574,13 @@ export default function SpecialOffers() {
               minHeight: 44,
               padding: "12px 28px",
               borderRadius: 9999,
-              border: "1.5px solid var(--dv-sand, #D8C8BC)",
-              color: "var(--dv-navy, #172343)",
+              border: "1.5px solid var(--dv-sand, #E8E2DC)",
+              color: "var(--dv-navy, #3D1F2D)",
               fontWeight: 700,
               fontSize: "0.92rem",
               textDecoration: "none",
               backgroundColor: "#FFFFFF",
-              boxShadow: "var(--dv-shadow-sm, 0 4px 14px rgba(35, 26, 21, 0.04))",
+              boxShadow: "var(--dv-shadow-sm, 0 4px 14px rgba(31, 26, 28, 0.04))",
             }}
           >
             <span>مشاهده تمامی فرمولاسیون‌های درموکازمتیک</span>

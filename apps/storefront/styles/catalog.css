@@ -5,10 +5,10 @@
    ======================================================== */
 
 .dv-catalog-root {
-  background-color: var(--dv-canvas, #F7F0E9);
+  background-color: var(--dv-canvas, #F9F7F4);
   min-height: 100vh;
   padding-block: 125px 80px;
-  color: var(--dv-ink, #231A15);
+  color: var(--dv-ink, #1F1A1C);
   direction: rtl;
 }
 
@@ -40,10 +40,10 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  background: rgba(250, 247, 243, 0.72);
+  background: rgba(249, 247, 244, 0.72);
   padding: 4px 6px;
   border-radius: 9999px;
-  border: 1px solid var(--dv-sand, #D8C8BC);
+  border: 1px solid var(--dv-sand, #E8E2DC);
 }
 
 @media (max-width: 1024px) {
@@ -78,11 +78,11 @@
 .dv-catalog-breadcrumb a {
   color: var(--dv-muted, #705649);
   text-decoration: none;
-  transition: color 0.15s ease;
+  transition: color var(--dv-duration-fast, 120ms) var(--dv-ease, cubic-bezier(0.22, 1, 0.36, 1));
 }
 
 .dv-catalog-breadcrumb a:hover {
-  color: var(--dv-action, #7A4B60);
+  color: var(--dv-action, #5C2E42);
 }
 
 .dv-catalog-breadcrumb .separator {
@@ -92,7 +92,7 @@
 }
 
 .dv-catalog-breadcrumb .current {
-  color: var(--dv-action, #7A4B60);
+  color: var(--dv-action, #5C2E42);
   font-weight: 600;
 }
 
@@ -107,14 +107,14 @@
    Catalog Header Card & Sort
    ---------------------------------------------------- */
 .dv-catalog-header-card {
-  background: #FFFFFF;
-  border: 1px solid var(--dv-sand, #D8C8BC);
-  border-radius: var(--dv-radius-panel, 26px);
+  background: var(--dv-paper, #FFFFFF);
+  border: 1px solid var(--dv-sand, #E8E2DC);
+  border-radius: var(--dv-radius-panel, 24px);
   padding: 18px 28px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  box-shadow: var(--dv-shadow-sm, 0 4px 14px rgba(35, 26, 21, 0.04));
+  box-shadow: var(--dv-shadow-sm, 0 4px 14px rgba(31, 26, 28, 0.04));
   margin-bottom: 24px;
   gap: 16px;
 }
@@ -137,7 +137,7 @@
      hold the same hierarchy weight as other page h1s (was 1.45rem/23px). */
   font-size: clamp(1.7rem, 2.4vw, 2.3rem);
   font-weight: 800;
-  color: var(--dv-navy, #172343);
+  color: var(--dv-navy, #3D1F2D);
   margin: 0;
   letter-spacing: 0;
 }
@@ -154,22 +154,22 @@
   align-items: center;
   gap: 6px;
   min-height: 44px;
-  background: var(--dv-rose-mist, #F2DDE6);
-  color: var(--dv-action, #7A4B60);
+  background: var(--dv-rose-mist, #F6EFF2);
+  color: var(--dv-action, #5C2E42);
   font-weight: 700;
   font-size: 0.84rem;
   padding: 8px 14px;
-  border-radius: 12px;
+  border-radius: var(--dv-radius-sm, 12px);
   border: none;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: all var(--dv-duration-base, 180ms) var(--dv-ease, cubic-bezier(0.22, 1, 0.36, 1));
   font-family: inherit;
   white-space: nowrap;
 }
 
 .dv-mobile-filter-trigger:hover {
-  background: var(--dv-action, #7A4B60);
-  color: #FFFFFF;
+  background: var(--dv-action, #5C2E42);
+  color: var(--dv-paper, #FFFFFF);
 }
 
 /* Sort Bar */
@@ -179,8 +179,8 @@
 }
 
 .dv-sort-bar {
-  background: var(--dv-surface, #EFE5DE);
-  border-radius: 16px;
+  background: var(--dv-surface, #F2EEE9);
+  border-radius: var(--dv-radius-md, 16px);
   padding: 5px;
   display: inline-flex;
   align-items: center;
@@ -190,26 +190,26 @@
 .dv-sort-btn {
   border: none;
   background: transparent;
-  color: var(--dv-ink-soft, #584A3E);
+  color: var(--dv-ink-soft, #594F53);
   font-size: 0.88rem;
   font-weight: 500;
   padding: 8px 18px;
-  border-radius: 12px;
+  border-radius: var(--dv-radius-sm, 12px);
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: all var(--dv-duration-base, 180ms) var(--dv-ease, cubic-bezier(0.22, 1, 0.36, 1));
   font-family: inherit;
   white-space: nowrap;
 }
 
 .dv-sort-btn:hover {
-  color: var(--dv-action, #7A4B60);
+  color: var(--dv-action, #5C2E42);
 }
 
 .dv-sort-btn.is-active {
-  background: #FFFFFF;
-  color: var(--dv-action, #7A4B60);
+  background: var(--dv-paper, #FFFFFF);
+  color: var(--dv-action, #5C2E42);
   font-weight: 700;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+  box-shadow: 0 2px 10px rgba(31, 26, 28, 0.04);
 }
 
 @media (max-width: 1080px) {
@@ -223,7 +223,7 @@
     flex-direction: column;
     align-items: stretch;
     padding: 14px 16px;
-    border-radius: 20px;
+    border-radius: var(--dv-radius-panel, 24px);
     gap: 12px;
     margin-bottom: 18px;
     width: 100%;
@@ -262,13 +262,13 @@
     flex-wrap: wrap;
     justify-content: flex-start;
     padding: 4px;
-    border-radius: 12px;
+    border-radius: var(--dv-radius-sm, 12px);
   }
 
   .dv-sort-btn {
     font-size: 0.78rem;
     padding: 6px 10px;
-    border-radius: 10px;
+    border-radius: var(--dv-radius-sm, 12px);
   }
 }
 
@@ -339,22 +339,22 @@
    Luxury Product Card
    ---------------------------------------------------- */
 .dv-card-figma {
-  background: #FFFFFF;
-  border: 1px solid var(--dv-sand, #D8C8BC);
-  border-radius: 22px;
+  background: var(--dv-paper, #FFFFFF);
+  border: 1px solid var(--dv-sand, #E8E2DC);
+  border-radius: var(--dv-radius-card, 16px);
   padding: 16px;
   display: flex;
   flex-direction: column;
   position: relative;
-  box-shadow: var(--dv-shadow-sm, 0 4px 14px rgba(35, 26, 21, 0.04));
-  transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.25s ease;
+  box-shadow: var(--dv-shadow-sm, 0 4px 14px rgba(31, 26, 28, 0.04));
+  transition: transform var(--dv-duration-base, 180ms) var(--dv-ease, cubic-bezier(0.22, 1, 0.36, 1)), box-shadow var(--dv-duration-base, 180ms) var(--dv-ease, cubic-bezier(0.22, 1, 0.36, 1));
   text-decoration: none;
   color: inherit;
 }
 
 .dv-card-figma:hover {
   transform: translateY(-4px);
-  box-shadow: 0 16px 36px rgba(122, 75, 96, 0.12);
+  box-shadow: 0 16px 36px rgba(92, 46, 66, 0.12);
 }
 
 /* Round-013 (user-authorized): editorial 3:4 image treatment (ADA pattern). */
@@ -362,8 +362,8 @@
   position: relative;
   width: 100%;
   aspect-ratio: 3 / 4;
-  background: linear-gradient(145deg, #ffffff 0%, var(--dv-paper, #FAF7F3) 100%);
-  border-radius: 18px;
+  background: linear-gradient(145deg, var(--dv-paper, #FFFFFF) 0%, var(--dv-paper, #FFFFFF) 100%);
+  border-radius: var(--dv-radius-md, 16px);
   overflow: hidden;
   display: flex;
   align-items: center;
@@ -374,12 +374,12 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.4s ease;
+  transition: transform var(--dv-duration-slow, 280ms) var(--dv-ease, cubic-bezier(0.22, 1, 0.36, 1));
 }
 
 .dv-card-figma:hover .dv-card-img {
   transform: scale(1.07);
-  transition: transform 0.45s cubic-bezier(0.2, 0, 0, 1);
+  transition: transform var(--dv-duration-slow, 280ms) var(--dv-ease, cubic-bezier(0.22, 1, 0.36, 1));
 }
 
 /* Floating Badges */
@@ -394,23 +394,23 @@
 }
 
 .dv-badge-new {
-  background: var(--dv-action, #7A4B60);
-  color: #FFFFFF;
+  background: var(--dv-action, #5C2E42);
+  color: var(--dv-paper, #FFFFFF);
   font-size: 0.72rem;
   font-weight: 700;
   padding: 3px 10px;
   border-radius: 9999px;
-  box-shadow: 0 2px 6px rgba(122, 75, 96, 0.22);
+  box-shadow: 0 2px 6px rgba(92, 46, 66, 0.22);
 }
 
 .dv-badge-discount {
-  background: var(--dv-danger, #A12B2B);
-  color: #FFFFFF;
+  background: var(--dv-danger, #9E3B3B);
+  color: var(--dv-paper, #FFFFFF);
   font-size: 0.72rem;
   font-weight: 700;
   padding: 3px 10px;
   border-radius: 9999px;
-  box-shadow: 0 2px 6px rgba(161, 43, 43, 0.22);
+  box-shadow: 0 2px 6px rgba(158, 59, 59, 0.22);
 }
 
 /* Floating Action Buttons */
@@ -430,24 +430,24 @@
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.92);
   backdrop-filter: blur(8px);
-  border: 1px solid var(--dv-sand, #D8C8BC);
+  border: 1px solid var(--dv-sand, #E8E2DC);
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
   color: var(--dv-muted, #705649);
-  transition: all 0.2s ease;
-  box-shadow: 0 2px 8px rgba(35, 26, 21, 0.05);
+  transition: all var(--dv-duration-base, 180ms) var(--dv-ease, cubic-bezier(0.22, 1, 0.36, 1));
+  box-shadow: 0 2px 8px rgba(31, 26, 28, 0.05);
 }
 
 .dv-circle-btn:hover {
-  background: #FFFFFF;
-  color: var(--dv-action, #7A4B60);
+  background: var(--dv-paper, #FFFFFF);
+  color: var(--dv-action, #5C2E42);
   transform: scale(1.06);
 }
 
 .dv-circle-btn.is-active {
-  color: var(--dv-danger, #A12B2B);
+  color: var(--dv-danger, #9E3B3B);
 }
 
 /* Card Body */
@@ -461,14 +461,14 @@
 .dv-card-brand {
   font-size: 0.8rem;
   font-weight: 600;
-  color: var(--dv-action, #7A4B60);
+  color: var(--dv-action, #5C2E42);
   margin-bottom: 5px;
 }
 
 .dv-card-title {
   font-size: 0.95rem;
   font-weight: 700;
-  color: var(--dv-navy, #172343);
+  color: var(--dv-navy, #3D1F2D);
   margin: 0 0 16px;
   line-height: 1.45;
   display: -webkit-box;
@@ -484,7 +484,7 @@
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  border-top: 1px solid var(--dv-line, rgba(70, 52, 31, 0.14));
+  border-top: 1px solid var(--dv-line, rgba(31, 26, 28, 0.14));
   padding-top: 12px;
 }
 
@@ -504,7 +504,7 @@
 .dv-card-current-price {
   font-size: 1.2rem;
   font-weight: 800;
-  color: var(--dv-navy, #172343);
+  color: var(--dv-navy, #3D1F2D);
   display: flex;
   align-items: baseline;
   gap: 4px;
@@ -513,28 +513,28 @@
 .dv-card-current-price .unit {
   font-size: 0.8rem;
   font-weight: 600;
-  color: var(--dv-action, #7A4B60);
+  color: var(--dv-action, #5C2E42);
 }
 
 .dv-card-cart-btn {
   width: 44px;
   height: 44px;
-  border-radius: 12px;
-  background: var(--dv-rose-mist, #F2DDE6);
+  border-radius: var(--dv-radius-sm, 12px);
+  background: var(--dv-rose-mist, #F6EFF2);
   border: none;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  color: var(--dv-action, #7A4B60);
-  transition: all 0.2s ease;
+  color: var(--dv-action, #5C2E42);
+  transition: all var(--dv-duration-base, 180ms) var(--dv-ease, cubic-bezier(0.22, 1, 0.36, 1));
 }
 
 .dv-card-cart-btn:hover {
-  background: var(--dv-action, #7A4B60);
-  color: #FFFFFF;
+  background: var(--dv-action, #5C2E42);
+  color: var(--dv-paper, #FFFFFF);
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(122, 75, 96, 0.25);
+  box-shadow: 0 4px 12px rgba(92, 46, 66, 0.25);
 }
 
 .dv-card-cart-btn:active {
@@ -545,11 +545,11 @@
 @media (max-width: 768px) {
   .dv-card-figma {
     padding: 10px;
-    border-radius: 20px;
+    border-radius: var(--dv-radius-card, 16px);
   }
 
   .dv-card-img-box {
-    border-radius: 12px;
+    border-radius: var(--dv-radius-sm, 12px);
   }
 
   .dv-floating-badges {
@@ -616,7 +616,7 @@
   .dv-card-cart-btn {
     width: 36px;
     height: 36px;
-    border-radius: 10px;
+    border-radius: var(--dv-radius-sm, 12px);
   }
 
   .dv-card-cart-btn svg {
@@ -637,11 +637,11 @@
 }
 
 .dv-filter-card {
-  background: #FFFFFF;
-  border: 1px solid var(--dv-sand, #D8C8BC);
-  border-radius: 22px;
+  background: var(--dv-paper, #FFFFFF);
+  border: 1px solid var(--dv-sand, #E8E2DC);
+  border-radius: var(--dv-radius-card, 16px);
   padding: 22px 20px;
-  box-shadow: var(--dv-shadow-sm, 0 4px 14px rgba(35, 26, 21, 0.04));
+  box-shadow: var(--dv-shadow-sm, 0 4px 14px rgba(31, 26, 28, 0.04));
 }
 
 .dv-filter-header {
@@ -649,11 +649,11 @@
   align-items: center;
   gap: 10px;
   margin-bottom: 18px;
-  color: var(--dv-navy, #172343);
+  color: var(--dv-navy, #3D1F2D);
 }
 
 .dv-filter-header-icon {
-  color: var(--dv-action, #7A4B60);
+  color: var(--dv-action, #5C2E42);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -673,7 +673,7 @@
   width: 18px;
   height: 2px;
   border-radius: 2px;
-  background: var(--dv-gold-rich, #C29340);
+  background: var(--dv-gold-rich, #C9A875);
 }
 
 .dv-filter-cat-list {
@@ -690,37 +690,37 @@
   align-items: center;
   justify-content: space-between;
   padding: 8px 10px;
-  border-radius: 12px;
+  border-radius: var(--dv-radius-sm, 12px);
   cursor: pointer;
   font-size: 0.9rem;
   color: var(--dv-muted, #705649);
-  transition: all 0.15s ease;
+  transition: all var(--dv-duration-fast, 120ms) var(--dv-ease, cubic-bezier(0.22, 1, 0.36, 1));
   user-select: none;
 }
 
 .dv-filter-cat-item:hover {
-  background: var(--dv-paper, #FAF7F3);
-  color: var(--dv-action, #7A4B60);
+  background: var(--dv-paper, #FFFFFF);
+  color: var(--dv-action, #5C2E42);
 }
 
 .dv-filter-cat-item.is-active {
-  color: var(--dv-action, #7A4B60);
+  color: var(--dv-action, #5C2E42);
   font-weight: 700;
-  background: var(--dv-rose-mist, #F2DDE6);
+  background: var(--dv-rose-mist, #F6EFF2);
 }
 
 .dv-filter-cat-badge {
-  background: var(--dv-surface, #EFE5DE);
+  background: var(--dv-surface, #F2EEE9);
   color: var(--dv-muted, #705649);
   font-size: 0.78rem;
   font-weight: 600;
   padding: 2px 8px;
-  border-radius: 9.5px;
+  border-radius: var(--dv-radius-pill, 9999px);
 }
 
 .dv-filter-cat-item.is-active .dv-filter-cat-badge {
-  background: #FFFFFF;
-  color: var(--dv-action, #7A4B60);
+  background: var(--dv-paper, #FFFFFF);
+  color: var(--dv-action, #5C2E42);
 }
 
 .dv-checkbox-list {
@@ -735,7 +735,7 @@
   gap: 10px;
   cursor: pointer;
   font-size: 0.9rem;
-  color: var(--dv-ink, #231A15);
+  color: var(--dv-ink, #1F1A1C);
   user-select: none;
 }
 
@@ -743,23 +743,23 @@
   width: 20px;
   height: 20px;
   border-radius: 4px;
-  border: 1.5px solid var(--dv-sand, #D8C8BC);
-  background: #FFFFFF;
+  border: 1.5px solid var(--dv-sand, #E8E2DC);
+  background: var(--dv-paper, #FFFFFF);
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.15s ease;
+  transition: all var(--dv-duration-fast, 120ms) var(--dv-ease, cubic-bezier(0.22, 1, 0.36, 1));
   flex-shrink: 0;
 }
 
 .dv-checkbox-row:hover .dv-checkbox-custom {
-  border-color: var(--dv-action, #7A4B60);
+  border-color: var(--dv-action, #5C2E42);
 }
 
 .dv-checkbox-row.is-checked .dv-checkbox-custom {
-  background: var(--dv-action, #7A4B60);
-  border-color: var(--dv-action, #7A4B60);
-  color: #FFFFFF;
+  background: var(--dv-action, #5C2E42);
+  border-color: var(--dv-action, #5C2E42);
+  color: var(--dv-paper, #FFFFFF);
 }
 
 .dv-skin-types-grid {
@@ -769,10 +769,10 @@
 }
 
 .dv-skin-pill {
-  border-radius: 12px;
+  border-radius: var(--dv-radius-sm, 12px);
   height: 44px;
-  border: 1px solid var(--dv-sand, #D8C8BC);
-  background: #FFFFFF;
+  border: 1px solid var(--dv-sand, #E8E2DC);
+  background: var(--dv-paper, #FFFFFF);
   color: var(--dv-muted, #705649);
   font-size: 0.82rem;
   font-weight: 600;
@@ -780,19 +780,19 @@
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: all var(--dv-duration-base, 180ms) var(--dv-ease, cubic-bezier(0.22, 1, 0.36, 1));
   font-family: inherit;
 }
 
 .dv-skin-pill:hover {
-  border-color: var(--dv-dusty-rose, #C38AA3);
-  color: var(--dv-action, #7A4B60);
+  border-color: var(--dv-dusty-rose, #C9A875);
+  color: var(--dv-action, #5C2E42);
 }
 
 .dv-skin-pill.is-active {
-  background: var(--dv-rose-mist, #F2DDE6);
-  border: 1.5px solid var(--dv-action, #7A4B60);
-  color: var(--dv-action, #7A4B60);
+  background: var(--dv-rose-mist, #F6EFF2);
+  border: 1.5px solid var(--dv-action, #5C2E42);
+  color: var(--dv-action, #5C2E42);
   font-weight: 700;
 }
 
@@ -803,7 +803,7 @@
 .dv-slider-track {
   width: 100%;
   height: 6px;
-  background: var(--dv-surface, #EFE5DE);
+  background: var(--dv-surface, #F2EEE9);
   border-radius: 3px;
   position: relative;
   margin-bottom: 18px;
@@ -812,13 +812,13 @@
 .dv-slider-progress {
   position: absolute;
   height: 100%;
-  background: var(--dv-action, #7A4B60);
+  background: var(--dv-action, #5C2E42);
   border-radius: 3px;
 }
 
 .dv-slider-input {
   width: 100%;
-  accent-color: var(--dv-action, #7A4B60);
+  accent-color: var(--dv-action, #5C2E42);
   cursor: pointer;
 }
 
@@ -844,32 +844,32 @@
 .dv-pager-btn {
   width: 48px;
   height: 48px;
-  border-radius: 16px;
-  background: #FFFFFF;
-  border: 1px solid var(--dv-sand, #D8C8BC);
-  color: var(--dv-ink, #231A15);
+  border-radius: var(--dv-radius-md, 16px);
+  background: var(--dv-paper, #FFFFFF);
+  border: 1px solid var(--dv-sand, #E8E2DC);
+  color: var(--dv-ink, #1F1A1C);
   font-size: 1rem;
   font-weight: 600;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: all var(--dv-duration-base, 180ms) var(--dv-ease, cubic-bezier(0.22, 1, 0.36, 1));
   font-family: inherit;
 }
 
 .dv-pager-btn:hover:not(:disabled) {
-  border-color: var(--dv-action, #7A4B60);
-  background: var(--dv-paper, #FAF7F3);
-  color: var(--dv-action, #7A4B60);
+  border-color: var(--dv-action, #5C2E42);
+  background: var(--dv-paper, #FFFFFF);
+  color: var(--dv-action, #5C2E42);
 }
 
 .dv-pager-btn.is-active {
-  background: var(--dv-action, #7A4B60);
-  color: #FFFFFF;
-  border-color: var(--dv-action, #7A4B60);
+  background: var(--dv-action, #5C2E42);
+  color: var(--dv-paper, #FFFFFF);
+  border-color: var(--dv-action, #5C2E42);
   font-weight: 700;
-  box-shadow: 0 4px 12px rgba(122, 75, 96, 0.25);
+  box-shadow: 0 4px 12px rgba(92, 46, 66, 0.25);
 }
 
 .dv-pager-btn:disabled {
@@ -896,7 +896,7 @@
   .dv-pager-btn {
     width: 38px;
     height: 38px;
-    border-radius: 10px;
+    border-radius: var(--dv-radius-sm, 12px);
     font-size: 0.85rem;
   }
 
@@ -916,7 +916,7 @@
   z-index: 9999;
   display: flex;
   justify-content: flex-start;
-  background: rgba(23, 35, 67, 0.45);
+  background: rgba(61, 31, 45, 0.45);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
   animation: dvFadeIn 0.2s ease;
@@ -925,12 +925,12 @@
 .dv-drawer-content {
   width: 88%;
   max-width: 360px;
-  background: var(--dv-canvas, #F7F0E9);
+  background: var(--dv-canvas, #F9F7F4);
   height: 100%;
   overflow-y: auto;
   padding: 24px 20px 40px;
-  box-shadow: 10px 0 35px rgba(35, 26, 21, 0.15);
-  animation: dvSlideInRtl 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 10px 0 35px rgba(31, 26, 28, 0.15);
+  animation: dvSlideInRtl var(--dv-duration-slow, 280ms) var(--dv-ease, cubic-bezier(0.22, 1, 0.36, 1));
   display: flex;
   flex-direction: column;
 }
@@ -951,19 +951,19 @@
   align-items: center;
   margin-bottom: 20px;
   padding-bottom: 14px;
-  border-bottom: 1px solid var(--dv-sand, #D8C8BC);
+  border-bottom: 1px solid var(--dv-sand, #E8E2DC);
 }
 
 .dv-drawer-title {
   font-size: 1.15rem;
   font-weight: 800;
-  color: var(--dv-action, #7A4B60);
+  color: var(--dv-action, #5C2E42);
   margin: 0;
 }
 
 .dv-drawer-close-btn {
   border: none;
-  background: #FFFFFF;
+  background: var(--dv-paper, #FFFFFF);
   width: 44px;
   height: 44px;
   border-radius: 50%;
@@ -972,13 +972,13 @@
   justify-content: center;
   cursor: pointer;
   color: var(--dv-muted, #705649);
-  box-shadow: 0 2px 6px rgba(35, 26, 21, 0.06);
-  transition: all 0.2s ease;
+  box-shadow: 0 2px 6px rgba(31, 26, 28, 0.06);
+  transition: all var(--dv-duration-base, 180ms) var(--dv-ease, cubic-bezier(0.22, 1, 0.36, 1));
 }
 
 .dv-drawer-close-btn:hover {
-  background: var(--dv-rose-mist, #F2DDE6);
-  color: var(--dv-action, #7A4B60);
+  background: var(--dv-rose-mist, #F6EFF2);
+  color: var(--dv-action, #5C2E42);
 }
 
 .dv-drawer-apply-btn {
@@ -986,19 +986,47 @@
   width: 100%;
   min-height: 44px;
   padding: 14px;
-  background: var(--dv-action, #7A4B60);
-  color: #FFFFFF;
+  background: var(--dv-action, #5C2E42);
+  color: var(--dv-paper, #FFFFFF);
   border: none;
-  border-radius: 16px;
+  border-radius: var(--dv-radius-md, 16px);
   font-weight: 700;
   font-size: 0.95rem;
   cursor: pointer;
   font-family: inherit;
-  box-shadow: 0 4px 14px rgba(122, 75, 96, 0.3);
-  transition: all 0.2s ease;
+  box-shadow: 0 4px 14px rgba(92, 46, 66, 0.3);
+  transition: all var(--dv-duration-base, 180ms) var(--dv-ease, cubic-bezier(0.22, 1, 0.36, 1));
 }
 
 .dv-drawer-apply-btn:hover {
-  background: var(--dv-action-hover, #653C4F);
+  background: var(--dv-action-hover, #3D1F2D);
+}
+
+/* Touch-target compliance (Baymard): the 38px desktop visual circles and the
+   smaller mobile circles keep their look but get a 44px hit area on coarse
+   pointers. Placed after the mobile block so both breakpoints are covered. */
+@media (pointer: coarse) {
+  .dv-circle-btn {
+    width: 44px;
+    height: 44px;
+  }
+
+  .dv-circle-btn svg {
+    width: 18px;
+    height: 18px;
+  }
+}
+
+/* Active-filters reset pill (CatalogHeaderBar) — plum selected-state per canon;
+   hover deepens to the plum action color. */
+.dv-reset-pill:hover {
+  background: var(--dv-plum, #5C2E42);
+  border-color: var(--dv-plum, #5C2E42);
+  color: var(--dv-paper, #FFFFFF);
+}
+
+.dv-reset-pill:active {
+  background: var(--dv-plum-deep, #3D1F2D);
+  border-color: var(--dv-plum-deep, #3D1F2D);
 }
 

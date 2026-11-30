@@ -52,23 +52,23 @@ import BackofficeWorkspaceShell, { type BackofficeNavGroup } from "./BackofficeW
 type StudioTab = "pages" | "blocks" | "articles" | "claims" | "navigation" | "media";
 
 const STATUS_BADGES: Record<string, { label: string; bg: string; color: string }> = {
-  DRAFT: { label: "پیش‌نویس", bg: "#EFE5DE", color: "#5C473C" },
-  IN_REVIEW: { label: "در صف بازبینی", bg: "#FEF3C7", color: "#92400E" },
-  UNDER_REVIEW: { label: "در حال ممیزی علمی", bg: "#FEF3C7", color: "#92400E" },
-  APPROVED: { label: "تأییدشده", bg: "#E0F2FE", color: "#075985" },
-  SCHEDULED: { label: "زمان‌بندی‌شده", bg: "#EDE9FE", color: "#5B21B6" },
-  PUBLISHED: { label: "منتشرشده در سایت", bg: "#DCFCE7", color: "#166534" },
-  EXPIRED: { label: "منقضی", bg: "#F3F4F6", color: "#4B5563" },
-  RECALLED: { label: "فراخوان / مسدود", bg: "#FEE2E2", color: "#991B1B" },
-  ARCHIVED: { label: "آرشیوشده", bg: "#E5E7EB", color: "#374151" },
+  DRAFT: { label: "پیش‌نویس", bg: "#F2EEE9", color: "#594F53" },
+  IN_REVIEW: { label: "در صف بازبینی", bg: "#FBF6EC", color: "#7A5C33" },
+  UNDER_REVIEW: { label: "در حال ممیزی علمی", bg: "#FBF6EC", color: "#7A5C33" },
+  APPROVED: { label: "تأییدشده", bg: "#F6EFF2", color: "#8A566C" },
+  SCHEDULED: { label: "زمان‌بندی‌شده", bg: "#F6EFF2", color: "#8A566C" },
+  PUBLISHED: { label: "منتشرشده در سایت", bg: "#EBF3EF", color: "#2B5E4B" },
+  EXPIRED: { label: "منقضی", bg: "#F2EEE9", color: "#594F53" },
+  RECALLED: { label: "فراخوان / مسدود", bg: "#FCEEEE", color: "#9E3B3B" },
+  ARCHIVED: { label: "آرشیوشده", bg: "#E8E2DC", color: "#594F53" },
 };
 
 const cardStyle: React.CSSProperties = {
   background: "#FFFFFF",
-  border: "1px solid var(--dv-sand, #D8C8BC)",
+  border: "1px solid var(--dv-sand, #E8E2DC)",
   borderRadius: 20,
   padding: "20px 22px",
-  boxShadow: "0 10px 28px rgba(35, 26, 21, 0.05)",
+  boxShadow: "0 10px 28px rgba(31, 26, 28, 0.05)",
 };
 
 const inputStyle: React.CSSProperties = {
@@ -76,8 +76,8 @@ const inputStyle: React.CSSProperties = {
   minHeight: 44,
   padding: "8px 12px",
   borderRadius: 12,
-  border: "1px solid #D8C8BC",
-  background: "#FAF7F3",
+  border: "1px solid #E8E2DC",
+  background: "#FFFFFF",
   fontFamily: "inherit",
   fontSize: "0.88rem",
 };
@@ -87,7 +87,7 @@ const btnPrimary: React.CSSProperties = {
   padding: "0 18px",
   borderRadius: 999,
   border: "none",
-  background: "#7A4B60",
+  background: "#5C2E42",
   color: "#FFFFFF",
   fontWeight: 700,
   cursor: "pointer",
@@ -99,9 +99,9 @@ const btnSecondary: React.CSSProperties = {
   minHeight: 44,
   padding: "0 16px",
   borderRadius: 999,
-  border: "1px solid #D8C8BC",
-  background: "#FAF7F3",
-  color: "#172343",
+  border: "1px solid #E8E2DC",
+  background: "#FFFFFF",
+  color: "#3D1F2D",
   fontWeight: 700,
   cursor: "pointer",
   fontFamily: "inherit",
@@ -158,12 +158,12 @@ export default function CmsStudioWorkspace() {
   const [blockGroup, setBlockGroup] = useState("storefront");
   const [blockJsonText, setBlockJsonText] = useState("{}");
   const [themeVars, setThemeVars] = useState({
-    canvasBg: "#F7F0E9",
-    surfaceBg: "#EFE5DE",
-    inkColor: "#492E22",
-    plumAction: "#7A4B60",
-    plumHover: "#653C4F",
-    goldAccent: "#C5A059",
+    canvasBg: "#F9F7F4",
+    surfaceBg: "#F2EEE9",
+    inkColor: "#3D1F2D",
+    plumAction: "#5C2E42",
+    plumHover: "#3D1F2D",
+    goldAccent: "#C9A875",
   });
 
   // Claim Form
@@ -615,9 +615,9 @@ export default function CmsStudioWorkspace() {
             marginBottom: 18,
             padding: "12px 16px",
             borderRadius: 14,
-            background: notice.kind === "ok" ? "#ECFDF5" : "#FEF2F2",
-            border: `1px solid ${notice.kind === "ok" ? "#A7F3D0" : "#FECACA"}`,
-            color: notice.kind === "ok" ? "#065F46" : "#991B1B",
+            background: notice.kind === "ok" ? "#EBF3EF" : "#FCEEEE",
+            border: `1px solid ${notice.kind === "ok" ? "#CFE3D9" : "#FCEEEE"}`,
+            color: notice.kind === "ok" ? "#2B5E4B" : "#9E3B3B",
             fontWeight: 600,
           }}
         >
@@ -654,13 +654,13 @@ export default function CmsStudioWorkspace() {
                     textAlign: "right",
                     padding: "10px 12px",
                     borderRadius: 12,
-                    border: pageSlug === p.slug ? "2px solid #7A4B60" : "1px solid #EFE5DE",
-                    background: pageSlug === p.slug ? "#FAF7F3" : "#FFFFFF",
+                    border: pageSlug === p.slug ? "2px solid #5C2E42" : "1px solid #F2EEE9",
+                    background: pageSlug === p.slug ? "#FFFFFF" : "#FFFFFF",
                     cursor: "pointer",
                     fontFamily: "inherit",
                   }}
                 >
-                  <div style={{ fontWeight: 700, color: "#172343" }}>{p.titleFa}</div>
+                  <div style={{ fontWeight: 700, color: "#3D1F2D" }}>{p.titleFa}</div>
                   <div style={{ fontSize: "0.78rem", color: "#705649", display: "flex", justifyContent: "space-between", marginTop: 4 }}>
                     <span>/p/{p.slug}</span>
                     <span>سئو {p.seoScore}/۱۰۰ • {STATUS_BADGES[p.status]?.label ?? p.status}</span>
@@ -699,11 +699,11 @@ export default function CmsStudioWorkspace() {
             </div>
 
             {activePageDetail?.revisions && activePageDetail.revisions.length > 0 && (
-              <div style={{ marginTop: 20, borderTop: "1px solid #EFE5DE", paddingTop: 14 }}>
+              <div style={{ marginTop: 20, borderTop: "1px solid #F2EEE9", paddingTop: 14 }}>
                 <h3 style={{ fontSize: "0.9rem", fontWeight: 700, marginBottom: 8 }}>تاریخچه نسخه‌ها (بازگردانی تک‌کلیکی)</h3>
                 <div style={{ display: "grid", gap: 6 }}>
                   {activePageDetail.revisions.map((rev) => (
-                    <div key={rev.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: "0.78rem", padding: "6px 8px", background: "#FAF7F3", borderRadius: 8 }}>
+                    <div key={rev.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: "0.78rem", padding: "6px 8px", background: "#FFFFFF", borderRadius: 8 }}>
                       <span>نسخه #{rev.revisionNo} — {rev.createdBy ?? "admin"}</span>
                       <button
                         type="button"
@@ -712,7 +712,7 @@ export default function CmsStudioWorkspace() {
                           flash("ok", `نسخه #${rev.revisionNo} بازگردانی شد.`);
                           await selectPageForEdit(activePageDetail.slug);
                         }}
-                        style={{ background: "transparent", border: "none", color: "#7A4B60", fontWeight: 700, cursor: "pointer" }}
+                        style={{ background: "transparent", border: "none", color: "#5C2E42", fontWeight: 700, cursor: "pointer" }}
                       >
                         بازیابی
                       </button>
@@ -766,7 +766,7 @@ export default function CmsStudioWorkspace() {
               <input aria-label="چکیده صفحه" value={pageSummaryFa} onChange={(e) => setPageSummaryFa(e.target.value)} placeholder="توضیح متا و خلاصه صفحه" style={inputStyle} />
             </label>
 
-            <div style={{ borderTop: "1px solid #EFE5DE", paddingTop: 12 }}>
+            <div style={{ borderTop: "1px solid #F2EEE9", paddingTop: 12 }}>
               <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 8, marginBottom: 12 }}>
                 <strong style={{ fontSize: "0.92rem" }}>بلوک‌های بخش‌بندی صفحه ({pageSections.length})</strong>
                 <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
@@ -781,16 +781,16 @@ export default function CmsStudioWorkspace() {
 
               <div style={{ display: "grid", gap: 12 }}>
                 {pageSections.map((sec, idx) => (
-                  <div key={sec.id} style={{ padding: 14, borderRadius: 14, border: "1px solid #D8C8BC", background: "#FAF7F3", display: "grid", gap: 10 }}>
+                  <div key={sec.id} style={{ padding: 14, borderRadius: 14, border: "1px solid #E8E2DC", background: "#FFFFFF", display: "grid", gap: 10 }}>
                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                      <span style={{ fontWeight: 800, color: "#7A4B60", fontSize: "0.82rem" }}>#{idx + 1} • {sec.type}</span>
+                      <span style={{ fontWeight: 800, color: "#5C2E42", fontSize: "0.82rem" }}>#{idx + 1} • {sec.type}</span>
                       <div style={{ display: "flex", gap: 6 }}>
                         <button type="button" onClick={() => moveSection(idx, -1)} style={btnSecondary}>↑</button>
                         <button type="button" onClick={() => moveSection(idx, 1)} style={btnSecondary}>↓</button>
                         <button
                           type="button"
                           onClick={() => setPageSections((prev) => prev.filter((_, i) => i !== idx))}
-                          style={{ ...btnSecondary, color: "#991B1B" }}
+                          style={{ ...btnSecondary, color: "#9E3B3B" }}
                         >
                           حذف
                         </button>
@@ -852,7 +852,7 @@ export default function CmsStudioWorkspace() {
                       />
                     )}
                     {sec.type === "feature_grid" && (
-                      <div style={{ display: "grid", gap: 8, paddingTop: 6, borderTop: "1px dashed #D8C8BC" }}>
+                      <div style={{ display: "grid", gap: 8, paddingTop: 6, borderTop: "1px dashed #E8E2DC" }}>
                         {(sec.items ?? []).map((it, itemIdx) => (
                           <div key={`${sec.id}-it-${itemIdx}`} style={{ display: "grid", gridTemplateColumns: "90px 1fr 1.4fr auto", gap: 6 }}>
                             <input
@@ -909,7 +909,7 @@ export default function CmsStudioWorkspace() {
                                   ),
                                 )
                               }
-                              style={{ ...btnSecondary, color: "#991B1B", padding: "0 10px" }}
+                              style={{ ...btnSecondary, color: "#9E3B3B", padding: "0 10px" }}
                             >
                               ×
                             </button>
@@ -937,29 +937,29 @@ export default function CmsStudioWorkspace() {
               </div>
 
               {/* Live Page Builder WYSIWYG Mini Preview */}
-              <div style={{ marginTop: 18, padding: 16, borderRadius: 16, border: "1px dashed #7A4B60", background: "#FFFBF7" }}>
+              <div style={{ marginTop: 18, padding: 16, borderRadius: 16, border: "1px dashed #5C2E42", background: "#FFFFFF" }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8, marginBottom: 10 }}>
-                  <strong style={{ fontSize: "0.88rem", color: "#7A4B60" }}>پیش‌نمایش زنده خروجی صفحه (`/p/{pageSlug}`)</strong>
+                  <strong style={{ fontSize: "0.88rem", color: "#5C2E42" }}>پیش‌نمایش زنده خروجی صفحه (`/p/{pageSlug}`)</strong>
                   <div style={{ display: "flex", gap: 6 }}>
                     <button
                       type="button"
                       onClick={() => setPreviewViewport("desktop")}
-                      style={{ ...btnSecondary, minHeight: 32, padding: "0 12px", fontSize: "0.75rem", background: previewViewport === "desktop" ? "#7A4B60" : "#FAF7F3", color: previewViewport === "desktop" ? "#FFF" : "#172343" }}
+                      style={{ ...btnSecondary, minHeight: 32, padding: "0 12px", fontSize: "0.75rem", background: previewViewport === "desktop" ? "#5C2E42" : "#FFFFFF", color: previewViewport === "desktop" ? "#FFF" : "#3D1F2D" }}
                     >
                       دسکتاپ
                     </button>
                     <button
                       type="button"
                       onClick={() => setPreviewViewport("mobile")}
-                      style={{ ...btnSecondary, minHeight: 32, padding: "0 12px", fontSize: "0.75rem", background: previewViewport === "mobile" ? "#7A4B60" : "#FAF7F3", color: previewViewport === "mobile" ? "#FFF" : "#172343" }}
+                      style={{ ...btnSecondary, minHeight: 32, padding: "0 12px", fontSize: "0.75rem", background: previewViewport === "mobile" ? "#5C2E42" : "#FFFFFF", color: previewViewport === "mobile" ? "#FFF" : "#3D1F2D" }}
                     >
                       موبایل (۳۹۰px)
                     </button>
                   </div>
                 </div>
-                <div style={{ display: "grid", gap: 10, maxWidth: previewViewport === "mobile" ? 390 : "100%", margin: previewViewport === "mobile" ? "0 auto" : 0, border: previewViewport === "mobile" ? "2px solid #172343" : "none", borderRadius: previewViewport === "mobile" ? 20 : 0, padding: previewViewport === "mobile" ? 12 : 0 }}>
+                <div style={{ display: "grid", gap: 10, maxWidth: previewViewport === "mobile" ? 390 : "100%", margin: previewViewport === "mobile" ? "0 auto" : 0, border: previewViewport === "mobile" ? "2px solid #3D1F2D" : "none", borderRadius: previewViewport === "mobile" ? 20 : 0, padding: previewViewport === "mobile" ? 12 : 0 }}>
                   {pageSections.map((sec) => (
-                    <div key={`prev-${sec.id}`} style={{ padding: "12px 14px", borderRadius: 12, background: sec.type === "hero_banner" ? "#172343" : sec.type === "cta_banner" ? "#7A4B60" : "#FFFFFF", color: sec.type === "hero_banner" || sec.type === "cta_banner" ? "#FFFFFF" : "#172343", border: "1px solid #EFE5DE" }}>
+                    <div key={`prev-${sec.id}`} style={{ padding: "12px 14px", borderRadius: 12, background: sec.type === "hero_banner" ? "#3D1F2D" : sec.type === "cta_banner" ? "#5C2E42" : "#FFFFFF", color: sec.type === "hero_banner" || sec.type === "cta_banner" ? "#FFFFFF" : "#3D1F2D", border: "1px solid #F2EEE9" }}>
                       <div style={{ fontSize: "0.72rem", opacity: 0.75 }}>{sec.type}</div>
                       <strong style={{ fontSize: "0.95rem" }}>{sec.titleFa}</strong>
                       {(sec.subtitleFa || sec.bodyFa) && <p style={{ margin: "4px 0 0", fontSize: "0.8rem", opacity: 0.88 }}>{sec.subtitleFa || sec.bodyFa}</p>}
@@ -977,7 +977,7 @@ export default function CmsStudioWorkspace() {
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(360px, 1fr))", gap: 20 }}>
           <form onSubmit={handleSaveThemeStudio} style={{ ...cardStyle, display: "grid", gap: 12 }}>
             <h2 style={{ fontSize: "1.1rem", fontWeight: 800, margin: 0 }}>استودیو زنده تم و توکن‌های DTCG کل سایت</h2>
-            <p style={{ fontSize: "0.84rem", color: "#5C473C", margin: 0 }}>
+            <p style={{ fontSize: "0.84rem", color: "#594F53", margin: 0 }}>
               رنگ‌های پایه سیستم طراحی Warm Clinical Luxury را مستقیماً در دیتابیس ذخیره و هم‌زمان روی متغیرهای CSS کل ویترین اعمال کنید.
             </p>
             {(
@@ -998,7 +998,7 @@ export default function CmsStudioWorkspace() {
                     type="color"
                     value={themeVars[token.k]}
                     onChange={(e) => setThemeVars((prev) => ({ ...prev, [token.k]: e.target.value }))}
-                    style={{ width: 44, height: 36, borderRadius: 8, border: "1px solid #D8C8BC", cursor: "pointer" }}
+                    style={{ width: 44, height: 36, borderRadius: 8, border: "1px solid #E8E2DC", cursor: "pointer" }}
                   />
                   <input
                     aria-label={`کد هگز ${token.label}`}
@@ -1015,12 +1015,12 @@ export default function CmsStudioWorkspace() {
                 type="button"
                 onClick={() =>
                   setThemeVars({
-                    canvasBg: "#F7F0E9",
-                    surfaceBg: "#EFE5DE",
-                    inkColor: "#492E22",
-                    plumAction: "#7A4B60",
-                    plumHover: "#653C4F",
-                    goldAccent: "#C5A059",
+                    canvasBg: "#F9F7F4",
+                    surfaceBg: "#F2EEE9",
+                    inkColor: "#3D1F2D",
+                    plumAction: "#5C2E42",
+                    plumHover: "#3D1F2D",
+                    goldAccent: "#C9A875",
                   })
                 }
                 style={btnSecondary}
@@ -1047,8 +1047,8 @@ export default function CmsStudioWorkspace() {
                     minHeight: 38,
                     padding: "0 12px",
                     borderRadius: 999,
-                    border: selectedBlockKey === b.key ? "2px solid #7A4B60" : "1px solid #D8C8BC",
-                    background: selectedBlockKey === b.key ? "#FAF7F3" : "#FFFFFF",
+                    border: selectedBlockKey === b.key ? "2px solid #5C2E42" : "1px solid #E8E2DC",
+                    background: selectedBlockKey === b.key ? "#FFFFFF" : "#FFFFFF",
                     fontSize: "0.78rem",
                     fontWeight: 700,
                     cursor: "pointer",
@@ -1064,8 +1064,8 @@ export default function CmsStudioWorkspace() {
             </label>
 
             {/* User-Friendly Visual Form Fields (replaces raw JSON requirement) */}
-            <div style={{ display: "grid", gap: 10, padding: 14, borderRadius: 14, background: "#FAF7F3", border: "1px solid #EFE5DE" }}>
-              <strong style={{ fontSize: "0.84rem", color: "#172343" }}>فیلدهای ویرایش آسان محتوا (بدون نیاز به JSON)</strong>
+            <div style={{ display: "grid", gap: 10, padding: 14, borderRadius: 14, background: "#FFFFFF", border: "1px solid #F2EEE9" }}>
+              <strong style={{ fontSize: "0.84rem", color: "#3D1F2D" }}>فیلدهای ویرایش آسان محتوا (بدون نیاز به JSON)</strong>
               {Object.entries(blockData).map(([k, val]) => {
                 if (typeof val === "boolean") {
                   return (
@@ -1117,7 +1117,7 @@ export default function CmsStudioWorkspace() {
                   const pillars = val as Array<{ title?: string; detail?: string }>;
                   return (
                     <div key={k} style={{ display: "grid", gap: 8 }}>
-                      <span style={{ fontSize: "0.8rem", fontWeight: 700, color: "#172343" }}>ستون‌های اعتماد کلینیکی</span>
+                      <span style={{ fontSize: "0.8rem", fontWeight: 700, color: "#3D1F2D" }}>ستون‌های اعتماد کلینیکی</span>
                       {pillars.map((p, idx) => (
                         <div key={`pil-${idx}`} style={{ display: "grid", gridTemplateColumns: "1fr 1.4fr auto", gap: 6 }}>
                           <input
@@ -1143,7 +1143,7 @@ export default function CmsStudioWorkspace() {
                           <button
                             type="button"
                             onClick={() => updateBlockField("pillars", pillars.filter((_, i) => i !== idx))}
-                            style={{ ...btnSecondary, color: "#991B1B", padding: "0 10px" }}
+                            style={{ ...btnSecondary, color: "#9E3B3B", padding: "0 10px" }}
                           >
                             ×
                           </button>
@@ -1203,8 +1203,8 @@ export default function CmsStudioWorkspace() {
                   style={{
                     padding: "10px 12px",
                     borderRadius: 12,
-                    border: artSlug === a.slug ? "2px solid #7A4B60" : "1px solid #EFE5DE",
-                    background: artSlug === a.slug ? "#FAF7F3" : "#FFFFFF",
+                    border: artSlug === a.slug ? "2px solid #5C2E42" : "1px solid #F2EEE9",
+                    background: artSlug === a.slug ? "#FFFFFF" : "#FFFFFF",
                   }}
                 >
                   <button
@@ -1212,7 +1212,7 @@ export default function CmsStudioWorkspace() {
                     onClick={() => void selectArticleForEdit(a.slug)}
                     style={{ width: "100%", textAlign: "right", border: "none", background: "transparent", cursor: "pointer", fontFamily: "inherit", padding: 0 }}
                   >
-                    <div style={{ fontWeight: 700, color: "#172343", fontSize: "0.88rem" }}>{a.titleFa}</div>
+                    <div style={{ fontWeight: 700, color: "#3D1F2D", fontSize: "0.88rem" }}>{a.titleFa}</div>
                     <div style={{ fontSize: "0.75rem", color: "#705649", marginTop: 4 }}>
                       {a.category} • سئو {a.seoScore}/۱۰۰ • {STATUS_BADGES[a.status]?.label ?? a.status}
                     </div>
@@ -1237,7 +1237,7 @@ export default function CmsStudioWorkspace() {
             </button>
 
             {activeArticleDetail?.revisions && activeArticleDetail.revisions.length > 0 && (
-              <div style={{ marginTop: 18, borderTop: "1px solid #EFE5DE", paddingTop: 12 }}>
+              <div style={{ marginTop: 18, borderTop: "1px solid #F2EEE9", paddingTop: 12 }}>
                 <strong style={{ fontSize: "0.85rem", display: "block", marginBottom: 8 }}>نسخه‌های مقاله</strong>
                 {activeArticleDetail.revisions.map((r) => (
                   <div key={r.id} style={{ display: "flex", justifyContent: "space-between", fontSize: "0.75rem", padding: "4px 0" }}>
@@ -1249,7 +1249,7 @@ export default function CmsStudioWorkspace() {
                         flash("ok", `نسخه ${r.revisionNo} بازیابی شد.`);
                         await selectArticleForEdit(activeArticleDetail.slug);
                       }}
-                      style={{ border: "none", background: "transparent", color: "#7A4B60", fontWeight: 700, cursor: "pointer" }}
+                      style={{ border: "none", background: "transparent", color: "#5C2E42", fontWeight: 700, cursor: "pointer" }}
                     >
                       بازگردانی
                     </button>
@@ -1275,7 +1275,7 @@ export default function CmsStudioWorkspace() {
                         setActiveArticleDetail(null);
                         await loadAll();
                       }}
-                      style={{ ...btnSecondary, color: "#991B1B" }}
+                      style={{ ...btnSecondary, color: "#9E3B3B" }}
                     >
                       حذف مقاله
                     </button>
@@ -1335,21 +1335,21 @@ export default function CmsStudioWorkspace() {
               </label>
 
               {/* Live Article Markdown Preview */}
-              <div style={{ padding: 16, borderRadius: 14, background: "#FAF7F3", border: "1px dashed #D8C8BC" }}>
+              <div style={{ padding: 16, borderRadius: 14, background: "#FFFFFF", border: "1px dashed #E8E2DC" }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
-                  <strong style={{ fontSize: "0.85rem", color: "#7A4B60" }}>پیش‌نمایش زنده مقاله در مجله</strong>
+                  <strong style={{ fontSize: "0.85rem", color: "#5C2E42" }}>پیش‌نمایش زنده مقاله در مجله</strong>
                   {artSlug && (
-                    <Link href={`/magazine/${artSlug}`} style={{ fontSize: "0.78rem", color: "#172343", fontWeight: 700, textDecoration: "none" }}>
+                    <Link href={`/magazine/${artSlug}`} style={{ fontSize: "0.78rem", color: "#3D1F2D", fontWeight: 700, textDecoration: "none" }}>
                       مشاهده صفحه مقاله ↗
                     </Link>
                   )}
                 </div>
-                <h3 style={{ margin: "0 0 6px", fontSize: "1.05rem", color: "#172343" }}>{artTitle || "عنوان مقاله"}</h3>
-                <p style={{ margin: "0 0 10px", fontSize: "0.82rem", color: "#5C473C" }}>{artExcerpt}</p>
-                <div style={{ display: "grid", gap: 6, fontSize: "0.82rem", color: "#231A15", lineHeight: 1.75 }}>
+                <h3 style={{ margin: "0 0 6px", fontSize: "1.05rem", color: "#3D1F2D" }}>{artTitle || "عنوان مقاله"}</h3>
+                <p style={{ margin: "0 0 10px", fontSize: "0.82rem", color: "#594F53" }}>{artExcerpt}</p>
+                <div style={{ display: "grid", gap: 6, fontSize: "0.82rem", color: "#1F1A1C", lineHeight: 1.75 }}>
                   {artBody.split(/\n{2,}/).slice(0, 6).map((blk, i) =>
                     blk.trim().startsWith("#") ? (
-                      <h4 key={i} style={{ margin: "6px 0 2px", fontSize: "0.92rem", color: "#7A4B60" }}>
+                      <h4 key={i} style={{ margin: "6px 0 2px", fontSize: "0.92rem", color: "#5C2E42" }}>
                         {blk.replace(/^#+\s*/, "")}
                       </h4>
                     ) : (
@@ -1366,13 +1366,13 @@ export default function CmsStudioWorkspace() {
                   <h3 style={{ fontSize: "1rem", fontWeight: 800, margin: 0 }}>
                     تحلیل‌گر سئوی فارسی (الگوی Rank-Math 100 امتیازی)
                   </h3>
-                  <span style={{ padding: "4px 14px", borderRadius: 999, background: seoAudit.score >= 70 ? "#DCFCE7" : "#FEF3C7", color: seoAudit.score >= 70 ? "#166534" : "#92400E", fontWeight: 800 }}>
+                  <span style={{ padding: "4px 14px", borderRadius: 999, background: seoAudit.score >= 70 ? "#EBF3EF" : "#FBF6EC", color: seoAudit.score >= 70 ? "#2B5E4B" : "#7A5C33", fontWeight: 800 }}>
                     امتیاز: {seoAudit.score} از ۱۰۰ (رتبه {seoAudit.grade}) • {seoAudit.wordCount} کلمه
                   </span>
                 </div>
                 <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 8 }}>
                   {seoAudit.checks.map((chk) => (
-                    <div key={chk.key} style={{ padding: "8px 12px", borderRadius: 10, background: chk.passed ? "#F0FDF4" : "#FFF7ED", fontSize: "0.82rem", border: `1px solid ${chk.passed ? "#BBF7D0" : "#FED7AA"}` }}>
+                    <div key={chk.key} style={{ padding: "8px 12px", borderRadius: 10, background: chk.passed ? "#EBF3EF" : "#FBF6EC", fontSize: "0.82rem", border: `1px solid ${chk.passed ? "#CFE3D9" : "#F7F2E8"}` }}>
                       <strong>{chk.passed ? "✓" : "!"} ({chk.points}/{chk.maxPoints}):</strong> {chk.tipFa}
                     </div>
                   ))}
@@ -1421,9 +1421,9 @@ export default function CmsStudioWorkspace() {
             {claims.map((c) => {
               const badge = STATUS_BADGES[c.status] ?? STATUS_BADGES.DRAFT;
               return (
-                <div key={c.id} style={{ padding: 14, borderRadius: 14, border: "1px solid #EFE5DE", background: "#FAF7F3", display: "grid", gap: 8 }}>
+                <div key={c.id} style={{ padding: 14, borderRadius: 14, border: "1px solid #F2EEE9", background: "#FFFFFF", display: "grid", gap: 8 }}>
                   <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 8 }}>
-                    <strong style={{ color: "#172343" }}>{c.productSku ?? "عمومی"} • بچ {c.batchCode}</strong>
+                    <strong style={{ color: "#3D1F2D" }}>{c.productSku ?? "عمومی"} • بچ {c.batchCode}</strong>
                     <span style={{ padding: "3px 10px", borderRadius: 999, background: badge.bg, color: badge.color, fontSize: "0.76rem", fontWeight: 700 }}>
                       {badge.label}
                     </span>
@@ -1434,7 +1434,7 @@ export default function CmsStudioWorkspace() {
                     <button type="button" onClick={() => void handleClaimTransition(c.id, "APPROVED")} style={btnSecondary}>تایید QA</button>
                     <button type="button" onClick={() => void handleClaimTransition(c.id, "PUBLISHED")} style={btnSecondary}>انتشار در ویترین</button>
                     <button type="button" onClick={() => void handleClaimTransition(c.id, "EXPIRED")} style={btnSecondary}>انقضا</button>
-                    <button type="button" onClick={() => void handleClaimTransition(c.id, "RECALLED")} style={{ ...btnSecondary, color: "#991B1B" }}>فراخوان فوری</button>
+                    <button type="button" onClick={() => void handleClaimTransition(c.id, "RECALLED")} style={{ ...btnSecondary, color: "#9E3B3B" }}>فراخوان فوری</button>
                   </div>
                 </div>
               );
@@ -1473,7 +1473,7 @@ export default function CmsStudioWorkspace() {
             </div>
             <div style={{ display: "grid", gap: 6, marginTop: 6 }}>
               {menus.map((m) => (
-                <div key={m.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "8px 10px", background: "#FAF7F3", borderRadius: 10, fontSize: "0.82rem" }}>
+                <div key={m.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "8px 10px", background: "#FFFFFF", borderRadius: 10, fontSize: "0.82rem" }}>
                   <span><strong>[{m.location}]</strong> {m.labelFa} ({m.href})</span>
                   <button
                     type="button"
@@ -1482,7 +1482,7 @@ export default function CmsStudioWorkspace() {
                       await loadAll();
                       await reloadCms();
                     }}
-                    style={{ border: "none", background: "transparent", color: "#991B1B", cursor: "pointer" }}
+                    style={{ border: "none", background: "transparent", color: "#9E3B3B", cursor: "pointer" }}
                   >
                     حذف
                   </button>
@@ -1516,12 +1516,12 @@ export default function CmsStudioWorkspace() {
             </button>
             <div style={{ display: "grid", gap: 6 }}>
               {faqs.map((f) => (
-                <div key={f.id} style={{ padding: 10, background: "#FAF7F3", borderRadius: 10, fontSize: "0.82rem" }}>
+                <div key={f.id} style={{ padding: 10, background: "#FFFFFF", borderRadius: 10, fontSize: "0.82rem" }}>
                   <div style={{ display: "flex", justifyContent: "space-between" }}>
                     <strong>[{f.category}] {f.questionFa}</strong>
-                    <button type="button" onClick={async () => { await adminCmsDeleteFaq(f.id); await loadAll(); }} style={{ border: "none", background: "transparent", color: "#991B1B", cursor: "pointer" }}>حذف</button>
+                    <button type="button" onClick={async () => { await adminCmsDeleteFaq(f.id); await loadAll(); }} style={{ border: "none", background: "transparent", color: "#9E3B3B", cursor: "pointer" }}>حذف</button>
                   </div>
-                  <p style={{ margin: "4px 0 0", color: "#5C473C" }}>{f.answerFa}</p>
+                  <p style={{ margin: "4px 0 0", color: "#594F53" }}>{f.answerFa}</p>
                 </div>
               ))}
             </div>
@@ -1544,9 +1544,9 @@ export default function CmsStudioWorkspace() {
             </button>
             <div style={{ display: "grid", gap: 6 }}>
               {redirects.map((r) => (
-                <div key={r.id} style={{ display: "flex", justifyContent: "space-between", padding: 8, background: "#FAF7F3", borderRadius: 10, fontSize: "0.8rem" }}>
+                <div key={r.id} style={{ display: "flex", justifyContent: "space-between", padding: 8, background: "#FFFFFF", borderRadius: 10, fontSize: "0.8rem" }}>
                   <span style={{ direction: "ltr" }}>{r.sourcePath} → {r.targetPath} ({r.statusCode})</span>
-                  <button type="button" onClick={async () => { await adminCmsDeleteRedirect(r.id); await loadAll(); }} style={{ border: "none", background: "transparent", color: "#991B1B", cursor: "pointer" }}>حذف</button>
+                  <button type="button" onClick={async () => { await adminCmsDeleteRedirect(r.id); await loadAll(); }} style={{ border: "none", background: "transparent", color: "#9E3B3B", cursor: "pointer" }}>حذف</button>
                 </div>
               ))}
             </div>
@@ -1591,7 +1591,7 @@ export default function CmsStudioWorkspace() {
 
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(190px, 1fr))", gap: 12 }}>
             {media.map((m) => (
-              <div key={m.id} style={{ padding: 10, borderRadius: 14, border: "1px solid #EFE5DE", background: "#FAF7F3", display: "grid", gap: 6 }}>
+              <div key={m.id} style={{ padding: 10, borderRadius: 14, border: "1px solid #F2EEE9", background: "#FFFFFF", display: "grid", gap: 6 }}>
                 <img src={m.resolvedUrl} alt={m.altFa || m.titleFa} style={{ width: "100%", height: 110, objectFit: "contain", borderRadius: 8, background: "#FFF" }} />
                 <strong style={{ fontSize: "0.8rem" }}>{m.titleFa}</strong>
                 <div style={{ fontSize: "0.72rem", color: "#705649", wordBreak: "break-all" }}>{m.resolvedUrl}</div>
@@ -1612,7 +1612,7 @@ export default function CmsStudioWorkspace() {
                       await adminCmsDeleteMedia(m.id);
                       await loadAll();
                     }}
-                    style={{ ...btnSecondary, minHeight: 32, padding: "0 10px", fontSize: "0.74rem", color: "#991B1B" }}
+                    style={{ ...btnSecondary, minHeight: 32, padding: "0 10px", fontSize: "0.74rem", color: "#9E3B3B" }}
                   >
                     حذف
                   </button>

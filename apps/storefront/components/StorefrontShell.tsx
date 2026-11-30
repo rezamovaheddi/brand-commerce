@@ -49,7 +49,7 @@ function LiveAnnouncementStrip() {
         }}
       >
         {ann?.badgeFa && (
-          <span style={{ padding: "2px 8px", borderRadius: 999, background: "rgba(122, 75, 96, 0.14)", color: "#7A4B60", fontWeight: 700, fontSize: "0.74rem" }}>
+          <span style={{ padding: "2px 8px", borderRadius: 999, background: "rgba(92, 46, 66, 0.14)", color: "var(--dv-plum)", fontWeight: 700, fontSize: "0.74rem" }}>
             {ann.badgeFa}
           </span>
         )}
@@ -58,7 +58,7 @@ function LiveAnnouncementStrip() {
             "نسخه پیش‌نمایش — محتوای برند، ادعاهای محصول، اطلاعات علمی و کانال‌های تماس باید با اسناد رسمی تأیید شوند."}
         </span>
         {ann?.ctaHref && ann?.ctaLabelFa && (
-          <Link href={ann.ctaHref} style={{ color: "#7A4B60", fontWeight: 700, textDecoration: "underline", fontSize: "0.8rem" }}>
+          <Link href={ann.ctaHref} style={{ color: "var(--dv-plum)", fontWeight: 700, textDecoration: "underline", fontSize: "0.8rem" }}>
             {ann.ctaLabelFa}
           </Link>
         )}

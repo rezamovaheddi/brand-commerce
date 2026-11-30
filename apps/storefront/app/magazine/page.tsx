@@ -177,9 +177,9 @@ export default function MagazinePage() {
             minHeight: 42,
             padding: "8px 14px",
             borderRadius: 999,
-            border: "1px solid var(--dv-sand, #D8C8BC)",
-            background: "#FFFFFF",
-            color: "var(--dv-ink, #231A15)",
+            border: "1px solid var(--dv-sand, #E8E2DC)",
+            background: "var(--dv-paper)",
+            color: "var(--dv-ink, #1F1A1C)",
             fontSize: "0.86rem",
             width: "min(280px, 100%)",
           }}
@@ -193,8 +193,8 @@ export default function MagazinePage() {
             padding: "48px 24px",
             textAlign: "center",
             borderRadius: 22,
-            background: "var(--dv-paper, #FAF7F3)",
-            border: "1px dashed var(--dv-sand, #D8C8BC)",
+            background: "var(--dv-paper, #FFFFFF)",
+            border: "1px dashed var(--dv-sand, #E8E2DC)",
           }}
         >
           <p style={{ color: "var(--dv-muted, #705649)", marginBottom: 14 }}>
@@ -220,14 +220,14 @@ export default function MagazinePage() {
                 key={article.id}
                 className="dv-article-card"
                 style={{
-                  backgroundColor: "var(--dv-paper, #FAF7F3)",
+                  backgroundColor: "var(--dv-paper, #FFFFFF)",
                   borderRadius: 22,
-                  border: "1px solid var(--dv-sand, #D8C8BC)",
+                  border: "1px solid var(--dv-sand, #E8E2DC)",
                   overflow: "hidden",
                   display: "flex",
                   flexDirection: "column",
                   justifyContent: "space-between",
-                  boxShadow: "var(--dv-shadow-sm, 0 4px 14px rgba(35, 26, 21, 0.04))",
+                  boxShadow: "var(--dv-shadow-sm, 0 4px 14px rgba(31, 26, 28, 0.04))",
                 }}
               >
                 <div className="dv-article-art" data-tone={article.tone} aria-hidden="true">
@@ -242,12 +242,12 @@ export default function MagazinePage() {
                         {formatFaNumber(article.minutes)} دقیقه مطالعه
                       </span>
                     </div>
-                    <h2 style={{ fontSize: "1.14rem", fontWeight: 700, color: "var(--dv-navy, #172343)", marginBottom: 10, lineHeight: 1.5 }}>
+                    <h2 style={{ fontSize: "1.14rem", fontWeight: 700, color: "var(--dv-navy, #3D1F2D)", marginBottom: 10, lineHeight: 1.5 }}>
                       <Link href={`/magazine/${article.id}`} style={{ color: "inherit", textDecoration: "none" }}>
                         {article.title}
                       </Link>
                     </h2>
-                    <p style={{ fontSize: "0.86rem", color: "var(--dv-ink-soft, #584A3E)", lineHeight: 1.7, marginBottom: 18 }}>
+                    <p style={{ fontSize: "0.86rem", color: "var(--dv-ink-soft, #594F53)", lineHeight: 1.7, marginBottom: 18 }}>
                       {article.summary}
                     </p>
                   </div>
@@ -276,9 +276,9 @@ export default function MagazinePage() {
                         minWidth: 42,
                         minHeight: 42,
                         borderRadius: 12,
-                        border: "1px solid var(--dv-sand, #D8C8BC)",
-                        background: isSaved ? "var(--dv-rose-mist, #F2DDE6)" : "#FFFFFF",
-                        color: "var(--dv-action, #7A4B60)",
+                        border: "1px solid var(--dv-sand, #E8E2DC)",
+                        background: isSaved ? "var(--dv-rose-mist, #F6EFF2)" : "#FFFFFF",
+                        color: "var(--dv-action, #5C2E42)",
                         fontWeight: 800,
                         cursor: "pointer",
                       }}
@@ -325,7 +325,7 @@ export default function MagazinePage() {
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            backgroundColor: "rgba(23, 35, 67, 0.55)",
+            backgroundColor: "rgba(61, 31, 45, 0.55)",
             backdropFilter: "blur(8px)",
             padding: 16,
           }}
@@ -339,16 +339,16 @@ export default function MagazinePage() {
               maxWidth: 720,
               maxHeight: "90vh",
               overflowY: "auto",
-              backgroundColor: "var(--dv-paper, #FAF7F3)",
+              backgroundColor: "var(--dv-paper, #FFFFFF)",
               borderRadius: 24,
-              border: "1px solid var(--dv-sand, #D8C8BC)",
-              boxShadow: "var(--dv-shadow-lg, 0 24px 60px rgba(35, 26, 21, 0.14))",
+              border: "1px solid var(--dv-sand, #E8E2DC)",
+              boxShadow: "var(--dv-shadow-lg, 0 24px 60px rgba(31, 26, 28, 0.14))",
             }}
           >
-            <div className="dv-dialog-head" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "20px 24px", borderBottom: "1px solid var(--dv-sand, #D8C8BC)" }}>
+            <div className="dv-dialog-head" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "20px 24px", borderBottom: "1px solid var(--dv-sand, #E8E2DC)" }}>
               <div>
                 <span className="dv-section-kicker">{readingArticle.category}</span>
-                <h2 id="articleDialogTitle" style={{ margin: 0, fontSize: "1.2rem", color: "var(--dv-navy, #172343)" }}>
+                <h2 id="articleDialogTitle" style={{ margin: 0, fontSize: "1.2rem", color: "var(--dv-navy, #3D1F2D)" }}>
                   {readingArticle.title}
                 </h2>
               </div>
@@ -369,17 +369,17 @@ export default function MagazinePage() {
             <div className="dv-dialog-body" style={{ padding: "24px 28px" }}>
               <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", alignItems: "center", gap: 10, color: "var(--dv-muted, #705649)", fontSize: "0.82rem", marginBottom: 20 }}>
                 <span>مدت مطالعه: {formatFaNumber(readingArticle.minutes)} دقیقه • {readingArticle.author}</span>
-                <Link href={`/magazine/${readingArticle.id}`} onClick={() => setReadingArticle(null)} style={{ color: "var(--dv-action, #7A4B60)", fontWeight: 700 }}>
+                <Link href={`/magazine/${readingArticle.id}`} onClick={() => setReadingArticle(null)} style={{ color: "var(--dv-action, #5C2E42)", fontWeight: 700 }}>
                   باز کردن صفحه اختصاصی ↗
                 </Link>
               </div>
 
               {readingArticle.body.map(([heading, text], idx) => (
                 <div key={idx} style={{ marginBottom: 20 }}>
-                  <h3 style={{ fontSize: "1rem", color: "var(--dv-navy, #172343)", marginBottom: 8, fontWeight: 700 }}>
+                  <h3 style={{ fontSize: "1rem", color: "var(--dv-navy, #3D1F2D)", marginBottom: 8, fontWeight: 700 }}>
                     {heading}
                   </h3>
-                  <p style={{ fontSize: "0.92rem", color: "var(--dv-ink, #231A15)", lineHeight: 1.85, margin: 0 }}>
+                  <p style={{ fontSize: "0.92rem", color: "var(--dv-ink, #1F1A1C)", lineHeight: 1.85, margin: 0 }}>
                     {text}
                   </p>
                 </div>
@@ -387,17 +387,17 @@ export default function MagazinePage() {
 
               {/* Shoppable Products Card using verified SKUs */}
               {readingArticle.products.length > 0 && (
-                <div style={{ marginTop: 28, paddingTop: 20, borderTop: "1px solid var(--dv-sand, #D8C8BC)" }}>
+                <div style={{ marginTop: 28, paddingTop: 20, borderTop: "1px solid var(--dv-sand, #E8E2DC)" }}>
                   <span className="dv-section-kicker">SHOPPABLE ROUTINE</span>
-                  <h4 style={{ fontSize: "0.95rem", color: "var(--dv-navy, #172343)", marginBottom: 12 }}>محصولات اشاره‌شده در این مقاله:</h4>
+                  <h4 style={{ fontSize: "0.95rem", color: "var(--dv-navy, #3D1F2D)", marginBottom: 12 }}>محصولات اشاره‌شده در این مقاله:</h4>
                   <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 14 }}>
                     {readingArticle.products.map((p) => (
                       <div
                         key={p.sku}
                         className="dv-shoppable-card"
                         style={{
-                          backgroundColor: "#FFFFFF",
-                          border: "1px solid var(--dv-sand, #D8C8BC)",
+                          backgroundColor: "var(--dv-paper)",
+                          border: "1px solid var(--dv-sand, #E8E2DC)",
                           borderRadius: 16,
                           padding: 16,
                           display: "flex",
@@ -405,7 +405,7 @@ export default function MagazinePage() {
                           gap: 6,
                         }}
                       >
-                        <strong style={{ fontSize: "0.9rem", color: "var(--dv-navy, #172343)" }}>{p.name}</strong>
+                        <strong style={{ fontSize: "0.9rem", color: "var(--dv-navy, #3D1F2D)" }}>{p.name}</strong>
                         <span style={{ fontSize: "0.8rem", color: "var(--dv-muted, #705649)" }}>{p.volume} • کیفیت گرید دارویی</span>
                         <div style={{ display: "flex", gap: 8, marginTop: 6 }}>
                           <Link href={`/products/${p.slug}`} className="dv-outline-btn" style={{ fontSize: "0.78rem", padding: "6px 12px" }}>
