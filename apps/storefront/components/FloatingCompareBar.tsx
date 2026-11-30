@@ -22,6 +22,7 @@ export default function FloatingCompareBar() {
     pathname === "/compare" ||
     pathname === "/cart" ||
     pathname === "/checkout" ||
+    pathname === "/account" ||
     pathname.startsWith("/orders")
   ) {
     return null;

@@ -86,6 +86,11 @@ export default function AccountPage() {
   const [serverProfile, setServerProfile] = useState<ServerCustomerProfile | null>(null);
   const [redeemedCode, setRedeemedCode] = useState<string | null>(null);
   const [recommendedProducts, setRecommendedProducts] = useState<ApiProduct[]>([]);
+  const [otpStep, setOtpStep] = useState<"phone" | "code">("phone");
+  const [otpCode, setOtpCode] = useState("");
+  const [otpBusy, setOtpBusy] = useState(false);
+  const [otpError, setOtpError] = useState<string | null>(null);
+  const [devOtpHint, setDevOtpHint] = useState<string | null>(null);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -183,14 +188,71 @@ export default function AccountPage() {
       .catch(() => null);
   }, []);
 
-  const handlePhoneSubmit = (e: React.FormEvent) => {
+  const handleRequestOtp = async (e: React.FormEvent) => {
     e.preventDefault();
     const clean = inputPhone.replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d))).trim();
     if (!clean) return;
-    setPhone(clean);
-    setSavedCustomerPhone(clean);
-    setAddrForm((prev) => ({ ...prev, phone: prev.phone || clean }));
-    void loadData(clean);
+    setOtpBusy(true);
+    setOtpError(null);
+    setDevOtpHint(null);
+    try {
+      const res = await fetch("/backend/customer/auth/request-otp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ phone: clean }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setOtpError(data?.message || "خطا در ارسال کد تأیید");
+        return;
+      }
+      if (data?.devOtp) {
+        setDevOtpHint(String(data.devOtp));
+      }
+      setOtpStep("code");
+    } catch {
+      setOtpError("عدم برقراری ارتباط با سرویس احراز هویت");
+    } finally {
+      setOtpBusy(false);
+    }
+  };
+
+  const handleVerifyOtp = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleanPhone = inputPhone.replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d))).trim();
+    const cleanCode = otpCode.replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d))).trim();
+    if (!cleanPhone || !cleanCode) return;
+    setOtpBusy(true);
+    setOtpError(null);
+    try {
+      const res = await fetch("/backend/customer/auth/verify-otp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ phone: cleanPhone, code: cleanCode }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data?.token) {
+        setOtpError(data?.message || "کد تأیید نادرست است");
+        return;
+      }
+      try {
+        window.localStorage.setItem("dermalight_customer_token", String(data.token));
+      } catch {
+        // ignore storage error
+      }
+      const verifiedPhone = String(data.phone || cleanPhone);
+      setPhone(verifiedPhone);
+      setSavedCustomerPhone(verifiedPhone);
+      setAddrForm((prev) => ({ ...prev, phone: prev.phone || verifiedPhone }));
+      setOtpStep("phone");
+      setOtpCode("");
+      setDevOtpHint(null);
+      void loadData(verifiedPhone);
+    } catch {
+      setOtpError("خطا در تأیید کد ورود");
+    } finally {
+      setOtpBusy(false);
+    }
   };
 
   const handleClearPhone = () => {
@@ -200,7 +262,16 @@ export default function AccountPage() {
     setTickets([]);
     setServerProfile(null);
     setRedeemedCode(null);
+    setOtpStep("phone");
+    setOtpCode("");
+    setOtpError(null);
+    setDevOtpHint(null);
     setSavedCustomerPhone("");
+    try {
+      window.localStorage.removeItem("dermalight_customer_token");
+    } catch {
+      // ignore
+    }
   };
 
   const totalSpentMinor = orders
@@ -276,45 +347,80 @@ export default function AccountPage() {
                 تغییر شماره / خروج
               </button>
             </div>
+          ) : otpStep === "phone" ? (
+            <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+              <form onSubmit={handleRequestOtp} style={{ display: "flex", gap: "0.65rem", flexWrap: "wrap" }}>
+                <input
+                  type="tel"
+                  value={inputPhone}
+                  onChange={(e) => setInputPhone(e.target.value)}
+                  placeholder="مثلاً ۰۹۱۲۳۴۵۶۷۸۹"
+                  aria-label="شماره تلفن همراه"
+                  style={{
+                    padding: "0.65rem 1rem",
+                    minHeight: 44,
+                    borderRadius: "12px",
+                    border: "1.5px solid var(--dv-sand, #E8E2DC)",
+                    fontSize: "0.92rem",
+                    width: "210px",
+                    direction: "ltr",
+                    textAlign: "right",
+                  }}
+                />
+                <button type="submit" className="dv-btn" disabled={otpBusy} style={{ minHeight: 44 }}>
+                  {otpBusy ? "در حال ارسال..." : "دریافت کد تأیید (OTP)"}
+                </button>
+              </form>
+              {otpError && (
+                <span role="alert" style={{ fontSize: "0.8rem", color: "var(--dv-danger, #9E3B3B)", fontWeight: 600 }}>
+                  {otpError}
+                </span>
+              )}
+            </div>
           ) : (
-            <form onSubmit={handlePhoneSubmit} style={{ display: "flex", gap: "0.65rem", flexWrap: "wrap" }}>
-              <input
-                type="tel"
-                value={inputPhone}
-                onChange={(e) => setInputPhone(e.target.value)}
-                placeholder="مثلاً ۰۹۱۲۳۴۵۶۷۸۹"
-                aria-label="شماره تلفن همراه"
-                style={{
-                  padding: "0.65rem 1rem",
-                  minHeight: 44,
-                  borderRadius: "12px",
-                  border: "1.5px solid var(--dv-sand, #E8E2DC)",
-                  fontSize: "0.95rem",
-                  direction: "ltr",
-                  width: "min(220px, 100%)",
-                  flex: "1 1 180px",
-                  background: "var(--dv-paper, #FFFFFF)",
-                  color: "var(--dv-ink, #1F1A1C)",
-                }}
-              />
-              <button
-                type="submit"
-                style={{
-                  background: "var(--dv-action, #5C2E42)",
-                  color: "var(--dv-canvas, #F9F7F4)",
-                  border: "none",
-                  borderRadius: "12px",
-                  padding: "0.65rem 1.35rem",
-                  minHeight: 44,
-                  fontSize: "0.9rem",
-                  cursor: "pointer",
-                  fontWeight: 700,
-                  boxShadow: "0 4px 12px rgba(92, 46, 66, 0.22)",
-                }}
-              >
-                ورود و بازیابی
-              </button>
-            </form>
+            <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+              <form onSubmit={handleVerifyOtp} style={{ display: "flex", gap: "0.65rem", flexWrap: "wrap", alignItems: "center" }}>
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  value={otpCode}
+                  onChange={(e) => setOtpCode(e.target.value)}
+                  placeholder="کد ۶ رقمی"
+                  aria-label="کد تأیید پیامکی"
+                  style={{
+                    padding: "0.65rem 1rem",
+                    minHeight: 44,
+                    borderRadius: "12px",
+                    border: "1.5px solid var(--dv-sand, #E8E2DC)",
+                    fontSize: "0.92rem",
+                    width: "150px",
+                    direction: "ltr",
+                    textAlign: "center",
+                  }}
+                />
+                <button type="submit" className="dv-btn" disabled={otpBusy} style={{ minHeight: 44 }}>
+                  {otpBusy ? "در حال بررسی..." : "تأیید و ورود"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => { setOtpStep("phone"); setOtpError(null); }}
+                  className="dv-outline-btn"
+                  style={{ minHeight: 44, padding: "0 12px" }}
+                >
+                  تغییر شماره
+                </button>
+              </form>
+              {devOtpHint && (
+                <span style={{ fontSize: "0.78rem", color: "var(--dv-success, #2B5E4B)", fontWeight: 700 }}>
+                  کد آزمایشی (Dev): <span dir="ltr">{devOtpHint}</span>
+                </span>
+              )}
+              {otpError && (
+                <span role="alert" style={{ fontSize: "0.8rem", color: "var(--dv-danger, #9E3B3B)", fontWeight: 600 }}>
+                  {otpError}
+                </span>
+              )}
+            </div>
           )}
         </div>
       </section>

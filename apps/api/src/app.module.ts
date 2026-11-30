@@ -17,6 +17,7 @@ import { SupportModule } from './modules/support/support.module';
 import { FeaturesModule } from './modules/features/features.module';
 import { CmsModule } from './modules/cms/cms.module';
 import { ErpModule } from './modules/erp/erp.module';
+import { CustomerAuthModule } from './modules/customer-auth/customer-auth.module';
 
 @Module({
   imports: [
@@ -41,6 +42,7 @@ import { ErpModule } from './modules/erp/erp.module';
     FeaturesModule,
     CmsModule,
     ErpModule,
+    CustomerAuthModule,
   ],
   providers: [
     { provide: APP_FILTER, useClass: AllExceptionsFilter },
