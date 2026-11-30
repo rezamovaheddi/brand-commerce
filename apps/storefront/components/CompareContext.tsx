@@ -52,8 +52,12 @@ export function CompareProvider({ children }: { children: ReactNode }) {
       if (saved) {
         const parsed = JSON.parse(saved) as CompareProduct[];
         if (Array.isArray(parsed)) {
-          productsRef.current = parsed;
-          setProducts(parsed);
+          const seen = new Set<string>();
+          const valid = parsed
+            .filter((item) => item && typeof item.id === "string" && !seen.has(item.id) && (seen.add(item.id), true))
+            .slice(0, MAX_COMPARE);
+          productsRef.current = valid;
+          setProducts(valid);
         }
       }
     } catch {

@@ -59,10 +59,10 @@ import { formatFaNumber, formatPrice } from "../../lib/format";
 
 const cardStyle: React.CSSProperties = {
   background: "#FFFFFF",
-  border: "1px solid var(--dv-sand, #D8C8BC)",
+  border: "1px solid var(--dv-sand, #E8E2DC)",
   borderRadius: 18,
   padding: "18px 20px",
-  boxShadow: "0 8px 24px rgba(35, 26, 21, 0.05)",
+  boxShadow: "0 8px 24px rgba(31, 26, 28, 0.05)",
 };
 
 const inputStyle: React.CSSProperties = {
@@ -70,8 +70,8 @@ const inputStyle: React.CSSProperties = {
   minHeight: 44,
   padding: "8px 12px",
   borderRadius: 12,
-  border: "1px solid #D8C8BC",
-  background: "#FAF7F3",
+  border: "1px solid #E8E2DC",
+  background: "#FFFFFF",
   fontFamily: "inherit",
   fontSize: "0.86rem",
 };
@@ -81,7 +81,7 @@ const btnPrimary: React.CSSProperties = {
   padding: "0 16px",
   borderRadius: 999,
   border: "none",
-  background: "#7A4B60",
+  background: "#5C2E42",
   color: "#FFFFFF",
   fontWeight: 700,
   cursor: "pointer",
@@ -93,9 +93,9 @@ const btnSecondary: React.CSSProperties = {
   minHeight: 44,
   padding: "0 14px",
   borderRadius: 999,
-  border: "1px solid #D8C8BC",
-  background: "#FAF7F3",
-  color: "#172343",
+  border: "1px solid #E8E2DC",
+  background: "#FFFFFF",
+  color: "#3D1F2D",
   fontWeight: 700,
   cursor: "pointer",
   fontFamily: "inherit",
@@ -188,21 +188,21 @@ export function OrdersKanbanPanel({
           {lanes.map((lane) => {
             const laneOrders = items.filter((o) => lane.statuses.includes(o.status));
             return (
-              <div key={lane.key} style={{ background: "#FAF7F3", border: "1px solid #EFE5DE", borderRadius: 14, padding: 12, display: "grid", gap: 10, alignContent: "start" }}>
-                <div style={{ display: "flex", justifyContent: "space-between", fontWeight: 800, fontSize: "0.85rem", color: "#172343" }}>
+              <div key={lane.key} style={{ background: "#FFFFFF", border: "1px solid #F2EEE9", borderRadius: 14, padding: 12, display: "grid", gap: 10, alignContent: "start" }}>
+                <div style={{ display: "flex", justifyContent: "space-between", fontWeight: 800, fontSize: "0.85rem", color: "#3D1F2D" }}>
                   <span>{lane.title}</span>
                   <span>{formatFaNumber(laneOrders.length)}</span>
                 </div>
                 {laneOrders.length === 0 && <p style={{ margin: 0, fontSize: "0.78rem", color: "#705649" }}>سفارشی در این ستون نیست</p>}
                 {laneOrders.map((o) => (
-                  <div key={o.id} style={{ background: "#FFFFFF", border: "1px solid #D8C8BC", borderRadius: 12, padding: 10, display: "grid", gap: 6, fontSize: "0.8rem" }}>
+                  <div key={o.id} style={{ background: "#FFFFFF", border: "1px solid #E8E2DC", borderRadius: 12, padding: 10, display: "grid", gap: 6, fontSize: "0.8rem" }}>
                     <div style={{ display: "flex", justifyContent: "space-between" }}>
                       <strong>{o.customerName}</strong>
-                      <span style={{ fontSize: "0.72rem", color: "#7A4B60", fontWeight: 700 }}>{STATUS_LABEL[o.status] ?? o.status}</span>
+                      <span style={{ fontSize: "0.72rem", color: "#5C2E42", fontWeight: 700 }}>{STATUS_LABEL[o.status] ?? o.status}</span>
                     </div>
-                    <div style={{ color: "#5C473C" }}>{o.customerPhone} • {formatPrice(o.subtotalMinor, o.currency)}</div>
+                    <div style={{ color: "#594F53" }}>{o.customerPhone} • {formatPrice(o.subtotalMinor, o.currency)}</div>
                     <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-                      <Link href={`/orders/${o.id}`} style={{ fontSize: "0.75rem", color: "#172343", fontWeight: 700 }}>جزئیات/فاکتور ↗</Link>
+                      <Link href={`/orders/${o.id}`} style={{ fontSize: "0.75rem", color: "#3D1F2D", fontWeight: 700 }}>جزئیات/فاکتور ↗</Link>
                       {o.status === "PAID" && (
                         <button type="button" onClick={() => { setTrackingOrder(o.id); setTrackingCode(`TRK-${o.id.slice(-6).toUpperCase()}`); }} style={{ ...btnSecondary, minHeight: 30, padding: "0 8px", fontSize: "0.74rem" }}>
                           ارسال + کد رهگیری
@@ -242,7 +242,7 @@ export function OrdersKanbanPanel({
                 flash(false, err instanceof Error ? err.message : "خطا در ثبت ارسال");
               }
             }}
-            style={{ marginTop: 16, padding: 14, borderRadius: 14, background: "#FAF7F3", border: "1px solid #7A4B60", display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 10, alignItems: "end" }}
+            style={{ marginTop: 16, padding: 14, borderRadius: 14, background: "#FFFFFF", border: "1px solid #5C2E42", display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 10, alignItems: "end" }}
           >
             <label style={{ fontSize: "0.8rem", fontWeight: 600 }}>
               شرکت حمل / پیک کلین‌روم
@@ -266,10 +266,10 @@ export function OrdersKanbanPanel({
         ) : (
           <div style={{ display: "grid", gap: 10 }}>
             {receipts.map((r) => (
-              <div key={r.id} style={{ padding: 12, borderRadius: 12, border: "1px solid #EFE5DE", background: "#FAF7F3", display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 10, alignItems: "center" }}>
+              <div key={r.id} style={{ padding: 12, borderRadius: 12, border: "1px solid #F2EEE9", background: "#FFFFFF", display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 10, alignItems: "center" }}>
                 <div style={{ fontSize: "0.84rem" }}>
                   <strong>سفارش {r.orderId.slice(-8)} • کد پیگیری بانکی: {r.trackingCode}</strong>
-                  <div style={{ color: "#5C473C" }}>مبلغ: {formatPrice(r.amountMinor, "IRR")} • موبایل: {r.customerPhone} • وضعیت: {r.status}</div>
+                  <div style={{ color: "#594F53" }}>مبلغ: {formatPrice(r.amountMinor, "IRR")} • موبایل: {r.customerPhone} • وضعیت: {r.status}</div>
                 </div>
                 {r.status === "PENDING" && (
                   <div style={{ display: "flex", gap: 8 }}>
@@ -292,7 +292,7 @@ export function OrdersKanbanPanel({
                         flash(false, "فیش رد شد.");
                         await loadReceipts();
                       }}
-                      style={{ ...btnSecondary, color: "#991B1B" }}
+                      style={{ ...btnSecondary, color: "#9E3B3B" }}
                     >
                       رد فیش
                     </button>
@@ -425,9 +425,9 @@ export function PimCatalogPanel({
             </button>
           </div>
 
-          <div style={{ borderTop: "1px solid #EFE5DE", paddingTop: 10, display: "grid", gap: 8, maxHeight: 240, overflowY: "auto" }}>
+          <div style={{ borderTop: "1px solid #F2EEE9", paddingTop: 10, display: "grid", gap: 8, maxHeight: 240, overflowY: "auto" }}>
             {(products ?? []).map((p) => (
-              <div key={p.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: "0.82rem", padding: "6px 8px", background: "#FAF7F3", borderRadius: 8 }}>
+              <div key={p.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: "0.82rem", padding: "6px 8px", background: "#FFFFFF", borderRadius: 8 }}>
                 <span><strong>{p.nameFa}</strong> ({p.variants[0]?.sku})</span>
                 <div style={{ display: "flex", gap: 6 }}>
                   <button
@@ -548,7 +548,7 @@ export function WarehousesFefoPanel({
         <div style={{ ...cardStyle, display: "grid", gap: 10, alignContent: "start" }}>
           <h3 style={{ margin: 0, fontSize: "1.05rem", fontWeight: 800 }}>انبارهای فعال ({formatFaNumber(warehouses.length)})</h3>
           {warehouses.map((w) => (
-            <div key={w.id} style={{ padding: 10, borderRadius: 10, background: "#FAF7F3", border: "1px solid #EFE5DE", fontSize: "0.84rem" }}>
+            <div key={w.id} style={{ padding: 10, borderRadius: 10, background: "#FFFFFF", border: "1px solid #F2EEE9", fontSize: "0.84rem" }}>
               <strong>{w.nameFa}</strong> ({w.code}) — {w.city} {w.isColdChain ? "• زنجیره سرد فعال" : ""}
             </div>
           ))}
@@ -582,7 +582,7 @@ export function WarehousesFefoPanel({
                 key={st}
                 type="button"
                 onClick={() => setLotStatusFilter(st)}
-                style={{ ...btnSecondary, minHeight: 34, padding: "0 10px", fontSize: "0.74rem", background: lotStatusFilter === st ? "#7A4B60" : "#FAF7F3", color: lotStatusFilter === st ? "#FFF" : "#172343" }}
+                style={{ ...btnSecondary, minHeight: 34, padding: "0 10px", fontSize: "0.74rem", background: lotStatusFilter === st ? "#5C2E42" : "#FFFFFF", color: lotStatusFilter === st ? "#FFF" : "#3D1F2D" }}
               >
                 {st === "ALL" ? "همه" : st}
               </button>
@@ -597,10 +597,10 @@ export function WarehousesFefoPanel({
               return !q || l.lotNumber.toLowerCase().includes(q) || (l.variant?.sku ?? "").toLowerCase().includes(q) || (l.variant?.product?.nameFa ?? "").toLowerCase().includes(q);
             })
             .map((l) => (
-            <div key={l.id} style={{ padding: 12, borderRadius: 12, background: "#FAF7F3", border: "1px solid #EFE5DE", display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 10, alignItems: "center", fontSize: "0.84rem" }}>
+            <div key={l.id} style={{ padding: 12, borderRadius: 12, background: "#FFFFFF", border: "1px solid #F2EEE9", display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 10, alignItems: "center", fontSize: "0.84rem" }}>
               <div>
                 <strong>{l.lotNumber}</strong> — {l.variant?.product?.nameFa} ({l.variant?.sku})
-                <div style={{ color: "#5C473C" }}>
+                <div style={{ color: "#594F53" }}>
                   انبار: {l.warehouse?.nameFa} | آماده: {formatFaNumber(l.onHand)} | قرنطینه: {formatFaNumber(l.quarantined)} | انقضا: {l.expiryDate} | وضعیت: <strong>{l.status}</strong>
                 </div>
               </div>
@@ -626,7 +626,7 @@ export function WarehousesFefoPanel({
                       flash(false, `بچ ${l.lotNumber} فراخوان شد! گزارش ردیابی صادر گردید (${String(plan.recallId)}).`);
                       await loadAll();
                     }}
-                    style={{ ...btnSecondary, color: "#991B1B" }}
+                    style={{ ...btnSecondary, color: "#9E3B3B" }}
                   >
                     فراخوان و قرنطینه (Recall)
                   </button>
@@ -737,10 +737,10 @@ export function SuppliersProcurementPanel({
         <h3 style={{ margin: "0 0 12px", fontSize: "1.05rem", fontWeight: 800 }}>سفارش‌های خرید و انطباق سه‌طرفه (PO ⇄ GRN ⇄ فاکتور)</h3>
         <div style={{ display: "grid", gap: 10 }}>
           {pos.map((po) => (
-            <div key={po.id} style={{ padding: 12, borderRadius: 12, background: "#FAF7F3", border: "1px solid #EFE5DE", display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 10, alignItems: "center", fontSize: "0.84rem" }}>
+            <div key={po.id} style={{ padding: 12, borderRadius: 12, background: "#FFFFFF", border: "1px solid #F2EEE9", display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 10, alignItems: "center", fontSize: "0.84rem" }}>
               <div>
                 <strong>{po.poNumber}</strong> — {po.supplier?.nameFa} → {po.warehouse?.nameFa}
-                <div style={{ color: "#5C473C" }}>جمع: {formatPrice(po.subtotalMinor, "IRR")} • وضعیت: {po.status} • رسیدها: {po.receipts?.length ?? 0}</div>
+                <div style={{ color: "#594F53" }}>جمع: {formatPrice(po.subtotalMinor, "IRR")} • وضعیت: {po.status} • رسیدها: {po.receipts?.length ?? 0}</div>
               </div>
               {po.status !== "RECEIVED" && (
                 <button
@@ -817,14 +817,14 @@ export function FinancePromosRmaPanel({
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8, marginBottom: 10 }}>
             <h3 style={{ margin: 0, fontSize: "1.05rem", fontWeight: 800 }}>کدینگ و مانده حساب‌های دفترکل (Double-Entry GL)</h3>
             {trialBalance && (
-              <span style={{ padding: "3px 10px", borderRadius: 999, background: trialBalance.isBalanced ? "#DCFCE7" : "#FEE2E2", color: trialBalance.isBalanced ? "#166534" : "#991B1B", fontSize: "0.74rem", fontWeight: 700 }}>
+              <span style={{ padding: "3px 10px", borderRadius: 999, background: trialBalance.isBalanced ? "#EBF3EF" : "#FCEEEE", color: trialBalance.isBalanced ? "#2B5E4B" : "#9E3B3B", fontSize: "0.74rem", fontWeight: 700 }}>
                 {trialBalance.isBalanced ? "تراز آزمایشی: متوازن ✓" : "نامتوازن !"} • گردش: {formatPrice(trialBalance.totalDebitMinor, "IRR")}
               </span>
             )}
           </div>
           <div style={{ display: "grid", gap: 6 }}>
             {accounts.map((acc) => (
-              <div key={acc.id} style={{ display: "flex", justifyContent: "space-between", padding: "8px 10px", background: "#FAF7F3", borderRadius: 10, fontSize: "0.82rem" }}>
+              <div key={acc.id} style={{ display: "flex", justifyContent: "space-between", padding: "8px 10px", background: "#FFFFFF", borderRadius: 10, fontSize: "0.82rem" }}>
                 <span><strong>{acc.code}</strong> — {acc.nameFa} ({acc.type})</span>
                 <strong>{formatPrice(acc.balanceMinor, "IRR")}</strong>
               </div>
@@ -891,7 +891,7 @@ export function FinancePromosRmaPanel({
           </form>
           <div style={{ display: "grid", gap: 6, maxHeight: 240, overflowY: "auto" }}>
             {coupons.map((c) => (
-              <div key={c.id} style={{ display: "flex", justifyContent: "space-between", padding: "8px 10px", background: "#FAF7F3", borderRadius: 10, fontSize: "0.82rem" }}>
+              <div key={c.id} style={{ display: "flex", justifyContent: "space-between", padding: "8px 10px", background: "#FFFFFF", borderRadius: 10, fontSize: "0.82rem" }}>
                 <span><strong style={{ direction: "ltr" }}>{c.code}</strong> — {c.titleFa} ({formatFaNumber(c.value)}{c.discountType === "PERCENT" ? "٪" : " ریال"})</span>
                 <span>مصرف: {formatFaNumber(c.usedCount)} • {c.isActive ? "فعال" : "غیرفعال"}</span>
               </div>
@@ -908,7 +908,7 @@ export function FinancePromosRmaPanel({
         ) : (
           <div style={{ display: "grid", gap: 8 }}>
             {returns.map((r) => (
-              <div key={r.id} style={{ padding: 12, borderRadius: 12, background: "#FAF7F3", border: "1px solid #EFE5DE", display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 10, fontSize: "0.84rem" }}>
+              <div key={r.id} style={{ padding: 12, borderRadius: 12, background: "#FFFFFF", border: "1px solid #F2EEE9", display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 10, fontSize: "0.84rem" }}>
                 <div>
                   <strong>{r.rmaNumber}</strong> — سفارش {r.orderId.slice(-8)} ({r.customerPhone}) — {r.reasonFa} • وضعیت: {r.status}
                 </div>
@@ -929,7 +929,7 @@ export function FinancePromosRmaPanel({
         <h3 style={{ margin: "0 0 10px", fontSize: "1.02rem", fontWeight: 800 }}>اسناد حسابداری اخیر ({formatFaNumber(journals.length)})</h3>
         <div style={{ display: "grid", gap: 6, maxHeight: 220, overflowY: "auto" }}>
           {journals.map((j) => (
-            <div key={j.id} style={{ padding: "8px 10px", borderRadius: 10, background: "#FAF7F3", fontSize: "0.8rem" }}>
+            <div key={j.id} style={{ padding: "8px 10px", borderRadius: 10, background: "#FFFFFF", fontSize: "0.8rem" }}>
               <strong>{j.entryNo}</strong> — {j.description} ({j.lines?.map((l) => `${l.account?.code}:${l.debitMinor > 0 ? `+${l.debitMinor}` : `-${l.creditMinor}`}`).join(" | ")})
             </div>
           ))}
@@ -958,12 +958,12 @@ export function EntityChangesPanel() {
               ? (c.changes as Array<{ field?: string; oldValue?: unknown; newValue?: unknown }>)
               : [];
             return (
-              <div key={c.id} style={{ padding: 10, borderRadius: 10, background: "#FAF7F3", border: "1px solid #EFE5DE", fontSize: "0.8rem" }}>
+              <div key={c.id} style={{ padding: 10, borderRadius: 10, background: "#FFFFFF", border: "1px solid #F2EEE9", fontSize: "0.8rem" }}>
                 <div><strong>[{c.entityType}] {c.operation}</strong> — اپراتور: <code>{c.actorId}</code> — {new Date(c.createdAt).toLocaleString("fa-IR")}</div>
                 {list.length > 0 ? (
                   <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 6 }}>
                     {list.map((ch, idx) => (
-                      <span key={idx} style={{ padding: "2px 8px", borderRadius: 999, background: "#FFFFFF", border: "1px solid #D8C8BC", fontSize: "0.75rem" }}>
+                      <span key={idx} style={{ padding: "2px 8px", borderRadius: 999, background: "#FFFFFF", border: "1px solid #E8E2DC", fontSize: "0.75rem" }}>
                         <strong>{ch.field}</strong>: {String(ch.oldValue ?? "—")} ← {String(ch.newValue ?? "—")}
                       </span>
                     ))}
@@ -996,7 +996,7 @@ export function ErpAnalyticsBiPanel() {
   return (
     <div style={{ display: "grid", gap: 18 }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
-        <strong style={{ fontSize: "1rem", color: "#172343" }}>گزارش زنده سودآوری، بهای تمام‌شده و ارزش انبار (BI)</strong>
+        <strong style={{ fontSize: "1rem", color: "#3D1F2D" }}>گزارش زنده سودآوری، بهای تمام‌شده و ارزش انبار (BI)</strong>
         <button
           type="button"
           onClick={() =>
@@ -1021,21 +1021,21 @@ export function ErpAnalyticsBiPanel() {
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 14 }}>
         <div style={cardStyle}>
           <div style={{ fontSize: "0.8rem", color: "#705649" }}>درآمد قطعی فروش (Paid + Fulfilled)</div>
-          <div style={{ fontSize: "1.35rem", fontWeight: 800, color: "#172343", marginTop: 6 }}>{formatPrice(data.paidRevenueMinor, "IRR")}</div>
+          <div style={{ fontSize: "1.35rem", fontWeight: 800, color: "#3D1F2D", marginTop: 6 }}>{formatPrice(data.paidRevenueMinor, "IRR")}</div>
         </div>
         <div style={cardStyle}>
           <div style={{ fontSize: "0.8rem", color: "#705649" }}>بهای تمام‌شده کالای فروش‌رفته (COGS)</div>
-          <div style={{ fontSize: "1.35rem", fontWeight: 800, color: "#7A4B60", marginTop: 6 }}>{formatPrice(data.cogsTotalMinor, "IRR")}</div>
+          <div style={{ fontSize: "1.35rem", fontWeight: 800, color: "#5C2E42", marginTop: 6 }}>{formatPrice(data.cogsTotalMinor, "IRR")}</div>
         </div>
         <div style={cardStyle}>
           <div style={{ fontSize: "0.8rem", color: "#705649" }}>سود ناخالص و حاشیه سود</div>
-          <div style={{ fontSize: "1.35rem", fontWeight: 800, color: "#166534", marginTop: 6 }}>
+          <div style={{ fontSize: "1.35rem", fontWeight: 800, color: "#2B5E4B", marginTop: 6 }}>
             {formatPrice(data.grossProfitMinor, "IRR")} ({formatFaNumber(data.grossMarginPct)}٪)
           </div>
         </div>
         <div style={cardStyle}>
           <div style={{ fontSize: "0.8rem", color: "#705649" }}>ارزش ریالی موجودی انبار ({formatFaNumber(data.releasedLotsCount)} بچ آزاد)</div>
-          <div style={{ fontSize: "1.35rem", fontWeight: 800, color: "#6F4A14", marginTop: 6 }}>{formatPrice(data.inventoryValuationMinor, "IRR")}</div>
+          <div style={{ fontSize: "1.35rem", fontWeight: 800, color: "#8A6B3F", marginTop: 6 }}>{formatPrice(data.inventoryValuationMinor, "IRR")}</div>
         </div>
       </div>
 
@@ -1049,8 +1049,8 @@ export function ErpAnalyticsBiPanel() {
                   <strong>{STATUS_LABEL[s.status] ?? s.status}</strong>
                   <span>{formatFaNumber(s.count)} سفارش • {formatPrice(s.totalMinor, "IRR")}</span>
                 </div>
-                <div style={{ height: 10, borderRadius: 999, background: "#EFE5DE", overflow: "hidden" }}>
-                  <div style={{ width: `${Math.round((s.count / maxStatusCount) * 100)}%`, height: "100%", background: "#7A4B60", borderRadius: 999 }} />
+                <div style={{ height: 10, borderRadius: 999, background: "#F2EEE9", overflow: "hidden" }}>
+                  <div style={{ width: `${Math.round((s.count / maxStatusCount) * 100)}%`, height: "100%", background: "#5C2E42", borderRadius: 999 }} />
                 </div>
               </div>
             ))}
@@ -1064,7 +1064,7 @@ export function ErpAnalyticsBiPanel() {
           ) : (
             <div style={{ display: "grid", gap: 8 }}>
               {data.topSkus.map((item) => (
-                <div key={item.sku} style={{ display: "flex", justifyContent: "space-between", padding: "8px 10px", background: "#FAF7F3", borderRadius: 10, fontSize: "0.82rem" }}>
+                <div key={item.sku} style={{ display: "flex", justifyContent: "space-between", padding: "8px 10px", background: "#FFFFFF", borderRadius: 10, fontSize: "0.82rem" }}>
                   <span><strong>{item.nameFa}</strong> ({item.sku})</span>
                   <span>{formatFaNumber(item.unitsSold)} عدد • {formatPrice(item.revenueMinor, "IRR")}</span>
                 </div>
@@ -1134,10 +1134,10 @@ export function ErpStaffRbacPanel({ flash }: { flash: (ok: boolean, msg: string)
         <h3 style={{ margin: "0 0 12px", fontSize: "1.05rem", fontWeight: 800 }}>فهرست تیم مدیریت و نقش‌های دسترسی ({formatFaNumber(staff.length)})</h3>
         <div style={{ display: "grid", gap: 8 }}>
           {staff.map((u) => (
-            <div key={u.id} style={{ padding: 12, borderRadius: 12, background: "#FAF7F3", border: "1px solid #EFE5DE", display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 10, alignItems: "center", fontSize: "0.84rem" }}>
+            <div key={u.id} style={{ padding: 12, borderRadius: 12, background: "#FFFFFF", border: "1px solid #F2EEE9", display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 10, alignItems: "center", fontSize: "0.84rem" }}>
               <div>
                 <strong>{u.displayName}</strong> (<code dir="ltr">{u.username}</code>)
-                <div style={{ color: "#5C473C" }}>نقش: <strong>{u.role}</strong> • وضعیت: {u.isActive ? "فعال" : "غیرفعال"}</div>
+                <div style={{ color: "#594F53" }}>نقش: <strong>{u.role}</strong> • وضعیت: {u.isActive ? "فعال" : "غیرفعال"}</div>
               </div>
               <button
                 type="button"
@@ -1146,7 +1146,7 @@ export function ErpStaffRbacPanel({ flash }: { flash: (ok: boolean, msg: string)
                   flash(true, `وضعیت حساب ${u.username} تغییر یافت.`);
                   await loadAll();
                 }}
-                style={{ ...btnSecondary, color: u.isActive ? "#991B1B" : "#166534" }}
+                style={{ ...btnSecondary, color: u.isActive ? "#9E3B3B" : "#2B5E4B" }}
               >
                 {u.isActive ? "تعلیق حساب" : "فعال‌سازی"}
               </button>
@@ -1165,7 +1165,7 @@ export function ErpDataExchangePanel({ flash }: { flash: (ok: boolean, msg: stri
   return (
     <div style={cardStyle}>
       <h3 style={{ margin: "0 0 8px", fontSize: "1.08rem", fontWeight: 800 }}>تبادل داده و بروزرسانی گروهی موجودی CSV (Dry-Run + Commit)</h3>
-      <p style={{ margin: "0 0 12px", fontSize: "0.84rem", color: "#5C473C" }}>
+      <p style={{ margin: "0 0 12px", fontSize: "0.84rem", color: "#594F53" }}>
         هر سطر را با قالب <code>sku,deltaOnHand,note</code> وارد کنید. ابتدا پیش‌نمایش اعتبارسنجی (Dry-Run) اجرا شده و تنها در صورت صفر بودن خطا قابلیت اعمال نهایی فعال می‌شود.
       </p>
       <textarea
@@ -1214,7 +1214,7 @@ export function ErpDataExchangePanel({ flash }: { flash: (ok: boolean, msg: stri
       {preview.length > 0 && (
         <div style={{ marginTop: 14, display: "grid", gap: 6 }}>
           {preview.map((r) => (
-            <div key={r.rowNo} style={{ padding: "8px 12px", borderRadius: 10, background: r.ok ? "#F0FDF4" : "#FEF2F2", border: `1px solid ${r.ok ? "#BBF7D0" : "#FECACA"}`, fontSize: "0.82rem" }}>
+            <div key={r.rowNo} style={{ padding: "8px 12px", borderRadius: 10, background: r.ok ? "#EBF3EF" : "#FCEEEE", border: `1px solid ${r.ok ? "#CFE3D9" : "#FCEEEE"}`, fontSize: "0.82rem" }}>
               سطر {formatFaNumber(r.rowNo)}: <strong dir="ltr">{r.sku}</strong> ({r.deltaOnHand > 0 ? `+${r.deltaOnHand}` : r.deltaOnHand}) — {r.ok ? `موجودی فعلی ${r.currentOnHand} ← جدید ${r.nextOnHand}` : `خطا: ${r.error}`}
             </div>
           ))}
@@ -1279,10 +1279,10 @@ export function ErpCustomersCrmPanel({ flash }: { flash: (ok: boolean, msg: stri
         ) : (
           <div style={{ display: "grid", gap: 8 }}>
             {customers.map((c) => (
-              <div key={c.phone} style={{ padding: 12, borderRadius: 12, background: "#FAF7F3", border: "1px solid #EFE5DE", display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 10, alignItems: "center", fontSize: "0.84rem" }}>
+              <div key={c.phone} style={{ padding: 12, borderRadius: 12, background: "#FFFFFF", border: "1px solid #F2EEE9", display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 10, alignItems: "center", fontSize: "0.84rem" }}>
                 <div>
                   <strong>{c.fullName || "مشتری درمالایت"}</strong> (<span dir="ltr">{c.phone}</span>)
-                  <div style={{ color: "#5C473C" }}>
+                  <div style={{ color: "#594F53" }}>
                     سطح: <strong>{c.loyaltyTier}</strong> • امتیاز: <strong>{formatFaNumber(c.loyaltyPoints)}</strong> • نوع پوست: {c.skinType || "ثبت‌نشده"}
                   </div>
                 </div>

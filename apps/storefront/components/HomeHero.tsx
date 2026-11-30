@@ -7,7 +7,6 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useCart } from "./cart/CartProvider";
 import { useCanopy } from "./CanopyContext";
-import { useCms } from "./CmsContext";
 
 interface HeroProductVariant {
   id: string;
@@ -113,8 +112,6 @@ export default function HomeHero() {
   const [scrollProgress, setScrollProgress] = useState(0);
   const { add, openDrawer } = useCart();
   const { setCanopyIndex } = useCanopy();
-  const { blocks } = useCms();
-  const heroBlock = blocks["home.hero"] as { eyebrowFa?: string; headlineFa?: string } | undefined;
   const scrollTrackRef = useRef<HTMLDivElement | null>(null);
   const heroSectionRef = useRef<HTMLElement | null>(null);
   const visualBoxRef = useRef<HTMLDivElement | null>(null);
@@ -251,7 +248,7 @@ export default function HomeHero() {
         minHeight: "100vh",
         width: "100%",
         overflow: "hidden",
-        background: "linear-gradient(180deg, var(--dv-paper, #FAF7F3) 0%, var(--dv-canvas, #F7F0E9) 100%)",
+        background: "linear-gradient(180deg, var(--dv-paper, #FFFFFF) 0%, var(--dv-canvas, #F9F7F4) 100%)",
         display: "flex",
         flexDirection: "column",
         justifyContent: "center",
@@ -260,7 +257,7 @@ export default function HomeHero() {
       }}
     >
       <div
-        className="container"
+        className="container dv-hero-grid"
         style={{
           maxWidth: "1280px",
           margin: "0 auto",
@@ -269,13 +266,14 @@ export default function HomeHero() {
           position: "relative",
           zIndex: 2,
           display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))",
+          gridTemplateColumns: "repeat(auto-fit, minmax(min(320px, 100%), 1fr))",
           gap: "clamp(28px, 4vw, 56px)",
           alignItems: "center",
         }}
       >
         {/* Column 1 in RTL: Right side -> Dual-layer Floating Visual centered directly inside the circle */}
         <div
+          className="dv-hero-visual-col"
           style={{
             position: "relative",
             width: "100%",
@@ -289,6 +287,7 @@ export default function HomeHero() {
           {/* Background Soft Subtle Circle centered right behind the product */}
           <div
             aria-hidden="true"
+            className="dv-hero-circle"
             style={{
               position: "absolute",
               top: "50%",
@@ -297,8 +296,8 @@ export default function HomeHero() {
               width: "clamp(400px, 46vw, 600px)",
               height: "clamp(400px, 46vw, 600px)",
               borderRadius: "50%",
-              backgroundColor: "var(--dv-surface, #EFE5DE)",
-              border: "1px solid var(--dv-sand, #D8C8BC)",
+              backgroundColor: "var(--dv-surface, #F2EEE9)",
+              border: "1px solid var(--dv-sand, #E8E2DC)",
               zIndex: 1,
               pointerEvents: "none",
             }}
@@ -366,6 +365,7 @@ export default function HomeHero() {
 
         {/* Column 2 in RTL: Left side -> Texts, 4 Thumbnails, and Actions */}
         <div
+          className="dv-hero-text-col"
           style={{
             display: "flex",
             flexDirection: "column",
@@ -389,44 +389,33 @@ export default function HomeHero() {
               fontWeight: 700,
               letterSpacing: "0.24em",
               textTransform: "uppercase",
-              color: "var(--dv-gold, #6F4A14)",
+              color: "var(--dv-gold, #8A6B3F)",
             }}
           >
-            <span aria-hidden="true" style={{ width: 28, height: 2, borderRadius: 2, background: "var(--dv-gold-rich, #C29340)" }} />
+            <span aria-hidden="true" style={{ width: 28, height: 2, borderRadius: 2, background: "var(--dv-gold-rich, #C9A875)" }} />
             DERMALIGHT ATELIER
           </span>
-          {heroBlock?.eyebrowFa && (
-            <span style={{ fontSize: "0.82rem", fontWeight: 700, color: "var(--dv-action, #7A4B60)", marginBottom: 8 }}>
-              {heroBlock.eyebrowFa}
-            </span>
-          )}
           <h1
             style={{
               fontSize: "clamp(2rem, 3.6vw, 3.05rem)",
               fontWeight: 800,
-              color: "var(--dv-navy, #172343)",
+              color: "var(--dv-navy, #3D1F2D)",
               lineHeight: 1.28,
               marginBottom: 14,
               letterSpacing: "0",
             }}
           >
-            {heroBlock?.headlineFa ? (
-              heroBlock.headlineFa
-            ) : (
-              <>
-                زیبایی اصیل پوست؛
-                <br />
-                <span
-                  style={{
-                    background: "linear-gradient(135deg, var(--dv-action, #7A4B60) 0%, var(--dv-dusty-rose, #C38AA3) 100%)",
-                    WebkitBackgroundClip: "text",
-                    WebkitTextFillColor: "transparent",
-                  }}
-                >
-                  فرمولاسیون علمی با جذب سلولی
-                </span>
-              </>
-            )}
+            زیبایی اصیل پوست؛
+            <br />
+            <span
+              style={{
+                background: "linear-gradient(135deg, var(--dv-action, #5C2E42) 0%, var(--dv-dusty-rose, #C9A875) 100%)",
+                WebkitBackgroundClip: "text",
+                WebkitTextFillColor: "transparent",
+              }}
+            >
+              فرمولاسیون علمی با جذب سلولی
+            </span>
           </h1>
 
           {/* Dynamic Variant Subtitle & Description */}
@@ -441,7 +430,7 @@ export default function HomeHero() {
               style={{
                 fontSize: "clamp(0.98rem, 1.2vw, 1.1rem)",
                 fontWeight: 700,
-                color: "var(--dv-ink, #231A15)",
+                color: "var(--dv-ink, #1F1A1C)",
                 lineHeight: 1.5,
                 marginBottom: 6,
               }}
@@ -463,6 +452,7 @@ export default function HomeHero() {
 
           {/* 4 Thumbnails Strip — premium glass (round-013) */}
           <div
+            className="dv-hero-thumbs"
             style={{
               direction: "ltr",
               marginBlock: "20px 24px",
@@ -470,12 +460,12 @@ export default function HomeHero() {
               alignItems: "flex-end",
               gap: "clamp(16px, 2.5vw, 30px)",
               padding: "12px 20px",
-              background: "rgba(250, 247, 243, 0.72)",
+              background: "rgba(249, 247, 244, 0.72)",
               backdropFilter: "blur(18px) saturate(1.15)",
               WebkitBackdropFilter: "blur(18px) saturate(1.15)",
               borderRadius: 22,
-              border: "1px solid rgba(70, 52, 31, 0.14)",
-              boxShadow: "0 16px 40px rgba(35, 26, 21, 0.09)",
+              border: "1px solid rgba(31, 26, 28, 0.14)",
+              boxShadow: "0 16px 40px rgba(31, 26, 28, 0.09)",
               width: "fit-content",
             }}
           >
@@ -507,7 +497,7 @@ export default function HomeHero() {
                       height: "clamp(52px, 5.5vw, 76px)",
                       position: "relative",
                       filter: isSelected
-                        ? "drop-shadow(0 6px 14px rgba(122, 75, 96, 0.28))"
+                        ? "drop-shadow(0 6px 14px rgba(92, 46, 66, 0.28))"
                         : "grayscale(20%) opacity(0.7)",
                       transition: "filter 0.25s ease",
                     }}
@@ -527,8 +517,8 @@ export default function HomeHero() {
                       width: "clamp(34px, 3.8vw, 46px)",
                       height: 4,
                       borderRadius: 2,
-                      backgroundColor: isSelected ? "var(--dv-action, #7A4B60)" : "transparent",
-                      boxShadow: isSelected ? "0 2px 5px rgba(122, 75, 96, 0.35)" : "none",
+                      backgroundColor: isSelected ? "var(--dv-action, #5C2E42)" : "transparent",
+                      boxShadow: isSelected ? "0 2px 5px rgba(92, 46, 66, 0.35)" : "none",
                       transition: "background-color 0.25s ease, box-shadow 0.25s ease",
                     }}
                   />
@@ -538,30 +528,30 @@ export default function HomeHero() {
           </div>
 
           {/* Action Buttons */}
-          <div style={{ display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap" }}>
+          <div className="dv-hero-actions" style={{ display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap" }}>
             <button
               type="button"
               onClick={handleQuickAdd}
               style={{
                 padding: "13px 30px",
                 borderRadius: 999,
-                background: "linear-gradient(135deg, var(--dv-action, #7A4B60) 0%, var(--dv-action-hover, #653C4F) 100%)",
+                background: "linear-gradient(135deg, var(--dv-action, #5C2E42) 0%, var(--dv-action-hover, #3D1F2D) 100%)",
                 color: "#FFFFFF",
                 fontSize: "0.98rem",
                 fontWeight: 700,
                 border: "none",
                 cursor: "pointer",
-                boxShadow: "0 8px 20px rgba(122, 75, 96, 0.28)",
+                boxShadow: "0 8px 20px rgba(92, 46, 66, 0.28)",
                 transition: "all 0.2s ease",
                 minHeight: 46,
               }}
               onMouseEnter={(e) => {
                 e.currentTarget.style.transform = "translateY(-2px)";
-                e.currentTarget.style.boxShadow = "0 12px 26px rgba(122, 75, 96, 0.38)";
+                e.currentTarget.style.boxShadow = "0 12px 26px rgba(92, 46, 66, 0.38)";
               }}
               onMouseLeave={(e) => {
                 e.currentTarget.style.transform = "translateY(0)";
-                e.currentTarget.style.boxShadow = "0 8px 20px rgba(122, 75, 96, 0.28)";
+                e.currentTarget.style.boxShadow = "0 8px 20px rgba(92, 46, 66, 0.28)";
               }}
             >
               ثبت سفارش مستقیم
@@ -573,8 +563,8 @@ export default function HomeHero() {
                 padding: "12px 24px",
                 borderRadius: 999,
                 background: "rgba(255, 255, 255, 0.9)",
-                border: "1.5px solid rgba(122, 75, 96, 0.45)",
-                color: "var(--dv-navy, #172343)",
+                border: "1.5px solid rgba(92, 46, 66, 0.45)",
+                color: "var(--dv-navy, #3D1F2D)",
                 fontSize: "0.94rem",
                 fontWeight: 700,
                 textDecoration: "none",
@@ -584,12 +574,12 @@ export default function HomeHero() {
                 alignItems: "center",
               }}
               onMouseEnter={(e) => {
-                e.currentTarget.style.borderColor = "var(--dv-action, #7A4B60)";
-                e.currentTarget.style.color = "var(--dv-action, #7A4B60)";
+                e.currentTarget.style.borderColor = "var(--dv-action, #5C2E42)";
+                e.currentTarget.style.color = "var(--dv-action, #5C2E42)";
               }}
               onMouseLeave={(e) => {
-                e.currentTarget.style.borderColor = "var(--dv-sand, #D8C8BC)";
-                e.currentTarget.style.color = "var(--dv-navy, #172343)";
+                e.currentTarget.style.borderColor = "var(--dv-sand, #E8E2DC)";
+                e.currentTarget.style.color = "var(--dv-navy, #3D1F2D)";
               }}
             >
               مشاهده کاتالوگ
@@ -609,7 +599,7 @@ export default function HomeHero() {
               style={{
                 fontSize: "0.78rem",
                 fontWeight: 700,
-                color: "var(--dv-action, #7A4B60)",
+                color: "var(--dv-action, #5C2E42)",
                 whiteSpace: "nowrap",
               }}
             >
@@ -621,7 +611,7 @@ export default function HomeHero() {
                 flex: 1,
                 height: 4,
                 borderRadius: 99,
-                background: "var(--dv-surface, #EFE5DE)",
+                background: "var(--dv-surface, #F2EEE9)",
                 overflow: "hidden",
               }}
             >
@@ -630,7 +620,7 @@ export default function HomeHero() {
                   width: `${Math.max(25, Math.round(((activeVariantIndex + 1) / HERO_VARIANTS.length) * 100))}%`,
                   height: "100%",
                   borderRadius: 99,
-                  background: "linear-gradient(90deg, var(--dv-action, #7A4B60) 0%, var(--dv-dusty-rose, #C38AA3) 100%)",
+                  background: "linear-gradient(90deg, var(--dv-action, #5C2E42) 0%, var(--dv-dusty-rose, #C9A875) 100%)",
                   transition: "width 0.35s cubic-bezier(0.22, 1, 0.36, 1)",
                 }}
               />

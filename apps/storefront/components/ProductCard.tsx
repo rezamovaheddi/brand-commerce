@@ -33,16 +33,17 @@ export default function ProductCard({ product }: ProductCardProps) {
         ) : null}
       </span>
 
-      {/* Luxury Bottle / Jar SVG Visual */}
+      {/* Luxury Bottle / Jar SVG Visual — canon 3:4 editorial ratio */}
       <div
         className="dv-card-media"
         aria-hidden="true"
         style={{
-          height: 180,
+          aspectRatio: "3 / 4",
+          width: "100%",
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          background: "radial-gradient(circle at 50% 40%, rgba(246, 241, 232, 0.9) 0%, rgba(239, 232, 220, 0.6) 100%)",
+          background: "radial-gradient(circle at 50% 40%, var(--dv-canvas, #F9F7F4) 0%, var(--dv-surface, #F2EEE9) 100%)",
           position: "relative",
           overflow: "hidden",
         }}

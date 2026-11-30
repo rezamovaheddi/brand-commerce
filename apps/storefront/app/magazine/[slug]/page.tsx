@@ -122,11 +122,11 @@ export default function MagazineArticlePage({
       {/* Article Header */}
       <article
         style={{
-          background: "var(--dv-paper, #FAF7F3)",
-          border: "1px solid var(--dv-sand, #D8C8BC)",
+          background: "var(--dv-paper, #FFFFFF)",
+          border: "1px solid var(--dv-sand, #E8E2DC)",
           borderRadius: 24,
           overflow: "hidden",
-          boxShadow: "var(--dv-shadow-sm, 0 4px 14px rgba(35, 26, 21, 0.04))",
+          boxShadow: "var(--dv-shadow-sm, 0 4px 14px rgba(31, 26, 28, 0.04))",
         }}
       >
         <div
@@ -147,7 +147,7 @@ export default function MagazineArticlePage({
                 padding: "4px 12px",
                 borderRadius: 999,
                 background: "rgba(255, 255, 255, 0.86)",
-                color: "var(--dv-action, #7A4B60)",
+                color: "var(--dv-action, #5C2E42)",
                 fontSize: "0.78rem",
                 fontWeight: 700,
                 marginBottom: 10,
@@ -155,7 +155,7 @@ export default function MagazineArticlePage({
             >
               {article.category}
             </span>
-            <p style={{ margin: 0, fontSize: "0.84rem", color: "#FAF7F3" }}>
+            <p style={{ margin: 0, fontSize: "0.84rem", color: "var(--dv-paper)" }}>
               {article.author} • {article.publishedAt} • {formatFaNumber(article.minutes)} دقیقه مطالعه
             </p>
           </div>
@@ -179,7 +179,7 @@ export default function MagazineArticlePage({
               style={{
                 fontSize: "clamp(1.4rem, 2.5vw, 2rem)",
                 fontWeight: 800,
-                color: "var(--dv-navy, #172343)",
+                color: "var(--dv-navy, #3D1F2D)",
                 lineHeight: 1.45,
                 margin: 0,
                 flex: "1 1 420px",
@@ -202,11 +202,11 @@ export default function MagazineArticlePage({
             style={{
               fontSize: "1.02rem",
               lineHeight: 1.85,
-              color: "var(--dv-ink-soft, #584A3E)",
+              color: "var(--dv-ink-soft, #594F53)",
               padding: "16px 20px",
               borderRadius: 16,
-              background: "var(--dv-surface, #EFE5DE)",
-              borderRight: "3px solid var(--dv-action, #7A4B60)",
+              background: "var(--dv-surface, #F2EEE9)",
+              borderRight: "3px solid var(--dv-action, #5C2E42)",
               marginBottom: 28,
             }}
           >
@@ -220,13 +220,13 @@ export default function MagazineArticlePage({
                   style={{
                     fontSize: "1.12rem",
                     fontWeight: 800,
-                    color: "var(--dv-navy, #172343)",
+                    color: "var(--dv-navy, #3D1F2D)",
                     marginBottom: 8,
                   }}
                 >
                   {formatFaNumber(idx + 1)}. {heading}
                 </h2>
-                <p style={{ fontSize: "0.95rem", lineHeight: 1.95, color: "var(--dv-ink, #231A15)", margin: 0 }}>
+                <p style={{ fontSize: "0.95rem", lineHeight: 1.95, color: "var(--dv-ink, #1F1A1C)", margin: 0 }}>
                   {text}
                 </p>
               </section>
@@ -239,12 +239,12 @@ export default function MagazineArticlePage({
               style={{
                 marginTop: 34,
                 paddingTop: 24,
-                borderTop: "1px solid var(--dv-sand, #D8C8BC)",
+                borderTop: "1px solid var(--dv-sand, #E8E2DC)",
               }}
               aria-label="فرمولاسیون‌های مرتبط"
             >
               <span className="dv-section-kicker">REFERENCED FORMULATIONS</span>
-              <h2 style={{ fontSize: "1.08rem", color: "var(--dv-navy, #172343)", margin: "4px 0 14px" }}>
+              <h2 style={{ fontSize: "1.08rem", color: "var(--dv-navy, #3D1F2D)", margin: "4px 0 14px" }}>
                 محصولات تخصصی اشاره‌شده در این پرونده
               </h2>
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 14 }}>
@@ -252,8 +252,8 @@ export default function MagazineArticlePage({
                   <div
                     key={p.sku}
                     style={{
-                      background: "#FFFFFF",
-                      border: "1px solid var(--dv-sand, #D8C8BC)",
+                      background: "var(--dv-paper)",
+                      border: "1px solid var(--dv-sand, #E8E2DC)",
                       borderRadius: 16,
                       padding: 16,
                       display: "flex",
@@ -263,7 +263,7 @@ export default function MagazineArticlePage({
                     }}
                   >
                     <div>
-                      <strong style={{ display: "block", fontSize: "0.94rem", color: "var(--dv-navy, #172343)" }}>
+                      <strong style={{ display: "block", fontSize: "0.94rem", color: "var(--dv-navy, #3D1F2D)" }}>
                         {p.name}
                       </strong>
                       <span style={{ fontSize: "0.8rem", color: "var(--dv-muted, #705649)" }}>
@@ -318,13 +318,13 @@ export default function MagazineArticlePage({
             style={{
               padding: "16px 18px",
               borderRadius: 16,
-              background: "var(--dv-paper, #FAF7F3)",
-              border: "1px solid var(--dv-sand, #D8C8BC)",
+              background: "var(--dv-paper, #FFFFFF)",
+              border: "1px solid var(--dv-sand, #E8E2DC)",
               textDecoration: "none",
             }}
           >
             <small style={{ display: "block", color: "var(--dv-muted, #705649)", marginBottom: 4 }}>→ مقاله قبلی</small>
-            <strong style={{ color: "var(--dv-navy, #172343)", fontSize: "0.9rem" }}>{prevArticle.title}</strong>
+            <strong style={{ color: "var(--dv-navy, #3D1F2D)", fontSize: "0.9rem" }}>{prevArticle.title}</strong>
           </Link>
         ) : (
           <div />
@@ -335,14 +335,14 @@ export default function MagazineArticlePage({
             style={{
               padding: "16px 18px",
               borderRadius: 16,
-              background: "var(--dv-paper, #FAF7F3)",
-              border: "1px solid var(--dv-sand, #D8C8BC)",
+              background: "var(--dv-paper, #FFFFFF)",
+              border: "1px solid var(--dv-sand, #E8E2DC)",
               textDecoration: "none",
               textAlign: "left",
             }}
           >
             <small style={{ display: "block", color: "var(--dv-muted, #705649)", marginBottom: 4 }}>مقاله بعدی ←</small>
-            <strong style={{ color: "var(--dv-navy, #172343)", fontSize: "0.9rem" }}>{nextArticle.title}</strong>
+            <strong style={{ color: "var(--dv-navy, #3D1F2D)", fontSize: "0.9rem" }}>{nextArticle.title}</strong>
           </Link>
         ) : (
           <div />
@@ -353,10 +353,10 @@ export default function MagazineArticlePage({
       {relatedArticles.length > 0 && (
         <section style={{ marginTop: 32 }}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 14 }}>
-            <h2 style={{ fontSize: "1.1rem", color: "var(--dv-navy, #172343)", margin: 0 }}>
+            <h2 style={{ fontSize: "1.1rem", color: "var(--dv-navy, #3D1F2D)", margin: 0 }}>
               ادامه مطالعه در مجله درمالایت
             </h2>
-            <Link href="/magazine" style={{ fontSize: "0.86rem", fontWeight: 700, color: "var(--dv-action, #7A4B60)" }}>
+            <Link href="/magazine" style={{ fontSize: "0.86rem", fontWeight: 700, color: "var(--dv-action, #5C2E42)" }}>
               بازگشت به آرشیو مجله ←
             </Link>
           </div>
@@ -368,13 +368,13 @@ export default function MagazineArticlePage({
                 style={{
                   padding: 18,
                   borderRadius: 18,
-                  background: "var(--dv-paper, #FAF7F3)",
-                  border: "1px solid var(--dv-sand, #D8C8BC)",
+                  background: "var(--dv-paper, #FFFFFF)",
+                  border: "1px solid var(--dv-sand, #E8E2DC)",
                   textDecoration: "none",
                 }}
               >
                 <span className="dv-section-kicker" style={{ display: "block", marginBottom: 6 }}>{rel.category}</span>
-                <strong style={{ display: "block", color: "var(--dv-navy, #172343)", fontSize: "0.94rem", marginBottom: 6 }}>
+                <strong style={{ display: "block", color: "var(--dv-navy, #3D1F2D)", fontSize: "0.94rem", marginBottom: 6 }}>
                   {rel.title}
                 </strong>
                 <span style={{ fontSize: "0.82rem", color: "var(--dv-muted, #705649)" }}>

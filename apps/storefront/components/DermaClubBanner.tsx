@@ -16,7 +16,7 @@ const PERKS: ClubPerk[] = [
     title: "هدیه تولد",
     subtitle: "سورپرایز ویژه در روز تولد شما",
     icon: (
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
         <polyline points="20 12 20 22 4 22 4 12" />
         <rect x="2" y="7" width="20" height="5" />
         <line x1="12" y1="22" x2="12" y2="7" />
@@ -30,7 +30,7 @@ const PERKS: ClubPerk[] = [
     title: "امتیاز خرید",
     subtitle: "تبدیل هر خرید به اعتبار نقدی",
     icon: (
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
         <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
       </svg>
     ),
@@ -40,7 +40,7 @@ const PERKS: ClubPerk[] = [
     title: "پشتیبانی VIP",
     subtitle: "اولویت در پاسخگویی تخصصی",
     icon: (
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
         <path d="M3 18v-6a9 9 0 0 1 18 0v6" />
         <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z" />
       </svg>
@@ -62,14 +62,14 @@ export default function DermaClubBanner() {
         <div
           style={{
             position: "relative",
-            background: "linear-gradient(135deg, #8C566E 0%, #7A4B60 45%, #583344 100%)",
-            borderRadius: 36,
+            background: "linear-gradient(135deg, var(--dv-plum-muted, #8A566C) 0%, var(--dv-plum, #5C2E42) 45%, var(--dv-plum-deep, #3D1F2D) 100%)",
+            borderRadius: 24,
             padding: "clamp(36px, 5vw, 64px) clamp(24px, 4vw, 56px)",
-            color: "#FFFFFF",
+            color: "var(--dv-canvas, #F9F7F4)",
             overflow: "hidden",
-            boxShadow: "0 24px 60px rgba(122, 75, 96, 0.28)",
+            boxShadow: "var(--dv-shadow-lg, 0 24px 60px rgba(31, 26, 28, 0.1))",
             display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))",
+            gridTemplateColumns: "repeat(auto-fit, minmax(min(300px, 100%), 1fr))",
             gap: "clamp(32px, 5vw, 56px)",
             alignItems: "center",
           }}
@@ -99,7 +99,7 @@ export default function DermaClubBanner() {
                 fontSize: "0.85rem",
                 fontWeight: 800,
                 color: "rgba(255, 255, 255, 0.85)",
-                letterSpacing: "0.08em",
+                letterSpacing: 0,
                 marginBottom: 12,
               }}
             >
@@ -111,7 +111,7 @@ export default function DermaClubBanner() {
               style={{
                 fontSize: "clamp(1.6rem, 2.7vw, 2.3rem)",
                 fontWeight: 800,
-                color: "#FFFFFF",
+                color: "var(--dv-canvas, #F9F7F4)",
                 lineHeight: 1.35,
                 marginBottom: 16,
                 letterSpacing: "-0.02em",
@@ -140,13 +140,13 @@ export default function DermaClubBanner() {
                 style={{
                   display: "inline-block",
                   padding: "12px 28px",
-                  borderRadius: 14,
-                  background: "#FFFFFF",
-                  color: "var(--dv-action, #7A4B60)",
+                  borderRadius: 12,
+                  background: "var(--dv-paper, #FFFFFF)",
+                  color: "var(--dv-action, #5C2E42)",
                   fontSize: "0.98rem",
                   fontWeight: 800,
                   textDecoration: "none",
-                  boxShadow: "0 6px 18px rgba(0, 0, 0, 0.12)",
+                  boxShadow: "var(--dv-shadow, 0 16px 40px rgba(31, 26, 28, 0.07))",
                   transition: "all 0.2s ease",
                 }}
                 onMouseEnter={(e) => (e.currentTarget.style.transform = "translateY(-2px)")}
@@ -167,15 +167,15 @@ export default function DermaClubBanner() {
                   alignItems: "center",
                   gap: 8,
                   padding: "12px 24px",
-                  borderRadius: 14,
+                  borderRadius: 12,
                   background: "rgba(255, 255, 255, 0.25)",
                   backdropFilter: "blur(8px)",
                   border: "1px solid rgba(255, 255, 255, 0.45)",
-                  color: "#FFFFFF",
+                  color: "var(--dv-canvas, #F9F7F4)",
                   fontSize: "0.95rem",
                   fontWeight: 700,
                   cursor: "pointer",
-                  boxShadow: "0 6px 18px rgba(0, 0, 0, 0.1)",
+                  boxShadow: "var(--dv-shadow-sm, 0 4px 14px rgba(31, 26, 28, 0.04))",
                   transition: "all 0.2s ease",
                 }}
                 onMouseEnter={(e) => (e.currentTarget.style.transform = "translateY(-2px)")}
@@ -192,11 +192,11 @@ export default function DermaClubBanner() {
                 style={{
                   display: "inline-block",
                   padding: "12px 24px",
-                  borderRadius: 14,
+                  borderRadius: 12,
                   background: "rgba(255, 255, 255, 0.12)",
                   backdropFilter: "blur(8px)",
                   border: "1px solid rgba(255, 255, 255, 0.25)",
-                  color: "#FFFFFF",
+                  color: "var(--dv-canvas, #F9F7F4)",
                   fontSize: "0.95rem",
                   fontWeight: 600,
                   textDecoration: "none",
@@ -232,7 +232,7 @@ export default function DermaClubBanner() {
                 display: "flex",
                 flexDirection: "column",
                 gap: 18,
-                boxShadow: "0 18px 45px rgba(0, 0, 0, 0.12)",
+                boxShadow: "var(--dv-shadow-lg, 0 24px 60px rgba(31, 26, 28, 0.1))",
               }}
             >
               {PERKS.map((perk) => (
@@ -251,6 +251,7 @@ export default function DermaClubBanner() {
                       height: 44,
                       borderRadius: 12,
                       background: "rgba(255, 255, 255, 0.18)",
+                      color: "var(--dv-canvas, #F9F7F4)",
                       display: "flex",
                       alignItems: "center",
                       justifyContent: "center",
@@ -266,7 +267,7 @@ export default function DermaClubBanner() {
                       style={{
                         fontSize: "0.98rem",
                         fontWeight: 700,
-                        color: "#FFFFFF",
+                        color: "var(--dv-canvas, #F9F7F4)",
                         margin: 0,
                       }}
                     >

@@ -9,8 +9,8 @@ type ErrorPageProps = {
 };
 
 /**
- * Global client error boundary — Warm Clinical Luxury recovery card
- * with retry action and direct contact button.
+ * Global client error boundary — calm editorial recovery card on a linen
+ * band: serif Latin kicker, Farsi display headline, plum retry action.
  */
 export default function ErrorPage({ error, reset }: ErrorPageProps) {
   useEffect(() => {
@@ -18,17 +18,26 @@ export default function ErrorPage({ error, reset }: ErrorPageProps) {
   }, [error]);
 
   return (
-    <div className="dv-b2b-container" style={{ textAlign: "center", paddingBlock: "80px 120px" }}>
+    <div
+      style={{
+        minHeight: "60vh",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        background: "var(--dv-surface, #F2EEE9)",
+        padding: "clamp(32px, 6vw, 72px) 16px",
+        textAlign: "center",
+      }}
+    >
       <div
-        className="dv-b2b-card"
         style={{
-          maxWidth: 680,
-          margin: "0 auto",
-          padding: "48px 36px",
-          background: "var(--dv-paper, #FAF7F3)",
-          border: "1px solid var(--dv-sand, #D8C8BC)",
-          borderRadius: "var(--dv-radius-card, 18px)",
-          boxShadow: "0 16px 40px rgba(35, 26, 21, 0.07)",
+          maxWidth: 640,
+          width: "100%",
+          padding: "clamp(32px, 5vw, 56px) clamp(20px, 4vw, 40px)",
+          background: "var(--dv-paper, #FFFFFF)",
+          border: "1px solid var(--dv-hairline, #E8E2DC)",
+          borderRadius: "var(--dv-radius-panel, 24px)",
+          boxShadow: "var(--dv-shadow, 0 16px 40px rgba(31, 26, 28, 0.07))",
         }}
       >
         <span
@@ -40,14 +49,13 @@ export default function ErrorPage({ error, reset }: ErrorPageProps) {
             width: 64,
             height: 64,
             borderRadius: "50%",
-            background: "var(--dv-danger-bg, #FDF2F2)",
-            border: "1px solid rgba(161, 43, 43, 0.22)",
-            color: "var(--dv-danger, #A12B2B)",
+            background: "var(--dv-danger-bg, #FCEEEE)",
+            border: "1px solid rgba(158, 59, 59, 0.22)",
+            color: "var(--dv-danger, #9E3B3B)",
             marginBottom: 18,
           }}
         >
           <svg
-            aria-hidden="true"
             width={28}
             height={28}
             viewBox="0 0 24 24"
@@ -63,11 +71,26 @@ export default function ErrorPage({ error, reset }: ErrorPageProps) {
           </svg>
         </span>
 
+        {/* Editorial serif kicker (Latin decorative) + Farsi headline. */}
+        <span
+          aria-hidden="true"
+          style={{
+            display: "block",
+            fontFamily: "var(--dv-font-display, 'Cormorant Garamond', Georgia, serif)",
+            fontStyle: "italic",
+            fontSize: "1.15rem",
+            color: "var(--dv-champagne-text, #8A6B3F)",
+            marginBottom: 6,
+          }}
+        >
+          Something went wrong
+        </span>
+
         <h1
           style={{
-            fontSize: "1.5rem",
+            fontSize: "clamp(1.5rem, 3vw, 2rem)",
             fontWeight: 800,
-            color: "var(--dv-navy, #172343)",
+            color: "var(--dv-plum-deep, #3D1F2D)",
             letterSpacing: 0,
             margin: "0 0 12px",
           }}
@@ -76,7 +99,6 @@ export default function ErrorPage({ error, reset }: ErrorPageProps) {
         </h1>
 
         <p
-          className="dv-muted"
           style={{
             fontSize: "0.95rem",
             lineHeight: 1.85,
@@ -93,33 +115,21 @@ export default function ErrorPage({ error, reset }: ErrorPageProps) {
             style={{
               textAlign: "left",
               direction: "ltr",
-              background: "var(--dv-danger-bg, #FDF2F2)",
-              border: "1px solid rgba(161, 43, 43, 0.24)",
+              background: "var(--dv-danger-bg, #FCEEEE)",
+              border: "1px solid rgba(158, 59, 59, 0.24)",
               padding: "14px 18px",
-              borderRadius: 12,
+              borderRadius: "var(--dv-radius-sm, 12px)",
               fontSize: "0.88rem",
-              color: "var(--dv-danger, #A12B2B)",
+              color: "var(--dv-danger, #9E3B3B)",
               marginBottom: 24,
               overflowX: "auto",
             }}
           >
             <strong>Error: </strong> {error.message}
             {error.digest ? (
-              <div style={{ fontSize: "0.78rem", color: "var(--dv-ink-soft, #584A3E)", marginTop: 4 }}>
+              <div style={{ fontSize: "0.78rem", color: "var(--dv-ink-soft, #594F53)", marginTop: 4 }}>
                 Digest: {error.digest}
               </div>
-            ) : null}
-            {error.stack ? (
-              <pre
-                style={{
-                  marginTop: 8,
-                  fontSize: "0.75rem",
-                  whiteSpace: "pre-wrap",
-                  color: "var(--dv-ink, #231A15)",
-                }}
-              >
-                {error.stack.split("\n").slice(0, 5).join("\n")}
-              </pre>
             ) : null}
           </div>
         ) : null}
@@ -128,12 +138,8 @@ export default function ErrorPage({ error, reset }: ErrorPageProps) {
           <button
             type="button"
             onClick={reset}
-            className="dv-btn dv-btn-gold"
-            style={{
-              paddingInline: 28,
-              minHeight: 44,
-              borderRadius: 9999,
-            }}
+            className="dv-btn"
+            style={{ paddingInline: 28, borderRadius: "var(--dv-radius-pill, 9999px)" }}
           >
             تلاش دوباره
           </button>
@@ -141,14 +147,12 @@ export default function ErrorPage({ error, reset }: ErrorPageProps) {
             href="/"
             className="dv-btn"
             style={{
-              background: "#FFFFFF",
-              color: "var(--dv-ink, #231A15)",
-              border: "1px solid var(--dv-sand, #D8C8BC)",
+              background: "var(--dv-paper, #FFFFFF)",
+              color: "var(--dv-ink, #1F1A1C)",
+              border: "1px solid var(--dv-hairline, #E8E2DC)",
               paddingInline: 24,
-              minHeight: 44,
-              display: "inline-flex",
-              alignItems: "center",
-              borderRadius: 9999,
+              borderRadius: "var(--dv-radius-pill, 9999px)",
+              textDecoration: "none",
             }}
           >
             صفحه اصلی
@@ -157,14 +161,12 @@ export default function ErrorPage({ error, reset }: ErrorPageProps) {
             href="/support"
             className="dv-btn"
             style={{
-              background: "#FFFFFF",
-              color: "var(--dv-ink, #231A15)",
-              border: "1px solid var(--dv-sand, #D8C8BC)",
+              background: "var(--dv-paper, #FFFFFF)",
+              color: "var(--dv-ink, #1F1A1C)",
+              border: "1px solid var(--dv-hairline, #E8E2DC)",
               paddingInline: 24,
-              minHeight: 44,
-              display: "inline-flex",
-              alignItems: "center",
-              borderRadius: 9999,
+              borderRadius: "var(--dv-radius-pill, 9999px)",
+              textDecoration: "none",
             }}
           >
             ارسال تیکت پشتیبانی

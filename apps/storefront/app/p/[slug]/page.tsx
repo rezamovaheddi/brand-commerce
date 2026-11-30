@@ -46,8 +46,22 @@ export default function CmsDynamicPage({ params }: { params: Promise<{ slug: str
 
   if (loading) {
     return (
-      <div className="container dv-page" style={{ padding: "48px 20px", textAlign: "center" }}>
-        در حال بارگذاری صفحه از CMS...
+      <div className="container dv-page" style={{ padding: "48px 20px" }} aria-busy="true" aria-live="polite">
+        <div
+          style={{
+            background: "var(--dv-surface, #F2EEE9)",
+            borderRadius: "var(--dv-radius-panel, 24px)",
+            padding: 28,
+            display: "grid",
+            gap: 12,
+          }}
+        >
+          <span className="dv-skeleton" style={{ display: "block", height: 28, width: "45%" }} />
+          <span className="dv-skeleton" style={{ display: "block", height: 16, width: "90%" }} />
+          <span className="dv-skeleton" style={{ display: "block", height: 16, width: "78%" }} />
+          <span className="dv-skeleton" style={{ display: "block", height: 160, width: "100%" }} />
+          <span className="dv-sr-only">در حال بارگذاری صفحه از CMS...</span>
+        </div>
       </div>
     );
   }
@@ -104,23 +118,23 @@ export default function CmsDynamicPage({ params }: { params: Promise<{ slug: str
               <section
                 key={sec.id}
                 style={{
-                  background: "linear-gradient(135deg, #172343 0%, #2C1E2E 100%)",
-                  color: "#FAF7F3",
-                  borderRadius: 28,
+                  background: "linear-gradient(135deg, var(--dv-plum-deep) 0%, var(--dv-plum-deep) 100%)",
+                  color: "var(--dv-paper)",
+                  borderRadius: "var(--dv-radius-panel, 24px)",
                   padding: "clamp(28px, 5vw, 52px)",
-                  border: "1px solid rgba(197, 160, 89, 0.35)",
+                  border: "1px solid color-mix(in srgb, var(--dv-champagne) 35%, transparent)",
                 }}
               >
                 {sec.badgeFa && (
-                  <span style={{ display: "inline-block", padding: "4px 14px", borderRadius: 999, background: "rgba(244, 217, 150, 0.16)", color: "#F4D996", fontSize: "0.78rem", fontWeight: 700, marginBottom: 12 }}>
+                  <span style={{ display: "inline-block", padding: "4px 14px", borderRadius: 999, background: "color-mix(in srgb, var(--dv-champagne) 16%, transparent)", color: "var(--dv-champagne)", fontSize: "0.78rem", fontWeight: 700, marginBottom: 12 }}>
                     {sec.badgeFa}
                   </span>
                 )}
-                <h1 style={{ color: "#FFFFFF", fontSize: "clamp(1.6rem, 3vw, 2.3rem)", margin: "0 0 12px" }}>
+                <h1 style={{ color: "var(--dv-paper)", fontSize: "clamp(1.6rem, 3vw, 2.3rem)", margin: "0 0 12px" }}>
                   {sec.titleFa || page.titleFa}
                 </h1>
                 {sec.subtitleFa && (
-                  <p style={{ color: "#EFE5DE", fontSize: "1rem", maxWidth: 720, lineHeight: 1.8, margin: "0 0 20px" }}>
+                  <p style={{ color: "var(--dv-surface)", fontSize: "1rem", maxWidth: 720, lineHeight: 1.8, margin: "0 0 20px" }}>
                     {sec.subtitleFa}
                   </p>
                 )}
@@ -135,18 +149,18 @@ export default function CmsDynamicPage({ params }: { params: Promise<{ slug: str
 
           if (sec.type === "feature_grid") {
             return (
-              <section key={sec.id} style={{ background: "#FFFFFF", borderRadius: 24, padding: 28, border: "1px solid var(--dv-sand, #D8C8BC)" }}>
-                <h2 style={{ margin: "0 0 18px", color: "#172343", fontSize: "1.35rem" }}>{sec.titleFa}</h2>
+              <section key={sec.id} style={{ background: "var(--dv-paper)", borderRadius: "var(--dv-radius-panel, 24px)", padding: 28, border: "1px solid var(--dv-sand, #E8E2DC)" }}>
+                <h2 style={{ margin: "0 0 18px", color: "var(--dv-plum-deep)", fontSize: "1.35rem" }}>{sec.titleFa}</h2>
                 <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 16 }}>
                   {(sec.items ?? []).map((item, i) => (
-                    <div key={`${sec.id}-${i}`} style={{ padding: 18, borderRadius: 16, background: "#FAF7F3", border: "1px solid #EFE5DE" }}>
+                    <div key={`${sec.id}-${i}`} style={{ padding: 18, borderRadius: 16, background: "var(--dv-paper)", border: "1px solid var(--dv-surface)" }}>
                       {item.badge && (
-                        <span style={{ display: "inline-block", padding: "2px 10px", borderRadius: 999, background: "rgba(122, 75, 96, 0.1)", color: "#7A4B60", fontSize: "0.75rem", fontWeight: 700, marginBottom: 8 }}>
+                        <span style={{ display: "inline-block", padding: "2px 10px", borderRadius: 999, background: "rgba(92, 46, 66, 0.1)", color: "var(--dv-plum)", fontSize: "0.75rem", fontWeight: 700, marginBottom: 8 }}>
                           {item.badge}
                         </span>
                       )}
-                      <h3 style={{ margin: "0 0 6px", fontSize: "1rem", color: "#172343" }}>{item.title}</h3>
-                      {item.description && <p style={{ margin: 0, fontSize: "0.86rem", color: "#5C473C", lineHeight: 1.7 }}>{item.description}</p>}
+                      <h3 style={{ margin: "0 0 6px", fontSize: "1rem", color: "var(--dv-plum-deep)" }}>{item.title}</h3>
+                      {item.description && <p style={{ margin: 0, fontSize: "0.86rem", color: "var(--dv-ink-soft)", lineHeight: 1.7 }}>{item.description}</p>}
                     </div>
                   ))}
                 </div>
@@ -159,11 +173,11 @@ export default function CmsDynamicPage({ params }: { params: Promise<{ slug: str
             const matched = products.filter((p) => p.variants.some((v) => skuSet.has(v.sku.toUpperCase())));
             const showcaseList = matched.length > 0 ? matched : products.slice(0, 4);
             return (
-              <section key={sec.id} style={{ background: "#FAF7F3", borderRadius: 24, padding: 28, border: "1px solid var(--dv-sand, #D8C8BC)" }}>
+              <section key={sec.id} style={{ background: "var(--dv-paper)", borderRadius: "var(--dv-radius-panel, 24px)", padding: 28, border: "1px solid var(--dv-sand, #E8E2DC)" }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 12, marginBottom: 18 }}>
                   <div>
-                    <h2 style={{ margin: 0, color: "#172343", fontSize: "1.35rem" }}>{sec.titleFa}</h2>
-                    {sec.subtitleFa && <p style={{ margin: "4px 0 0", fontSize: "0.86rem", color: "#5C473C" }}>{sec.subtitleFa}</p>}
+                    <h2 style={{ margin: 0, color: "var(--dv-plum-deep)", fontSize: "1.35rem" }}>{sec.titleFa}</h2>
+                    {sec.subtitleFa && <p style={{ margin: "4px 0 0", fontSize: "0.86rem", color: "var(--dv-ink-soft)" }}>{sec.subtitleFa}</p>}
                   </div>
                   {showcaseList.length > 0 && (
                     <button
@@ -195,31 +209,31 @@ export default function CmsDynamicPage({ params }: { params: Promise<{ slug: str
                     const v = prod.variants[0];
                     if (!v) return null;
                     return (
-                      <div key={prod.id} style={{ background: "#FFFFFF", borderRadius: 20, padding: 18, border: "1px solid #EFE5DE", display: "grid", gap: 10, alignContent: "space-between" }}>
+                      <div key={prod.id} style={{ background: "var(--dv-paper)", borderRadius: "var(--dv-radius-card, 16px)", padding: 18, border: "1px solid var(--dv-surface)", display: "grid", gap: 10, alignContent: "space-between" }}>
                         <div>
-                          <div style={{ background: "#FAF7F3", borderRadius: 14, padding: 10, marginBottom: 10, display: "flex", justifyContent: "center", alignItems: "center", height: 130 }}>
+                          <div style={{ background: "var(--dv-paper)", borderRadius: "var(--dv-radius-sm, 12px)", padding: 10, marginBottom: 10, display: "flex", justifyContent: "center", alignItems: "center", height: 130 }}>
                             <ProductMediaIllustration product={prod} size="card" />
                           </div>
                           <div style={{ display: "flex", justifyContent: "space-between", gap: 6, flexWrap: "wrap", marginBottom: 6 }}>
                             {prod.phLevel && (
-                              <span style={{ fontSize: "0.72rem", padding: "2px 8px", borderRadius: 999, background: "#EFE5DE", color: "#172343", fontWeight: 700 }}>
+                              <span style={{ fontSize: "0.72rem", padding: "2px 8px", borderRadius: 999, background: "var(--dv-surface)", color: "var(--dv-plum-deep)", fontWeight: 700 }}>
                                 pH {prod.phLevel}
                               </span>
                             )}
-                            <span style={{ fontSize: "0.72rem", padding: "2px 8px", borderRadius: 999, background: v.availableToSell > 0 ? "#ECFDF5" : "#FEF2F2", color: v.availableToSell > 0 ? "#065F46" : "#991B1B", fontWeight: 700 }}>
+                            <span style={{ fontSize: "0.72rem", padding: "2px 8px", borderRadius: 999, background: v.availableToSell > 0 ? "var(--dv-success-bg)" : "var(--dv-danger-bg)", color: v.availableToSell > 0 ? "var(--dv-success)" : "var(--dv-danger)", fontWeight: 700 }}>
                               {v.availableToSell > 0 ? `موجود (${formatFaNumber(v.availableToSell)})` : "ناموجود"}
                             </span>
                           </div>
-                          <Link href={`/products/${prod.slug}`} style={{ fontWeight: 800, color: "#172343", textDecoration: "none", fontSize: "0.98rem", display: "block" }}>
+                          <Link href={`/products/${prod.slug}`} style={{ fontWeight: 800, color: "var(--dv-plum-deep)", textDecoration: "none", fontSize: "0.98rem", display: "block" }}>
                             {prod.nameFa}
                           </Link>
-                          <div style={{ fontSize: "0.8rem", color: "#705649", marginTop: 2 }}>{v.titleFa} • کد {v.sku}</div>
+                          <div style={{ fontSize: "0.8rem", color: "var(--dv-muted)", marginTop: 2 }}>{v.titleFa} • کد {v.sku}</div>
                         </div>
                         <div style={{ display: "grid", gap: 8 }}>
                           <div style={{ display: "flex", alignItems: "baseline", gap: 8 }}>
-                            <strong style={{ fontWeight: 800, color: "#7A4B60" }}>{formatPrice(v.priceMinor, v.currency)}</strong>
+                            <strong style={{ fontWeight: 800, color: "var(--dv-plum)" }}>{formatPrice(v.priceMinor, v.currency)}</strong>
                             {typeof v.compareAtPriceMinor === "number" && v.compareAtPriceMinor > v.priceMinor && (
-                              <span style={{ fontSize: "0.78rem", color: "#8B786B", textDecoration: "line-through" }}>
+                              <span style={{ fontSize: "0.78rem", color: "var(--dv-muted)", textDecoration: "line-through" }}>
                                 {formatPrice(v.compareAtPriceMinor, v.currency)}
                               </span>
                             )}
@@ -247,13 +261,13 @@ export default function CmsDynamicPage({ params }: { params: Promise<{ slug: str
 
           if (sec.type === "clinical_evidence") {
             return (
-              <section key={sec.id} style={{ background: "#172343", color: "#FAF7F3", borderRadius: 24, padding: 28, border: "1px solid rgba(197, 160, 89, 0.35)" }}>
-                <span style={{ display: "inline-block", fontSize: "0.75rem", fontWeight: 700, color: "#F4D996", marginBottom: 6 }}>
+              <section key={sec.id} style={{ background: "var(--dv-plum-deep)", color: "var(--dv-paper)", borderRadius: "var(--dv-radius-panel, 24px)", padding: 28, border: "1px solid color-mix(in srgb, var(--dv-champagne) 35%, transparent)" }}>
+                <span style={{ display: "inline-block", fontSize: "0.75rem", fontWeight: 700, color: "var(--dv-champagne)", marginBottom: 6 }}>
                   {sec.badgeFa || "EVIDENCE & ISO 22716"}
                 </span>
-                <h2 style={{ margin: "0 0 10px", color: "#FFFFFF", fontSize: "1.3rem" }}>{sec.titleFa}</h2>
+                <h2 style={{ margin: "0 0 10px", color: "var(--dv-paper)", fontSize: "1.3rem" }}>{sec.titleFa}</h2>
                 {(sec.bodyFa || sec.subtitleFa) && (
-                  <p style={{ margin: 0, color: "#EFE5DE", lineHeight: 1.85 }}>{sec.bodyFa || sec.subtitleFa}</p>
+                  <p style={{ margin: 0, color: "var(--dv-surface)", lineHeight: 1.85 }}>{sec.bodyFa || sec.subtitleFa}</p>
                 )}
               </section>
             );
@@ -264,8 +278,8 @@ export default function CmsDynamicPage({ params }: { params: Promise<{ slug: str
               <section
                 key={sec.id}
                 style={{
-                  background: "linear-gradient(135deg, #7A4B60 0%, #523244 100%)",
-                  color: "#FAF7F3",
+                  background: "linear-gradient(135deg, var(--dv-plum) 0%, var(--dv-plum) 100%)",
+                  color: "var(--dv-paper)",
                   borderRadius: 24,
                   padding: "28px 32px",
                   display: "flex",
@@ -276,13 +290,13 @@ export default function CmsDynamicPage({ params }: { params: Promise<{ slug: str
                 }}
               >
                 <div>
-                  <h2 style={{ margin: "0 0 6px", color: "#FFFFFF", fontSize: "1.3rem" }}>{sec.titleFa}</h2>
+                  <h2 style={{ margin: "0 0 6px", color: "var(--dv-paper)", fontSize: "1.3rem" }}>{sec.titleFa}</h2>
                   {(sec.subtitleFa || sec.bodyFa) && (
-                    <p style={{ margin: 0, color: "#EFE5DE", fontSize: "0.92rem" }}>{sec.subtitleFa || sec.bodyFa}</p>
+                    <p style={{ margin: 0, color: "var(--dv-surface)", fontSize: "0.92rem" }}>{sec.subtitleFa || sec.bodyFa}</p>
                   )}
                 </div>
                 {sec.ctaHref && (
-                  <Link href={sec.ctaHref} className="dv-btn dv-btn-gold" style={{ textDecoration: "none", background: "#FAF7F3", color: "#172343" }}>
+                  <Link href={sec.ctaHref} className="dv-btn dv-btn-gold" style={{ textDecoration: "none", background: "var(--dv-paper)", color: "var(--dv-plum-deep)" }}>
                     {sec.ctaLabelFa || "مشاهده و اقدام"}
                   </Link>
                 )}
@@ -291,10 +305,10 @@ export default function CmsDynamicPage({ params }: { params: Promise<{ slug: str
           }
 
           return (
-            <section key={sec.id} style={{ background: "#FFFFFF", borderRadius: 24, padding: 28, border: "1px solid var(--dv-sand, #D8C8BC)" }}>
-              <h2 style={{ margin: "0 0 10px", color: "#172343", fontSize: "1.3rem" }}>{sec.titleFa}</h2>
+            <section key={sec.id} style={{ background: "var(--dv-paper)", borderRadius: "var(--dv-radius-panel, 24px)", padding: 28, border: "1px solid var(--dv-sand, #E8E2DC)" }}>
+              <h2 style={{ margin: "0 0 10px", color: "var(--dv-plum-deep)", fontSize: "1.3rem" }}>{sec.titleFa}</h2>
               {(sec.bodyFa || sec.subtitleFa) && (
-                <p style={{ margin: 0, color: "#492E22", lineHeight: 1.85 }}>{sec.bodyFa || sec.subtitleFa}</p>
+                <p style={{ margin: 0, color: "var(--dv-plum-deep)", lineHeight: 1.85 }}>{sec.bodyFa || sec.subtitleFa}</p>
               )}
               {sec.ctaHref && (
                 <Link href={sec.ctaHref} className="dv-btn dv-btn-gold" style={{ display: "inline-flex", marginTop: 14, textDecoration: "none" }}>
@@ -307,21 +321,21 @@ export default function CmsDynamicPage({ params }: { params: Promise<{ slug: str
 
         {/* Connected Storefront Hierarchy & Live CMS Continuity */}
         {claims.length > 0 && (
-          <section style={{ background: "#FFFFFF", borderRadius: 24, padding: 28, border: "1px solid var(--dv-sand, #D8C8BC)" }}>
-            <h2 style={{ margin: "0 0 14px", color: "#172343", fontSize: "1.25rem" }}>
+          <section style={{ background: "var(--dv-paper)", borderRadius: "var(--dv-radius-panel, 24px)", padding: 28, border: "1px solid var(--dv-sand, #E8E2DC)" }}>
+            <h2 style={{ margin: "0 0 14px", color: "var(--dv-plum-deep)", fontSize: "1.25rem" }}>
               ادعاهای علمی تاییدشده و سری‌های ساخت فعال (CMS Governance)
             </h2>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 12 }}>
               {claims.slice(0, 4).map((cl) => (
-                <div key={cl.id} style={{ padding: 14, borderRadius: 16, background: "#FAF7F3", border: "1px solid #EFE5DE", display: "grid", gap: 6 }}>
-                  <div style={{ display: "flex", justifyContent: "space-between", fontSize: "0.74rem", fontWeight: 700, color: "#7A4B60" }}>
+                <div key={cl.id} style={{ padding: 14, borderRadius: 16, background: "var(--dv-paper)", border: "1px solid var(--dv-surface)", display: "grid", gap: 6 }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", fontSize: "0.74rem", fontWeight: 700, color: "var(--dv-plum)" }}>
                     <span dir="ltr">{cl.productSku || "CLINICAL"}</span>
                     <span dir="ltr">{cl.batchCode}</span>
                   </div>
-                  <p style={{ margin: 0, fontSize: "0.86rem", color: "#172343", fontWeight: 600, lineHeight: 1.65 }}>
+                  <p style={{ margin: 0, fontSize: "0.86rem", color: "var(--dv-plum-deep)", fontWeight: 600, lineHeight: 1.65 }}>
                     {cl.claimStatementFa}
                   </p>
-                  <small style={{ color: "#705649", fontSize: "0.74rem" }}>مستند آزمایشگاهی: {cl.evidenceRef}</small>
+                  <small style={{ color: "var(--dv-muted)", fontSize: "0.74rem" }}>مستند آزمایشگاهی: {cl.evidenceRef}</small>
                 </div>
               ))}
             </div>
@@ -329,21 +343,21 @@ export default function CmsDynamicPage({ params }: { params: Promise<{ slug: str
         )}
 
         {faqs.length > 0 && (
-          <section style={{ background: "#FFFFFF", borderRadius: 24, padding: 28, border: "1px solid var(--dv-sand, #D8C8BC)" }}>
-            <h2 style={{ margin: "0 0 14px", color: "#172343", fontSize: "1.25rem" }}>پرسش‌های متداول مرتبط</h2>
+          <section style={{ background: "var(--dv-paper)", borderRadius: "var(--dv-radius-panel, 24px)", padding: 28, border: "1px solid var(--dv-sand, #E8E2DC)" }}>
+            <h2 style={{ margin: "0 0 14px", color: "var(--dv-plum-deep)", fontSize: "1.25rem" }}>پرسش‌های متداول مرتبط</h2>
             <div style={{ display: "grid", gap: 10 }}>
               {faqs.slice(0, 4).map((f) => (
                 <details
                   key={f.id}
                   style={{
-                    background: "#FAF7F3",
-                    border: "1px solid #EFE5DE",
-                    borderRadius: 14,
+                    background: "var(--dv-paper)",
+                    border: "1px solid var(--dv-surface)",
+                    borderRadius: "var(--dv-radius-sm, 12px)",
                     padding: "12px 16px",
                   }}
                 >
-                  <summary style={{ fontWeight: 700, color: "#172343", cursor: "pointer" }}>{f.questionFa}</summary>
-                  <p style={{ margin: "10px 0 0", fontSize: "0.88rem", color: "#5C473C", lineHeight: 1.8 }}>{f.answerFa}</p>
+                  <summary style={{ fontWeight: 700, color: "var(--dv-plum-deep)", cursor: "pointer" }}>{f.questionFa}</summary>
+                  <p style={{ margin: "10px 0 0", fontSize: "0.88rem", color: "var(--dv-ink-soft)", lineHeight: 1.8 }}>{f.answerFa}</p>
                 </details>
               ))}
             </div>
@@ -353,10 +367,10 @@ export default function CmsDynamicPage({ params }: { params: Promise<{ slug: str
         <section
           aria-label="مسیرهای تکمیلی درمالایت"
           style={{
-            background: "linear-gradient(135deg, #FAF7F3 0%, #EFE5DE 100%)",
-            borderRadius: 24,
+            background: "linear-gradient(135deg, var(--dv-paper) 0%, var(--dv-surface) 100%)",
+            borderRadius: "var(--dv-radius-panel, 24px)",
             padding: "24px 28px",
-            border: "1px solid var(--dv-sand, #D8C8BC)",
+            border: "1px solid var(--dv-sand, #E8E2DC)",
             display: "flex",
             justifyContent: "space-between",
             alignItems: "center",
@@ -365,10 +379,10 @@ export default function CmsDynamicPage({ params }: { params: Promise<{ slug: str
           }}
         >
           <div>
-            <strong style={{ display: "block", fontSize: "1.05rem", color: "#172343", marginBottom: 4 }}>
+            <strong style={{ display: "block", fontSize: "1.05rem", color: "var(--dv-plum-deep)", marginBottom: 4 }}>
               نیاز به مقایسه ترکیبات یا مشاوره اختصاصی پوست دارید؟
             </strong>
-            <span style={{ fontSize: "0.86rem", color: "#5C473C" }}>
+            <span style={{ fontSize: "0.86rem", color: "var(--dv-ink-soft)" }}>
               {articles.length > 0
                 ? `${articles.length} مقاله تخصصی منتشرشده در مجله علمی آماده مطالعه است.`
                 : "کاتالوگ علمی و میز مقایسه فرمولاسیون در دسترس شماست."}

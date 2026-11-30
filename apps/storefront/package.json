@@ -2,7 +2,7 @@
   "name": "@bc/storefront",
   "version": "0.1.0",
   "private": true,
-  "description": "DERMAVIA brand storefront — Next.js (fa RTL-first, design tokens ported from DERMAVIA ETHEREAL V6)",
+  "description": "DERMALIGHT brand storefront — Next.js (fa RTL-first, design tokens ported from DERMALIGHT ETHEREAL V6)",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -17,6 +17,7 @@
     "@types/three": "^0.187.0",
     "framer-motion": "^14.14.0",
     "gsap": "^3.15.1",
+    "lucide-react": "^1.84.0",
     "next": "^15.1.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
@@ -24,9 +25,12 @@
     "vazirmatn": "^33.0.3"
   },
   "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^22.10.2",
     "@types/react": "^19.0.2",
     "@types/react-dom": "^19.0.2",
+    "postcss": "^8.5.34",
+    "tailwindcss": "^4.3.5",
     "typescript": "^5.7.2"
   }
 }

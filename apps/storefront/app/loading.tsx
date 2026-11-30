@@ -1,89 +1,76 @@
 /**
- * Global route-transition loading state in the Warm Clinical Luxury palette.
+ * Global route-transition loading state — linen skeleton surfaces with the
+ * shared shimmer (dv-skeleton), never a default spinner card.
  */
 export default function Loading() {
   return (
     <div
-      className="dv-container"
       role="status"
       aria-live="polite"
       aria-label="در حال بارگذاری محتوای درمالایت"
       style={{
-        paddingBlock: "clamp(48px, 8vw, 96px)",
-        minHeight: "50vh",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
+        paddingBlock: "clamp(40px, 6vw, 72px)",
+        paddingInline: 16,
+        maxWidth: 1080,
+        margin: "0 auto",
       }}
     >
+      {/* Editorial heading skeleton */}
+      <span
+        className="dv-skeleton"
+        style={{ display: "block", width: "38%", minWidth: 160, height: 30, borderRadius: 10 }}
+      />
+      <span
+        className="dv-skeleton"
+        style={{ display: "block", width: "58%", maxWidth: 420, height: 16, marginTop: 14, borderRadius: 8 }}
+      />
+
+      {/* Card grid skeleton — linen surfaces, arch thumbs echo the cart/PDP */}
       <div
         style={{
-          width: "min(440px, 100%)",
-          background: "var(--dv-paper, #FAF7F3)",
-          border: "1px solid var(--dv-sand, #D8C8BC)",
-          borderRadius: "var(--dv-radius-card, 18px)",
-          padding: "32px 24px",
-          textAlign: "center",
-          boxShadow: "0 12px 32px rgba(35, 26, 21, 0.05)",
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fill, minmax(240px, 1fr))",
+          gap: 18,
+          marginTop: 32,
         }}
       >
-        <span
-          aria-hidden="true"
-          style={{
-            display: "inline-flex",
-            alignItems: "center",
-            justifyContent: "center",
-            width: 52,
-            height: 52,
-            borderRadius: "50%",
-            background: "var(--dv-rose-mist, #F2DDE6)",
-            border: "1px solid var(--dv-dusty-rose, #C38AA3)",
-            color: "var(--dv-action, #7A4B60)",
-            marginBottom: 14,
-          }}
-        >
-          <svg
-            width="24"
-            height="24"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-            strokeLinejoin="round"
+        {[0, 1, 2, 3, 4, 5].map((i) => (
+          <div
+            key={i}
+            style={{
+              padding: 16,
+              background: "var(--dv-paper, #FFFFFF)",
+              border: "1px solid var(--dv-hairline, #E8E2DC)",
+              borderRadius: "var(--dv-radius-card, 16px)",
+              display: "flex",
+              flexDirection: "column",
+              gap: 12,
+            }}
           >
-            <path d="M12 2v4" />
-            <path d="m16.2 7.8 2.9-2.9" />
-            <path d="M18 12h4" />
-            <path d="m16.2 16.2 2.9 2.9" />
-            <path d="M12 18v4" />
-            <path d="m4.9 19.1 2.9-2.9" />
-            <path d="M2 12h4" />
-            <path d="m4.9 4.9 2.9 2.9" />
-          </svg>
-        </span>
-        <p
-          style={{
-            margin: "0 0 6px",
-            fontWeight: 800,
-            fontSize: "1rem",
-            color: "var(--dv-navy, #172343)",
-            letterSpacing: 0,
-          }}
-        >
-          در حال آماده‌سازی اطلاعات…
-        </p>
-        <p
-          style={{
-            margin: 0,
-            fontSize: "0.84rem",
-            color: "var(--dv-muted, #705649)",
-            letterSpacing: 0,
-          }}
-        >
-          آزمایشگاه درموکازمتیک درمالایت
-        </p>
+            <span
+              className="dv-skeleton"
+              style={{
+                display: "block",
+                width: 84,
+                aspectRatio: "3 / 4",
+                borderRadius:
+                  "var(--dv-radius-pill) var(--dv-radius-pill) var(--dv-radius-sm) var(--dv-radius-sm)",
+                background:
+                  "linear-gradient(90deg, var(--dv-surface) 25%, var(--dv-hairline) 50%, var(--dv-surface) 75%)",
+                backgroundSize: "200% 100%",
+              }}
+            />
+            <span className="dv-skeleton" style={{ display: "block", height: 14, width: "80%", borderRadius: 7 }} />
+            <span className="dv-skeleton" style={{ display: "block", height: 14, width: "55%", borderRadius: 7 }} />
+            <span
+              className="dv-skeleton"
+              style={{ display: "block", height: 34, width: "45%", borderRadius: "var(--dv-radius-pill)", marginTop: "auto" }}
+            />
+          </div>
+        ))}
       </div>
+
+      <span className="dv-sr-only">در حال آماده‌سازی اطلاعات…</span>
     </div>
   );
 }

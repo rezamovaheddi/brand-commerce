@@ -199,7 +199,7 @@ export default function AboutPage() {
       <section className="dv-about-evidence" aria-labelledby="labStandardsHeading">
         <div style={{ flex: "1 1 320px" }}>
           <span className="dv-section-kicker">EVIDENCE BEFORE CLAIMS</span>
-          <h2 id="labStandardsHeading" style={{ color: "#FFF9F0" }}>پرونده گواهی‌ها و انطباق رگولاتوری</h2>
+          <h2 id="labStandardsHeading" style={{ color: "var(--dv-canvas)" }}>پرونده گواهی‌ها و انطباق رگولاتوری</h2>
           <p>انتخاب هر محور، جزئیات کنترل کیفی و شواهد نظارتی مرتبط را نمایش می‌دهد.</p>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 14 }}>
             {LAB_STANDARDS.map((std) => (

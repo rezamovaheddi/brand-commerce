@@ -10,6 +10,7 @@ import "../styles/globals.css";
 import "../styles/catalog.css";
 import "../styles/catalog-pages.css";
 import "../styles/content-pages.css";
+import "../styles/mobile-upgrade.css";
 
 export const metadata: Metadata = {
   title: "درمالایت | مرجع تخصصی نقد، بررسی و تامین محصولات درموکازمتیک",
@@ -23,7 +24,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="fa" dir="rtl">
-      <body className="font-vazir" style={{ background: "var(--dv-canvas, #F7F0E9)", color: "var(--dv-ink, #231A15)" }}>
+      <body className="font-vazir" style={{ background: "var(--dv-canvas, #F9F7F4)", color: "var(--dv-ink, #1F1A1C)" }}>
         <a href="#main" className="skip-link">پرش به محتوای اصلی</a>
         <CartProvider>
           <StorefrontShell>

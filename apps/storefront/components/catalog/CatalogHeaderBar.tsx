@@ -89,15 +89,15 @@ export default function CatalogHeaderBar({
               width: "100%",
               minHeight: 44,
               padding: "8px 38px 8px 14px",
-              borderRadius: 12,
-              backgroundColor: "var(--dv-paper, #FAF7F3)",
-              border: "1.5px solid var(--dv-sand, #D8C8BC)",
-              color: "var(--dv-ink, #231A15)",
+              borderRadius: "var(--dv-radius-sm, 12px)",
+              backgroundColor: "var(--dv-paper, #FFFFFF)",
+              border: "1.5px solid var(--dv-sand, #E8E2DC)",
+              color: "var(--dv-ink, #1F1A1C)",
               fontSize: "0.86rem",
               fontFamily: "inherit",
               letterSpacing: 0,
               outline: "none",
-              transition: "border-color 0.2s ease, box-shadow 0.2s ease",
+              transition: "border-color var(--dv-duration-base, 180ms) var(--dv-ease, cubic-bezier(0.22, 1, 0.36, 1)), box-shadow var(--dv-duration-base, 180ms) var(--dv-ease, cubic-bezier(0.22, 1, 0.36, 1))",
             }}
           />
         </div>
@@ -108,13 +108,14 @@ export default function CatalogHeaderBar({
             type="button"
             onClick={onResetFilters}
             aria-label="پاک‌سازی همه فیلترها"
+            className="dv-reset-pill"
             style={{
               minHeight: 44,
               padding: "8px 16px",
-              borderRadius: 9999,
-              backgroundColor: "var(--dv-rose-mist, #F2DDE6)",
-              color: "var(--dv-action, #7A4B60)",
-              border: "1px solid var(--dv-blush, #E5C8D5)",
+              borderRadius: "var(--dv-radius-pill, 9999px)",
+              backgroundColor: "var(--dv-plum-tint, #F6EFF2)",
+              color: "var(--dv-plum, #5C2E42)",
+              border: "1px solid var(--dv-plum-border, #E5D5DC)",
               fontSize: "0.82rem",
               fontWeight: 700,
               cursor: "pointer",
@@ -124,7 +125,7 @@ export default function CatalogHeaderBar({
               display: "inline-flex",
               alignItems: "center",
               gap: 6,
-              transition: "all 0.2s ease",
+              transition: "all var(--dv-duration-base, 180ms) var(--dv-ease, cubic-bezier(0.22, 1, 0.36, 1))",
             }}
           >
             <span>پاک‌سازی فیلترها</span>

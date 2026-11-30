@@ -5,43 +5,66 @@ export const metadata = {
 };
 
 /**
- * Luxury 404 Not Found page with Warm Clinical Luxury tokens and helpful navigation.
+ * Calm editorial 404 on a linen band: champagne numeral + serif Latin kicker,
+ * plum action back-to-home (canon: plum = action).
  */
 export default function NotFound() {
   return (
-    <div className="dv-b2b-container" style={{ textAlign: "center", paddingBlock: "80px 120px" }}>
+    <div
+      style={{
+        minHeight: "60vh",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        background: "var(--dv-surface, #F2EEE9)",
+        padding: "clamp(32px, 6vw, 72px) 16px",
+        textAlign: "center",
+      }}
+    >
       <div
-        className="dv-b2b-card"
         style={{
-          maxWidth: 580,
-          margin: "0 auto",
-          padding: "48px 36px",
-          background: "var(--dv-paper, #FAF7F3)",
-          border: "1px solid var(--dv-sand, #D8C8BC)",
-          borderRadius: "var(--dv-radius-card, 18px)",
-          boxShadow: "0 16px 40px rgba(35, 26, 21, 0.07)",
+          maxWidth: 560,
+          width: "100%",
+          padding: "clamp(32px, 5vw, 56px) clamp(20px, 4vw, 40px)",
+          background: "var(--dv-paper, #FFFFFF)",
+          border: "1px solid var(--dv-hairline, #E8E2DC)",
+          borderRadius: "var(--dv-radius-panel, 24px)",
+          boxShadow: "var(--dv-shadow, 0 16px 40px rgba(31, 26, 28, 0.07))",
         }}
       >
         <span
           className="dv-num"
+          aria-hidden="true"
           style={{
-            fontSize: "4.5rem",
-            fontWeight: 800,
-            color: "var(--dv-gold, #6F4A14)",
             display: "block",
+            fontSize: "clamp(3.4rem, 9vw, 4.5rem)",
+            fontWeight: 800,
             lineHeight: 1,
-            marginBottom: 16,
-            textShadow: "0 4px 18px rgba(194, 147, 64, 0.22)",
+            color: "var(--dv-champagne, #C9A875)",
+            marginBottom: 4,
           }}
         >
           ۴۰۴
         </span>
+        <span
+          aria-hidden="true"
+          style={{
+            display: "block",
+            fontFamily: "var(--dv-font-display, 'Cormorant Garamond', Georgia, serif)",
+            fontStyle: "italic",
+            fontSize: "1.2rem",
+            color: "var(--dv-champagne-text, #8A6B3F)",
+            marginBottom: 18,
+          }}
+        >
+          Page not found
+        </span>
 
         <h1
           style={{
-            fontSize: "1.5rem",
+            fontSize: "clamp(1.35rem, 3vw, 1.7rem)",
             fontWeight: 800,
-            color: "var(--dv-navy, #172343)",
+            color: "var(--dv-plum-deep, #3D1F2D)",
             letterSpacing: 0,
             margin: "0 0 14px",
           }}
@@ -50,7 +73,6 @@ export default function NotFound() {
         </h1>
 
         <p
-          className="dv-muted"
           style={{
             fontSize: "0.95rem",
             lineHeight: 1.85,
@@ -65,13 +87,11 @@ export default function NotFound() {
         <div style={{ display: "flex", justifyContent: "center", gap: 14, flexWrap: "wrap" }}>
           <Link
             href="/"
-            className="dv-btn dv-btn-gold"
+            className="dv-btn"
             style={{
               paddingInline: 28,
-              minHeight: 44,
-              display: "inline-flex",
-              alignItems: "center",
-              borderRadius: 9999,
+              borderRadius: "var(--dv-radius-pill, 9999px)",
+              textDecoration: "none",
             }}
           >
             بازگشت به خانه
@@ -80,14 +100,12 @@ export default function NotFound() {
             href="/products"
             className="dv-btn"
             style={{
-              background: "#FFFFFF",
-              color: "var(--dv-ink, #231A15)",
-              border: "1px solid var(--dv-sand, #D8C8BC)",
+              background: "var(--dv-paper, #FFFFFF)",
+              color: "var(--dv-ink, #1F1A1C)",
+              border: "1px solid var(--dv-hairline, #E8E2DC)",
               paddingInline: 24,
-              minHeight: 44,
-              display: "inline-flex",
-              alignItems: "center",
-              borderRadius: 9999,
+              borderRadius: "var(--dv-radius-pill, 9999px)",
+              textDecoration: "none",
             }}
           >
             مشاهده محصولات
@@ -96,14 +114,12 @@ export default function NotFound() {
             href="/support"
             className="dv-btn"
             style={{
-              background: "#FFFFFF",
-              color: "var(--dv-ink, #231A15)",
-              border: "1px solid var(--dv-sand, #D8C8BC)",
+              background: "var(--dv-paper, #FFFFFF)",
+              color: "var(--dv-ink, #1F1A1C)",
+              border: "1px solid var(--dv-hairline, #E8E2DC)",
               paddingInline: 24,
-              minHeight: 44,
-              display: "inline-flex",
-              alignItems: "center",
-              borderRadius: 9999,
+              borderRadius: "var(--dv-radius-pill, 9999px)",
+              textDecoration: "none",
             }}
           >
             تماس با پشتیبانی

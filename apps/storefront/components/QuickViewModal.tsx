@@ -77,7 +77,7 @@ export default function QuickViewModal({
         alignItems: "center",
         justifyContent: "center",
         padding: 16,
-        backgroundColor: "rgba(23, 35, 67, 0.55)",
+        backgroundColor: "rgba(61, 31, 45, 0.55)",
         backdropFilter: "blur(10px)",
         WebkitBackdropFilter: "blur(10px)",
       }}
@@ -89,10 +89,10 @@ export default function QuickViewModal({
           maxWidth: 780,
           maxHeight: "90vh",
           overflowY: "auto",
-          backgroundColor: "#FFFFFF",
-          borderRadius: 24,
-          border: "1px solid var(--dv-sand, #D8C8BC)",
-          boxShadow: "0 25px 50px -12px rgba(35, 26, 21, 0.22)",
+          backgroundColor: "var(--dv-paper, #FFFFFF)",
+          borderRadius: "var(--dv-radius-panel, 24px)",
+          border: "1px solid var(--dv-sand, #E8E2DC)",
+          boxShadow: "0 25px 50px -12px rgba(31, 26, 28, 0.22)",
           display: "grid",
           gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))",
           position: "relative",
@@ -113,8 +113,8 @@ export default function QuickViewModal({
             width: 44,
             height: 44,
             borderRadius: "50%",
-            background: "var(--dv-surface, #EFE5DE)",
-            border: "1px solid var(--dv-sand, #D8C8BC)",
+            background: "var(--dv-surface, #F2EEE9)",
+            border: "1px solid var(--dv-sand, #E8E2DC)",
             cursor: "pointer",
             display: "flex",
             alignItems: "center",
@@ -132,7 +132,7 @@ export default function QuickViewModal({
         {/* Visual Column */}
         <div
           style={{
-            background: "linear-gradient(135deg, var(--dv-paper, #FAF7F3) 0%, var(--dv-surface, #EFE5DE) 100%)",
+            background: "linear-gradient(135deg, var(--dv-paper, #FFFFFF) 0%, var(--dv-surface, #F2EEE9) 100%)",
             padding: 32,
             display: "flex",
             flexDirection: "column",
@@ -186,8 +186,8 @@ export default function QuickViewModal({
                   fontWeight: 700,
                   padding: "3px 10px",
                   borderRadius: 9999,
-                  backgroundColor: "var(--dv-rose-mist, #F2DDE6)",
-                  color: "var(--dv-action, #7A4B60)",
+                  backgroundColor: "var(--dv-rose-mist, #F6EFF2)",
+                  color: "var(--dv-action, #5C2E42)",
                 }}
               >
                 {product.brand}
@@ -197,17 +197,17 @@ export default function QuickViewModal({
               </span>
             </div>
 
-            <h2 style={{ fontSize: "1.15rem", fontWeight: 800, color: "var(--dv-navy, #172343)", lineHeight: 1.5, marginBottom: 12, letterSpacing: 0 }}>
+            <h2 style={{ fontSize: "1.15rem", fontWeight: 800, color: "var(--dv-navy, #3D1F2D)", lineHeight: 1.5, marginBottom: 12, letterSpacing: 0 }}>
               {product.title}
             </h2>
 
-            <p style={{ fontSize: "0.85rem", color: "var(--dv-ink-soft, #584A3E)", lineHeight: 1.7, marginBottom: 16 }}>
+            <p style={{ fontSize: "0.85rem", color: "var(--dv-ink-soft, #594F53)", lineHeight: 1.7, marginBottom: 16 }}>
               {product.description}
             </p>
 
             {/* Clinical Highlights */}
             <div style={{ marginBottom: 16 }}>
-              <span style={{ display: "block", fontSize: "0.76rem", fontWeight: 700, color: "var(--dv-navy, #172343)", marginBottom: 6 }}>
+              <span style={{ display: "block", fontSize: "0.76rem", fontWeight: 700, color: "var(--dv-navy, #3D1F2D)", marginBottom: 6 }}>
                 مواد مؤثره فعال (Active INCI):
               </span>
               <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
@@ -219,9 +219,9 @@ export default function QuickViewModal({
                       fontWeight: 600,
                       padding: "4px 10px",
                       borderRadius: 9999,
-                      backgroundColor: "var(--dv-surface, #EFE5DE)",
-                      color: "var(--dv-ink, #231A15)",
-                      border: "1px solid var(--dv-sand, #D8C8BC)",
+                      backgroundColor: "var(--dv-surface, #F2EEE9)",
+                      color: "var(--dv-ink, #1F1A1C)",
+                      border: "1px solid var(--dv-sand, #E8E2DC)",
                     }}
                   >
                     ✓ {ing}
@@ -230,8 +230,47 @@ export default function QuickViewModal({
               </div>
             </div>
 
-            <div style={{ fontSize: "0.8rem", color: "var(--dv-muted, #705649)", marginBottom: 20 }}>
+            <div style={{ fontSize: "0.8rem", color: "var(--dv-muted, #705649)", marginBottom: 16 }}>
               <strong>نوع پوست هدف:</strong> {product.targetSkin}
+            </div>
+
+            {/* Trust language mirrors the PDP reassurance band (same verified set). */}
+            <div
+              aria-label="تضمین‌های خرید"
+              style={{
+                display: "flex",
+                flexWrap: "wrap",
+                gap: 6,
+                marginBottom: 16,
+                padding: "8px 10px",
+                borderRadius: "var(--dv-radius-card, 16px)",
+                background: "var(--dv-canvas, #F9F7F4)",
+                border: "1px solid var(--dv-champagne, #C9A875)",
+              }}
+            >
+              {["اصالت TTAC", "ISO 22716", "ارسال با زنجیرهٔ سرد", "۷ روز مهلت بازگشت"].map((item) => (
+                <span
+                  key={item}
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: 4,
+                    minHeight: 30,
+                    padding: "3px 10px",
+                    borderRadius: "var(--dv-radius-pill, 9999px)",
+                    background: "var(--dv-warning-bg, #FBF6EC)",
+                    border: "1px solid var(--dv-champagne, #C9A875)",
+                    color: "var(--dv-champagne-text, #8A6B3F)",
+                    fontSize: "0.72rem",
+                    fontWeight: 700,
+                  }}
+                >
+                  <svg aria-hidden="true" width={12} height={12} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M20 6 9 17l-5-5" />
+                  </svg>
+                  {item}
+                </span>
+              ))}
             </div>
           </div>
 
@@ -243,9 +282,9 @@ export default function QuickViewModal({
                 alignItems: "center",
                 justifyContent: "space-between",
                 padding: "14px 18px",
-                borderRadius: 16,
-                backgroundColor: "var(--dv-paper, #FAF7F3)",
-                border: "1px solid var(--dv-sand, #D8C8BC)",
+                borderRadius: "var(--dv-radius-card, 16px)",
+                backgroundColor: "var(--dv-paper, #FFFFFF)",
+                border: "1px solid var(--dv-sand, #E8E2DC)",
                 marginBottom: 16,
               }}
             >
@@ -256,7 +295,7 @@ export default function QuickViewModal({
                     {formatPriceMinor(product.originalPriceMinor)}
                   </span>
                 )}
-                <span style={{ fontSize: "1.2rem", fontWeight: 800, color: "var(--dv-action, #7A4B60)" }}>
+                <span style={{ fontSize: "1.2rem", fontWeight: 800, color: "var(--dv-action, #5C2E42)" }}>
                   {formatPriceMinor(product.priceMinor)}
                 </span>
               </div>
@@ -268,28 +307,30 @@ export default function QuickViewModal({
                 style={{
                   display: "flex",
                   alignItems: "center",
-                  borderRadius: 14,
-                  border: "1px solid var(--dv-sand, #D8C8BC)",
-                  backgroundColor: "#FFFFFF",
+                  borderRadius: "var(--dv-radius-sm, 12px)",
+                  border: "1px solid var(--dv-sand, #E8E2DC)",
+                  backgroundColor: "var(--dv-paper, #FFFFFF)",
                   overflow: "hidden",
                 }}
               >
                 <button
                   type="button"
                   onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                  disabled={quantity <= 1}
                   aria-label="کاهش تعداد"
-                  style={{ width: 44, height: 44, background: "#FFFFFF", border: "none", cursor: "pointer", fontSize: "1.1rem", color: "var(--dv-ink, #231A15)" }}
+                  style={{ width: 44, height: 44, background: "var(--dv-paper, #FFFFFF)", border: "none", cursor: quantity <= 1 ? "not-allowed" : "pointer", fontSize: "1.1rem", color: quantity <= 1 ? "var(--dv-ink-faint, #8C8085)" : "var(--dv-ink, #1F1A1C)", opacity: quantity <= 1 ? 0.6 : 1 }}
                 >
                   -
                 </button>
-                <span style={{ width: 38, textAlign: "center", fontWeight: 700, fontSize: "0.95rem", color: "var(--dv-ink, #231A15)" }}>
+                <span aria-live="polite" style={{ width: 38, textAlign: "center", fontWeight: 700, fontSize: "0.95rem", color: "var(--dv-ink, #1F1A1C)" }}>
                   {formatFaNumber(quantity)}
                 </span>
                 <button
                   type="button"
                   onClick={() => setQuantity((q) => Math.min(10, q + 1))}
+                  disabled={quantity >= 10}
                   aria-label="افزایش تعداد"
-                  style={{ width: 44, height: 44, background: "#FFFFFF", border: "none", cursor: "pointer", fontSize: "1.1rem", color: "var(--dv-ink, #231A15)" }}
+                  style={{ width: 44, height: 44, background: "var(--dv-paper, #FFFFFF)", border: "none", cursor: quantity >= 10 ? "not-allowed" : "pointer", fontSize: "1.1rem", color: quantity >= 10 ? "var(--dv-ink-faint, #8C8085)" : "var(--dv-ink, #1F1A1C)", opacity: quantity >= 10 ? 0.6 : 1 }}
                 >
                   +
                 </button>
@@ -302,21 +343,22 @@ export default function QuickViewModal({
                 style={{
                   flex: 1,
                   height: 44,
-                  borderRadius: 14,
+                  borderRadius: "var(--dv-radius-sm, 12px)",
                   background: isAdded
-                    ? "var(--dv-success, #276749)"
-                    : "linear-gradient(135deg, var(--dv-action, #7A4B60) 0%, var(--dv-action-hover, #653C4F) 100%)",
-                  color: "#FFFFFF",
+                    ? "var(--dv-success, #2B5E4B)"
+                    : "linear-gradient(135deg, var(--dv-action, #5C2E42) 0%, var(--dv-action-hover, #3D1F2D) 100%)",
+                  color: "var(--dv-paper, #FFFFFF)",
                   border: "none",
                   fontWeight: 700,
                   fontSize: "0.9rem",
                   cursor: isAdding ? "not-allowed" : "pointer",
+                  opacity: isAdding ? 0.7 : 1,
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
                   gap: 8,
-                  transition: "all 0.2s ease",
-                  boxShadow: "0 8px 20px rgba(122, 75, 96, 0.25)",
+                  transition: "all var(--dv-duration-base, 180ms) var(--dv-ease, cubic-bezier(0.22, 1, 0.36, 1))",
+                  boxShadow: "0 8px 20px rgba(92, 46, 66, 0.25)",
                 }}
               >
                 {isAdded ? (
@@ -343,7 +385,7 @@ export default function QuickViewModal({
               <Link
                 href={`/products/${product.slug}`}
                 onClick={onClose}
-                style={{ fontSize: "0.78rem", color: "var(--dv-action, #7A4B60)", textDecoration: "underline", fontWeight: 600 }}
+                style={{ fontSize: "0.78rem", color: "var(--dv-action, #5C2E42)", textDecoration: "underline", fontWeight: 600 }}
               >
                 مشاهده صفحه اختصاصی و پرونده بالینی فرمولاسیون ←
               </Link>

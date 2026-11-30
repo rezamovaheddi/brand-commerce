@@ -11,11 +11,18 @@ interface Props {
   onAuthenticated: () => void;
 }
 
+/**
+ * Backoffice auth gate — calm editorial login per Cycle-26 canon:
+ * linen backdrop, paper panel card (radius-panel), serif title, plum submit
+ * at 44px, token-only severity error card, password visibility toggle.
+ */
 export default function BackofficeAuthGate({ title, subtitle, onAuthenticated }: Props) {
   const [mode, setMode] = useState<"staff" | "key">("staff");
   const [username, setUsername] = useState("admin");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [apiKey, setApiKey] = useState("");
+  const [showApiKey, setShowApiKey] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -27,7 +34,11 @@ export default function BackofficeAuthGate({ title, subtitle, onAuthenticated }:
       await staffLogin(username.trim(), password);
       onAuthenticated();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "ورود ناموفق بود");
+      setError(
+        err instanceof Error && err.message.trim() !== ""
+          ? err.message
+          : "ورود ناموفق بود — نام کاربری یا رمز عبور را بررسی کنید.",
+      );
     } finally {
       setLoading(false);
     }
@@ -44,68 +55,37 @@ export default function BackofficeAuthGate({ title, subtitle, onAuthenticated }:
   }
 
   return (
-    <div style={{ maxWidth: 520, margin: "40px auto 80px", padding: "0 20px" }}>
-      <div
-        style={{
-          background: "#FFFFFF",
-          border: "1px solid var(--dv-sand, #D8C8BC)",
-          borderRadius: 24,
-          padding: "32px 28px",
-          boxShadow: "0 18px 46px rgba(35, 26, 21, 0.08)",
-        }}
-      >
-        <span
-          style={{
-            display: "inline-flex",
-            padding: "4px 12px",
-            borderRadius: 999,
-            fontSize: "0.75rem",
-            fontWeight: 700,
-            background: "rgba(122, 75, 96, 0.12)",
-            color: "#7A4B60",
-            marginBottom: 12,
-          }}
-        >
+    <div className="dv-bo-auth">
+      <div className="dv-bo-auth-card">
+        <span className="dv-bo-eyebrow" style={{ marginBottom: 14 }}>
           پلتفرم یکپارچه مدیریت و محتوای درمالایت
         </span>
-        <h1 style={{ fontSize: "1.45rem", fontWeight: 800, color: "#172343", marginBottom: 8 }}>
+        <h1 className="dv-bo-title" style={{ marginBottom: 8 }}>
           {title}
         </h1>
-        <p style={{ fontSize: "0.9rem", color: "#5C473C", lineHeight: 1.7, marginBottom: 20 }}>
+        <p className="dv-bo-subtitle" style={{ marginBottom: 20 }}>
           {subtitle}
         </p>
 
         <div style={{ display: "flex", gap: 8, marginBottom: 18 }}>
           <button
             type="button"
-            onClick={() => setMode("staff")}
-            style={{
-              flex: 1,
-              minHeight: 44,
-              borderRadius: 12,
-              border: mode === "staff" ? "2px solid #7A4B60" : "1px solid #D8C8BC",
-              background: mode === "staff" ? "rgba(122, 75, 96, 0.08)" : "#FAF7F3",
-              color: mode === "staff" ? "#7A4B60" : "#5C473C",
-              fontWeight: 700,
-              cursor: "pointer",
-              fontFamily: "inherit",
+            className={`dv-bo-mode-btn${mode === "staff" ? " is-active" : ""}`}
+            aria-pressed={mode === "staff"}
+            onClick={() => {
+              setMode("staff");
+              setError(null);
             }}
           >
             ورود با حساب اپراتور (RBAC)
           </button>
           <button
             type="button"
-            onClick={() => setMode("key")}
-            style={{
-              flex: 1,
-              minHeight: 44,
-              borderRadius: 12,
-              border: mode === "key" ? "2px solid #172343" : "1px solid #D8C8BC",
-              background: mode === "key" ? "rgba(23, 35, 67, 0.07)" : "#FAF7F3",
-              color: mode === "key" ? "#172343" : "#5C473C",
-              fontWeight: 700,
-              cursor: "pointer",
-              fontFamily: "inherit",
+            className={`dv-bo-mode-btn${mode === "key" ? " is-active" : ""}`}
+            aria-pressed={mode === "key"}
+            onClick={() => {
+              setMode("key");
+              setError(null);
             }}
           >
             ورود با کلید دسترسی
@@ -113,117 +93,122 @@ export default function BackofficeAuthGate({ title, subtitle, onAuthenticated }:
         </div>
 
         {error && (
-          <div
-            role="alert"
-            style={{
-              marginBottom: 14,
-              padding: "10px 14px",
-              borderRadius: 12,
-              background: "#FEF2F2",
-              border: "1px solid #FECACA",
-              color: "#991B1B",
-              fontSize: "0.85rem",
-            }}
-          >
+          <div className="dv-bo-error-card" role="alert">
             {error}
           </div>
         )}
 
         {mode === "staff" ? (
           <form onSubmit={handleStaffSubmit} style={{ display: "grid", gap: 14 }}>
-            <label style={{ display: "grid", gap: 6, fontSize: "0.85rem", fontWeight: 600 }}>
+            <label className="dv-bo-label">
               نام کاربری یا ایمیل اپراتور
               <input
+                className="dv-bo-input"
                 type="text"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 placeholder="admin | cms-editor | erp-ops"
                 required
-                style={{
-                  minHeight: 44,
-                  padding: "0 14px",
-                  borderRadius: 12,
-                  border: "1px solid #D8C8BC",
-                  fontFamily: "inherit",
-                }}
+                autoComplete="username"
               />
             </label>
-            <label style={{ display: "grid", gap: 6, fontSize: "0.85rem", fontWeight: 600 }}>
+            <label className="dv-bo-label">
               رمز عبور
-              <input
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="رمز عبور حساب مدیریتی"
-                required
-                style={{
-                  minHeight: 44,
-                  padding: "0 14px",
-                  borderRadius: 12,
-                  border: "1px solid #D8C8BC",
-                  fontFamily: "inherit",
-                }}
-              />
+              <span className="dv-bo-input-wrap">
+                <input
+                  className="dv-bo-input"
+                  type={showPassword ? "text" : "password"}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="رمز عبور حساب مدیریتی"
+                  required
+                  autoComplete="current-password"
+                />
+                <button
+                  type="button"
+                  className="dv-bo-visibility"
+                  aria-label={showPassword ? "پنهان کردن رمز عبور" : "نمایش رمز عبور"}
+                  aria-pressed={showPassword}
+                  onClick={() => setShowPassword((v) => !v)}
+                >
+                  {showPassword ? (
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24" />
+                      <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68" />
+                      <path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61" />
+                      <line x1="2" x2="22" y1="2" y2="22" />
+                    </svg>
+                  ) : (
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
+                      <circle cx="12" cy="12" r="3" />
+                    </svg>
+                  )}
+                </button>
+              </span>
             </label>
-            <div style={{ fontSize: "0.78rem", color: "#705649", background: "#FAF7F3", padding: "10px 12px", borderRadius: 10 }}>
-              حساب‌های نمونه آماده: <code>admin</code> (کل سیستم)، <code>cms-editor</code> (CMS)، <code>erp-ops</code> (عملیات/انبار) — رمز اولیه: <code>dermalight2026</code>
-            </div>
-            <button
-              type="submit"
-              disabled={loading}
+            <div
+              className="dv-bo-muted"
               style={{
-                minHeight: 46,
-                borderRadius: 999,
-                border: "none",
-                background: "#7A4B60",
-                color: "#FFFFFF",
-                fontWeight: 800,
-                cursor: "pointer",
-                fontFamily: "inherit",
+                fontSize: "0.78rem",
+                background: "var(--dv-surface)",
+                border: "1px solid var(--dv-hairline)",
+                padding: "10px 12px",
+                borderRadius: "var(--dv-radius-sm)",
               }}
             >
+              حساب‌های نمونه آماده: <code>admin</code> (کل سیستم)، <code>cms-editor</code> (CMS)، <code>erp-ops</code> (عملیات/انبار) — رمز اولیه: <code>dermalight2026</code>
+            </div>
+            <button type="submit" className="dv-bo-btn dv-bo-btn-primary" disabled={loading}>
               {loading ? "در حال بررسی..." : "ورود به پنل یکپارچه"}
             </button>
           </form>
         ) : (
           <form onSubmit={handleKeySubmit} style={{ display: "grid", gap: 14 }}>
-            <label style={{ display: "grid", gap: 6, fontSize: "0.85rem", fontWeight: 600 }}>
+            <label className="dv-bo-label">
               کلید ادمین (`ADMIN_API_KEY`)
-              <input
-                type="password"
-                value={apiKey}
-                onChange={(e) => setApiKey(e.target.value)}
-                placeholder="کلید x-admin-key"
-                required
-                style={{
-                  minHeight: 44,
-                  padding: "0 14px",
-                  borderRadius: 12,
-                  border: "1px solid #D8C8BC",
-                  fontFamily: "inherit",
-                }}
-              />
+              <span className="dv-bo-input-wrap">
+                <input
+                  className="dv-bo-input"
+                  type={showApiKey ? "text" : "password"}
+                  value={apiKey}
+                  onChange={(e) => setApiKey(e.target.value)}
+                  placeholder="کلید x-admin-key"
+                  required
+                  autoComplete="off"
+                  dir="ltr"
+                />
+                <button
+                  type="button"
+                  className="dv-bo-visibility"
+                  aria-label={showApiKey ? "پنهان کردن کلید دسترسی" : "نمایش کلید دسترسی"}
+                  aria-pressed={showApiKey}
+                  onClick={() => setShowApiKey((v) => !v)}
+                >
+                  {showApiKey ? (
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24" />
+                      <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68" />
+                      <path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61" />
+                      <line x1="2" x2="22" y1="2" y2="22" />
+                    </svg>
+                  ) : (
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
+                      <circle cx="12" cy="12" r="3" />
+                    </svg>
+                  )}
+                </button>
+              </span>
             </label>
-            <button
-              type="submit"
-              style={{
-                minHeight: 46,
-                borderRadius: 999,
-                border: "none",
-                background: "#172343",
-                color: "#FFFFFF",
-                fontWeight: 800,
-                cursor: "pointer",
-                fontFamily: "inherit",
-              }}
-            >
+            <button type="submit" className="dv-bo-btn dv-bo-btn-primary">
               ورود با کلید دسترسی
             </button>
           </form>
         )}
 
         <div style={{ marginTop: 18, textAlign: "center", fontSize: "0.82rem" }}>
-          <Link href="/" style={{ color: "#7A4B60", textDecoration: "none", fontWeight: 600 }}>
+          <Link href="/" style={{ color: "var(--dv-plum)", textDecoration: "none", fontWeight: 600 }}>
             بازگشت به ویترین فروشگاه ←
           </Link>
         </div>

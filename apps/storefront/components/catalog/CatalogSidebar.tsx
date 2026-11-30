@@ -7,7 +7,7 @@ import {
   SKIN_TYPES,
   SPECIAL_FEATURES,
 } from "../../lib/catalogData";
-import { formatFaNumber } from "../../lib/format";
+import { formatFaNumber, formatPrice } from "../../lib/format";
 
 interface CatalogSidebarProps {
   selectedCategory: string | null;
@@ -98,9 +98,18 @@ export default function CatalogSidebar({
               <label
                 key={brand.id}
                 className={`dv-checkbox-row ${isChecked ? "is-checked" : ""}`}
+                role="checkbox"
+                aria-checked={isChecked}
+                tabIndex={0}
                 onClick={(e) => {
                   e.preventDefault();
                   onBrandToggle(brand.id);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    onBrandToggle(brand.id);
+                  }
                 }}
               >
                 <span className="dv-checkbox-custom" aria-hidden="true">
@@ -162,7 +171,7 @@ export default function CatalogSidebar({
             <div
               className="dv-slider-progress"
               style={{
-                width: `${Math.min(100, Math.max(0, (maxPrice / 5000000) * 100))}%`,
+                width: `${Math.min(100, Math.max(0, (maxPrice / 50000000) * 100))}%`,
                 right: 0,
               }}
             />
@@ -170,9 +179,9 @@ export default function CatalogSidebar({
 
           <input
             type="range"
-            min={200000}
-            max={5000000}
-            step={50000}
+            min={2000000}
+            max={50000000}
+            step={500000}
             value={maxPrice}
             onChange={(e) => onMaxPriceChange(Number(e.target.value))}
             className="dv-slider-input"
@@ -181,7 +190,7 @@ export default function CatalogSidebar({
 
           <div className="dv-price-labels">
             <span>۰ تومان</span>
-            <span>{formatFaNumber(maxPrice)} تومان</span>
+            <span>{formatPrice(maxPrice)}</span>
           </div>
         </div>
       </div>
@@ -204,9 +213,18 @@ export default function CatalogSidebar({
               <label
                 key={feat.id}
                 className={`dv-checkbox-row ${isChecked ? "is-checked" : ""}`}
+                role="checkbox"
+                aria-checked={isChecked}
+                tabIndex={0}
                 onClick={(e) => {
                   e.preventDefault();
                   onFeatureToggle(feat.id);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    onFeatureToggle(feat.id);
+                  }
                 }}
               >
                 <span className="dv-checkbox-custom" aria-hidden="true">

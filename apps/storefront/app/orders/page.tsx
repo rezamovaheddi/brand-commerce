@@ -4,6 +4,10 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import SampleBadge from "../../components/SampleBadge";
 
+/**
+ * Orders index / tracking lookup: enter an order id or pick one of the recent
+ * ids saved in this browser, then jump to the invoice & sandbox payment page.
+ */
 export default function OrdersIndexPage() {
   const [orderId, setOrderId] = useState("");
   const [recentOrders, setRecentOrders] = useState<string[]>([]);
@@ -49,7 +53,7 @@ export default function OrdersIndexPage() {
         <h1
           style={{
             fontSize: "clamp(1.6rem, 2.8vw, 2.1rem)",
-            color: "var(--dv-navy, #172343)",
+            color: "var(--dv-plum-deep, #3D1F2D)",
             margin: "1rem 0 0.5rem",
             fontFamily: "var(--font-vazirmatn)",
           }}
@@ -70,61 +74,46 @@ export default function OrdersIndexPage() {
 
       <section
         style={{
-          background: "var(--dv-paper, #FAF7F3)",
-          border: "1.5px solid var(--dv-sand, #D8C8BC)",
-          borderRadius: "22px",
+          background: "var(--dv-paper, #FFFFFF)",
+          border: "1.5px solid var(--dv-hairline, #E8E2DC)",
+          borderRadius: "var(--dv-radius-panel, 24px)",
           padding: "2.25rem 1.75rem",
-          boxShadow: "0 8px 24px rgba(35, 26, 21, 0.04)",
+          boxShadow: "var(--dv-shadow-sm, 0 4px 14px rgba(31, 26, 28, 0.04))",
           textAlign: "center",
         }}
       >
         <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: "1rem", alignItems: "center" }}>
-          <label htmlFor="order-id-input" style={{ fontSize: "0.9rem", color: "var(--dv-ink, #231A15)", fontWeight: 600 }}>
+          <label htmlFor="order-id-input" style={{ fontSize: "0.9rem", color: "var(--dv-ink, #1F1A1C)", fontWeight: 600 }}>
             کد رهگیری یا شناسه سفارش
           </label>
           <input
             id="order-id-input"
+            name="orderId"
             type="text"
+            autoComplete="off"
             value={orderId}
             onChange={(e) => setOrderId(e.target.value)}
             placeholder="مثلاً ord_... یا شناسه CUID"
-            aria-label="شناسه سفارش"
             style={{
               padding: "0.85rem 1.25rem",
-              borderRadius: "12px",
-              border: "1.5px solid var(--dv-sand, #D8C8BC)",
+              borderRadius: "var(--dv-radius-sm, 12px)",
+              border: "1.5px solid var(--dv-hairline, #E8E2DC)",
               fontSize: "1rem",
               direction: "ltr",
               textAlign: "center",
               width: "100%",
               maxWidth: "380px",
-              background: "#FFFFFF",
+              background: "var(--dv-paper, #FFFFFF)",
             }}
           />
-          <button
-            type="submit"
-            style={{
-              background: "var(--dv-action, #7A4B60)",
-              color: "#ffffff",
-              border: "none",
-              borderRadius: "12px",
-              padding: "0.85rem 2rem",
-              minHeight: 46,
-              fontSize: "0.95rem",
-              fontWeight: 700,
-              cursor: "pointer",
-              width: "100%",
-              maxWidth: "380px",
-              boxShadow: "0 6px 18px rgba(122, 75, 96, 0.25)",
-            }}
-          >
+          <button type="submit" className="dv-btn" style={{ width: "100%", maxWidth: "380px" }}>
             مشاهده و رهگیری سفارش
           </button>
         </form>
 
-        {recentOrders.length > 0 && (
-          <div style={{ marginTop: "1.75rem", paddingTop: "1.25rem", borderTop: "1px solid var(--dv-sand, #D8C8BC)", textAlign: "right" }}>
-            <strong style={{ display: "block", fontSize: "0.86rem", color: "var(--dv-navy, #172343)", marginBottom: 10 }}>
+        {recentOrders.length > 0 ? (
+          <div style={{ marginTop: "1.75rem", paddingTop: "1.25rem", borderTop: "1px solid var(--dv-hairline, #E8E2DC)", textAlign: "right" }}>
+            <strong style={{ display: "block", fontSize: "0.86rem", color: "var(--dv-plum-deep, #3D1F2D)", marginBottom: 10 }}>
               سفارش‌های اخیر ثبت‌شده در این مرورگر:
             </strong>
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
@@ -133,11 +122,14 @@ export default function OrdersIndexPage() {
                   key={rid}
                   href={`/orders/${encodeURIComponent(rid)}`}
                   style={{
-                    padding: "6px 14px",
-                    borderRadius: 999,
-                    background: "var(--dv-surface, #EFE5DE)",
-                    border: "1px solid var(--dv-sand, #D8C8BC)",
-                    color: "var(--dv-navy, #172343)",
+                    display: "inline-flex",
+                    alignItems: "center",
+                    minHeight: 44,
+                    padding: "8px 16px",
+                    borderRadius: "var(--dv-radius-pill, 9999px)",
+                    background: "var(--dv-surface, #F2EEE9)",
+                    border: "1px solid var(--dv-hairline, #E8E2DC)",
+                    color: "var(--dv-plum-deep, #3D1F2D)",
                     fontSize: "0.8rem",
                     fontWeight: 700,
                     fontFamily: "monospace",
@@ -149,13 +141,28 @@ export default function OrdersIndexPage() {
               ))}
             </div>
           </div>
+        ) : (
+          <p
+            role="status"
+            style={{
+              margin: "1.75rem 0 0",
+              paddingTop: "1.25rem",
+              borderTop: "1px dashed var(--dv-hairline, #E8E2DC)",
+              color: "var(--dv-muted, #705649)",
+              fontSize: "0.84rem",
+              lineHeight: 1.8,
+            }}
+          >
+            هنوز سفارشی در این مرورگر ثبت نشده است. پس از ثبت اولین سفارش در
+            تسویه‌حساب، شناسه آن اینجا برای پیگیری سریع نمایش داده می‌شود.
+          </p>
         )}
 
-        <div style={{ marginTop: "1.75rem", paddingTop: "1.35rem", borderTop: "1px dashed var(--dv-sand, #D8C8BC)", display: "flex", justifyContent: "center", gap: 16, flexWrap: "wrap" }}>
+        <div style={{ marginTop: "1.75rem", paddingTop: "1.35rem", borderTop: "1px dashed var(--dv-hairline, #E8E2DC)", display: "flex", justifyContent: "center", gap: 16, flexWrap: "wrap" }}>
           <Link
             href="/account"
             style={{
-              color: "var(--dv-action, #7A4B60)",
+              color: "var(--dv-action, #5C2E42)",
               textDecoration: "none",
               fontSize: "0.9rem",
               fontWeight: 700,
@@ -166,7 +173,7 @@ export default function OrdersIndexPage() {
           <Link
             href="/support"
             style={{
-              color: "var(--dv-navy, #172343)",
+              color: "var(--dv-plum-deep, #3D1F2D)",
               textDecoration: "none",
               fontSize: "0.9rem",
               fontWeight: 600,

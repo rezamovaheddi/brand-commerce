@@ -2,7 +2,7 @@
   "name": "brand-commerce",
   "version": "0.1.0",
   "private": true,
-  "description": "Brand Commerce Platform — DERMAVIA (Modular Monolith: NestJS API + Next.js Storefront + Prisma/PostgreSQL)",
+  "description": "Brand Commerce Platform — DERMALIGHT (Modular Monolith: NestJS API + Next.js Storefront + Prisma/PostgreSQL)",
   "workspaces": [
     "packages/*",
     "apps/*"

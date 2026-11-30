@@ -37,7 +37,6 @@ export default function CheckoutPage() {
     city: "",
     postalCode: "",
     address: "",
-    giftNote: "",
   });
   const [guestErrors, setGuestErrors] = useState<Record<string, string>>({});
 
@@ -210,6 +209,10 @@ export default function CheckoutPage() {
 
     if (Object.keys(errors).length > 0) {
       setGuestErrors(errors);
+      // Baymard: on failure, move focus to the first invalid field so the
+      // error and the fix are on screen together.
+      const firstInvalid = document.getElementById(Object.keys(errors)[0] ?? "");
+      firstInvalid?.focus();
       return;
     }
 
@@ -285,32 +288,64 @@ export default function CheckoutPage() {
 
       {/* Intro */}
       <section className="dv-page-intro">
-        <span className="dv-section-kicker">SECURE CHECKOUT & SANDBOX PAY</span>
+        <span className="dv-section-kicker">پرداخت امن درمالایت</span>
         <h1>تسویه‌حساب و ثبت سفارش</h1>
-        <p>سبد خرید خود را مرور کنید، نشانی ارسال را ثبت نمایید و سفارش را مستقیم برای پرداخت آزمایشی (SANDBOX) صادر کنید.</p>
+        <p>سبد خرید خود را مرور کنید، نشانی ارسال با زنجیره سرد را ثبت نمایید و سفارش را نهایی کنید.</p>
       </section>
 
-      {/* Stepper */}
+      {/* Stepper — current = plum, completed = sage, pending = neutral. */}
       <ol className="dv-checkout-stepper" aria-label="مراحل تسویه‌حساب">
         <li>
-          <span data-step-marker="1" className={currentStep === 1 ? "is-current" : ""} aria-current={currentStep === 1 ? "step" : "false"}>
-            <b>۱</b>
+          <span
+            data-step-marker="1"
+            className={currentStep === 1 ? "is-current" : currentStep > 1 ? "is-complete" : ""}
+            aria-current={currentStep === 1 ? "step" : "false"}
+          >
+            <b>{currentStep > 1 ? "✓" : "۱"}</b>
             <span>سبد خرید</span>
           </span>
         </li>
         <li>
-          <span data-step-marker="2" className={currentStep === 2 ? "is-current" : ""} aria-current={currentStep === 2 ? "step" : "false"}>
-            <b>۲</b>
+          <span
+            data-step-marker="2"
+            className={currentStep === 2 ? "is-current" : currentStep > 2 ? "is-complete" : ""}
+            aria-current={currentStep === 2 ? "step" : "false"}
+          >
+            <b>{currentStep > 2 ? "✓" : "۲"}</b>
             <span>اطلاعات ارسال</span>
           </span>
         </li>
         <li>
-          <span data-step-marker="3" className={currentStep === 3 ? "is-current" : ""} aria-current={currentStep === 3 ? "step" : "false"}>
+          <span
+            data-step-marker="3"
+            className={currentStep === 3 ? "is-current" : ""}
+            aria-current={currentStep === 3 ? "step" : "false"}
+          >
             <b>۳</b>
             <span>بازبینی و ثبت نهایی</span>
           </span>
         </li>
       </ol>
+
+      {/* Trust / reassurance band (Baymard: reduce checkout anxiety honestly). */}
+      <div className="dv-checkout-trust" role="note">
+        <svg
+          aria-hidden="true"
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />
+        </svg>
+        <span>
+          خرید به‌صورت مهمان، بدون نیاز به ثبت‌نام؛ ارسال با بسته‌بندی عایق دما و تضمین اصالت کالا (TTAC).
+        </span>
+      </div>
 
       {submitError && (
         <div
@@ -319,9 +354,9 @@ export default function CheckoutPage() {
             marginBottom: 20,
             padding: "14px 18px",
             borderRadius: 14,
-            background: "var(--dv-danger-bg, #FDF2F2)",
-            border: "1px solid rgba(161, 43, 43, 0.35)",
-            color: "var(--dv-danger, #A12B2B)",
+            background: "var(--dv-danger-bg, #FCEEEE)",
+            border: "1px solid rgba(158, 59, 59, 0.35)",
+            color: "var(--dv-danger, #9E3B3B)",
             fontWeight: 700,
             fontSize: "0.88rem",
           }}
@@ -336,7 +371,7 @@ export default function CheckoutPage() {
           {/* STEP 1: CART REVIEW */}
           {currentStep === 1 && (
             <section id="checkoutStep1" className="dv-checkout-step" aria-labelledby="checkoutStepHeading">
-              <h2 id="checkoutStepHeading" tabIndex={-1} style={{ fontSize: "1.25rem", color: "var(--dv-navy, #172343)", marginBottom: 14 }}>
+              <h2 id="checkoutStepHeading" tabIndex={-1} style={{ fontSize: "1.25rem", color: "var(--dv-navy, #3D1F2D)", marginBottom: 14 }}>
                 بررسی سبد خرید فعال
               </h2>
 
@@ -363,11 +398,11 @@ export default function CheckoutPage() {
 
                 <div className="dv-shipping-milestones">
                   <div id="shippingGoalOne">
-                    <b>۲٬۵۰۰٬۰۰۰ ریال</b>
+                    <b className="tnum">{formatPrice(milestoneStage1, currency)}</b>
                     <span>ارسال اکسپرس رایگان</span>
                   </div>
                   <div id="shippingGoalTwo">
-                    <b>۴٬۵۰۰٬۰۰۰ ریال</b>
+                    <b className="tnum">{formatPrice(milestoneStage2, currency)}</b>
                     <span>سمپل ۱۰ میل + جعبه مخملی</span>
                   </div>
                 </div>
@@ -394,8 +429,8 @@ export default function CheckoutPage() {
                       textAlign: "center",
                       padding: "28px 18px",
                       borderRadius: 16,
-                      background: "var(--dv-paper, #FAF7F3)",
-                      border: "1.5px dashed var(--dv-sand, #D8C8BC)",
+                      background: "var(--dv-paper, #FFFFFF)",
+                      border: "1.5px dashed var(--dv-sand, #E8E2DC)",
                     }}
                   >
                     <p style={{ color: "var(--dv-muted, #705649)", marginBottom: 14 }}>
@@ -404,7 +439,7 @@ export default function CheckoutPage() {
                     <div style={{ display: "flex", gap: 10, justifyContent: "center", flexWrap: "wrap" }}>
                       <button
                         type="button"
-                        className="dv-primary-btn"
+                        className="dv-btn"
                         disabled={busyAction}
                         onClick={() => void handleLoadStarterKit()}
                       >
@@ -426,41 +461,45 @@ export default function CheckoutPage() {
                         flexWrap: "wrap",
                         gap: 12,
                         padding: "16px 0",
-                        borderBottom: "1px solid var(--dv-sand, #D8C8BC)",
+                        borderBottom: "1px solid var(--dv-sand, #E8E2DC)",
                       }}
                     >
                       <div>
-                        <strong style={{ display: "block", color: "var(--dv-navy, #172343)", fontSize: "0.96rem" }}>
+                        <strong style={{ display: "block", color: "var(--dv-navy, #3D1F2D)", fontSize: "0.96rem" }}>
                           {item.productNameFa}
                         </strong>
                         <span style={{ fontSize: "0.82rem", color: "var(--dv-muted, #705649)" }}>
                           {item.titleFa} • SKU: {item.sku}
                         </span>
-                        <div style={{ marginTop: 6, fontSize: "0.9rem", color: "var(--dv-action, #7A4B60)", fontWeight: 700 }}>
+                        <div style={{ marginTop: 6, fontSize: "0.9rem", color: "var(--dv-action, #5C2E42)", fontWeight: 700 }}>
                           {formatPrice(item.lineTotalMinor, item.currency)}
                         </div>
                       </div>
 
                       <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-                        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                        <div
+                          className="dv-qty-stepper"
+                          role="group"
+                          aria-label={`تعداد ${item.productNameFa}`}
+                        >
                           <button
                             type="button"
+                            className="dv-qty-btn"
                             disabled={busyAction}
                             onClick={() => void handleQtyUpdate(item.variantId, item.quantity - 1)}
-                            style={{ width: 38, height: 38, borderRadius: 10, border: "1px solid var(--dv-sand, #D8C8BC)", background: "var(--dv-paper, #FAF7F3)", color: "var(--dv-ink, #231A15)", fontWeight: 700, cursor: "pointer" }}
-                            aria-label="کاهش تعداد"
+                            aria-label={`کاهش تعداد ${item.productNameFa}`}
                           >
                             −
                           </button>
-                          <span style={{ fontWeight: 700, fontSize: "0.95rem", minWidth: 22, textAlign: "center" }}>
+                          <span className="dv-qty-value" aria-live="polite">
                             {formatFaNumber(item.quantity)}
                           </span>
                           <button
                             type="button"
+                            className="dv-qty-btn"
                             disabled={busyAction}
                             onClick={() => void handleQtyUpdate(item.variantId, item.quantity + 1)}
-                            style={{ width: 38, height: 38, borderRadius: 10, border: "1px solid var(--dv-sand, #D8C8BC)", background: "var(--dv-paper, #FAF7F3)", color: "var(--dv-ink, #231A15)", fontWeight: 700, cursor: "pointer" }}
-                            aria-label="افزایش تعداد"
+                            aria-label={`افزایش تعداد ${item.productNameFa}`}
                           >
                             +
                           </button>
@@ -470,7 +509,7 @@ export default function CheckoutPage() {
                           type="button"
                           disabled={busyAction}
                           onClick={() => void handleQtyUpdate(item.variantId, 0)}
-                          style={{ fontSize: "0.8rem", color: "var(--dv-danger, #A12B2B)", cursor: "pointer", background: "none", border: "none", minHeight: 44 }}
+                          style={{ fontSize: "0.8rem", color: "var(--dv-danger, #9E3B3B)", cursor: "pointer", background: "none", border: "none", minHeight: 44 }}
                         >
                           حذف
                         </button>
@@ -482,7 +521,7 @@ export default function CheckoutPage() {
 
               {/* Coupon Disclosure */}
               <details className="dv-coupon-disclosure" id="checkoutCouponDisclosure" style={{ marginTop: 20 }}>
-                <summary style={{ cursor: "pointer", fontWeight: 700, color: "var(--dv-navy, #172343)" }}>کد تخفیف یا باشگاه مشتریان دارید؟</summary>
+                <summary style={{ cursor: "pointer", fontWeight: 700, color: "var(--dv-navy, #3D1F2D)" }}>کد تخفیف یا باشگاه مشتریان دارید؟</summary>
                 <div className="dv-coupon-row" style={{ marginTop: 10 }}>
                   <label className="dv-sr-only" htmlFor="checkoutCouponInput">کد باشگاه مشتریان یا تخفیف</label>
                   <input
@@ -524,13 +563,13 @@ export default function CheckoutPage() {
           {/* STEP 2: SHIPPING DETAILS */}
           {currentStep === 2 && (
             <section id="checkoutStep2" className="dv-checkout-step" aria-labelledby="checkoutStepHeading">
-              <h2 id="checkoutStepHeading" tabIndex={-1} style={{ fontSize: "1.25rem", color: "var(--dv-navy, #172343)", marginBottom: 14 }}>
+              <h2 id="checkoutStepHeading" tabIndex={-1} style={{ fontSize: "1.25rem", color: "var(--dv-navy, #3D1F2D)", marginBottom: 14 }}>
                 اطلاعات ارسال سفارش
               </h2>
 
               {savedAddresses.length > 0 && (
-                <div style={{ marginBottom: 18, padding: 14, borderRadius: 14, background: "var(--dv-surface, #EFE5DE)", border: "1px solid var(--dv-sand, #D8C8BC)" }}>
-                  <span style={{ display: "block", fontSize: "0.8rem", fontWeight: 700, color: "var(--dv-navy, #172343)", marginBottom: 8 }}>
+                <div style={{ marginBottom: 18, padding: 14, borderRadius: 14, background: "var(--dv-surface, #F2EEE9)", border: "1px solid var(--dv-sand, #E8E2DC)" }}>
+                  <span style={{ display: "block", fontSize: "0.8rem", fontWeight: 700, color: "var(--dv-navy, #3D1F2D)", marginBottom: 8 }}>
                     انتخاب از آدرس‌های ذخیره‌شده پروفایل:
                   </span>
                   <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
@@ -539,7 +578,7 @@ export default function CheckoutPage() {
                         key={addr.id}
                         type="button"
                         className="dv-outline-btn"
-                        style={{ minHeight: 38, padding: "5px 12px", fontSize: "0.78rem" }}
+                        style={{ minHeight: 44, padding: "5px 12px", fontSize: "0.78rem" }}
                         onClick={() =>
                           setGuestForm((prev) => ({
                             ...prev,
@@ -560,6 +599,13 @@ export default function CheckoutPage() {
               )}
 
               <form id="guestCheckoutForm" onSubmit={handleGuestSubmit} noValidate>
+                {/* Error summary above the form; per-field copy sits below each input. */}
+                {Object.keys(guestErrors).length > 0 && (
+                  <div className="dv-form-error-summary" role="alert">
+                    <strong>ثبت نشانی کامل نشد:</strong>
+                    <span>لطفاً موارد مشخص‌شده در هر فیلد را اصلاح کنید.</span>
+                  </div>
+                )}
                 <div className="dv-form-grid">
                   <div className="dv-field dv-field-span">
                     <label htmlFor="fullName">
@@ -568,6 +614,7 @@ export default function CheckoutPage() {
                     <input
                       id="fullName"
                       name="fullName"
+                      aria-invalid={guestErrors.fullName ? true : undefined}
                       type="text"
                       autoComplete="name"
                       required
@@ -586,6 +633,7 @@ export default function CheckoutPage() {
                     <input
                       id="mobile"
                       name="mobile"
+                      aria-invalid={guestErrors.mobile ? true : undefined}
                       type="tel"
                       inputMode="tel"
                       autoComplete="tel"
@@ -606,6 +654,7 @@ export default function CheckoutPage() {
                     <input
                       id="province"
                       name="province"
+                      aria-invalid={guestErrors.province ? true : undefined}
                       type="text"
                       autoComplete="address-level1"
                       required
@@ -623,6 +672,7 @@ export default function CheckoutPage() {
                     <input
                       id="city"
                       name="city"
+                      aria-invalid={guestErrors.city ? true : undefined}
                       type="text"
                       autoComplete="address-level2"
                       required
@@ -640,6 +690,7 @@ export default function CheckoutPage() {
                     <input
                       id="postalCode"
                       name="postalCode"
+                      aria-invalid={guestErrors.postalCode ? true : undefined}
                       type="text"
                       inputMode="numeric"
                       autoComplete="postal-code"
@@ -660,6 +711,7 @@ export default function CheckoutPage() {
                     <textarea
                       id="address"
                       name="address"
+                      aria-invalid={guestErrors.address ? true : undefined}
                       rows={3}
                       autoComplete="street-address"
                       minLength={5}
@@ -672,13 +724,13 @@ export default function CheckoutPage() {
                   </div>
                 </div>
 
-                <label style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 14, fontSize: "0.84rem", color: "var(--dv-ink-soft, #584A3E)", cursor: "pointer" }}>
+                <label style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 14, fontSize: "0.84rem", color: "var(--dv-ink-soft, #594F53)", cursor: "pointer" }}>
                   <input
                     type="checkbox"
                     aria-label="ذخیره این نشانی در دفترچه آدرس‌های پنل کاربری من"
                     checked={saveAddressForFuture}
                     onChange={(e) => setSaveAddressForFuture(e.target.checked)}
-                    style={{ width: 16, height: 16, accentColor: "var(--dv-action, #7A4B60)" }}
+                    style={{ width: 16, height: 16, accentColor: "var(--dv-action, #5C2E42)" }}
                   />
                   ذخیره این نشانی در دفترچه آدرس‌های پنل کاربری من
                 </label>
@@ -687,7 +739,7 @@ export default function CheckoutPage() {
                   <button type="button" className="dv-outline-btn" id="backToCart" onClick={() => setCurrentStep(1)}>
                     بازگشت به سبد
                   </button>
-                  <button type="submit" className="dv-primary-btn">
+                  <button type="submit" className="dv-btn">
                     ادامه به بازبینی نهایی
                   </button>
                 </div>
@@ -698,25 +750,25 @@ export default function CheckoutPage() {
           {/* STEP 3: REVIEW & LIVE ORDER CREATION */}
           {currentStep === 3 && (
             <section id="checkoutStep3" className="dv-checkout-step" aria-labelledby="checkoutStepHeading">
-              <h2 id="checkoutStepHeading" tabIndex={-1} style={{ fontSize: "1.25rem", color: "var(--dv-navy, #172343)", marginBottom: 14 }}>
+              <h2 id="checkoutStepHeading" tabIndex={-1} style={{ fontSize: "1.25rem", color: "var(--dv-navy, #3D1F2D)", marginBottom: 14 }}>
                 بازبینی نهایی و صدور سفارش
               </h2>
 
-              <div className="dv-review-card" style={{ padding: "20px 22px", backgroundColor: "var(--dv-paper, #FAF7F3)", borderRadius: 18, border: "1px solid var(--dv-sand, #D8C8BC)", boxShadow: "var(--dv-shadow-sm, 0 4px 14px rgba(35, 26, 21, 0.04))", marginBottom: 16 }}>
-                <h3 style={{ fontSize: "1rem", color: "var(--dv-navy, #172343)", marginBottom: 12 }}>اقلام سفارش</h3>
+              <div className="dv-review-card" style={{ padding: "20px 22px", backgroundColor: "var(--dv-paper, #FFFFFF)", borderRadius: 18, border: "1px solid var(--dv-sand, #E8E2DC)", boxShadow: "var(--dv-shadow-sm, 0 4px 14px rgba(31, 26, 28, 0.04))", marginBottom: 16 }}>
+                <h3 style={{ fontSize: "1rem", color: "var(--dv-navy, #3D1F2D)", marginBottom: 12 }}>اقلام سفارش</h3>
                 <div id="checkoutReviewItems" className="dv-review-lines">
                   {items.map((item) => (
                     <div key={item.variantId} style={{ display: "flex", justifyContent: "space-between", padding: "6px 0", fontSize: "0.88rem" }}>
                       <span>{item.productNameFa} × {formatFaNumber(item.quantity)}</span>
-                      <strong style={{ color: "var(--dv-action, #7A4B60)" }}>{formatPrice(item.lineTotalMinor, item.currency)}</strong>
+                      <strong style={{ color: "var(--dv-action, #5C2E42)" }}>{formatPrice(item.lineTotalMinor, item.currency)}</strong>
                     </div>
                   ))}
                 </div>
               </div>
 
-              <div className="dv-review-card" style={{ padding: "20px 22px", backgroundColor: "var(--dv-paper, #FAF7F3)", borderRadius: 18, border: "1px solid var(--dv-sand, #D8C8BC)", boxShadow: "var(--dv-shadow-sm, 0 4px 14px rgba(35, 26, 21, 0.04))", marginBottom: 16 }}>
-                <h3 style={{ fontSize: "1rem", color: "var(--dv-navy, #172343)", marginBottom: 8 }}>مشخصات گیرنده</h3>
-                <div id="checkoutReviewCustomer" className="dv-review-customer" style={{ fontSize: "0.88rem", lineHeight: 1.8, color: "var(--dv-ink-soft, #584A3E)" }}>
+              <div className="dv-review-card" style={{ padding: "20px 22px", backgroundColor: "var(--dv-paper, #FFFFFF)", borderRadius: 18, border: "1px solid var(--dv-sand, #E8E2DC)", boxShadow: "var(--dv-shadow-sm, 0 4px 14px rgba(31, 26, 28, 0.04))", marginBottom: 16 }}>
+                <h3 style={{ fontSize: "1rem", color: "var(--dv-navy, #3D1F2D)", marginBottom: 8 }}>مشخصات گیرنده</h3>
+                <div id="checkoutReviewCustomer" className="dv-review-customer" style={{ fontSize: "0.88rem", lineHeight: 1.8, color: "var(--dv-ink-soft, #594F53)" }}>
                   <div><strong>گیرنده:</strong> {guestForm.fullName} (<span dir="ltr">{guestForm.mobile}</span>)</div>
                   <div><strong>مقصد:</strong> {guestForm.province}، {guestForm.city}، {guestForm.address}</div>
                   <div><strong>کد پستی:</strong> <span dir="ltr">{guestForm.postalCode}</span></div>
@@ -724,8 +776,20 @@ export default function CheckoutPage() {
               </div>
 
               <div className="dv-payment-offline" style={{ marginTop: 18 }}>
-                <strong>درگاه پرداخت آزمایشی (SANDBOX Gateway)</strong>
-                <p>با زدن دکمه زیر، سفارش در پایگاه‌داده ثبت شده و مستقیماً به صفحه‌ی فاکتور و پرداخت آزمایشی (/orders/[id]) منتقل می‌شوید.</p>
+                <strong>تأیید و پرداخت امن سفارش</strong>
+                <p>با زدن دکمه زیر، سفارش شما ثبت شده و به صفحه فاکتور و پیگیری منتقل می‌شوید.</p>
+              </div>
+
+              {/* Baymard: the final amount must sit next to the final action —
+                  the aside stacks below the fold on mobile, so recap it inline. */}
+              <div className="dv-checkout-inline-total" aria-live="polite">
+                <span>مبلغ نهایی قابل پرداخت</span>
+                <strong>
+                  {formatPrice(
+                    Math.max(0, totalMinor - serverDiscountMinor) + (serverShippingMinor ?? 0),
+                    currency,
+                  )}
+                </strong>
               </div>
 
               <div className="dv-checkout-actions" style={{ display: "flex", gap: 12, marginTop: 24, flexWrap: "wrap" }}>
@@ -737,13 +801,13 @@ export default function CheckoutPage() {
                 </button>
                 <button
                   type="button"
-                  className="dv-primary-btn"
+                  className="dv-btn"
                   id="checkoutCreateOrderBtn"
                   disabled={busyAction || items.length === 0}
                   onClick={() => void handleSubmitOrder()}
                   style={{ minHeight: 46, paddingInline: 24 }}
                 >
-                  {busyAction ? "در حال ثبت سفارش در سرور..." : "ثبت نهایی سفارش و انتقال به پرداخت SANDBOX ←"}
+                  {busyAction ? "در حال ثبت سفارش..." : "ثبت نهایی سفارش و پرداخت امن ←"}
                 </button>
               </div>
             </section>
@@ -756,24 +820,26 @@ export default function CheckoutPage() {
             <h3>خلاصه مالی سفارش</h3>
             <div>
               <span>جمع اقلام</span>
-              <strong id="checkoutSubtotal">{formatPrice(totalMinor, currency)}</strong>
+              <strong id="checkoutSubtotal" className="tnum">{formatPrice(totalMinor, currency)}</strong>
             </div>
             {serverDiscountMinor > 0 && (
               <div>
-                <span>تخفیف سرور ({appliedCoupon})</span>
-                <strong style={{ color: "#166534" }}>−{formatPrice(serverDiscountMinor, currency)}</strong>
+                <span>تخفیف باشگاه ({appliedCoupon})</span>
+                <strong className="tnum" style={{ color: "var(--dv-sage, #2B5E4B)" }}>−{formatPrice(serverDiscountMinor, currency)}</strong>
               </div>
             )}
             <div>
               <span>هزینه ارسال</span>
-              <strong id="checkoutShipping">
-                {serverShippingMinor !== null
-                  ? serverShippingMinor === 0
-                    ? "رایگان"
-                    : formatPrice(serverShippingMinor, currency)
-                  : totalMinor >= milestoneStage1
-                    ? "رایگان"
-                    : "۵۵۰٬۰۰۰ ریال"}
+              <strong id="checkoutShipping" className="tnum">
+                {items.length === 0
+                  ? "—"
+                  : serverShippingMinor !== null
+                    ? serverShippingMinor === 0
+                      ? "رایگان"
+                      : formatPrice(serverShippingMinor, currency)
+                    : totalMinor >= milestoneStage1
+                      ? "رایگان"
+                      : formatPrice(550000, currency)}
               </strong>
             </div>
             <div>
@@ -781,18 +847,18 @@ export default function CheckoutPage() {
               <strong id="checkoutCoupon">{appliedCoupon ? appliedCoupon : "بدون کد"}</strong>
             </div>
             <div className="is-total">
-              <span>مبلغ قابل تایید</span>
-              <strong id="checkoutTotal">
+              <span>مبلغ قابل پرداخت</span>
+              <strong id="checkoutTotal" className="tnum">
                 {formatPrice(
-                  Math.max(0, totalMinor - serverDiscountMinor) + (serverShippingMinor ?? 0),
+                  Math.max(0, totalMinor - serverDiscountMinor) + (items.length === 0 ? 0 : (serverShippingMinor ?? 0)),
                   currency,
                 )}
               </strong>
             </div>
-            <small>مبالغ مستقیماً از قیمت‌گذاری سرور (Catalog API) محاسبه شده‌اند.</small>
+            <small>مبالغ با احتساب مالیات و بر اساس تعرفه رسمی درمالایت محاسبه شده‌اند.</small>
           </div>
           <div className="dv-preview-note" style={{ marginTop: 16 }}>
-            <Link href="/account" style={{ color: "var(--dv-action, #7A4B60)", fontWeight: 700, textDecoration: "none" }}>
+            <Link href="/account" style={{ color: "var(--dv-action, #5C2E42)", fontWeight: 700, textDecoration: "none" }}>
               مشاهده سفارش‌های قبلی در پنل کاربری ←
             </Link>
           </div>

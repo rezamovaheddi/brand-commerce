@@ -16,8 +16,15 @@ export default function FloatingCompareBar() {
     setIsCollapsed(true);
   }, [pathname]);
 
-  // Don't show on the comparison page itself or if no products are queued
-  if (products.length === 0 || pathname === "/compare") {
+  // Hide on compare, cart, checkout, or orders pages, or when empty
+  if (
+    products.length === 0 ||
+    pathname === "/compare" ||
+    pathname === "/cart" ||
+    pathname === "/checkout" ||
+    pathname === "/account" ||
+    pathname.startsWith("/orders")
+  ) {
     return null;
   }
 
@@ -33,14 +40,14 @@ export default function FloatingCompareBar() {
         zIndex: 88,
         width: "calc(100vw - 32px)",
         maxWidth: 620,
-        backgroundColor: "rgba(250, 247, 243, 0.96)",
+        backgroundColor: "rgba(249, 247, 244, 0.96)",
         backdropFilter: "blur(14px)",
         WebkitBackdropFilter: "blur(14px)",
-        borderRadius: 22,
-        border: "1px solid var(--dv-sand, #D8C8BC)",
-        boxShadow: "0 16px 36px rgba(35, 26, 21, 0.12), 0 0 0 1px rgba(70, 52, 31, 0.05)",
+        borderRadius: "var(--dv-radius-panel, 24px)",
+        border: "1px solid var(--dv-sand, #E8E2DC)",
+        boxShadow: "0 16px 36px rgba(31, 26, 28, 0.12), 0 0 0 1px rgba(31, 26, 28, 0.05)",
         overflow: "hidden",
-        transition: "all 0.3s cubic-bezier(0.16, 1, 0.3, 1)",
+        transition: "all var(--dv-duration-slow, 280ms) var(--dv-ease, cubic-bezier(0.22, 1, 0.36, 1))",
       }}
       dir="rtl"
     >
@@ -51,19 +58,19 @@ export default function FloatingCompareBar() {
           alignItems: "center",
           justifyContent: "space-between",
           padding: "8px 16px",
-          backgroundColor: "var(--dv-surface, #EFE5DE)",
-          borderBottom: isCollapsed ? "none" : "1px solid var(--dv-line, rgba(70, 52, 31, 0.14))",
+          backgroundColor: "var(--dv-surface, #F2EEE9)",
+          borderBottom: isCollapsed ? "none" : "1px solid var(--dv-line, rgba(31, 26, 28, 0.14))",
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--dv-action, #7A4B60)" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--dv-action, #5C2E42)" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z" />
             <path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z" />
             <path d="M7 21h10" />
             <path d="M12 3v18" />
             <path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2" />
           </svg>
-          <span style={{ fontSize: "0.82rem", fontWeight: 700, color: "var(--dv-navy, #172343)", letterSpacing: 0 }}>
+          <span style={{ fontSize: "0.82rem", fontWeight: 700, color: "var(--dv-navy, #3D1F2D)", letterSpacing: 0 }}>
             میز مقایسه فرمولاسیون
           </span>
           <span
@@ -75,8 +82,8 @@ export default function FloatingCompareBar() {
               flexShrink: 0,
               padding: "2px 8px",
               borderRadius: 9999,
-              backgroundColor: "var(--dv-action, #7A4B60)",
-              color: "#FFFFFF",
+              backgroundColor: "var(--dv-action, #5C2E42)",
+              color: "var(--dv-paper, #FFFFFF)",
             }}
           >
             {formatFaNumber(products.length)} از ۴
@@ -95,7 +102,7 @@ export default function FloatingCompareBar() {
               color: "var(--dv-muted, #705649)",
               cursor: "pointer",
               padding: "4px 6px",
-              minHeight: 36,
+              minHeight: 44,
               display: "inline-flex",
               alignItems: "center",
             }}
@@ -112,10 +119,10 @@ export default function FloatingCompareBar() {
               border: "none",
               fontSize: "0.8rem",
               letterSpacing: 0,
-              color: "var(--dv-ink-soft, #584A3E)",
+              color: "var(--dv-ink-soft, #594F53)",
               cursor: "pointer",
               padding: "4px 6px",
-              minHeight: 36,
+              minHeight: 44,
               display: "inline-flex",
               alignItems: "center",
             }}
@@ -145,9 +152,9 @@ export default function FloatingCompareBar() {
                   position: "relative",
                   width: 48,
                   height: 48,
-                  borderRadius: 12,
-                  border: "1px solid var(--dv-sand, #D8C8BC)",
-                  backgroundColor: "#FFFFFF",
+                  borderRadius: "var(--dv-radius-sm, 12px)",
+                  border: "1px solid var(--dv-sand, #E8E2DC)",
+                  backgroundColor: "var(--dv-paper, #FFFFFF)",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
@@ -162,31 +169,45 @@ export default function FloatingCompareBar() {
                   height={40}
                   style={{ objectFit: "contain" }}
                 />
+                {/* 44px transparent hit area; the danger dot is the visual only. */}
                 <button
                   type="button"
                   onClick={() => removeProduct(p.id)}
                   aria-label={`حذف ${p.title} از مقایسه`}
                   style={{
                     position: "absolute",
-                    top: -6,
-                    left: -6,
-                    width: 18,
-                    height: 18,
+                    top: -14,
+                    left: -14,
+                    width: 44,
+                    height: 44,
                     borderRadius: "50%",
-                    background: "var(--dv-danger, #A12B2B)",
-                    color: "#FFFFFF",
+                    background: "transparent",
                     border: "none",
-                    fontSize: "0.65rem",
                     cursor: "pointer",
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
                   }}
                 >
-                  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <path d="M18 6 6 18" />
-                    <path d="m6 6 12 12" />
-                  </svg>
+                  <span
+                    aria-hidden="true"
+                    style={{
+                      width: 18,
+                      height: 18,
+                      borderRadius: "50%",
+                      background: "var(--dv-danger, #9E3B3B)",
+                      color: "var(--dv-paper, #FFFFFF)",
+                      fontSize: "0.65rem",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                    }}
+                  >
+                    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M18 6 6 18" />
+                      <path d="m6 6 12 12" />
+                    </svg>
+                  </span>
                 </button>
               </div>
             ))}
@@ -197,8 +218,8 @@ export default function FloatingCompareBar() {
                 style={{
                   width: 48,
                   height: 48,
-                  borderRadius: 12,
-                  border: "1px dashed var(--dv-sand, #D8C8BC)",
+                  borderRadius: "var(--dv-radius-sm, 12px)",
+                  border: "1px dashed var(--dv-sand, #E8E2DC)",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
@@ -220,15 +241,15 @@ export default function FloatingCompareBar() {
               minHeight: 44,
               display: "inline-flex",
               alignItems: "center",
-              borderRadius: 14,
-              background: "linear-gradient(135deg, var(--dv-action, #7A4B60) 0%, var(--dv-navy, #172343) 100%)",
-              color: "#FFFFFF",
+              borderRadius: "var(--dv-radius-sm, 12px)",
+              background: "linear-gradient(135deg, var(--dv-action, #5C2E42) 0%, var(--dv-action-hover, #3D1F2D) 100%)",
+              color: "var(--dv-paper, #FFFFFF)",
               fontSize: "0.82rem",
               fontWeight: 700,
               letterSpacing: 0,
               whiteSpace: "nowrap",
               textDecoration: "none",
-              boxShadow: "0 4px 12px rgba(122, 75, 96, 0.25)",
+              boxShadow: "0 4px 12px rgba(92, 46, 66, 0.25)",
             }}
           >
             مشاهده جدول مقایسه ←

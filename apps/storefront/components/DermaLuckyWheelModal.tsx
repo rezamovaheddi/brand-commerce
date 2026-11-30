@@ -7,15 +7,17 @@ interface Prize {
   label: string;
   code: string;
   color: string;
+  /** Slice label color — champagne slice needs dark text for AA contrast. */
+  textColor: string;
 }
 
 const PRIZES: Prize[] = [
-  { id: 1, label: "۱۰٪ تخفیف خرید", code: "DERMALIGHT10", color: "#7A4B60" },
-  { id: 2, label: "ارسال رایگان", code: "FREESHIP", color: "#172343" },
-  { id: 3, label: "سمپل هدیه سرم B5", code: "GIFT-B5", color: "#C29340" },
-  { id: 4, label: "۵۰ امتیاز VIP", code: "VIP50", color: "#276749" },
-  { id: 5, label: "اعتبار نقدی", code: "CREDIT100K", color: "#26365D" },
-  { id: 6, label: "مشاوره اختصاصی", code: "FREE-CONSULT", color: "#9E5D79" },
+  { id: 1, label: "۱۰٪ تخفیف خرید", code: "DERMALIGHT10", color: "var(--dv-plum, #5C2E42)", textColor: "var(--dv-canvas, #F9F7F4)" },
+  { id: 2, label: "ارسال رایگان", code: "FREESHIP", color: "var(--dv-plum-deep, #3D1F2D)", textColor: "var(--dv-canvas, #F9F7F4)" },
+  { id: 3, label: "سمپل هدیه سرم B5", code: "GIFT-B5", color: "var(--dv-champagne, #C9A875)", textColor: "var(--dv-plum-deep, #3D1F2D)" },
+  { id: 4, label: "۵۰ امتیاز VIP", code: "VIP50", color: "var(--dv-sage, #2B5E4B)", textColor: "var(--dv-canvas, #F9F7F4)" },
+  { id: 5, label: "اعتبار نقدی", code: "CREDIT100K", color: "var(--dv-plum-muted, #8A566C)", textColor: "var(--dv-canvas, #F9F7F4)" },
+  { id: 6, label: "مشاوره اختصاصی", code: "FREE-CONSULT", color: "var(--dv-sage, #2B5E4B)", textColor: "var(--dv-canvas, #F9F7F4)" },
 ];
 
 interface DermaLuckyWheelModalProps {
@@ -76,7 +78,7 @@ export default function DermaLuckyWheelModal({
         alignItems: "center",
         justifyContent: "center",
         padding: 16,
-        backgroundColor: "rgba(23, 35, 67, 0.62)",
+        backgroundColor: "rgba(61, 31, 45, 0.62)",
         backdropFilter: "blur(12px)",
         WebkitBackdropFilter: "blur(12px)",
       }}
@@ -86,10 +88,10 @@ export default function DermaLuckyWheelModal({
         style={{
           width: "100%",
           maxWidth: 440,
-          backgroundColor: "var(--dv-paper, #FAF7F3)",
+          backgroundColor: "var(--dv-paper, #FFFFFF)",
           borderRadius: 28,
-          border: "1px solid var(--dv-sand, #D8C8BC)",
-          boxShadow: "0 25px 50px -12px rgba(23, 35, 67, 0.3)",
+          border: "1px solid var(--dv-sand, #E8E2DC)",
+          boxShadow: "0 25px 50px -12px rgba(61, 31, 45, 0.3)",
           padding: "32px 24px",
           textAlign: "center",
           position: "relative",
@@ -108,11 +110,11 @@ export default function DermaLuckyWheelModal({
             position: "absolute",
             top: 16,
             left: 16,
-            background: "var(--dv-surface, #EFE5DE)",
-            border: "1px solid var(--dv-sand, #D8C8BC)",
+            background: "var(--dv-surface, #F2EEE9)",
+            border: "1px solid var(--dv-sand, #E8E2DC)",
             borderRadius: "50%",
-            width: 36,
-            height: 36,
+            width: 44,
+            height: 44,
             fontSize: "0.9rem",
             cursor: "pointer",
             display: "flex",
@@ -134,15 +136,15 @@ export default function DermaLuckyWheelModal({
             letterSpacing: 0,
             padding: "4px 12px",
             borderRadius: 9999,
-            backgroundColor: "var(--dv-rose-mist, #F2DDE6)",
-            color: "var(--dv-action, #7A4B60)",
+            backgroundColor: "var(--dv-rose-mist, #F6EFF2)",
+            color: "var(--dv-action, #5C2E42)",
             marginBottom: 8,
           }}
         >
           باشگاه مشتریان وفادار درمالایت
         </span>
 
-        <h3 style={{ fontSize: "1.25rem", fontWeight: 800, color: "var(--dv-navy, #172343)", marginBottom: 6, letterSpacing: 0 }}>
+        <h3 style={{ fontSize: "1.25rem", fontWeight: 800, color: "var(--dv-navy, #3D1F2D)", marginBottom: 6, letterSpacing: 0 }}>
           گردونه جوایز و شانس درما کلاب
         </h3>
         <p style={{ fontSize: "0.82rem", color: "var(--dv-muted, #705649)", marginBottom: 20, letterSpacing: 0 }}>
@@ -163,7 +165,7 @@ export default function DermaLuckyWheelModal({
               height: 0,
               borderLeft: "12px solid transparent",
               borderRight: "12px solid transparent",
-              borderTop: "20px solid var(--dv-danger, #A12B2B)",
+              borderTop: "20px solid var(--dv-danger, #9E3B3B)",
               filter: "drop-shadow(0 2px 4px rgba(0,0,0,0.2))",
             }}
           />
@@ -174,8 +176,8 @@ export default function DermaLuckyWheelModal({
               width: "100%",
               height: "100%",
               borderRadius: "50%",
-              border: "6px solid var(--dv-navy, #172343)",
-              boxShadow: "0 10px 25px rgba(23, 35, 67, 0.18)",
+              border: "6px solid var(--dv-navy, #3D1F2D)",
+              boxShadow: "0 10px 25px rgba(61, 31, 45, 0.18)",
               transform: `rotate(${rotation}deg)`,
               transition: isSpinning ? "transform 3.2s cubic-bezier(0.15, 0.9, 0.2, 1)" : "none",
               overflow: "hidden",
@@ -199,7 +201,7 @@ export default function DermaLuckyWheelModal({
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
-                    color: "#FFFFFF",
+                    color: prize.textColor,
                   }}
                 >
                   <span
@@ -228,15 +230,15 @@ export default function DermaLuckyWheelModal({
               width: 48,
               height: 48,
               borderRadius: "50%",
-              backgroundColor: "var(--dv-paper, #FAF7F3)",
-              border: "4px solid var(--dv-navy, #172343)",
-              boxShadow: "0 4px 10px rgba(23, 35, 67, 0.15)",
+              backgroundColor: "var(--dv-paper, #FFFFFF)",
+              border: "4px solid var(--dv-navy, #3D1F2D)",
+              boxShadow: "0 4px 10px rgba(61, 31, 45, 0.15)",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
               fontSize: "1.1rem",
               fontWeight: 800,
-              color: "var(--dv-action, #7A4B60)",
+              color: "var(--dv-action, #5C2E42)",
             }}
           >
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -251,8 +253,8 @@ export default function DermaLuckyWheelModal({
         {wonPrize && (
           <div
             style={{
-              backgroundColor: "var(--dv-success-bg, #EFF8F3)",
-              border: "1px solid rgba(39, 103, 73, 0.28)",
+              backgroundColor: "var(--dv-success-bg, #EBF3EF)",
+              border: "1px solid rgba(43, 94, 75, 0.28)",
               borderRadius: 16,
               padding: "12px 18px",
               width: "100%",
@@ -260,15 +262,15 @@ export default function DermaLuckyWheelModal({
               animation: "fadeIn 0.3s ease",
             }}
           >
-            <span style={{ fontSize: "0.78rem", color: "var(--dv-success, #276749)", fontWeight: 700, display: "block", letterSpacing: 0 }}>
+            <span style={{ fontSize: "0.78rem", color: "var(--dv-success, #2B5E4B)", fontWeight: 700, display: "block", letterSpacing: 0 }}>
               تبریک! شما برنده جایزه زیر شدید:
             </span>
-            <span style={{ fontSize: "1rem", fontWeight: 800, color: "var(--dv-success, #276749)", display: "block", margin: "4px 0", letterSpacing: 0 }}>
+            <span style={{ fontSize: "1rem", fontWeight: 800, color: "var(--dv-success, #2B5E4B)", display: "block", margin: "4px 0", letterSpacing: 0 }}>
               {wonPrize.label}
             </span>
             <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8, marginTop: 4 }}>
-              <span style={{ fontSize: "0.72rem", color: "var(--dv-success, #276749)", letterSpacing: 0 }}>کد جایزه:</span>
-              <kbd style={{ padding: "2px 8px", background: "#FFFFFF", borderRadius: 6, border: "1px solid rgba(39, 103, 73, 0.28)", fontWeight: 800, color: "var(--dv-success, #276749)" }}>
+              <span style={{ fontSize: "0.72rem", color: "var(--dv-success, #2B5E4B)", letterSpacing: 0 }}>کد جایزه:</span>
+              <kbd style={{ padding: "2px 8px", background: "var(--dv-paper, #FFFFFF)", borderRadius: 6, border: "1px solid rgba(43, 94, 75, 0.28)", fontWeight: 800, color: "var(--dv-success, #2B5E4B)" }}>
                 {wonPrize.code}
               </kbd>
             </div>
@@ -285,14 +287,14 @@ export default function DermaLuckyWheelModal({
             minHeight: 46,
             padding: "12px",
             borderRadius: 14,
-            background: isSpinning ? "var(--dv-muted, #705649)" : "linear-gradient(135deg, var(--dv-action, #7A4B60) 0%, var(--dv-navy, #172343) 100%)",
-            color: "#FFFFFF",
+            background: isSpinning ? "var(--dv-muted, #705649)" : "linear-gradient(135deg, var(--dv-action, #5C2E42) 0%, var(--dv-navy, #3D1F2D) 100%)",
+            color: "var(--dv-canvas, #F9F7F4)",
             border: "none",
             fontSize: "0.95rem",
             fontWeight: 800,
             letterSpacing: 0,
             cursor: isSpinning ? "not-allowed" : "pointer",
-            boxShadow: "0 8px 20px rgba(122, 75, 96, 0.3)",
+            boxShadow: "0 8px 20px rgba(92, 46, 66, 0.3)",
             transition: "all 0.2s ease",
             display: "inline-flex",
             alignItems: "center",

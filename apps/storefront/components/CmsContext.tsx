@@ -99,12 +99,12 @@ export function FrontendAdminBar({ inAnnouncementStack = false }: { inAnnounceme
           gap: 8,
           flexWrap: "wrap",
           maxWidth: "100%",
-          background: "rgba(23, 35, 67, 0.94)",
-          color: "#FAF7F3",
+          background: "rgba(61, 31, 45, 0.94)",
+          color: "#FFFFFF",
           padding: adminBarOpen ? "6px 12px" : "4px 10px",
           borderRadius: 999,
-          border: "1px solid rgba(197, 160, 89, 0.45)",
-          boxShadow: "0 8px 20px rgba(23, 35, 67, 0.16)",
+          border: "1px solid rgba(201, 168, 117, 0.45)",
+          boxShadow: "0 8px 20px rgba(61, 31, 45, 0.16)",
           fontSize: "0.75rem",
         }}
       >
@@ -114,7 +114,7 @@ export function FrontendAdminBar({ inAnnouncementStack = false }: { inAnnounceme
           style={{
             background: "transparent",
             border: "none",
-            color: "#F4D996",
+            color: "#C9A875",
             fontWeight: 700,
             cursor: "pointer",
             fontFamily: "inherit",
@@ -128,7 +128,7 @@ export function FrontendAdminBar({ inAnnouncementStack = false }: { inAnnounceme
         <Link
           href={editTarget.href}
           style={{
-            background: "#7A4B60",
+            background: "#5C2E42",
             color: "#FFFFFF",
             padding: "4px 10px",
             borderRadius: 999,
@@ -146,7 +146,7 @@ export function FrontendAdminBar({ inAnnouncementStack = false }: { inAnnounceme
             <Link
               href="/admin"
               style={{
-                color: "#FAF7F3",
+                color: "#FFFFFF",
                 textDecoration: "none",
                 padding: "4px 10px",
                 borderRadius: 999,
@@ -164,7 +164,7 @@ export function FrontendAdminBar({ inAnnouncementStack = false }: { inAnnounceme
               style={{
                 background: "transparent",
                 border: "none",
-                color: "#D8C8BC",
+                color: "#E8E2DC",
                 cursor: "pointer",
                 fontSize: "0.74rem",
                 fontFamily: "inherit",

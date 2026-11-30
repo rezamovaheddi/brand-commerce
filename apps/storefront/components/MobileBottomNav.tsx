@@ -20,9 +20,9 @@ export default function MobileBottomNav() {
     return pathname.startsWith(href);
   };
 
-  const handleOpenSearch = () => {
+  const handleOpenAdvisor = () => {
     if (typeof window !== "undefined") {
-      window.dispatchEvent(new CustomEvent("dermalight:open-command-palette"));
+      window.dispatchEvent(new CustomEvent("dermalight:open-advisor"));
     }
   };
 
@@ -35,11 +35,11 @@ export default function MobileBottomNav() {
         left: 0,
         right: 0,
         zIndex: 85,
-        backgroundColor: "rgba(250, 247, 243, 0.95)",
+        backgroundColor: "rgba(255, 255, 255, 0.96)",
         backdropFilter: "blur(18px)",
         WebkitBackdropFilter: "blur(18px)",
-        borderTop: "1px solid var(--dv-sand, #D8C8BC)",
-        boxShadow: "0 -8px 25px rgba(35, 26, 21, 0.08)",
+        borderTop: "1px solid rgba(31, 26, 28, 0.08)",
+        boxShadow: "0 -6px 24px rgba(31, 26, 28, 0.06)",
         paddingBottom: "max(env(safe-area-inset-bottom), 8px)",
         paddingTop: 6,
       }}
@@ -64,7 +64,7 @@ export default function MobileBottomNav() {
             justifyContent: "center",
             gap: 3,
             minHeight: 44,
-            color: isActive("/") ? "var(--dv-action, #7A4B60)" : "var(--dv-muted, #705649)",
+            color: isActive("/") ? "var(--dv-action, #5C2E42)" : "var(--dv-muted, #705649)",
             fontWeight: isActive("/") ? 800 : 600,
             fontSize: "0.68rem",
             letterSpacing: 0,
@@ -76,6 +76,18 @@ export default function MobileBottomNav() {
             <polyline points="9 22 9 12 15 12 15 22" />
           </svg>
           <span>خانه</span>
+          {isActive("/") && (
+            <span
+              aria-hidden="true"
+              style={{
+                width: 24,
+                height: 2,
+                borderRadius: 9999,
+                backgroundColor: "var(--dv-action, #5C2E42)",
+                marginTop: 1,
+              }}
+            />
+          )}
         </Link>
 
         {/* 2. Catalog */}
@@ -88,7 +100,7 @@ export default function MobileBottomNav() {
             justifyContent: "center",
             gap: 3,
             minHeight: 44,
-            color: isActive("/products") ? "var(--dv-action, #7A4B60)" : "var(--dv-muted, #705649)",
+            color: isActive("/products") ? "var(--dv-action, #5C2E42)" : "var(--dv-muted, #705649)",
             fontWeight: isActive("/products") ? 800 : 600,
             fontSize: "0.68rem",
             letterSpacing: 0,
@@ -102,46 +114,47 @@ export default function MobileBottomNav() {
             <rect width="7" height="7" x="3" y="14" rx="1" />
           </svg>
           <span>محصولات</span>
+          {isActive("/products") && (
+            <span
+              aria-hidden="true"
+              style={{
+                width: 24,
+                height: 2,
+                borderRadius: 9999,
+                backgroundColor: "var(--dv-action, #5C2E42)",
+                marginTop: 1,
+              }}
+            />
+          )}
         </Link>
 
-        {/* 3. Search (Command Palette) */}
+        {/* 3. Center Integrated Smart Skin Advisor */}
         <button
           type="button"
-          onClick={handleOpenSearch}
+          onClick={handleOpenAdvisor}
+          aria-label="مشاور هوشمند پوست"
           style={{
             display: "flex",
             flexDirection: "column",
             alignItems: "center",
             justifyContent: "center",
-            gap: 3,
-            minHeight: 44,
-            color: "var(--dv-muted, #705649)",
-            fontWeight: 600,
-            fontSize: "0.68rem",
+            gap: 2,
+            minHeight: 48,
+            padding: "4px 8px",
+            borderRadius: 12,
+            background: "var(--dv-whisper, #F6EFF2)",
+            border: "1px solid var(--dv-plum-border, #E5D5DC)",
+            color: "var(--dv-action, #5C2E42)",
+            fontWeight: 700,
+            fontSize: "0.66rem",
             letterSpacing: 0,
-            background: "none",
-            border: "none",
             cursor: "pointer",
           }}
         >
-          <div
-            style={{
-              width: 32,
-              height: 32,
-              borderRadius: "50%",
-              background: "var(--dv-rose-mist, #F2DDE6)",
-              color: "var(--dv-action, #7A4B60)",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
-              <circle cx="11" cy="11" r="8" />
-              <line x1="21" y1="21" x2="16.65" y2="16.65" />
-            </svg>
-          </div>
-          <span>جستجو</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+            <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z" />
+          </svg>
+          <span>مشاور پوست</span>
         </button>
 
         {/* 4. Compare */}
@@ -154,7 +167,7 @@ export default function MobileBottomNav() {
             justifyContent: "center",
             gap: 3,
             minHeight: 44,
-            color: isActive("/compare") ? "var(--dv-action, #7A4B60)" : "var(--dv-muted, #705649)",
+            color: isActive("/compare") ? "var(--dv-action, #5C2E42)" : "var(--dv-muted, #705649)",
             fontWeight: isActive("/compare") ? 800 : 600,
             fontSize: "0.68rem",
             letterSpacing: 0,
@@ -176,8 +189,8 @@ export default function MobileBottomNav() {
                   position: "absolute",
                   top: -4,
                   right: -8,
-                  backgroundColor: "var(--dv-action, #7A4B60)",
-                  color: "#FFFFFF",
+                  backgroundColor: "var(--dv-action, #5C2E42)",
+                  color: "var(--dv-paper)",
                   fontSize: "0.6rem",
                   fontWeight: 800,
                   width: 16,
@@ -193,6 +206,18 @@ export default function MobileBottomNav() {
             )}
           </div>
           <span>مقایسه</span>
+          {isActive("/compare") && (
+            <span
+              aria-hidden="true"
+              style={{
+                width: 24,
+                height: 2,
+                borderRadius: 9999,
+                backgroundColor: "var(--dv-action, #5C2E42)",
+                marginTop: 1,
+              }}
+            />
+          )}
         </Link>
 
         {/* 5. Cart */}
@@ -206,7 +231,7 @@ export default function MobileBottomNav() {
             justifyContent: "center",
             gap: 3,
             minHeight: 44,
-            color: count > 0 ? "var(--dv-action, #7A4B60)" : "var(--dv-muted, #705649)",
+            color: count > 0 ? "var(--dv-action, #5C2E42)" : "var(--dv-muted, #705649)",
             fontWeight: count > 0 ? 800 : 600,
             fontSize: "0.68rem",
             letterSpacing: 0,
@@ -228,8 +253,8 @@ export default function MobileBottomNav() {
                   position: "absolute",
                   top: -4,
                   right: -8,
-                  backgroundColor: "var(--dv-success, #276749)",
-                  color: "#FFFFFF",
+                  backgroundColor: "var(--dv-success, #2B5E4B)",
+                  color: "var(--dv-paper)",
                   fontSize: "0.6rem",
                   fontWeight: 800,
                   width: 16,

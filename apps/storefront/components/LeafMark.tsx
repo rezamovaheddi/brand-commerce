@@ -21,12 +21,12 @@ export default function LeafMark({ size = 20, className }: LeafMarkProps) {
       {/* Leaf body */}
       <path
         d="M20 4C10.6 4.5 4.5 10.6 4 20c9.4-.5 15.5-6.6 16-16Z"
-        fill="var(--dv-gold-light, var(--dv-gold-pure, #E2BE74))"
+        fill="var(--dv-gold-light, var(--dv-gold-pure, #C9A875))"
       />
       {/* Vein */}
       <path
         d="M4 20C8.6 14.4 13.6 9.4 20 4"
-        stroke="var(--dv-gold, #6F4A14)"
+        stroke="var(--dv-gold, #8A6B3F)"
         strokeWidth="1.6"
         strokeLinecap="round"
       />

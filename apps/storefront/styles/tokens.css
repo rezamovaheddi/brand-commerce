@@ -1,76 +1,112 @@
-/* BRAND COMMERCE PLATFORM — WARM CLINICAL LUXURY DESIGN TOKENS
-   Source of Truth: UI_UX_MASTER_PROMPT_FA.md & DTCG 2025.10 (tokens/brand.tokens.json)
-   Palette: Canvas #F7F0E9, Surface #EFE5DE, Paper #FAF7F3, Ink #231A15 (espresso, runtime —
-   15.99:1 AAA on paper), Ink-Cocoa #492E22 (DTCG color.primitives.ink — alias for parity),
-   Action #7A4B60, Dusty Rose #C38AA3, Sand #D8C8BC, Navy #172343.
+/* BRAND COMMERCE PLATFORM — DERMALIGHT 2.0 UNIFIED CLINICAL-LUXURY TOKENS
+   Source of Truth (2026-11-29 canon unification): the two user-approved 2.0
+   artifacts reconciled into ONE canon —
+   1. "Dermalight Design System 2.0" (mobile-first UI/UX doc) = token canon:
+      Canvas #F9F7F4, Linen #F2EEE9, Whisper #F6EFF2, Plum #5C2E42 / Deep #3D1F2D,
+      Sage #2B5E4B, Ink #1F1A1C, Champagne #C9A875 family, Hairline #E8E2DC,
+      Terracotta #9E3B3B, radii 12/16/24, ease cubic-bezier(0.22,1,0.36,1).
+   2. "Phase 2 screens" artifact = content/UX spec, reconciled onto (1)
+      (its gold #B58E4C -> champagne, hover #452033 -> deep, danger -> terracotta).
+   Replaced palette: rose-gold era (#7A4B60 action, #F7F0E9 canvas, navy/gold
+   families). Legacy --dv-* NAMES are preserved so components never break;
+   navy/gold/rose vars now alias canon values (documented below).
 
-   RUNTIME-ONLY families (no DTCG entry yet — preserve on any regeneration):
-   navy #172343/#26365D, gold family #6F4A14/#C29340/#E2BE74/#FFF4CF/#E9CB8A,
-   ink-soft #584A3E, text-secondary #55493E, --dv-line, shadows, gradients, glass blurs,
-   --dv-content. See docs/evidence/TOKEN_PARITY_REPORT.md for the full matrix. */
+   DTCG parity: tokens/brand.tokens.json mirrors these primitives; generated
+   layer (generated-tokens.css --dtcg-*) + contracts tokens.ts come from
+   tokens:export. Runtime-ONLY rules here: letter-spacing 0 (Persian joining),
+   reduced-motion kill-switch, --dv-radius-xl 34px, --dv-muted #705649 kept
+   darker than canon #8C8085 because #8C8085 fails 4.5:1 AA on canvas (3.5:1).
+   NEVER regenerate this file from DTCG alone — see TOKEN_PARITY_MATRIX.md. */
 
 @layer reset, tokens, base, components, pages, dialogs, utilities, content-pages;
 
 :root {
-  /* Warm Clinical Luxury Core Surfaces */
-  --dv-canvas: #F7F0E9;
-  --dv-surface: #EFE5DE;
-  --dv-paper: #FAF7F3;
+  /* Surfaces — Warm Alabaster family (canon) */
+  --dv-canvas: #F9F7F4;
+  --dv-surface: #F2EEE9;   /* linen — tinted blocks */
+  --dv-paper: #FFFFFF;     /* porcelain cards */
   --dv-white: #FFFFFF;
+  --dv-linen: #F2EEE9;
+  --dv-whisper: #F6EFF2;   /* plum-tinted surface */
 
-  /* Typography / Inks (high contrast on warm backgrounds) */
-  --dv-ink: #231A15;
-  --dv-ink-cocoa: #492E22;
-  --dv-ink-soft: #584A3E;
-  --dv-muted: #705649;
-  --dv-text-secondary: #55493E;
+  /* Typography / Inks (warm clinical) */
+  --dv-ink: #1F1A1C;
+  --dv-ink-cocoa: #3D1F2D; /* was DTCG cocoa #492E22 — now canon plum-deep alias */
+  --dv-ink-soft: #594F53;
+  --dv-muted: #705649;     /* AA-kept (canon faint #8C8085 = 3.5:1 — decorative only) */
+  --dv-text-secondary: #594F53;
+  --dv-ink-faint: #8C8085; /* decorative micro-labels ONLY, never body text */
 
-  /* Brand Accents & Actions */
-  --dv-action: #7A4B60;
-  --dv-action-hover: #653C4F;
-  --dv-dusty-rose: #C38AA3;
-  --dv-rose-mid: #DDA7BE;
-  --dv-blush: #E5C8D5;
-  --dv-rose-mist: #F2DDE6;
-  --dv-taupe: #A58A79;
-  --dv-sand: #D8C8BC;
-  --dv-line: rgba(70, 52, 31, 0.14);
+  /* Signature Plum (brand hierarchy) */
+  --dv-plum: #5C2E42;
+  --dv-plum-deep: #3D1F2D;
+  --dv-plum-muted: #8A566C;
+  --dv-plum-border: #E5D5DC;
+  --dv-plum-tint: #F6EFF2;
 
-  /* Clinical Depth Accents */
-  --dv-navy: #172343;
-  --dv-navy-2: #26365D;
-  --dv-navy-subtle: rgba(23, 35, 67, 0.06);
+  /* Clinical Sage (assurance & success) */
+  --dv-sage: #2B5E4B;
+  --dv-sage-bg: #EBF3EF;
+  --dv-sage-border: #CFE3D9;
 
-  /* Gold & Champagne Highlights */
-  --dv-gold: #6F4A14;
-  --dv-gold-rich: #C29340;
-  --dv-gold-pure: #E2BE74;
-  --dv-gold-bright: #FFF4CF;
-  --dv-gold-light: #E9CB8A;
+  /* Actions */
+  --dv-action: #5C2E42;      /* canon plum = signature CTA */
+  --dv-action-hover: #3D1F2D;
 
-  /* Semantic Feedback States */
-  --dv-success: #276749;
-  --dv-success-bg: #EFF8F3;
-  --dv-warning: #8A5A14;
-  --dv-warning-bg: #FFF9ED;
-  --dv-danger: #A12B2B;
-  --dv-danger-bg: #FDF2F2;
+  /* Champagne (VIP & highlight gold, canon) */
+  --dv-champagne-text: #8A6B3F;
+  --dv-champagne-deep: #7A5C33; /* AA companion: text on champagne-bg/whisper tints */
+  --dv-champagne: #C9A875;
+  --dv-champagne-bg: #F7F2E8;
+  --dv-champagne-border: #E8DCC8;
+
+  /* Legacy gold family -> champagne values (names kept for consumers) */
+  --dv-gold: #8A6B3F;
+  --dv-gold-rich: #C9A875;
+  --dv-gold-pure: #C9A875;
+  --dv-gold-bright: #F7F2E8;
+  --dv-gold-light: #C9A875;
+
+  /* Legacy rose family -> champagne/whisper values (names kept) */
+  --dv-dusty-rose: #C9A875;
+  --dv-rose-mid: #E8DCC8;
+  --dv-blush: #F7F2E8;
+  --dv-rose-mist: #F6EFF2;
+  --dv-taupe: #8C8085;
+  --dv-sand: #E8E2DC;      /* was #D8C8BC — now canon hairline tone */
+
+  /* Hairlines & borders */
+  --dv-hairline: #E8E2DC;
+  --dv-line: rgba(31, 26, 28, 0.14);
+
+  /* Legacy navy family -> plum values (names kept; audit removed navy) */
+  --dv-navy: #3D1F2D;
+  --dv-navy-2: #5C2E42;
+  --dv-navy-subtle: rgba(61, 31, 45, 0.06);
+
+  /* Semantic Feedback States (canon-aligned) */
+  --dv-success: #2B5E4B;
+  --dv-success-bg: #EBF3EF;
+  --dv-warning: #8A6B3F;
+  --dv-warning-bg: #FBF6EC; /* canon-A gold-tint — #F7F2E8 + #8A6B3F text = 4.42:1 AA fail */
+  --dv-danger: #9E3B3B;
+  --dv-danger-bg: #FCEEEE;
 
   /* Elevation, Radius & Layout */
-  --dv-radius-sm: 10px; /* aligned to DTCG radius.sm (was 8px) */
-  --dv-radius-md: 18px; /* DTCG name — same value as --dv-radius-card */
-  --dv-radius-card: 18px;
-  --dv-radius-lg: 26px; /* DTCG name — same value as --dv-radius-panel */
-  --dv-radius-panel: 26px;
-  --dv-radius-xl: 34px; /* DTCG radius.xl */
+  --dv-radius-sm: 12px;  /* canon ds-sm */
+  --dv-radius-md: 16px;  /* canon ds-md — same value as --dv-radius-card */
+  --dv-radius-card: 16px;
+  --dv-radius-lg: 24px;  /* canon ds-lg — same value as --dv-radius-panel */
+  --dv-radius-panel: 24px;
+  --dv-radius-xl: 34px;  /* runtime-only, kept from round-007 (phone/hero frames) */
   --dv-radius-pill: 9999px;
-  --dv-shadow-sm: 0 4px 14px rgba(35, 26, 21, 0.04);
-  --dv-shadow: 0 16px 40px rgba(35, 26, 21, 0.07);
-  --dv-shadow-lg: 0 24px 60px rgba(35, 26, 21, 0.10);
-  --dv-focus: 0 0 0 3px rgba(122, 75, 96, 0.25);
+  --dv-shadow-sm: 0 4px 14px rgba(31, 26, 28, 0.04);
+  --dv-shadow: 0 16px 40px rgba(31, 26, 28, 0.07);
+  --dv-shadow-lg: 0 24px 60px rgba(31, 26, 28, 0.10);
+  --dv-focus: 0 0 0 3px rgba(92, 46, 66, 0.28);
   --dv-content: 1240px;
   --dv-touch: 44px;
-  --dv-ease: cubic-bezier(0.16, 1, 0.3, 1); /* legacy curve, still used by components */
+  --dv-ease: cubic-bezier(0.22, 1, 0.36, 1); /* canon ease; was 0.16,1,0.3,1 */
 
   /* Spacing scale — DTCG space.* (additive; adopt per-component over time) */
   --dv-space-1: 4px;
@@ -99,19 +135,19 @@
   --dv-fs-body: 1rem;                              /* DTCG 16px */
   --dv-fs-caption: 0.8125rem;                      /* DTCG 13px */
 
-  /* Motion — DTCG motion.* (additive; --dv-ease above stays for compatibility) */
+  /* Motion — DTCG motion.* (additive; --dv-ease above now uses the canon curve) */
   --dv-ease-standard: cubic-bezier(0.2, 0, 0, 1);
   --dv-duration-fast: 120ms;
   --dv-duration-base: 180ms;
   --dv-duration-slow: 280ms;
 
-  /* Ambient Gradients */
-  --dv-bg-gradient: radial-gradient(140% 100% at 50% 0%, #FAF7F3 0%, #F7F0E9 40%, #EFE8DC 100%);
-  --dv-card-gradient: linear-gradient(145deg, #FFFFFF 0%, #FAF7F3 100%);
-  --dv-action-gradient: linear-gradient(135deg, #7A4B60 0%, #653C4F 100%);
+  /* Ambient Gradients (canon surfaces) */
+  --dv-bg-gradient: radial-gradient(140% 100% at 50% 0%, #FFFFFF 0%, #F9F7F4 40%, #F2EEE9 100%);
+  --dv-card-gradient: linear-gradient(145deg, #FFFFFF 0%, #F9F7F4 100%);
+  --dv-action-gradient: linear-gradient(135deg, #5C2E42 0%, #3D1F2D 100%);
 
   /* Navigation & Blur */
-  --surface-nav-cream: rgba(250, 247, 243, 0.94);
+  --surface-nav-cream: rgba(249, 247, 244, 0.94);
   --glass-blur-nav: 16px;
   --glass-blur-panel: 20px;
   --glass-blur-pill: 10px;

@@ -83,10 +83,10 @@ const TIERS: TierItem[] = [
     range: "۴٬۰۰۰+ امتیاز",
     minPoints: 4000,
     featured: true,
-    accentColor: "#E2BE74",
+    accentColor: "var(--dv-champagne, #C9A875)",
     borderColor: "transparent",
     buttonBg: "rgba(255, 255, 255, 0.20)",
-    buttonColor: "#FFFFFF",
+    buttonColor: "var(--dv-canvas, #F9F7F4)",
     buttonLabel: "شرایط الماس",
     coupon: "DIAMOND20",
     icon: "diamond",
@@ -103,10 +103,10 @@ const TIERS: TierItem[] = [
     englishName: "Gold",
     range: "۱٬۵۰۰ تا ۳٬۹۹۹ امتیاز",
     minPoints: 1500,
-    accentColor: "#C29340",
-    borderColor: "#E2BE74",
-    buttonBg: "#E2BE74",
-    buttonColor: "#172343",
+    accentColor: "var(--dv-champagne, #C9A875)",
+    borderColor: "var(--dv-champagne, #C9A875)",
+    buttonBg: "var(--dv-champagne, #C9A875)",
+    buttonColor: "var(--dv-plum-deep, #3D1F2D)",
     buttonLabel: "پیشنهاد ویژه",
     coupon: "DERMALIGHT10",
     icon: "gold",
@@ -123,10 +123,10 @@ const TIERS: TierItem[] = [
     englishName: "Silver",
     range: "۵۰۰ تا ۱٬۴۹۹ امتیاز",
     minPoints: 500,
-    accentColor: "#26365D",
-    borderColor: "#D8C8BC",
-    buttonBg: "#EFE5DE",
-    buttonColor: "#172343",
+    accentColor: "var(--dv-plum, #5C2E42)",
+    borderColor: "var(--dv-hairline, #E8E2DC)",
+    buttonBg: "var(--dv-surface, #F2EEE9)",
+    buttonColor: "var(--dv-plum-deep, #3D1F2D)",
     buttonLabel: "مشاهده جزئیات",
     coupon: "SILVER7",
     icon: "silver",
@@ -142,10 +142,10 @@ const TIERS: TierItem[] = [
     englishName: "Bronze",
     range: "۰ تا ۴۹۹ امتیاز",
     minPoints: 0,
-    accentColor: "#A56B46",
-    borderColor: "#D8C8BC",
-    buttonBg: "#F7F0E9",
-    buttonColor: "#492E22",
+    accentColor: "var(--dv-champagne-text, #8A6B3F)",
+    borderColor: "var(--dv-hairline, #E8E2DC)",
+    buttonBg: "var(--dv-canvas, #F9F7F4)",
+    buttonColor: "var(--dv-plum-deep, #3D1F2D)",
     buttonLabel: "سطح پیش‌فرض",
     coupon: "PEARL5",
     icon: "bronze",
@@ -456,7 +456,7 @@ export default function LoyaltyPage() {
     <MuiRtlThemeProvider>
       <Box
         ref={pageRef}
-        sx={{ bgcolor: "var(--dv-canvas, #F7F0E9)", color: "var(--dv-ink, #231A15)", pb: 8, overflowX: "hidden" }}
+        sx={{ bgcolor: "var(--dv-canvas, #F9F7F4)", color: "var(--dv-ink, #1F1A1C)", pb: 8, overflowX: "hidden" }}
       >
         {/* 1. HERO SECTION */}
         <Box
@@ -464,22 +464,22 @@ export default function LoyaltyPage() {
             position: "relative",
             overflow: "hidden",
             background:
-              "linear-gradient(125deg, #C38AA3 0%, #7A4B60 42%, #472845 74%, #172343 100%)",
-            color: "#FFFFFF",
+              "linear-gradient(125deg, var(--dv-champagne, #C9A875) 0%, var(--dv-plum, #5C2E42) 42%, var(--dv-plum, #5C2E42) 74%, var(--dv-plum-deep, #3D1F2D) 100%)",
+            color: "var(--dv-canvas, #F9F7F4)",
             pt: { xs: 7, md: 9 },
             pb: { xs: 8, md: 10 },
           }}
         >
           <MotionFloatingOrb
             size={300}
-            color="rgba(226, 190, 116, 0.24)"
+            color="rgba(201, 168, 117, 0.24)"
             top="-60px"
             left="12%"
             duration={9}
           />
           <MotionFloatingOrb
             size={260}
-            color="rgba(242, 221, 230, 0.16)"
+            color="rgba(246, 239, 242, 0.16)"
             bottom="-80px"
             right="8%"
             duration={11}
@@ -489,7 +489,7 @@ export default function LoyaltyPage() {
             <nav aria-label="مسیر صفحه" style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 18, fontSize: "0.84rem", color: "rgba(255,255,255,0.82)" }}>
               <Link href="/" style={{ color: "inherit", textDecoration: "none" }}>خانه</Link>
               <span aria-hidden="true">/</span>
-              <span aria-current="page" style={{ color: "#FFFFFF", fontWeight: 700 }}>باشگاه مشتریان VIP</span>
+              <span aria-current="page" style={{ color: "var(--dv-canvas, #F9F7F4)", fontWeight: 700 }}>باشگاه مشتریان VIP</span>
             </nav>
             <Box
               sx={{
@@ -508,12 +508,12 @@ export default function LoyaltyPage() {
                 >
                   <Stack direction="row" spacing={1} sx={{ alignItems: "center", mb: 2, gap: 1 }}>
                     <Chip
-                      icon={<AutoAwesomeIcon sx={{ color: "var(--dv-gold-pure, #E2BE74) !important", fontSize: 16 }} />}
+                      icon={<AutoAwesomeIcon sx={{ color: "var(--dv-gold-pure, #C9A875) !important", fontSize: 16 }} />}
                       label="باشگاه اختصاصی درمالایت"
                       size="small"
                       sx={{
                         bgcolor: "rgba(255,255,255,0.16)",
-                        color: "#FFFFFF",
+                        color: "var(--dv-canvas, #F9F7F4)",
                         backdropFilter: "blur(8px)",
                         border: "1px solid rgba(255,255,255,0.22)",
                         fontWeight: 600,
@@ -523,9 +523,9 @@ export default function LoyaltyPage() {
                       label="داده نمونه"
                       size="small"
                       sx={{
-                        bgcolor: "rgba(226, 190, 116, 0.18)",
-                        color: "var(--dv-gold-bright, #FFF4CF)",
-                        border: "1px solid rgba(226, 190, 116, 0.35)",
+                        bgcolor: "rgba(201, 168, 117, 0.18)",
+                        color: "var(--dv-gold-bright, #FBF6EC)",
+                        border: "1px solid rgba(201, 168, 117, 0.35)",
                         fontSize: "0.7rem",
                       }}
                     />
@@ -538,7 +538,7 @@ export default function LoyaltyPage() {
                       lineHeight: 1.35,
                       letterSpacing: 0,
                       mb: 2,
-                      color: "#FFFFFF",
+                      color: "var(--dv-canvas, #F9F7F4)",
                     }}
                   >
                     پاداش وفاداری شما؛
@@ -565,12 +565,12 @@ export default function LoyaltyPage() {
                       size="large"
                       onClick={() => setJoinOpen(true)}
                       sx={{
-                        bgcolor: "var(--dv-paper, #FAF7F3)",
-                        color: "var(--dv-navy, #172343)",
+                        bgcolor: "var(--dv-paper, #FFFFFF)",
+                        color: "var(--dv-navy, #3D1F2D)",
                         px: 3.5,
                         py: 1.3,
                         minHeight: 44,
-                        "&:hover": { bgcolor: "#FFFFFF" },
+                        "&:hover": { bgcolor: "var(--dv-canvas, #F9F7F4)" },
                       }}
                     >
                       عضویت رایگان در باشگاه
@@ -580,7 +580,7 @@ export default function LoyaltyPage() {
                       size="large"
                       href="#how-to-earn"
                       sx={{
-                        color: "#FFFFFF",
+                        color: "var(--dv-canvas, #F9F7F4)",
                         borderColor: "rgba(255,255,255,0.45)",
                         bgcolor: "rgba(255,255,255,0.1)",
                         backdropFilter: "blur(8px)",
@@ -588,7 +588,7 @@ export default function LoyaltyPage() {
                         py: 1.3,
                         minHeight: 44,
                         "&:hover": {
-                          borderColor: "#FFFFFF",
+                          borderColor: "var(--dv-canvas, #F9F7F4)",
                           bgcolor: "rgba(255,255,255,0.2)",
                         },
                       }}
@@ -606,8 +606,8 @@ export default function LoyaltyPage() {
                     background: "rgba(255, 255, 255, 0.14)",
                     backdropFilter: "blur(18px)",
                     border: "1px solid rgba(255, 255, 255, 0.28)",
-                    boxShadow: "0 24px 48px rgba(23, 35, 67, 0.28)",
-                    color: "#FFFFFF",
+                    boxShadow: "0 24px 48px rgba(61, 31, 45, 0.28)",
+                    color: "var(--dv-canvas, #F9F7F4)",
                     p: { xs: 2.5, md: 3.5 },
                   }}
                 >
@@ -616,7 +616,7 @@ export default function LoyaltyPage() {
                       <Typography sx={{ fontSize: "0.78rem", color: "rgba(255,255,255,0.78)", mb: 0.5 }}>
                         سطح فعلی شما
                       </Typography>
-                      <Typography variant="h6" sx={{ fontWeight: 800, color: "#FFFFFF" }}>
+                      <Typography variant="h6" sx={{ fontWeight: 800, color: "var(--dv-canvas, #F9F7F4)" }}>
                         {selectedTier.name} ({selectedTier.englishName})
                       </Typography>
                     </Box>
@@ -627,14 +627,14 @@ export default function LoyaltyPage() {
                         width: 46,
                         height: 46,
                         borderRadius: "14px",
-                        bgcolor: "var(--dv-gold-pure, #E2BE74)",
+                        bgcolor: "var(--dv-gold-pure, #C9A875)",
                         display: "flex",
                         alignItems: "center",
                         justifyContent: "center",
-                        boxShadow: "0 8px 20px rgba(226, 190, 116, 0.36)",
+                        boxShadow: "0 8px 20px rgba(201, 168, 117, 0.36)",
                       }}
                     >
-                      <WorkspacePremiumOutlinedIcon sx={{ color: "var(--dv-navy, #172343)", fontSize: 26 }} />
+                      <WorkspacePremiumOutlinedIcon sx={{ color: "var(--dv-navy, #3D1F2D)", fontSize: 26 }} />
                     </Box>
                   </Stack>
 
@@ -657,7 +657,7 @@ export default function LoyaltyPage() {
                       mb: 1.2,
                       "& .MuiLinearProgress-bar": {
                         borderRadius: 99,
-                        background: "linear-gradient(90deg, #C29340 0%, #E2BE74 100%)",
+                        background: "var(--dv-champagne, #C9A875)",
                       },
                     }}
                   />
@@ -666,7 +666,7 @@ export default function LoyaltyPage() {
                     <Typography sx={{ fontSize: "0.75rem", color: "rgba(255,255,255,0.88)" }}>
                       {formatFaNumber(memberPoints)} / {formatFaNumber(nextGoal)} امتیاز
                     </Typography>
-                    <Typography sx={{ fontSize: "0.75rem", color: "var(--dv-gold-bright, #FFF4CF)", fontWeight: 600 }}>
+                    <Typography sx={{ fontSize: "0.75rem", color: "var(--dv-gold-bright, #FBF6EC)", fontWeight: 600 }}>
                       {pointsRemaining > 0
                         ? `${formatFaNumber(pointsRemaining)} امتیاز تا سطح الماس`
                         : "به سطح الماس رسیده‌اید!"}
@@ -679,13 +679,13 @@ export default function LoyaltyPage() {
         </Box>
 
         {/* 2. MEMBERSHIP TIERS ("سطوح عضویت درما کلاب") */}
-        <Box sx={{ bgcolor: "var(--dv-surface, #EFE5DE)", py: { xs: 6, md: 8 } }}>
+        <Box sx={{ bgcolor: "var(--dv-surface, #F2EEE9)", py: { xs: 6, md: 8 } }}>
           <Container maxWidth="lg">
             <MotionSection>
               <Box sx={{ textAlign: "center", mb: 5 }}>
                 <Typography
                   variant="h2"
-                  sx={{ fontSize: { xs: "1.6rem", md: "2rem" }, color: "var(--dv-navy, #172343)", mb: 1.2 }}
+                  sx={{ fontSize: { xs: "1.6rem", md: "2rem" }, color: "var(--dv-navy, #3D1F2D)", mb: 1.2 }}
                 >
                   سطوح عضویت درما کلاب درمالایت
                 </Typography>
@@ -728,15 +728,15 @@ export default function LoyaltyPage() {
                           overflow: "hidden",
                           p: 1,
                           background: tier.featured
-                            ? "linear-gradient(155deg, #172343 0%, #4A3352 48%, #7A4B60 100%)"
-                            : "var(--dv-paper, #FAF7F3)",
-                          color: tier.featured ? "#FFFFFF" : "var(--dv-ink, #231A15)",
+                            ? "linear-gradient(155deg, var(--dv-plum-deep, #3D1F2D) 0%, var(--dv-plum, #5C2E42) 48%, var(--dv-plum, #5C2E42) 100%)"
+                            : "var(--dv-paper, #FFFFFF)",
+                          color: tier.featured ? "var(--dv-canvas, #F9F7F4)" : "var(--dv-ink, #1F1A1C)",
                           border: isSelected
-                            ? `2px solid ${tier.featured ? "#E2BE74" : tier.accentColor}`
+                            ? `2px solid ${tier.featured ? "var(--dv-champagne, #C9A875)" : tier.accentColor}`
                             : `1.5px solid ${tier.borderColor}`,
                           boxShadow: isSelected
-                            ? "0 18px 36px rgba(122, 75, 96, 0.18)"
-                            : "0 8px 24px rgba(35, 26, 21, 0.06)",
+                            ? "0 18px 36px rgba(92, 46, 66, 0.18)"
+                            : "0 8px 24px rgba(31, 26, 28, 0.06)",
                           transition: "border-color 0.2s ease, box-shadow 0.2s ease",
                         }}
                       >
@@ -749,7 +749,7 @@ export default function LoyaltyPage() {
                                 borderRadius: "14px",
                                 bgcolor: tier.featured
                                   ? "rgba(255,255,255,0.14)"
-                                  : `${tier.accentColor}20`,
+                                  : "var(--dv-champagne-bg, #F7F2E8)",
                                 display: "flex",
                                 alignItems: "center",
                                 justifyContent: "center",
@@ -783,7 +783,7 @@ export default function LoyaltyPage() {
                                   sx={{
                                     fontSize: 17,
                                     mt: "2px",
-                                    color: tier.featured ? "var(--dv-gold-pure, #E2BE74)" : tier.accentColor,
+                                    color: tier.featured ? "var(--dv-gold-pure, #C9A875)" : tier.accentColor,
                                     flexShrink: 0,
                                   }}
                                 />
@@ -791,7 +791,7 @@ export default function LoyaltyPage() {
                                   sx={{
                                     fontSize: "0.82rem",
                                     lineHeight: 1.55,
-                                    color: tier.featured ? "rgba(255,255,255,0.92)" : "var(--dv-ink-soft, #584A3E)",
+                                    color: tier.featured ? "rgba(255,255,255,0.92)" : "var(--dv-ink-soft, #594F53)",
                                   }}
                                 >
                                   {perk}
@@ -839,8 +839,8 @@ export default function LoyaltyPage() {
                   sx={{
                     mt: 3.5,
                     p: { xs: 2, md: 2.5 },
-                    border: "1px solid var(--dv-sand, #D8C8BC)",
-                    bgcolor: "var(--dv-paper, #FAF7F3)",
+                    border: "1px solid var(--dv-sand, #E8E2DC)",
+                    bgcolor: "var(--dv-paper, #FFFFFF)",
                     display: "flex",
                     flexDirection: { xs: "column", md: "row" },
                     alignItems: { xs: "flex-start", md: "center" },
@@ -854,7 +854,7 @@ export default function LoyaltyPage() {
                       sx={{
                         fontWeight: 700,
                         fontSize: "0.95rem",
-                        color: "var(--dv-ink, #231A15)",
+                        color: "var(--dv-ink, #1F1A1C)",
                         display: "flex",
                         alignItems: "center",
                         flexWrap: "wrap",
@@ -897,7 +897,7 @@ export default function LoyaltyPage() {
               <Box>
                 <Typography
                   variant="h2"
-                  sx={{ fontSize: { xs: "1.6rem", md: "2rem" }, color: "var(--dv-navy, #172343)", mb: 1.5, lineHeight: 1.35 }}
+                  sx={{ fontSize: { xs: "1.6rem", md: "2rem" }, color: "var(--dv-navy, #3D1F2D)", mb: 1.5, lineHeight: 1.35 }}
                 >
                   مزایایی که فقط
                   <br />
@@ -932,9 +932,9 @@ export default function LoyaltyPage() {
                       <Card
                         sx={{
                           height: "100%",
-                          bgcolor: "var(--dv-paper, #FAF7F3)",
-                          border: "1px solid var(--dv-sand, #D8C8BC)",
-                          boxShadow: "0 8px 24px rgba(35, 26, 21, 0.06)",
+                          bgcolor: "var(--dv-paper, #FFFFFF)",
+                          border: "1px solid var(--dv-sand, #E8E2DC)",
+                          boxShadow: "0 8px 24px rgba(31, 26, 28, 0.06)",
                           p: 1,
                         }}
                       >
@@ -944,8 +944,8 @@ export default function LoyaltyPage() {
                               width: 42,
                               height: 42,
                               borderRadius: "12px",
-                              bgcolor: "var(--dv-rose-mist, #F2DDE6)",
-                              color: "var(--dv-action, #7A4B60)",
+                              bgcolor: "var(--dv-rose-mist, #F6EFF2)",
+                              color: "var(--dv-action, #5C2E42)",
                               display: "flex",
                               alignItems: "center",
                               justifyContent: "center",
@@ -954,7 +954,7 @@ export default function LoyaltyPage() {
                           >
                             {item.icon}
                           </Box>
-                          <Typography variant="h6" sx={{ fontSize: "1rem", fontWeight: 800, color: "var(--dv-ink, #231A15)", mb: 0.8 }}>
+                          <Typography variant="h6" sx={{ fontSize: "1rem", fontWeight: 800, color: "var(--dv-ink, #1F1A1C)", mb: 0.8 }}>
                             {item.title}
                           </Typography>
                           <Typography sx={{ fontSize: "0.84rem", color: "var(--dv-muted, #705649)", lineHeight: 1.7 }}>
@@ -976,9 +976,9 @@ export default function LoyaltyPage() {
             <Box
               sx={{
                 borderRadius: "28px",
-                background: "linear-gradient(145deg, #172343 0%, #3E2C47 52%, #7A4B60 100%)",
-                border: "1px solid rgba(226, 190, 116, 0.18)",
-                color: "#FFFFFF",
+                background: "linear-gradient(145deg, var(--dv-plum-deep, #3D1F2D) 0%, var(--dv-plum-deep, #3D1F2D) 52%, var(--dv-plum, #5C2E42) 100%)",
+                border: "1px solid rgba(201, 168, 117, 0.18)",
+                color: "var(--dv-canvas, #F9F7F4)",
                 p: { xs: 3, md: 5 },
                 position: "relative",
                 overflow: "hidden",
@@ -989,7 +989,7 @@ export default function LoyaltyPage() {
                 sx={{ justifyContent: "space-between", alignItems: { xs: "flex-start", sm: "center" }, mb: 4, gap: 2 }}
               >
                 <Box>
-                  <Typography variant="h2" sx={{ fontSize: { xs: "1.5rem", md: "1.9rem" }, color: "#FFFFFF", mb: 0.8 }}>
+                  <Typography variant="h2" sx={{ fontSize: { xs: "1.5rem", md: "1.9rem" }, color: "var(--dv-canvas, #F9F7F4)", mb: 0.8 }}>
                     بازار پاداش‌ها
                   </Typography>
                   <Typography sx={{ color: "rgba(255,255,255,0.8)", fontSize: "0.9rem" }}>
@@ -1005,7 +1005,7 @@ export default function LoyaltyPage() {
                       width: 44,
                       height: 44,
                       bgcolor: "rgba(255,255,255,0.12)",
-                      color: "#FFFFFF",
+                      color: "var(--dv-canvas, #F9F7F4)",
                       "&:hover": { bgcolor: "rgba(255,255,255,0.22)" },
                     }}
                   >
@@ -1018,7 +1018,7 @@ export default function LoyaltyPage() {
                       width: 44,
                       height: 44,
                       bgcolor: "rgba(255,255,255,0.12)",
-                      color: "#FFFFFF",
+                      color: "var(--dv-canvas, #F9F7F4)",
                       "&:hover": { bgcolor: "rgba(255,255,255,0.22)" },
                     }}
                   >
@@ -1054,7 +1054,7 @@ export default function LoyaltyPage() {
                         bgcolor: "rgba(255,255,255,0.09)",
                         backdropFilter: "blur(10px)",
                         border: "1px solid rgba(255,255,255,0.16)",
-                        color: "#FFFFFF",
+                        color: "var(--dv-canvas, #F9F7F4)",
                         p: 1.5,
                         height: "100%",
                         display: "flex",
@@ -1074,13 +1074,13 @@ export default function LoyaltyPage() {
                             justifyContent: "center",
                             background:
                               reward.visual === "serum"
-                                ? "linear-gradient(135deg, #3A2A24 0%, #705649 100%)"
+                                ? "linear-gradient(135deg, var(--dv-plum-deep, #3D1F2D) 0%, var(--dv-muted, #705649) 100%)"
                                 : reward.visual === "cream"
-                                ? "linear-gradient(135deg, #FAF7F3 0%, #EFE5DE 100%)"
+                                ? "linear-gradient(135deg, var(--dv-paper, #FFFFFF) 0%, var(--dv-surface, #F2EEE9) 100%)"
                                 : reward.visual === "consult"
-                                ? "linear-gradient(135deg, #172343 0%, #26365D 100%)"
-                                : "linear-gradient(135deg, #653C4F 0%, #9E637D 100%)",
-                            color: reward.visual === "cream" ? "var(--dv-navy, #172343)" : "#FFFFFF",
+                                ? "linear-gradient(135deg, var(--dv-plum-deep, #3D1F2D) 0%, var(--dv-plum, #5C2E42) 100%)"
+                                : "linear-gradient(135deg, var(--dv-plum-deep, #3D1F2D) 0%, var(--dv-champagne, #C9A875) 100%)",
+                            color: reward.visual === "cream" ? "var(--dv-plum-deep, #3D1F2D)" : "var(--dv-canvas, #F9F7F4)",
                             position: "relative",
                           }}
                         >
@@ -1092,8 +1092,8 @@ export default function LoyaltyPage() {
                               top: 10,
                               right: 10,
                               fontSize: "0.68rem",
-                              bgcolor: "rgba(23, 35, 67, 0.55)",
-                              color: "#FFFFFF",
+                              bgcolor: "rgba(61, 31, 45, 0.55)",
+                              color: "var(--dv-canvas, #F9F7F4)",
                             }}
                           />
                           {reward.visual === "consult" ? (
@@ -1109,7 +1109,7 @@ export default function LoyaltyPage() {
                       </Box>
 
                       <Stack direction="row" sx={{ justifyContent: "space-between", alignItems: "center" }}>
-                        <Typography sx={{ color: "var(--dv-gold-pure, #E2BE74)", fontWeight: 700, fontSize: "0.85rem" }}>
+                        <Typography sx={{ color: "var(--dv-gold-pure, #C9A875)", fontWeight: 700, fontSize: "0.85rem" }}>
                           {formatFaNumber(reward.points)} امتیاز
                         </Typography>
                         <Button
@@ -1117,11 +1117,11 @@ export default function LoyaltyPage() {
                           variant="contained"
                           onClick={() => handleRedeem(reward)}
                           sx={{
-                            bgcolor: "var(--dv-paper, #FAF7F3)",
-                            color: "var(--dv-navy, #172343)",
+                            bgcolor: "var(--dv-paper, #FFFFFF)",
+                            color: "var(--dv-navy, #3D1F2D)",
                             px: 1.8,
                             fontSize: "0.78rem",
-                            "&:hover": { bgcolor: "var(--dv-gold-pure, #E2BE74)" },
+                            "&:hover": { bgcolor: "var(--dv-gold-pure, #C9A875)" },
                           }}
                         >
                           {reward.cta}
@@ -1141,7 +1141,7 @@ export default function LoyaltyPage() {
             <Box sx={{ textAlign: "center", mb: 5 }}>
               <Typography
                 variant="h2"
-                sx={{ fontSize: { xs: "1.6rem", md: "2rem" }, color: "var(--dv-navy, #172343)", mb: 1 }}
+                sx={{ fontSize: { xs: "1.6rem", md: "2rem" }, color: "var(--dv-navy, #3D1F2D)", mb: 1 }}
               >
                 چگونه امتیاز کسب کنیم؟
               </Typography>
@@ -1157,7 +1157,7 @@ export default function LoyaltyPage() {
                   display: "grid",
                   gridTemplateColumns: { xs: "1fr", sm: "repeat(2, 1fr)", md: "repeat(4, 1fr)" },
                   gap: 3,
-                  borderTop: "1px solid var(--dv-sand, #D8C8BC)",
+                  borderTop: "1px solid var(--dv-sand, #E8E2DC)",
                   pt: 4,
                 }}
               >
@@ -1170,8 +1170,8 @@ export default function LoyaltyPage() {
                           width: 54,
                           height: 54,
                           borderRadius: "16px",
-                          bgcolor: "var(--dv-rose-mist, #F2DDE6)",
-                          color: "var(--dv-action, #7A4B60)",
+                          bgcolor: "var(--dv-rose-mist, #F6EFF2)",
+                          color: "var(--dv-action, #5C2E42)",
                           display: "inline-flex",
                           alignItems: "center",
                           justifyContent: "center",
@@ -1180,7 +1180,7 @@ export default function LoyaltyPage() {
                       >
                         {step.icon}
                       </Box>
-                      <Typography sx={{ fontWeight: 800, fontSize: "1rem", color: "var(--dv-ink, #231A15)", mb: 0.5 }}>
+                      <Typography sx={{ fontWeight: 800, fontSize: "1rem", color: "var(--dv-ink, #1F1A1C)", mb: 0.5 }}>
                         {step.title}
                       </Typography>
                       <Typography sx={{ fontSize: "0.84rem", color: "var(--dv-muted, #705649)" }}>
@@ -1197,8 +1197,8 @@ export default function LoyaltyPage() {
               sx={{
                 mt: 5,
                 p: { xs: 2.5, md: 3.5 },
-                border: "1px solid var(--dv-sand, #D8C8BC)",
-                background: "linear-gradient(180deg, #FAF7F3 0%, #FFFFFF 100%)",
+                border: "1px solid var(--dv-sand, #E8E2DC)",
+                background: "var(--dv-paper, #FFFFFF)",
               }}
             >
               <Stack
@@ -1207,12 +1207,12 @@ export default function LoyaltyPage() {
                 sx={{ justifyContent: "space-between", alignItems: { xs: "stretch", md: "center" }, gap: 3 }}
               >
                 <Box sx={{ flex: 1 }}>
-                  <Typography variant="h6" sx={{ fontWeight: 800, color: "var(--dv-navy, #172343)", mb: 0.5 }}>
+                  <Typography variant="h6" sx={{ fontWeight: 800, color: "var(--dv-navy, #3D1F2D)", mb: 0.5 }}>
                     شبیه‌ساز محاسبه امتیاز خرید
                   </Typography>
                   <Typography sx={{ fontSize: "0.88rem", color: "var(--dv-muted, #705649)", mb: 2 }}>
                     مبلغ خرید تخمینی:{" "}
-                    <strong style={{ color: "var(--dv-action, #7A4B60)" }}>
+                    <strong style={{ color: "var(--dv-action, #5C2E42)" }}>
                       {formatPriceMinor(purchaseAmountToman * 10)}
                     </strong>
                   </Typography>
@@ -1232,15 +1232,15 @@ export default function LoyaltyPage() {
                     minWidth: { md: 260 },
                     p: 2.5,
                     borderRadius: "16px",
-                    bgcolor: "var(--dv-rose-mist, #F2DDE6)",
-                    border: "1px solid rgba(122, 75, 96, 0.16)",
+                    bgcolor: "var(--dv-rose-mist, #F6EFF2)",
+                    border: "1px solid rgba(92, 46, 66, 0.16)",
                     textAlign: "center",
                   }}
                 >
                   <Typography sx={{ fontSize: "0.82rem", color: "var(--dv-muted, #705649)", mb: 0.5 }}>
                     امتیاز تخمینی این خرید
                   </Typography>
-                  <Typography sx={{ fontSize: "1.6rem", fontWeight: 800, color: "var(--dv-action, #7A4B60)" }}>
+                  <Typography sx={{ fontSize: "1.6rem", fontWeight: 800, color: "var(--dv-action, #5C2E42)" }}>
                     +{formatFaNumber(simulatedEarnedPoints)} امتیاز
                   </Typography>
                 </Box>
@@ -1250,14 +1250,14 @@ export default function LoyaltyPage() {
         </Container>
 
         {/* 6. FAQ SECTION ("سوالات متداول باشگاه") */}
-        <Box sx={{ bgcolor: "var(--dv-surface, #EFE5DE)", py: { xs: 6, md: 8 } }}>
+        <Box sx={{ bgcolor: "var(--dv-surface, #F2EEE9)", py: { xs: 6, md: 8 } }}>
           <Container maxWidth="md">
             <MotionSection>
               <Typography
                 variant="h2"
                 sx={{
                   fontSize: { xs: "1.5rem", md: "1.9rem" },
-                  color: "var(--dv-navy, #172343)",
+                  color: "var(--dv-navy, #3D1F2D)",
                   textAlign: "center",
                   mb: 4,
                 }}
@@ -1269,7 +1269,7 @@ export default function LoyaltyPage() {
                 {FAQS.map((item, idx) => (
                   <Accordion key={idx} defaultExpanded={idx === 0}>
                     <AccordionSummary expandIcon={<ExpandMoreIcon color="primary" />}>
-                      <Typography sx={{ fontWeight: 700, fontSize: "0.95rem", color: "var(--dv-ink, #231A15)" }}>
+                      <Typography sx={{ fontWeight: 700, fontSize: "0.95rem", color: "var(--dv-ink, #1F1A1C)" }}>
                         {item.q}
                       </Typography>
                     </AccordionSummary>
