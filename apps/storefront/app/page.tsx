@@ -1,6 +1,5 @@
 import HomeHero from "../components/HomeHero";
-import HomeQuickNav from "../components/HomeQuickNav";
-import BrandStatement from "../components/BrandStatement";
+import HeroProductShowcase from "../components/HeroProductShowcase";
 import CatalogBookSection from "../components/CatalogBookSection";
 import ClinicalFilmSection from "../components/ClinicalFilmSection";
 import CategoryGrid from "../components/CategoryGrid";
@@ -18,13 +17,10 @@ export default function HomePage() {
       {/* 1. Cinematic Dermalight Hero Section (4-Variant Switcher + ScrollTrigger + Swatches) */}
       <HomeHero />
 
-      {/* 1.5 Wayfinding strip — sticky glass section index + certification proof (round-009/010) */}
-      <HomeQuickNav />
+      {/* 2. Section after Hero: 4-Column Clinical Product Showcase */}
+      <HeroProductShowcase />
 
-      {/* 1.7 Editorial brand statement — clinical promise + verifiable proof chips (round-010) */}
-      <BrandStatement />
-
-      {/* 2. Interactive Three.js 3D Shoppable Open-Book Catalog */}
+      {/* 3. Interactive Three.js 3D Shoppable Open-Book Catalog */}
       <div id="catalog-book">
         <CatalogBookSection />
       </div>

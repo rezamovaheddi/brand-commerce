@@ -92,6 +92,7 @@
  * (Smooth scrolling itself is handled per-click in HomeQuickNav, never via a
  * global scroll-behavior, to avoid fighting GSAP ScrollTrigger.)
  */
+#featured-gallery,
 #catalog-book,
 #films,
 #categories,
@@ -101,4 +102,125 @@
 #trust,
 #club {
   scroll-margin-top: 96px;
+}
+
+/* Section 2 after Hero: MacBook Pro 16" Figma spec (200x720 cards, 73px gap, symmetric color hover expand) */
+.dv-hero-showcase {
+  width: 100%;
+  background-color: #ffffff;
+  padding-block: clamp(56px, 9vw, 160px);
+  overflow-x: clip;
+  border-bottom: 1px solid var(--dv-sand, #d8c8bc);
+}
+
+.dv-hero-showcase__container {
+  max-width: 1180px;
+  margin-inline: auto;
+  padding-inline: clamp(24px, 6vw, 80px);
+}
+
+.dv-hero-showcase__grid {
+  direction: ltr;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 200px));
+  justify-content: center;
+  gap: clamp(20px, 4.22vw, 73px);
+}
+
+.dv-hero-showcase__card {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 200 / 720;
+  background-color: #ffffff;
+  text-decoration: none;
+  overflow: visible;
+  z-index: 1;
+}
+
+.dv-hero-showcase__card:hover,
+.dv-hero-showcase__card:focus-visible {
+  z-index: 5;
+  outline: none;
+}
+
+.dv-hero-showcase__card:focus-visible .dv-hero-showcase__color-layer {
+  box-shadow: 0 0 0 3px rgba(122, 75, 96, 0.35);
+}
+
+.dv-hero-showcase__base-layer {
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: hidden;
+  opacity: 1;
+  transition: opacity 280ms var(--dv-ease-standard, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+.dv-hero-showcase__color-layer {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 168%;
+  height: 100%;
+  display: block;
+  transform: translateX(-50%);
+  overflow: hidden;
+  opacity: 0;
+  clip-path: inset(0 20.238% 0 20.238%);
+  pointer-events: none;
+  transition:
+    clip-path 340ms var(--dv-ease-standard, cubic-bezier(0.22, 1, 0.36, 1)),
+    opacity 280ms var(--dv-ease-standard, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+.dv-hero-showcase__card:hover .dv-hero-showcase__base-layer,
+.dv-hero-showcase__card:focus-visible .dv-hero-showcase__base-layer {
+  opacity: 0;
+}
+
+.dv-hero-showcase__card:hover .dv-hero-showcase__color-layer,
+.dv-hero-showcase__card:focus-visible .dv-hero-showcase__color-layer {
+  opacity: 1;
+  clip-path: inset(0 0% 0 0%);
+}
+
+.dv-hero-showcase__img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  object-position: center;
+}
+
+@media (max-width: 720px) {
+  .dv-hero-showcase {
+    padding-block: 48px;
+  }
+
+  .dv-hero-showcase__container {
+    padding-inline: 16px;
+  }
+
+  .dv-hero-showcase__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .dv-hero-showcase__card {
+    aspect-ratio: 100 / 260;
+    overflow: hidden;
+  }
+
+  .dv-hero-showcase__color-layer {
+    width: 100%;
+    clip-path: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dv-hero-showcase__base-layer,
+  .dv-hero-showcase__color-layer {
+    transition: none;
+  }
 }
