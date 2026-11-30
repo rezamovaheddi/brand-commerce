@@ -239,6 +239,8 @@ export default function CatalogBookSection() {
   const stageRef = useRef<HTMLDivElement | null>(null);
 
   const spread = SPREADS[spreadIndex];
+  const isFirstSpread = spreadIndex === 0;
+  const isLastSpread = spreadIndex === SPREADS.length - 1;
 
   useEffect(() => {
     const prefersReduced =
@@ -266,7 +268,7 @@ export default function CatalogBookSection() {
   }, []);
 
   const handleTurnPage = useCallback((delta: number) => {
-    setSpreadIndex((prev) => (prev + delta + SPREADS.length) % SPREADS.length);
+    setSpreadIndex((prev) => Math.max(0, Math.min(SPREADS.length - 1, prev + delta)));
   }, []);
 
   // RTL Keyboard turning support when user is focused inside catalog book section
@@ -405,6 +407,7 @@ export default function CatalogBookSection() {
         >
           <button
             type="button"
+            disabled={isFirstSpread}
             onClick={() => handleTurnPage(-1)}
             style={{
               minHeight: 44,
@@ -412,10 +415,11 @@ export default function CatalogBookSection() {
               borderRadius: 999,
               border: "1px solid var(--dv-sand, #D8C8BC)",
               background: "var(--dv-white, #FFFFFF)",
-              color: "var(--dv-navy, #172343)",
+              color: isFirstSpread ? "var(--dv-muted, #705649)" : "var(--dv-navy, #172343)",
               fontWeight: 700,
               fontSize: "0.84rem",
-              cursor: "pointer",
+              opacity: isFirstSpread ? 0.45 : 1,
+              cursor: isFirstSpread ? "not-allowed" : "pointer",
             }}
           >
             ‹ صفحه قبلی
@@ -460,17 +464,19 @@ export default function CatalogBookSection() {
 
           <button
             type="button"
+            disabled={isLastSpread}
             onClick={() => handleTurnPage(1)}
             style={{
               minHeight: 44,
               padding: "10px 18px",
               borderRadius: 999,
-              border: "none",
-              background: "var(--dv-action, #7A4B60)",
-              color: "#FFFFFF",
+              border: isLastSpread ? "1px solid var(--dv-sand, #D8C8BC)" : "none",
+              background: isLastSpread ? "var(--dv-surface, #EFE5DE)" : "var(--dv-action, #7A4B60)",
+              color: isLastSpread ? "var(--dv-muted, #705649)" : "#FFFFFF",
               fontWeight: 700,
               fontSize: "0.84rem",
-              cursor: "pointer",
+              opacity: isLastSpread ? 0.55 : 1,
+              cursor: isLastSpread ? "not-allowed" : "pointer",
             }}
           >
             صفحه بعدی ›

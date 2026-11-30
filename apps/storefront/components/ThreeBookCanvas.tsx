@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import * as THREE from "three";
 import gsap from "gsap";
 
@@ -136,6 +137,129 @@ function createStaticCurvedPageGeo(side: -1 | 1): THREE.BufferGeometry {
   geo.setIndex(indices);
   geo.computeVertexNormals();
   return geo;
+}
+
+const VIDEO_STAGE_X = 196;
+const VIDEO_STAGE_Y = 308;
+const VIDEO_STAGE_W = 760;
+const VIDEO_STAGE_H = 428;
+const PAGE_CANVAS_W = 1152;
+const PAGE_CANVAS_H = 1392;
+
+interface SpreadVideoConfig {
+  src: string;
+  title: string;
+  fallbackLabel: string;
+}
+
+const SPREAD_VIDEOS: Record<number, SpreadVideoConfig> = {
+  0: {
+    src: "/videos/carboxygel-mechanism-of-action.mp4",
+    title: "مکانیزم اثر CarboxyGel® — اکسیژن‌رسانی سلولی",
+    fallbackLabel: "مکانیزم اکسیژن‌رسانی CarboxyGel®",
+  },
+  1: {
+    src: "/videos/carboxy-oxygenation-lab.mp4",
+    title: "واکنش کارباکسی و اکسیژن‌رسانی سلولی",
+    fallbackLabel: "واکنش کارباکسی و اکسیژن‌رسانی",
+  },
+  2: {
+    src: "/videos/carboxygel-mechanism-of-action.mp4",
+    title: "مکانیزم اثر CarboxyGel® — اکسیژن‌رسانی سلولی",
+    fallbackLabel: "مکانیزم اکسیژن‌رسانی CarboxyGel®",
+  },
+};
+
+function getSpreadVideoConfig(spreadIdx: number): SpreadVideoConfig {
+  return SPREAD_VIDEOS[spreadIdx] ?? SPREAD_VIDEOS[0];
+}
+
+/**
+ * Sample resting paper (x, z) on `side` at normalized `uFrac` in [0, 1] via linear interpolation.
+ */
+function sampleRestingCurveAt(xs: Float32Array, zs: Float32Array, uFrac: number): { x: number; z: number } {
+  const f = clamp(uFrac, 0, 1) * SEG_U;
+  const i0 = Math.floor(f);
+  const i1 = Math.min(SEG_U, i0 + 1);
+  const alpha = f - i0;
+  return {
+    x: xs[i0] + (xs[i1] - xs[i0]) * alpha,
+    z: zs[i0] + (zs[i1] - zs[i0]) * alpha,
+  };
+}
+
+/**
+ * Build a curved 3D sub-mesh hugging the left resting page (`side = -1`)
+ * aligned with `(VIDEO_STAGE_X, VIDEO_STAGE_Y, VIDEO_STAGE_W, VIDEO_STAGE_H)`.
+ */
+function createLeftVideoStageGeo(): THREE.BufferGeometry {
+  const subCols = 24;
+  const subRows = 14;
+  const cols = subCols + 1;
+  const rows = subRows + 1;
+  const positions = new Float32Array(cols * rows * 3);
+  const uvs = new Float32Array(cols * rows * 2);
+  const indices: number[] = [];
+
+  const { xs, zs } = evalRestingCurve(-1);
+  const uLeft = 1 - VIDEO_STAGE_X / PAGE_CANVAS_W;
+  const uSpan = VIDEO_STAGE_W / PAGE_CANVAS_W;
+
+  for (let iv = 0; iv <= subRows; iv++) {
+    const tV = iv / subRows; // 0 = bottom of stage, 1 = top of stage
+    const py = VIDEO_STAGE_Y + (1 - tV) * VIDEO_STAGE_H;
+    const vFrac = 1 - py / PAGE_CANVAS_H;
+    const y = (vFrac - 0.5) * PAGE_H;
+
+    for (let iu = 0; iu <= subCols; iu++) {
+      const tU = iu / subCols; // 0 = left edge of stage, 1 = right/spine edge
+      const uFrac = uLeft - tU * uSpan;
+      const { x, z } = sampleRestingCurveAt(xs, zs, uFrac);
+      const idx = iv * cols + iu;
+
+      positions[idx * 3] = x;
+      positions[idx * 3 + 1] = y;
+      positions[idx * 3 + 2] = z + 0.006;
+
+      uvs[idx * 2] = tU;
+      uvs[idx * 2 + 1] = tV;
+    }
+  }
+
+  for (let iv = 0; iv < subRows; iv++) {
+    for (let iu = 0; iu < subCols; iu++) {
+      const a = iv * cols + iu;
+      const b = iv * cols + iu + 1;
+      const c = (iv + 1) * cols + iu + 1;
+      const d = (iv + 1) * cols + iu;
+      indices.push(a, b, d, b, c, d);
+    }
+  }
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+  geo.setAttribute("uv", new THREE.BufferAttribute(uvs, 2));
+  geo.setIndex(indices);
+  geo.computeVertexNormals();
+  return geo;
+}
+
+/**
+ * Alpha mask texture giving the curved 3D video stage crisp rounded corners.
+ */
+function createRoundedStageAlphaTexture(): THREE.CanvasTexture {
+  const c = document.createElement("canvas");
+  c.width = 380;
+  c.height = 214;
+  const ctx = c.getContext("2d")!;
+  ctx.fillStyle = "#000000";
+  ctx.fillRect(0, 0, c.width, c.height);
+  drawRoundedRect(ctx, 0, 0, c.width, c.height, 14);
+  ctx.fillStyle = "#FFFFFF";
+  ctx.fill();
+  const tex = new THREE.CanvasTexture(c);
+  tex.needsUpdate = true;
+  return tex;
 }
 
 /**
@@ -684,6 +808,7 @@ function createPageTexture(
   spread: BookSpreadData,
   side: "right" | "left",
   loadedImages: Record<string, HTMLImageElement>,
+  posterVideo?: HTMLVideoElement | null,
 ): THREE.CanvasTexture {
   const W = 1152;
   const H = 1392;
@@ -868,37 +993,41 @@ function createPageTexture(
     ctx.font = `400 25px ${fontName}`;
     wrapText(ctx, spread.leftLead, W / 2, 224, W - 196, 40, "center");
 
-    // Silk gallery stage for featured bottles (no unclickable web buttons)
-    const stageY = 336;
-    const stageH = 380;
-    drawRoundedRect(ctx, 88, stageY, W - 176, stageH, 30);
-    const stageGrad = ctx.createRadialGradient(W / 2, stageY + stageH / 2, 24, W / 2, stageY + stageH / 2, 410);
-    stageGrad.addColorStop(0, "#FFFFFF");
-    stageGrad.addColorStop(0.6, "#F7EFE6");
-    stageGrad.addColorStop(1, "#EAE0D3");
-    ctx.fillStyle = stageGrad;
+    // Framed 16:9 clinical video stage (live curved VideoTexture renders above it; poster frame keeps page-turns seamless)
+    drawRoundedRect(ctx, VIDEO_STAGE_X - 4, VIDEO_STAGE_Y - 4, VIDEO_STAGE_W + 8, VIDEO_STAGE_H + 8, 28);
+    ctx.fillStyle = "#E9DFD2";
     ctx.fill();
-    ctx.strokeStyle = "rgba(182, 140, 74, 0.25)";
-    ctx.lineWidth = 1.6;
+    ctx.strokeStyle = "rgba(182, 140, 74, 0.48)";
+    ctx.lineWidth = 2.2;
     ctx.stroke();
 
-    // Soft plinth shadows under product images
-    ctx.fillStyle = "rgba(35, 26, 21, 0.08)";
-    ctx.beginPath();
-    ctx.ellipse(W / 2 + 160, stageY + stageH - 44, 110, 18, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.beginPath();
-    ctx.ellipse(W / 2 - 160, stageY + stageH - 44, 110, 18, 0, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.save();
+    drawRoundedRect(ctx, VIDEO_STAGE_X, VIDEO_STAGE_Y, VIDEO_STAGE_W, VIDEO_STAGE_H, 24);
+    ctx.clip();
 
-    const p1 = spread.leftProducts[0];
-    const p2 = spread.leftProducts[1];
-    if (p1 && loadedImages[p1.image]) {
-      drawImageContain(ctx, loadedImages[p1.image], W / 2 + 38, stageY + 34, 244, 304);
+    const pGrad = ctx.createLinearGradient(VIDEO_STAGE_X, VIDEO_STAGE_Y, VIDEO_STAGE_X, VIDEO_STAGE_Y + VIDEO_STAGE_H);
+    pGrad.addColorStop(0, "#EFE6DA");
+    pGrad.addColorStop(1, "#E4D8C9");
+    ctx.fillStyle = pGrad;
+    ctx.fillRect(VIDEO_STAGE_X, VIDEO_STAGE_Y, VIDEO_STAGE_W, VIDEO_STAGE_H);
+
+    if (posterVideo && posterVideo.readyState >= 2 && posterVideo.videoWidth > 0 && posterVideo.videoHeight > 0) {
+      const stageRatio = VIDEO_STAGE_W / VIDEO_STAGE_H;
+      const vidRatio = posterVideo.videoWidth / posterVideo.videoHeight;
+      let dw = VIDEO_STAGE_W;
+      let dh = VIDEO_STAGE_H;
+      if (vidRatio > stageRatio) {
+        dh = VIDEO_STAGE_H;
+        dw = dh * vidRatio;
+      } else {
+        dw = VIDEO_STAGE_W;
+        dh = dw / vidRatio;
+      }
+      const dx = VIDEO_STAGE_X + (VIDEO_STAGE_W - dw) / 2;
+      const dy = VIDEO_STAGE_Y + (VIDEO_STAGE_H - dh) / 2;
+      ctx.drawImage(posterVideo, dx, dy, dw, dh);
     }
-    if (p2 && loadedImages[p2.image]) {
-      drawImageContain(ctx, loadedImages[p2.image], W / 2 - 282, stageY + 38, 244, 296);
-    }
+    ctx.restore();
 
     // Two clean editorial specification columns (authentic print cards)
     const cardW = (W - 176 - 32) / 2;
@@ -983,9 +1112,24 @@ export default function ThreeBookCanvas({
   onTurnPage,
 }: ThreeBookCanvasProps) {
   const mountRef = useRef<HTMLDivElement | null>(null);
+  const videoHostRef = useRef<HTMLDivElement | null>(null);
   const [webglUnavailable, setWebglUnavailable] = useState(false);
+  const [isHoveringBook, setIsHoveringBook] = useState(false);
+  const [isHoveringVideo, setIsHoveringVideo] = useState(false);
+  const [isVideoModalOpen, setIsVideoModalOpen] = useState(false);
 
   const bookGroupRef = useRef<THREE.Group | null>(null);
+  const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
+  const videoStageMeshRef = useRef<THREE.Mesh | null>(null);
+  const raycasterRef = useRef<THREE.Raycaster | null>(null);
+  const videoElRef = useRef<HTMLVideoElement | null>(null);
+  const videoSlotsRef = useRef<Record<string, { video: HTMLVideoElement; tex: THREE.VideoTexture; ready: boolean }>>({});
+  const videoStageMatRef = useRef<THREE.MeshStandardMaterial | null>(null);
+  const videoReadyRef = useRef<boolean>(false);
+  const isHoveringBookRef = useRef<boolean>(false);
+  const startedOnVideoRef = useRef<boolean>(false);
+  const modalContainerRef = useRef<HTMLDivElement | null>(null);
+  const modalVideoRef = useRef<HTMLVideoElement | null>(null);
   const rightMatRef = useRef<THREE.MeshStandardMaterial | null>(null);
   const leftMatRef = useRef<THREE.MeshStandardMaterial | null>(null);
 
@@ -1070,6 +1214,8 @@ export default function ThreeBookCanvas({
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(34, width / height, 0.1, 100);
+    cameraRef.current = camera;
+    raycasterRef.current = new THREE.Raycaster();
     const applyCameraFraming = (w: number, h: number) => {
       const aspect = Math.max(0.55, w / Math.max(1, h));
       camera.aspect = aspect;
@@ -1223,23 +1369,35 @@ export default function ThreeBookCanvas({
     bookGroup.add(rightStack);
 
     // Build initial high-res editorial page textures
+    let disposed = false;
+    let pendingTextureRebuild = false;
     const loadedImgs: Record<string, HTMLImageElement> = {};
+    const slots: Record<string, { video: HTMLVideoElement; tex: THREE.VideoTexture; ready: boolean }> = {};
     const buildAllTextures = () => {
+      if (disposed) return;
+      if (isFlippingRef.current || dragStateRef.current.active) {
+        pendingTextureRebuild = true;
+        return;
+      }
+      pendingTextureRebuild = false;
       texturesRef.current.forEach((t) => {
         t.right.dispose();
         t.left.dispose();
       });
-      texturesRef.current = spreads.map((sp) => ({
-        right: createPageTexture(sp, "right", loadedImgs),
-        left: createPageTexture(sp, "left", loadedImgs),
-      }));
-      const initIdx = initialSpreadRef.current;
-      if (rightMatRef.current && texturesRef.current[initIdx]) {
-        rightMatRef.current.map = texturesRef.current[initIdx].right;
+      texturesRef.current = spreads.map((sp, spIdx) => {
+        const posterSlot = slots[getSpreadVideoConfig(spIdx).src];
+        return {
+          right: createPageTexture(sp, "right", loadedImgs),
+          left: createPageTexture(sp, "left", loadedImgs, posterSlot?.video),
+        };
+      });
+      const curIdx = spreadIndexRef.current;
+      if (rightMatRef.current && texturesRef.current[curIdx]) {
+        rightMatRef.current.map = texturesRef.current[curIdx].right;
         rightMatRef.current.needsUpdate = true;
       }
-      if (leftMatRef.current && texturesRef.current[initIdx]) {
-        leftMatRef.current.map = texturesRef.current[initIdx].left;
+      if (leftMatRef.current && texturesRef.current[curIdx]) {
+        leftMatRef.current.map = texturesRef.current[curIdx].left;
         leftMatRef.current.needsUpdate = true;
       }
     };
@@ -1266,6 +1424,105 @@ export default function ThreeBookCanvas({
 
     const leftPageMesh = new THREE.Mesh(leftPageGeo, leftMat);
     bookGroup.add(leftPageMesh);
+
+    // Preload curved 3D video slots for each spread (plays on book hover)
+    const uniqueSrcs = Array.from(new Set(Object.values(SPREAD_VIDEOS).map((v) => v.src)));
+    const cleanupListeners: Array<() => void> = [];
+
+    uniqueSrcs.forEach((src) => {
+      const vid = document.createElement("video");
+      vid.src = src;
+      vid.muted = true;
+      vid.loop = true;
+      vid.playsInline = true;
+      vid.preload = "auto";
+      vid.crossOrigin = "anonymous";
+      // Attach to a hidden off-layout host in the live DOM so browsers do not throttle decoding
+      if (videoHostRef.current) {
+        videoHostRef.current.appendChild(vid);
+      }
+
+      const tex = new THREE.VideoTexture(vid);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.minFilter = THREE.LinearFilter;
+      tex.magFilter = THREE.LinearFilter;
+      tex.generateMipmaps = false;
+
+      const slot = { video: vid, tex, ready: false };
+      slots[src] = slot;
+
+      const onLoaded = () => {
+        if (disposed) return;
+        slot.ready = true;
+        let didSeek = false;
+        if (vid.currentTime < 0.1 && vid.paused) {
+          try {
+            vid.currentTime = 0.6;
+            didSeek = true;
+          } catch {
+            // keep frame 0
+          }
+        }
+        tex.needsUpdate = true;
+        if (!didSeek) {
+          buildAllTextures();
+        }
+        const activeSrc = getSpreadVideoConfig(spreadIndexRef.current).src;
+        if (src === activeSrc) {
+          videoReadyRef.current = true;
+          if (isHoveringBookRef.current && vid.paused) {
+            void vid.play().catch(() => undefined);
+          }
+        }
+      };
+      const onSeeked = () => {
+        if (disposed) return;
+        slot.ready = true;
+        tex.needsUpdate = true;
+        buildAllTextures();
+        if (src === getSpreadVideoConfig(spreadIndexRef.current).src) {
+          videoReadyRef.current = true;
+        }
+      };
+      vid.addEventListener("loadeddata", onLoaded);
+      vid.addEventListener("seeked", onSeeked);
+      vid.load();
+      if (vid.readyState >= 2) {
+        onLoaded();
+      }
+      cleanupListeners.push(() => {
+        vid.removeEventListener("loadeddata", onLoaded);
+        vid.removeEventListener("seeked", onSeeked);
+        vid.pause();
+        vid.removeAttribute("src");
+        vid.load();
+        vid.remove();
+        tex.dispose();
+      });
+    });
+
+    videoSlotsRef.current = slots;
+    const initCfg = getSpreadVideoConfig(initialSpreadRef.current);
+    const initSlot = slots[initCfg.src] ?? Object.values(slots)[0];
+    videoElRef.current = initSlot.video;
+
+    const videoAlphaTex = createRoundedStageAlphaTexture();
+    const videoStageGeo = createLeftVideoStageGeo();
+    const videoStageMat = new THREE.MeshStandardMaterial({
+      map: initSlot.tex,
+      alphaMap: videoAlphaTex,
+      transparent: true,
+      roughness: 0.55,
+      metalness: 0.02,
+      emissive: new THREE.Color(0xffffff),
+      emissiveMap: initSlot.tex,
+      emissiveIntensity: 0.24,
+    });
+    videoStageMatRef.current = videoStageMat;
+    const videoStageMesh = new THREE.Mesh(videoStageGeo, videoStageMat);
+    videoStageMesh.visible = false;
+    videoStageMeshRef.current = videoStageMesh;
+    bookGroup.add(videoStageMesh);
 
     // Soft dynamic cast shadow overlay during page turn
     const castShadowTex = createDynamicPageShadowTexture();
@@ -1340,8 +1597,6 @@ export default function ThreeBookCanvas({
     const particles = new THREE.Points(particleGeo, particleMat);
     scene.add(particles);
 
-    let disposed = false;
-
     buildAllTextures();
     if (typeof document !== "undefined" && document.fonts?.ready) {
       void document.fonts.ready.then(() => {
@@ -1415,6 +1670,29 @@ export default function ThreeBookCanvas({
         }
       }
 
+      const isTurning =
+        isFlippingRef.current || (dragStateRef.current.active && dragStateRef.current.moved);
+      if (pendingTextureRebuild && !isTurning && !dragStateRef.current.active) {
+        buildAllTextures();
+      }
+      const activeCfg = getSpreadVideoConfig(spreadIndexRef.current);
+      const activeSlot = slots[activeCfg.src];
+      if (activeSlot && !activeSlot.ready && activeSlot.video.readyState >= 2) {
+        activeSlot.ready = true;
+        activeSlot.tex.needsUpdate = true;
+        buildAllTextures();
+      }
+      const showVideo = Boolean(activeSlot?.ready) && !isTurning;
+      videoStageMesh.visible = showVideo;
+      if (activeSlot && videoStageMat.map !== activeSlot.tex) {
+        videoStageMat.map = activeSlot.tex;
+        videoStageMat.emissiveMap = activeSlot.tex;
+        videoStageMat.needsUpdate = true;
+      }
+      if (showVideo && activeSlot && !activeSlot.video.paused && activeSlot.video.readyState >= 2) {
+        activeSlot.tex.needsUpdate = true;
+      }
+
       particles.rotation.y = t * 0.03;
       renderer.render(scene, camera);
     };
@@ -1433,6 +1711,14 @@ export default function ThreeBookCanvas({
       disposed = true;
       cancelAnimationFrame(rafId);
       window.removeEventListener("resize", handleResize);
+      cleanupListeners.forEach((fn) => fn());
+      videoSlotsRef.current = {};
+      videoStageMatRef.current = null;
+      videoElRef.current = null;
+      videoStageMeshRef.current = null;
+      cameraRef.current = null;
+      raycasterRef.current = null;
+      videoReadyRef.current = false;
       texturesRef.current.forEach((t) => {
         t.right.dispose();
         t.left.dispose();
@@ -1446,6 +1732,7 @@ export default function ThreeBookCanvas({
       rightStackGeo.dispose();
       rightPageGeo.dispose();
       leftPageGeo.dispose();
+      videoStageGeo.dispose();
       castShadowGeo.dispose();
       frontGeo.dispose();
       backGeo.dispose();
@@ -1455,6 +1742,7 @@ export default function ThreeBookCanvas({
       edgeTex.dispose();
       studioShadowTex.dispose();
       castShadowTex.dispose();
+      videoAlphaTex.dispose();
 
       coverMat.dispose();
       endpaperMat.dispose();
@@ -1464,6 +1752,7 @@ export default function ThreeBookCanvas({
       stackMat.dispose();
       rightMat.dispose();
       leftMat.dispose();
+      videoStageMat.dispose();
       castShadowMat.dispose();
       flipFrontMat.dispose();
       flipBackMat.dispose();
@@ -1592,21 +1881,245 @@ export default function ThreeBookCanvas({
       return;
     }
 
-    // Wrap-aware circular shortest delta in RTL
-    const n = spreads.length;
-    const rawDiff = spreadIndex - prevIdx;
-    const isForward =
-      rawDiff === 1 || rawDiff === -(n - 1);
+    const isForward = spreadIndex > prevIdx;
     const fromSide: -1 | 1 = isForward ? -1 : 1;
 
     animateTurnFrom(0, 1, prevIdx, spreadIndex, fromSide, hoverStateRef.current.grabV);
   }, [spreadIndex, spreads.length]);
+
+  // Sync active spread's video slot, pause others, and play when hovering (if modal closed)
+  useEffect(() => {
+    const activeCfg = getSpreadVideoConfig(spreadIndex);
+    const slots = videoSlotsRef.current;
+    const activeSlot = slots[activeCfg.src];
+    if (activeSlot) {
+      videoElRef.current = activeSlot.video;
+      videoReadyRef.current = activeSlot.ready;
+      if (videoStageMatRef.current && videoStageMatRef.current.map !== activeSlot.tex) {
+        videoStageMatRef.current.map = activeSlot.tex;
+        videoStageMatRef.current.emissiveMap = activeSlot.tex;
+        videoStageMatRef.current.needsUpdate = true;
+      }
+    }
+
+    Object.entries(slots).forEach(([src, slot]) => {
+      if (src !== activeCfg.src && !slot.video.paused) {
+        slot.video.pause();
+      }
+    });
+
+    if (isVideoModalOpen && videoElRef.current && !videoElRef.current.paused) {
+      videoElRef.current.pause();
+    } else if (!isVideoModalOpen && isHoveringBookRef.current && videoElRef.current?.paused) {
+      void videoElRef.current.play().catch(() => undefined);
+    }
+  }, [spreadIndex, isVideoModalOpen]);
+
+  // Manage fullscreen cinema modal: Escape to close, body scroll lock, sync timestamp
+  useEffect(() => {
+    if (!isVideoModalOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    const mv = modalVideoRef.current;
+    if (mv) {
+      try {
+        const inlineTime = videoElRef.current?.currentTime ?? 0;
+        if (inlineTime > 0.1) mv.currentTime = inlineTime;
+      } catch {
+        // ignore seek error before metadata
+      }
+      void mv.play().catch(() => undefined);
+    }
+
+    const onKeyDown = (ev: KeyboardEvent) => {
+      if (ev.key === "Escape") {
+        setIsVideoModalOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+      if (document.fullscreenElement) {
+        void document.exitFullscreen().catch(() => undefined);
+      }
+    };
+  }, [isVideoModalOpen]);
+
+  const isPointerOverBookVideo = (clientX: number, clientY: number, el: HTMLDivElement): boolean => {
+    const mesh = videoStageMeshRef.current;
+    const cam = cameraRef.current;
+    const raycaster = raycasterRef.current;
+    if (!mesh || !mesh.visible || !cam || !raycaster) return false;
+    const rect = el.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return false;
+    const ndcX = ((clientX - rect.left) / rect.width) * 2 - 1;
+    const ndcY = -((clientY - rect.top) / rect.height) * 2 + 1;
+    raycaster.setFromCamera(new THREE.Vector2(ndcX, ndcY), cam);
+    return raycaster.intersectObject(mesh, false).length > 0;
+  };
+
+  const openVideoModal = () => {
+    videoElRef.current?.pause();
+    setIsVideoModalOpen(true);
+  };
+
+  const closeVideoModal = () => {
+    if (document.fullscreenElement) {
+      void document.exitFullscreen().catch(() => undefined);
+    }
+    setIsVideoModalOpen(false);
+  };
+
+  const requestNativeFullscreen = () => {
+    const target = modalContainerRef.current ?? modalVideoRef.current;
+    if (target && target.requestFullscreen && !document.fullscreenElement) {
+      void target.requestFullscreen().catch(() => undefined);
+    } else if (document.fullscreenElement) {
+      void document.exitFullscreen().catch(() => undefined);
+    }
+  };
+
+  const activeVideoCfg = getSpreadVideoConfig(spreadIndex);
+
+  const videoModalPortal =
+    isVideoModalOpen && typeof document !== "undefined"
+      ? createPortal(
+          <div
+            ref={modalContainerRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label={`پخش تمام‌صفحه ${activeVideoCfg.title}`}
+            onClick={(ev) => {
+              if (ev.target === ev.currentTarget) closeVideoModal();
+            }}
+            style={{
+              position: "fixed",
+              inset: 0,
+              width: "100vw",
+              height: "100vh",
+              zIndex: 9999,
+              backgroundColor: "rgba(9, 12, 22, 0.96)",
+              backdropFilter: "blur(14px)",
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              justifyContent: "center",
+              padding: "clamp(12px, 2vw, 24px)",
+            }}
+          >
+            {/* Floating Top Cinema Bar */}
+            <div
+              style={{
+                position: "absolute",
+                top: 16,
+                insetInline: 20,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: 12,
+                zIndex: 2,
+                pointerEvents: "none",
+              }}
+            >
+              <div
+                style={{
+                  padding: "7px 14px",
+                  borderRadius: 999,
+                  background: "rgba(255, 255, 255, 0.12)",
+                  backdropFilter: "blur(10px)",
+                  color: "#FFFFFF",
+                  fontSize: "0.85rem",
+                  fontWeight: 700,
+                  pointerEvents: "auto",
+                }}
+              >
+                {activeVideoCfg.title}
+              </div>
+
+              <div style={{ display: "flex", alignItems: "center", gap: 8, pointerEvents: "auto" }}>
+                <button
+                  type="button"
+                  onClick={requestNativeFullscreen}
+                  style={{
+                    minHeight: 40,
+                    padding: "8px 16px",
+                    borderRadius: 999,
+                    border: "1px solid rgba(255, 255, 255, 0.25)",
+                    background: "rgba(255, 255, 255, 0.12)",
+                    color: "#FFFFFF",
+                    fontSize: "0.82rem",
+                    fontWeight: 700,
+                    cursor: "pointer",
+                  }}
+                >
+                  ⤢ تمام‌صفحه
+                </button>
+                <button
+                  type="button"
+                  onClick={closeVideoModal}
+                  aria-label="بستن پخش ویدیو"
+                  style={{
+                    minWidth: 40,
+                    minHeight: 40,
+                    padding: "8px 16px",
+                    borderRadius: 999,
+                    border: "1px solid rgba(255, 255, 255, 0.28)",
+                    background: "rgba(122, 75, 96, 0.85)",
+                    color: "#FFFFFF",
+                    fontSize: "0.85rem",
+                    fontWeight: 700,
+                    cursor: "pointer",
+                  }}
+                >
+                  ✕ بستن
+                </button>
+              </div>
+            </div>
+
+            {/* Full-Viewport Video Stage */}
+            <video
+              ref={modalVideoRef}
+              src={activeVideoCfg.src}
+              controls
+              autoPlay
+              loop
+              playsInline
+              onClick={(ev) => ev.stopPropagation()}
+              style={{
+                width: "100%",
+                height: "100%",
+                maxWidth: "100vw",
+                maxHeight: "calc(100vh - 96px)",
+                marginTop: 48,
+                borderRadius: 14,
+                objectFit: "contain",
+                backgroundColor: "#000000",
+                boxShadow: "0 28px 80px rgba(0, 0, 0, 0.6)",
+              }}
+            />
+          </div>,
+          document.body,
+        )
+      : null;
 
   const currentSpread = spreads[spreadIndex] ?? spreads[0];
 
   if (webglUnavailable && currentSpread) {
     return (
       <div
+        onMouseEnter={() => {
+          setIsHoveringBook(true);
+          isHoveringBookRef.current = true;
+          void videoElRef.current?.play().catch(() => undefined);
+        }}
+        onMouseLeave={() => {
+          setIsHoveringBook(false);
+          isHoveringBookRef.current = false;
+          videoElRef.current?.pause();
+        }}
         style={{
           width: "100%",
           minHeight: 380,
@@ -1642,153 +2155,262 @@ export default function ThreeBookCanvas({
           }}
         >
           <h3 style={{ fontSize: "1.2rem", fontWeight: 800, marginBottom: 8 }}>{currentSpread.leftTitle}</h3>
-          <p style={{ fontSize: "0.86rem", color: "#524136", lineHeight: 1.7 }}>{currentSpread.leftLead}</p>
+          <p style={{ fontSize: "0.86rem", color: "#524136", lineHeight: 1.7, marginBottom: 12 }}>
+            {currentSpread.leftLead}
+          </p>
+          <video
+            ref={videoElRef}
+            src={activeVideoCfg.src}
+            muted
+            loop
+            playsInline
+            onClick={openVideoModal}
+            title="کلیک برای پخش تمام‌صفحه"
+            style={{ width: "100%", borderRadius: 12, display: "block", cursor: "pointer" }}
+          />
         </article>
+        {videoModalPortal}
       </div>
     );
   }
 
+  const startBookVideoHover = () => {
+    if (!isHoveringBookRef.current) {
+      isHoveringBookRef.current = true;
+      setIsHoveringBook(true);
+    }
+    if (!isVideoModalOpen && videoElRef.current && videoElRef.current.paused) {
+      void videoElRef.current.play().catch(() => undefined);
+    }
+  };
+
+  const stopBookVideoHover = () => {
+    isHoveringBookRef.current = false;
+    setIsHoveringBook(false);
+    if (videoElRef.current && !videoElRef.current.paused) {
+      videoElRef.current.pause();
+    }
+  };
+
   return (
     <div
-      ref={mountRef}
-      onPointerDown={(e) => {
-        if (isFlippingRef.current) return;
-        const rect = e.currentTarget.getBoundingClientRect();
-        const relX = (e.clientX - rect.left) / Math.max(1, rect.width);
-        const relY = (e.clientY - rect.top) / Math.max(1, rect.height);
-        const side: -1 | 1 = relX < 0.5 ? -1 : 1;
-        const delta = side === -1 ? 1 : -1;
-        const targetIdx = (spreadIndex + delta + spreads.length) % spreads.length;
-        const grabV = clamp((0.5 - relY) * 2, -0.85, 0.85);
-
-        dragStateRef.current = {
-          active: true,
-          startX: e.clientX,
-          startY: e.clientY,
-          moved: false,
-          side,
-          progress: 0,
-          targetIndex: targetIdx,
-          grabV,
-        };
-      }}
-      onPointerMove={(e) => {
-        const rect = e.currentTarget.getBoundingClientRect();
-        const relX = (e.clientX - rect.left) / Math.max(1, rect.width);
-        const relY = (e.clientY - rect.top) / Math.max(1, rect.height);
-        const nx = (relX - 0.5) * 2;
-        const ny = (relY - 0.5) * 2;
-        targetTiltRef.current = { x: -ny, y: nx };
-
-        const ds = dragStateRef.current;
-        if (ds.active && !isFlippingRef.current) {
-          const dx = e.clientX - ds.startX;
-          if (Math.abs(dx) > 7) ds.moved = true;
-
-          if (ds.moved) {
-            const dragPx = ds.side === -1 ? dx : -dx;
-            const prog = clamp(dragPx / Math.max(180, rect.width * 0.42), 0.01, 0.98);
-            ds.progress = prog;
-
-            const pivot = flipPivotRef.current;
-            const frontGeo = flipFrontGeoRef.current;
-            const backGeo = flipBackGeoRef.current;
-            const frontMat = flipFrontMatRef.current;
-            const backMat = flipBackMatRef.current;
-            const leftMat = leftMatRef.current;
-            const rightMat = rightMatRef.current;
-            const curTex = texturesRef.current[spreadIndex];
-            const nextTex = texturesRef.current[ds.targetIndex];
-            const shadowMesh = castShadowMeshRef.current;
-            const shadowMat = castShadowMatRef.current;
-
-            if (pivot && frontGeo && backGeo && frontMat && backMat && leftMat && rightMat && curTex && nextTex) {
-              configureTurningTopology(frontGeo, backGeo, ds.side);
-              if (ds.side === -1) {
-                frontMat.map = curTex.left;
-                backMat.map = nextTex.right;
-                leftMat.map = nextTex.left;
-                rightMat.map = curTex.right;
-              } else {
-                frontMat.map = curTex.right;
-                backMat.map = nextTex.left;
-                rightMat.map = nextTex.right;
-                leftMat.map = curTex.left;
-              }
-              frontMat.needsUpdate = true;
-              backMat.needsUpdate = true;
-              leftMat.needsUpdate = true;
-              rightMat.needsUpdate = true;
-              deformTurningSheet(frontGeo, backGeo, prog, ds.side, ds.grabV, false);
-              pivot.visible = true;
-              if (shadowMesh && shadowMat) {
-                shadowMesh.scale.x = prog < 0.5 ? ds.side : -ds.side;
-                shadowMesh.visible = true;
-                shadowMat.opacity = 0.62 * Math.sin(Math.PI * prog);
-              }
-            }
-          }
-          return;
-        }
-
-        // Tactile corner-lift hover preview when cursor nears outer left/right edges
-        const hv = hoverStateRef.current;
-        hv.grabV = clamp((0.5 - relY) * 2, -0.82, 0.82);
-        if (relX < 0.24) {
-          hv.side = -1;
-          hv.targetCurl = 0.085;
-        } else if (relX > 0.76) {
-          hv.side = 1;
-          hv.targetCurl = 0.085;
-        } else {
-          hv.side = 0;
-          hv.targetCurl = 0;
-        }
-      }}
-      onPointerUp={(e) => {
-        const ds = dragStateRef.current;
-        if (!ds.active) return;
-        ds.active = false;
-
-        if (!ds.moved) {
-          // Regular click turn
-          if (!isFlippingRef.current) {
-            const rect = e.currentTarget.getBoundingClientRect();
-            const isLeftHalf = e.clientX - rect.left < rect.width / 2;
-            onTurnPage(isLeftHalf ? 1 : -1);
-          }
-          return;
-        }
-
-        const completeTurn = ds.progress >= 0.18;
-        const delta = ds.side === -1 ? 1 : -1;
-        if (completeTurn) {
-          skipNextAutoFlipRef.current = true;
-          onTurnPage(delta);
-          animateTurnFrom(ds.progress, 1, spreadIndex, ds.targetIndex, ds.side, ds.grabV);
-        } else {
-          animateTurnFrom(ds.progress, 0, spreadIndex, ds.targetIndex, ds.side, ds.grabV);
-        }
-      }}
-      onPointerLeave={() => {
-        targetTiltRef.current = { x: 0, y: 0 };
-        hoverStateRef.current.side = 0;
-        hoverStateRef.current.targetCurl = 0;
-        const ds = dragStateRef.current;
-        if (ds.active) {
-          ds.active = false;
-          if (ds.moved) {
-            animateTurnFrom(ds.progress, 0, spreadIndex, ds.targetIndex, ds.side, ds.grabV);
-          }
-        }
-      }}
-      title="گوشه صفحه را بکشید یا روی کتاب کلیک کنید تا ورق بخورد"
       style={{
+        position: "relative",
         width: "100%",
         height: "clamp(300px, 60vw, 600px)",
-        cursor: "grab",
-        touchAction: "pan-y",
       }}
-    />
+      onPointerEnter={startBookVideoHover}
+      onPointerLeave={stopBookVideoHover}
+    >
+      <div
+        ref={videoHostRef}
+        aria-hidden="true"
+        style={{
+          position: "absolute",
+          width: 1,
+          height: 1,
+          opacity: 0,
+          overflow: "hidden",
+          pointerEvents: "none",
+        }}
+      />
+      <div
+        ref={mountRef}
+        onPointerDown={(e) => {
+          if (isFlippingRef.current) return;
+          startedOnVideoRef.current = isPointerOverBookVideo(e.clientX, e.clientY, e.currentTarget);
+          const rect = e.currentTarget.getBoundingClientRect();
+          const relX = (e.clientX - rect.left) / Math.max(1, rect.width);
+          const relY = (e.clientY - rect.top) / Math.max(1, rect.height);
+          const side: -1 | 1 = relX < 0.5 ? -1 : 1;
+          const delta = side === -1 ? 1 : -1;
+          const targetIdx = spreadIndex + delta;
+          if (targetIdx < 0 || targetIdx >= spreads.length) {
+            dragStateRef.current.active = false;
+            return;
+          }
+          const grabV = clamp((0.5 - relY) * 2, -0.85, 0.85);
+
+          dragStateRef.current = {
+            active: true,
+            startX: e.clientX,
+            startY: e.clientY,
+            moved: false,
+            side,
+            progress: 0,
+            targetIndex: targetIdx,
+            grabV,
+          };
+        }}
+        onPointerMove={(e) => {
+          startBookVideoHover();
+          const overVideo = isPointerOverBookVideo(e.clientX, e.clientY, e.currentTarget);
+          setIsHoveringVideo((prev) => (prev === overVideo ? prev : overVideo));
+          const rect = e.currentTarget.getBoundingClientRect();
+          const relX = (e.clientX - rect.left) / Math.max(1, rect.width);
+          const relY = (e.clientY - rect.top) / Math.max(1, rect.height);
+          const nx = (relX - 0.5) * 2;
+          const ny = (relY - 0.5) * 2;
+          targetTiltRef.current = { x: -ny, y: nx };
+
+          const ds = dragStateRef.current;
+          if (ds.active && !isFlippingRef.current) {
+            const dx = e.clientX - ds.startX;
+            if (Math.abs(dx) > 7) ds.moved = true;
+
+            if (ds.moved) {
+              const dragPx = ds.side === -1 ? dx : -dx;
+              const prog = clamp(dragPx / Math.max(180, rect.width * 0.42), 0.01, 0.98);
+              ds.progress = prog;
+
+              const pivot = flipPivotRef.current;
+              const frontGeo = flipFrontGeoRef.current;
+              const backGeo = flipBackGeoRef.current;
+              const frontMat = flipFrontMatRef.current;
+              const backMat = flipBackMatRef.current;
+              const leftMat = leftMatRef.current;
+              const rightMat = rightMatRef.current;
+              const curTex = texturesRef.current[spreadIndex];
+              const nextTex = texturesRef.current[ds.targetIndex];
+              const shadowMesh = castShadowMeshRef.current;
+              const shadowMat = castShadowMatRef.current;
+
+              if (pivot && frontGeo && backGeo && frontMat && backMat && leftMat && rightMat && curTex && nextTex) {
+                configureTurningTopology(frontGeo, backGeo, ds.side);
+                if (ds.side === -1) {
+                  frontMat.map = curTex.left;
+                  backMat.map = nextTex.right;
+                  leftMat.map = nextTex.left;
+                  rightMat.map = curTex.right;
+                } else {
+                  frontMat.map = curTex.right;
+                  backMat.map = nextTex.left;
+                  rightMat.map = nextTex.right;
+                  leftMat.map = curTex.left;
+                }
+                frontMat.needsUpdate = true;
+                backMat.needsUpdate = true;
+                leftMat.needsUpdate = true;
+                rightMat.needsUpdate = true;
+                deformTurningSheet(frontGeo, backGeo, prog, ds.side, ds.grabV, false);
+                pivot.visible = true;
+                if (shadowMesh && shadowMat) {
+                  shadowMesh.scale.x = prog < 0.5 ? ds.side : -ds.side;
+                  shadowMesh.visible = true;
+                  shadowMat.opacity = 0.62 * Math.sin(Math.PI * prog);
+                }
+              }
+            }
+            return;
+          }
+
+          // Tactile corner-lift hover preview when cursor nears outer left/right edges (bounded to 3 spreads)
+          const hv = hoverStateRef.current;
+          hv.grabV = clamp((0.5 - relY) * 2, -0.82, 0.82);
+          if (relX < 0.24 && spreadIndex < spreads.length - 1) {
+            hv.side = -1;
+            hv.targetCurl = 0.085;
+          } else if (relX > 0.76 && spreadIndex > 0) {
+            hv.side = 1;
+            hv.targetCurl = 0.085;
+          } else {
+            hv.side = 0;
+            hv.targetCurl = 0;
+          }
+        }}
+        onPointerUp={(e) => {
+          const ds = dragStateRef.current;
+          const hitVideo =
+            startedOnVideoRef.current || isPointerOverBookVideo(e.clientX, e.clientY, e.currentTarget);
+          startedOnVideoRef.current = false;
+
+          if (!ds.active) {
+            if (hitVideo) {
+              openVideoModal();
+            }
+            return;
+          }
+          ds.active = false;
+
+          if (!ds.moved) {
+            if (hitVideo) {
+              openVideoModal();
+              return;
+            }
+            // Regular click turn (clamped within 3 spreads)
+            if (!isFlippingRef.current) {
+              const rect = e.currentTarget.getBoundingClientRect();
+              const isLeftHalf = e.clientX - rect.left < rect.width / 2;
+              const delta = isLeftHalf ? 1 : -1;
+              const nextIdx = spreadIndex + delta;
+              if (nextIdx >= 0 && nextIdx < spreads.length) {
+                onTurnPage(delta);
+              }
+            }
+            return;
+          }
+
+          const completeTurn = ds.progress >= 0.18;
+          const delta = ds.side === -1 ? 1 : -1;
+          if (completeTurn) {
+            skipNextAutoFlipRef.current = true;
+            onTurnPage(delta);
+            animateTurnFrom(ds.progress, 1, spreadIndex, ds.targetIndex, ds.side, ds.grabV);
+          } else {
+            animateTurnFrom(ds.progress, 0, spreadIndex, ds.targetIndex, ds.side, ds.grabV);
+          }
+        }}
+        onPointerLeave={() => {
+          setIsHoveringVideo(false);
+          startedOnVideoRef.current = false;
+          targetTiltRef.current = { x: 0, y: 0 };
+          hoverStateRef.current.side = 0;
+          hoverStateRef.current.targetCurl = 0;
+          const ds = dragStateRef.current;
+          if (ds.active) {
+            ds.active = false;
+            if (ds.moved) {
+              animateTurnFrom(ds.progress, 0, spreadIndex, ds.targetIndex, ds.side, ds.grabV);
+            }
+          }
+        }}
+        title={
+          isHoveringVideo
+            ? "برای پخش تمام‌صفحه روی ویدیو کلیک کنید"
+            : "گوشه صفحه را بکشید یا روی کتاب کلیک کنید تا ورق بخورد"
+        }
+        style={{
+          width: "100%",
+          height: "100%",
+          cursor: isHoveringVideo ? "pointer" : "grab",
+          touchAction: "pan-y",
+        }}
+      />
+      <div
+        aria-hidden="true"
+        style={{
+          position: "absolute",
+          bottom: 14,
+          left: "50%",
+          transform: "translateX(-50%)",
+          padding: "6px 14px",
+          borderRadius: 999,
+          background: "rgba(23, 35, 67, 0.78)",
+          backdropFilter: "blur(8px)",
+          color: "#FFFFFF",
+          fontSize: "0.75rem",
+          fontWeight: 700,
+          pointerEvents: "none",
+          opacity: isHoveringBook && !isHoveringVideo ? 0 : 1,
+          transition: "opacity 240ms ease",
+          whiteSpace: "nowrap",
+        }}
+      >
+        {isHoveringVideo
+          ? "⤢ کلیک روی ویدیو برای پخش تمام‌صفحه"
+          : "▶ برای پخش ویدیو مکانیزم، موس را روی کتاب ببرید"}
+      </div>
+      {videoModalPortal}
+    </div>
   );
 }

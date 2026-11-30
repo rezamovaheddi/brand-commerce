@@ -21,9 +21,7 @@ export default function HomePage() {
       <HeroProductShowcase />
 
       {/* 3. Interactive Three.js 3D Shoppable Open-Book Catalog */}
-      <div id="catalog-book">
-        <CatalogBookSection />
-      </div>
+      <CatalogBookSection />
 
       {/* 2.5 Clinical Film Annex — the book's animated mechanism pages (catalog-linked) */}
       <ClinicalFilmSection />
