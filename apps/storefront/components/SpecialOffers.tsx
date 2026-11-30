@@ -105,8 +105,10 @@ export default function SpecialOffers() {
   const [wishlist, setWishlist] = useState<Record<string, boolean>>({});
   const [quickViewProduct, setQuickViewProduct] = useState<QuickViewProduct | null>(null);
   const [liveItems, setLiveItems] = useState<SpecialProduct[]>(SPECIAL_PRODUCTS);
+  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
+    setMounted(true);
     const saved = getWishlist();
     const map: Record<string, boolean> = {};
     for (const w of saved) {
@@ -282,7 +284,7 @@ export default function SpecialOffers() {
           {liveItems.map((item) => {
             const isWished = Boolean(wishlist[item.id] || wishlist[item.sku] || wishlist[item.slug]);
             const isAdding = addingId === item.id;
-            const inCompare = isInCompare(item.id);
+            const inCompare = mounted && isInCompare(item.id);
 
             return (
               <TiltCard3D

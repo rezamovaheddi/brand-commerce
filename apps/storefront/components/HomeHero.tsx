@@ -398,11 +398,6 @@ export default function HomeHero() {
             <span aria-hidden="true" style={{ width: 28, height: 2, borderRadius: 2, background: "var(--dv-gold-rich, #C9A875)" }} />
             DERMALIGHT ATELIER
           </span>
-          {heroBlock?.eyebrowFa && (
-            <span style={{ fontSize: "0.82rem", fontWeight: 700, color: "var(--dv-action, #5C2E42)", marginBottom: 8 }}>
-              {heroBlock.eyebrowFa}
-            </span>
-          )}
           <h1
             style={{
               fontSize: "clamp(2rem, 3.6vw, 3.05rem)",
@@ -413,23 +408,17 @@ export default function HomeHero() {
               letterSpacing: "0",
             }}
           >
-            {heroBlock?.headlineFa ? (
-              heroBlock.headlineFa
-            ) : (
-              <>
-                زیبایی اصیل پوست؛
-                <br />
-                <span
-                  style={{
-                    background: "linear-gradient(135deg, var(--dv-action, #5C2E42) 0%, var(--dv-dusty-rose, #C9A875) 100%)",
-                    WebkitBackgroundClip: "text",
-                    WebkitTextFillColor: "transparent",
-                  }}
-                >
-                  فرمولاسیون علمی با جذب سلولی
-                </span>
-              </>
-            )}
+            زیبایی اصیل پوست؛
+            <br />
+            <span
+              style={{
+                background: "linear-gradient(135deg, var(--dv-action, #5C2E42) 0%, var(--dv-dusty-rose, #C9A875) 100%)",
+                WebkitBackgroundClip: "text",
+                WebkitTextFillColor: "transparent",
+              }}
+            >
+              فرمولاسیون علمی با جذب سلولی
+            </span>
           </h1>
 
           {/* Dynamic Variant Subtitle & Description */}

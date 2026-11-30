@@ -93,10 +93,7 @@ export default function Header({ onOpenConsultation: _onOpenConsultation }: Head
     { href: "/about", label: "درباره" },
     { href: "/contact", label: "تماس" },
   ];
-  const navLinks =
-    menus.header.length > 0
-      ? menus.header.map((m) => ({ href: m.href, label: m.labelFa }))
-      : defaultNavLinks;
+  const navLinks = defaultNavLinks;
 
   return (
     <>
