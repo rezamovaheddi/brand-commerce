@@ -375,48 +375,76 @@ export default function HomeHero() {
           }}
         >
           {/* Main Headline */}
-          {/* Editorial kicker (round-013, user-authorized WIP edit): Latin tracked
-              micro-label with gold hairline — ADA/Aesop pattern; Persian keeps
-              letter-spacing 0. */}
-          <span
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: 12,
-              marginBottom: 10,
-              fontFamily: "var(--dv-font-ui, 'DM Sans', Arial, sans-serif)",
-              fontSize: "0.72rem",
-              fontWeight: 700,
-              letterSpacing: "0.24em",
-              textTransform: "uppercase",
-              color: "var(--dv-gold, #8A6B3F)",
-            }}
-          >
-            <span aria-hidden="true" style={{ width: 28, height: 2, borderRadius: 2, background: "var(--dv-gold-rich, #C9A875)" }} />
-            DERMALIGHT ATELIER
-          </span>
+          {/* Editorial kicker — MyBaby Cutie branded display (latin script only) */}
+          <div style={{ marginBottom: 14, display: 'flex', alignItems: 'center', gap: 14 }}>
+            <span
+              aria-hidden="true"
+              style={{
+                width: 36,
+                height: 2,
+                borderRadius: 2,
+                background: "linear-gradient(90deg, var(--dv-gold-rich, #C9A875), transparent)",
+                flexShrink: 0,
+              }}
+            />
+            <span
+              style={{
+                fontFamily: "var(--dv-font-brand, 'MyBaby Cutie'), cursive",
+                fontSize: "clamp(0.88rem, 1.4vw, 1.12rem)",
+                fontWeight: 400,
+                letterSpacing: "0.18em",
+                textTransform: "uppercase",
+                color: "var(--dv-champagne-text, #8A6B3F)",
+                lineHeight: 1.3,
+              }}
+            >
+              DERMALIGHT ATELIER
+            </span>
+          </div>
           <h1
             style={{
-              fontSize: "clamp(2rem, 3.6vw, 3.05rem)",
+              fontSize: "clamp(2.15rem, 3.8vw, 3.35rem)",
               fontWeight: 800,
-              color: "var(--dv-navy, #3D1F2D)",
-              lineHeight: 1.28,
-              marginBottom: 14,
-              letterSpacing: "0",
+              color: "var(--dv-plum-deep, #3D1F2D)",
+              lineHeight: 1.24,
+              marginBottom: 6,
+              letterSpacing: "-0.01em",
+              fontFamily: "var(--dv-font-fa, 'Vazirmatn', Tahoma, sans-serif)",
             }}
           >
             زیبایی اصیل پوست؛
             <br />
             <span
               style={{
-                background: "linear-gradient(135deg, var(--dv-action, #5C2E42) 0%, var(--dv-dusty-rose, #C9A875) 100%)",
+                fontFamily: "var(--dv-font-fa, 'Vazirmatn', Tahoma, sans-serif)",
+                fontSize: "clamp(1.3rem, 2.2vw, 1.85rem)",
+                fontWeight: 700,
+                background: "linear-gradient(135deg, var(--dv-action, #5C2E42) 0%, var(--dv-dusty-rose, #C9A875) 60%, var(--dv-champagne, #C9A875) 100%)",
                 WebkitBackgroundClip: "text",
                 WebkitTextFillColor: "transparent",
+                lineHeight: 1.35,
+                display: "block",
               }}
             >
               فرمولاسیون علمی با جذب سلولی
             </span>
           </h1>
+          {/* Latin decorative accent line — MyBaby Cheeky for brand flair */}
+          <p
+            style={{
+              fontFamily: "var(--dv-font-brand-playful, 'MyBaby Cheeky'), cursive",
+              fontSize: "clamp(1.1rem, 1.8vw, 1.5rem)",
+              fontWeight: 400,
+              fontStyle: "italic",
+              color: "var(--dv-plum-muted, #8A566C)",
+              marginTop: 14,
+              marginBottom: 22,
+              opacity: 0.9,
+              letterSpacing: "0.04em",
+            }}
+          >
+            skin love · pure radiance · clinical glow
+          </p>
 
           {/* Dynamic Variant Subtitle & Description */}
           <div

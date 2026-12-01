@@ -125,7 +125,10 @@
   /* Typography families — DTCG (additive; --font-vazir in globals.css remains the body font) */
   --dv-font-display: 'Cormorant Garamond', Georgia, serif;
   --dv-font-ui: 'DM Sans', Arial, sans-serif;
-  --dv-font-fa: 'Vazirmatn', Tahoma, sans-serif;
+  --dv-font-fa: 'YekanBakh', Tahoma, sans-serif;
+  --dv-font-brand: 'MyBaby Cutie', cursive;       /* local branded display — latin only */
+  --dv-font-brand-ink: 'MyBaby Mini', cursive;    /* local ink-script accents — latin only */
+  --dv-font-brand-playful: 'MyBaby Cheeky', cursive; /* local playful display — latin only */
 
   /* Typography sizes — DTCG fontSize (additive reference tokens) */
   --dv-fs-display: clamp(2.75rem, 6vw, 4rem);      /* DTCG 64px */

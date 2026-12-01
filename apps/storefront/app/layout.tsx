@@ -3,7 +3,8 @@ import type { ReactNode } from "react";
 import Footer from "../components/Footer";
 import CartProvider from "../components/cart/CartProvider";
 import StorefrontShell from "../components/StorefrontShell";
-import "vazirmatn/Round-Dots/misc/UI-Farsi-Digits/Vazirmatn-RD-UI-FD-font-face.css";
+// Vazirmatn replaced by YekanBakh (local licensed Persian fonts in public/fonts/)
+// import "vazirmatn/Round-Dots/misc/UI-Farsi-Digits/Vazirmatn-RD-UI-FD-font-face.css";
 import "../styles/tokens.css";
 import "../styles/generated-tokens.css";
 import "../styles/globals.css";

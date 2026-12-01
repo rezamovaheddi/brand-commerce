@@ -25,6 +25,69 @@
     U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
+/* ---------- MyBaby Cutie — local branded display (latin script only) ---------- */
+@font-face {
+  font-family: "MyBaby Cutie";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(/fonts/mybaby-cutie.ttf) format("truetype");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BC, U+2014-2015, U+2022,
+    U+2026, U+2032, U+2122, U+2191, U+2193;
+}
+
+/* ---------- MyBaby Mini — local ink-script accents (latin script only) ---------- */
+@font-face {
+  font-family: "MyBaby Mini";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(/fonts/mybaby-mini.ttf) format("truetype");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BC, U+2014-2015, U+2022,
+    U+2026, U+2032, U+2122, U+2191, U+2193;
+}
+
+/* ---------- MyBaby Cheeky — local playful display (latin script only) ---------- */
+@font-face {
+  font-family: "MyBaby Cheeky";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(/fonts/mybaby-cheeky.ttf) format("truetype");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BC, U+2014-2015, U+2022,
+    U+2026, U+2032, U+2122, U+2191, U+2193;
+}
+
+/* ---------- YekanBakh — Persian/Arabic script (local licensed fonts) ---------- */
+@font-face {
+  font-family: "YekanBakh";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(/fonts/YekanBakh-Regular.woff2) format("woff2");
+}
+@font-face {
+  font-family: "YekanBakh";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(/fonts/YekanBakh-SemiBold.woff2) format("woff2");
+}
+@font-face {
+  font-family: "YekanBakh";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(/fonts/YekanBakh-Bold.woff2) format("woff2");
+}
+@font-face {
+  font-family: "YekanBakh";
+  font-style: normal;
+  font-weight: 900;
+  font-display: swap;
+  src: url(/fonts/YekanBakh-Black.woff2) format("woff2");
+}
+
 /* ================= editorial typography utilities ================= */
 
 /* Latin-only micro-label: uppercase, tracked. Persian uses --fa variant. */
