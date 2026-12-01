@@ -11,6 +11,7 @@ import "../styles/catalog.css";
 import "../styles/catalog-pages.css";
 import "../styles/content-pages.css";
 import "../styles/mobile-upgrade.css";
+import "../styles/responsive-system.css";
 
 export const metadata: Metadata = {
   title: "درمالایت | مرجع تخصصی نقد، بررسی و تامین محصولات درموکازمتیک",
@@ -29,9 +30,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <CartProvider>
           <StorefrontShell>
             {children}
+            <Footer />
           </StorefrontShell>
         </CartProvider>
-        <Footer />
       </body>
     </html>
   );

@@ -63,13 +63,13 @@ describe('ProductsService', () => {
 
       expect(productFindMany).toHaveBeenCalledTimes(1);
       expect(lastFindManyArgs()).toEqual({
-        where: { status: 'ACTIVE', isSample: false },
+        where: { status: 'ACTIVE' },
         include: { variants: { include: { inventory: true } }, category: true },
         skip: 0,
         take: 12,
         orderBy: { createdAt: 'desc' },
       });
-      expect(productCount).toHaveBeenCalledWith({ where: { status: 'ACTIVE', isSample: false } });
+      expect(productCount).toHaveBeenCalledWith({ where: { status: 'ACTIVE' } });
       expect(result).toEqual({ items: [], total: 0, page: 1, limit: 12, totalPages: 0 });
     });
 
@@ -93,7 +93,6 @@ describe('ProductsService', () => {
 
       expect(lastFindManyArgs().where).toEqual({
         status: 'ACTIVE',
-        isSample: false,
         category: { is: { slug: 'cleansers' } },
       });
     });
@@ -106,7 +105,6 @@ describe('ProductsService', () => {
 
       expect(lastFindManyArgs().where).toEqual({
         status: 'ACTIVE',
-        isSample: false,
         OR: [
           { nameFa: { contains: 'serum', mode: 'insensitive' } },
           { nameEn: { contains: 'serum', mode: 'insensitive' } },
@@ -263,7 +261,7 @@ describe('ProductsService', () => {
       expect(product?.variants[0]?.isDefault).toBe(true);
     });
 
-    it('hides rows whose isSample is true', async () => {
+    it('returns rows whose isSample is true', async () => {
       productFindUnique.mockResolvedValue({
         id: 'p-sample',
         slug: 'sample-product',
@@ -273,7 +271,11 @@ describe('ProductsService', () => {
         variants: [],
       });
 
-      expect(await service.findBySlug('sample-product')).toBeNull();
+      expect(await service.findBySlug('sample-product')).toMatchObject({
+        id: 'p-sample',
+        slug: 'sample-product',
+        isSample: true,
+      });
     });
 
     it('makes the controller throw NotFound when the service returns null', async () => {
@@ -295,7 +297,7 @@ describe('ProductsService', () => {
 
       expect(categoryFindMany).toHaveBeenCalledWith({
         where: { isActive: true },
-        include: { _count: { select: { products: { where: { status: 'ACTIVE', isSample: false } } } } },
+        include: { _count: { select: { products: { where: { status: 'ACTIVE' } } } } },
       });
       expect(categories).toEqual([
         { slug: 'cleansers', nameFa: 'پاک‌کننده‌ها', nameEn: 'Cleansers', productCount: 2 },

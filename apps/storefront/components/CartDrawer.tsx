@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useCart } from "./cart/CartProvider";
 import { formatFaNumber, formatPriceMinor } from "../lib/format";
+import { validateServerCoupon } from "../lib/erp-client";
 
 // Business thresholds from Dermalight specification (values in IRR minor units)
 const FREE_SHIPPING_THRESHOLD_IRR = 25_000_000; // 2,500,000 Toman
@@ -13,7 +14,10 @@ export default function CartDrawer() {
   const { cart, status, error, isDrawerOpen, closeDrawer, update, remove } = useCart();
   const [coupon, setCoupon] = useState("");
   const [appliedCoupon, setAppliedCoupon] = useState<string | null>(null);
+  const [discountMinor, setDiscountMinor] = useState(0);
+  const [couponTitle, setCouponTitle] = useState<string | null>(null);
   const [couponError, setCouponError] = useState<string | null>(null);
+  const [couponBusy, setCouponBusy] = useState(false);
 
   // Close on Escape key
   useEffect(() => {
@@ -47,21 +51,33 @@ export default function CartDrawer() {
   const giftProgress = Math.min(100, Math.round((totalMinor / FREE_GIFT_THRESHOLD_IRR) * 100));
   const remainingForGift = Math.max(0, FREE_GIFT_THRESHOLD_IRR - totalMinor);
 
-  // Coupon application logic
-  const handleApplyCoupon = (e: React.FormEvent) => {
+  // Coupon application logic (server-authoritative)
+  const handleApplyCoupon = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (couponBusy) return;
     const clean = coupon.trim().toUpperCase();
-    if (clean === "DERMAVIA10" || clean === "DERMALIGHT10" || clean === "GOLDVIP15") {
-      setAppliedCoupon(clean);
+    if (!clean) {
+      setCouponError("ابتدا کد تخفیف را وارد کنید.");
+      return;
+    }
+    setCouponBusy(true);
+    try {
+      const validated = await validateServerCoupon(clean, totalMinor);
+      setAppliedCoupon(validated.code);
+      setDiscountMinor(validated.discountMinor);
+      setCouponTitle(validated.titleFa ?? null);
       setCouponError(null);
-    } else {
-      setCouponError("کد تخفیف واردشده نامعتبر است. کدهای معتبر: DERMALIGHT10، DERMAVIA10 یا GOLDVIP15");
+    } catch (err) {
+      setAppliedCoupon(null);
+      setDiscountMinor(0);
+      setCouponTitle(null);
+      setCouponError(err instanceof Error ? err.message : "کد تخفیف واردشده نامعتبر است.");
+    } finally {
+      setCouponBusy(false);
     }
   };
 
-  const discountPercent = appliedCoupon === "GOLDVIP15" ? 15 : appliedCoupon === "DERMAVIA10" || appliedCoupon === "DERMALIGHT10" ? 10 : 0;
-  const discountMinor = Math.round((totalMinor * discountPercent) / 100);
-  const finalTotalMinor = totalMinor - discountMinor;
+  const finalTotalMinor = Math.max(0, totalMinor - discountMinor);
 
   return (
     <div className="cart-drawer-backdrop" onClick={closeDrawer} role="dialog" aria-modal="true" aria-labelledby="cartDrawerTitle">
@@ -217,12 +233,12 @@ export default function CartDrawer() {
                 dir="ltr"
                 aria-label="کد تخفیف (مثال: DERMALIGHT10)"
               />
-              <button type="submit" className="coupon-btn">اعمال</button>
+              <button type="submit" className="coupon-btn" disabled={couponBusy}>اعمال</button>
             </form>
             {couponError && <p className="coupon-msg error">{couponError}</p>}
             {appliedCoupon && (
               <p className="coupon-msg success">
-                ✓ کد {appliedCoupon} اعمال شد ({formatFaNumber(discountPercent)}٪ تخفیف)
+                ✓ کد {appliedCoupon} اعمال شد{couponTitle ? ` — ${couponTitle}` : ""}
               </p>
             )}
 

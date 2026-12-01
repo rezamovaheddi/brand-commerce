@@ -1,0 +1,294 @@
+/* ============================================================================
+   DERMALIGHT 2.0 — UNIFIED RESPONSIVE & HARMONIZATION LAYER
+   Canon Palette: Canvas #F9F7F4 | Linen #F2EEE9 | Paper #FFFFFF
+                  Plum #5C2E42 | Deep Plum #3D1F2D | Sage #2B5E4B | Champagne #C9A875
+   Standardized Breakpoints:
+     - Desktop:  >= 1025px
+     - Tablet:   768px .. 1024px
+     - Mobile:   <= 767px
+     - Compact:  <= 480px
+   ============================================================================ */
+
+:root {
+  --dv-bp-tablet: 1024px;
+  --dv-bp-mobile: 767px;
+  --dv-bp-compact: 480px;
+  --dv-mobile-nav-offset: 0px;
+  --dv-floating-bottom: 24px;
+  --dv-section-px: clamp(16px, 4vw, 48px);
+  --dv-section-py: clamp(44px, 6vw, 88px);
+}
+
+/* Prevent accidental horizontal overflow across all pages without breaking sticky */
+html,
+body {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+#main {
+  min-width: 0;
+  overflow-x: clip;
+}
+
+/* ── Unified Responsive Grid Primitives ───────────────────────────────────── */
+.dv-resp-grid-4 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.dv-resp-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.dv-resp-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.dv-why-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(16px, 2.2vw, 26px);
+  width: 100%;
+  align-items: start;
+}
+
+.dv-admin-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.dv-admin-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.dv-admin-row-4 {
+  display: grid;
+  grid-template-columns: 90px minmax(0, 1fr) minmax(0, 1.4fr) auto;
+  gap: 10px;
+  align-items: center;
+}
+
+.dv-admin-row-3 {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) auto;
+  gap: 10px;
+  align-items: center;
+}
+
+/* ── Unified Page Shell & Surface Cards (for B2B, FAQ, Legal, Policy Pages) ─ */
+.dv-editorial-shell {
+  width: 100%;
+  max-width: 1200px;
+  margin-inline: auto;
+  padding: clamp(28px, 4vw, 52px) var(--dv-section-px) clamp(56px, 7vw, 96px);
+}
+
+.dv-editorial-hero {
+  background: linear-gradient(135deg, var(--dv-paper, #FFFFFF) 0%, var(--dv-whisper, #F6EFF2) 55%, var(--dv-champagne-bg, #F7F2E8) 100%);
+  border: 1px solid var(--dv-sand, #E8E2DC);
+  border-radius: var(--dv-radius-panel, 24px);
+  padding: clamp(24px, 4vw, 44px);
+  box-shadow: 0 12px 32px rgba(31, 26, 28, 0.05);
+  margin-bottom: clamp(24px, 3vw, 36px);
+}
+
+.dv-editorial-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 9999px;
+  background: var(--dv-whisper, #F6EFF2);
+  border: 1px solid var(--dv-plum-border, #E5D5DC);
+  color: var(--dv-plum, #5C2E42);
+  font-size: 0.78rem;
+  font-weight: 800;
+  margin-bottom: 14px;
+}
+
+.dv-surface-card {
+  background: var(--dv-paper, #FFFFFF);
+  border: 1px solid var(--dv-sand, #E8E2DC);
+  border-radius: var(--dv-radius-card, 16px);
+  padding: clamp(18px, 2.5vw, 28px);
+  box-shadow: 0 6px 20px rgba(31, 26, 28, 0.04);
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 0.22s ease,
+              box-shadow 0.22s ease;
+}
+
+.dv-surface-card:hover {
+  border-color: var(--dv-plum-border, #E5D5DC);
+  box-shadow: 0 14px 32px rgba(61, 31, 45, 0.08);
+}
+
+.dv-pill-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 10px 22px;
+  border-radius: 9999px;
+  background: var(--dv-plum, #5C2E42);
+  color: var(--dv-paper, #FFFFFF);
+  font-weight: 700;
+  font-size: 0.92rem;
+  border: 1px solid transparent;
+  transition: background-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.dv-pill-btn-primary:hover {
+  background: var(--dv-plum-deep, #3D1F2D);
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgba(61, 31, 45, 0.2);
+}
+
+.dv-pill-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 10px 22px;
+  border-radius: 9999px;
+  background: var(--dv-paper, #FFFFFF);
+  color: var(--dv-plum-deep, #3D1F2D);
+  font-weight: 700;
+  font-size: 0.92rem;
+  border: 1px solid var(--dv-plum-border, #E5D5DC);
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.dv-pill-btn-secondary:hover {
+  background: var(--dv-whisper, #F6EFF2);
+  border-color: var(--dv-plum, #5C2E42);
+}
+
+.dv-field-input {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--dv-sand, #E8E2DC);
+  background: var(--dv-canvas, #F9F7F4);
+  color: var(--dv-ink, #1F1A1C);
+  font-size: 0.92rem;
+  transition: border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.dv-field-input:focus {
+  outline: none;
+  background: var(--dv-paper, #FFFFFF);
+  border-color: var(--dv-plum, #5C2E42);
+  box-shadow: 0 0 0 3px rgba(92, 46, 66, 0.14);
+}
+
+/* ── Floating Widgets Safe-Stacking (Desktop vs Mobile) ──────────────────── */
+.dv-floating-compare-bar {
+  bottom: var(--dv-floating-bottom, 24px) !important;
+}
+
+.dv-bot-fab {
+  bottom: var(--dv-floating-bottom, 24px) !important;
+  left: 24px !important;
+}
+
+.dv-bot-panel {
+  bottom: calc(var(--dv-floating-bottom, 24px) + 68px) !important;
+  left: 24px !important;
+  max-height: min(560px, calc(100dvh - 140px)) !important;
+}
+
+/* ── Tablet Breakpoint (<= 1024px) ───────────────────────────────────────── */
+@media (max-width: 1024px) {
+  .dv-resp-grid-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dv-resp-grid-3,
+  .dv-admin-grid-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dv-admin-row-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ── Mobile Breakpoint (<= 767px) ────────────────────────────────────────── */
+@media (max-width: 767px) {
+  :root {
+    --dv-mobile-nav-offset: calc(74px + env(safe-area-inset-bottom, 0px));
+    --dv-floating-bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .dv-resp-grid-3,
+  .dv-resp-grid-2,
+  .dv-admin-grid-3,
+  .dv-admin-grid-2,
+  .dv-admin-row-4,
+  .dv-admin-row-3 {
+    grid-template-columns: 1fr;
+  }
+
+  .dv-resp-grid-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .dv-why-cards-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  /* Keep floating chat FAB & panel clear of MobileBottomNav */
+  .dv-bot-fab {
+    left: 14px !important;
+    width: 48px !important;
+    height: 48px !important;
+  }
+
+  .dv-bot-panel {
+    left: 12px !important;
+    right: 12px !important;
+    width: auto !important;
+    max-width: none !important;
+    bottom: calc(var(--dv-mobile-nav-offset) + 12px) !important;
+    max-height: calc(100dvh - 160px) !important;
+  }
+
+  .dv-floating-compare-bar {
+    width: calc(100vw - 24px) !important;
+    bottom: calc(var(--dv-mobile-nav-offset) + 8px) !important;
+  }
+
+  /* Prevent tables in compare/orders/admin from blowing out mobile viewport */
+  table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+/* ── Compact Mobile (<= 480px) ───────────────────────────────────────────── */
+@media (max-width: 480px) {
+  .dv-resp-grid-4 {
+    grid-template-columns: 1fr;
+  }
+
+  .dv-editorial-hero {
+    padding: 20px 16px;
+    border-radius: 18px;
+  }
+}
