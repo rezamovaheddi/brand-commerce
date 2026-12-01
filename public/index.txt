@@ -1,0 +1,2 @@
+Brand Commerce API — static output placeholder (required by Vercel for framework-less projects).
+The actual API lives under /api/* (NestJS via apps/api/api/index.js). Health check: /api/v1/health
