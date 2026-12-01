@@ -197,13 +197,15 @@ export default function CartPage() {
         ) : (
           <>
             {/* Inline feedback for failed stepper/remove actions. */}
-            <p
-              className="dv-cart-feedback dv-cart-feedback-error"
-              role="status"
-              aria-live="polite"
-            >
-              {actionError}
-            </p>
+            {actionError && (
+              <p
+                className="dv-cart-feedback dv-cart-feedback-error"
+                role="status"
+                aria-live="polite"
+              >
+                {actionError}
+              </p>
+            )}
 
             <section className="dv-cart-lines-col" aria-label="اقلام سبد خرید">
               {lastRemoved !== null && (
@@ -211,7 +213,7 @@ export default function CartPage() {
                   <span>
                     «{lastRemoved.name}» از سبد حذف شد.
                   </span>
-                  <button type="button" onClick={() => void undoRemove()}>
+                  <button type="button" style={{ minHeight: 44 }} onClick={() => void undoRemove()}>
                     بازگرداندن
                   </button>
                 </div>

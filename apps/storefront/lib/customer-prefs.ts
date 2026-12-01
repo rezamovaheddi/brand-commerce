@@ -149,3 +149,81 @@ export function removeCustomerAddress(id: string): CustomerAddress[] {
   safeSaveJson(ADDRESSES_KEY, next);
   return next;
 }
+
+export interface CustomerPrefsSnapshot {
+  wishlist: WishlistItem[];
+  addresses: CustomerAddress[];
+  skinProfile: CustomerSkinProfile | null;
+  updatedAt?: string;
+}
+
+export function getCustomerPrefsSnapshot(): CustomerPrefsSnapshot {
+  return {
+    wishlist: getWishlist(),
+    addresses: getSavedAddresses(),
+    skinProfile: getSkinProfile(),
+  };
+}
+
+function applyServerPrefsToCache(data: CustomerPrefsSnapshot): CustomerPrefsSnapshot {
+  const wishlist = Array.isArray(data.wishlist) ? data.wishlist : [];
+  const addresses = Array.isArray(data.addresses) ? data.addresses : [];
+  const skinProfile = data.skinProfile ?? null;
+
+  safeSaveJson(WISHLIST_KEY, wishlist);
+  safeSaveJson(ADDRESSES_KEY, addresses);
+  if (skinProfile) {
+    safeSaveJson(SKIN_PROFILE_KEY, skinProfile);
+  } else if (typeof window !== "undefined") {
+    try {
+      window.localStorage.removeItem(SKIN_PROFILE_KEY);
+    } catch {
+      // Non-fatal
+    }
+  }
+
+  return { wishlist, addresses, skinProfile, updatedAt: data.updatedAt };
+}
+
+export async function syncCustomerPrefsFromServer(token: string): Promise<CustomerPrefsSnapshot | null> {
+  if (!token || typeof window === "undefined") return null;
+  try {
+    const res = await fetch("/backend/customer/auth/prefs", {
+      method: "GET",
+      headers: { "x-customer-token": token },
+      cache: "no-store",
+    });
+    if (!res.ok) return null;
+    const data = (await res.json()) as CustomerPrefsSnapshot;
+    return applyServerPrefsToCache(data);
+  } catch {
+    return null;
+  }
+}
+
+export async function saveCustomerPrefsToServer(
+  token: string,
+  prefs?: Partial<CustomerPrefsSnapshot>,
+): Promise<CustomerPrefsSnapshot | null> {
+  if (!token || typeof window === "undefined") return null;
+  const payload: CustomerPrefsSnapshot = {
+    wishlist: prefs?.wishlist ?? getWishlist(),
+    addresses: prefs?.addresses ?? getSavedAddresses(),
+    skinProfile: prefs?.skinProfile !== undefined ? prefs.skinProfile : getSkinProfile(),
+  };
+  try {
+    const res = await fetch("/backend/customer/auth/prefs", {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+        "x-customer-token": token,
+      },
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) return null;
+    const data = (await res.json()) as CustomerPrefsSnapshot;
+    return applyServerPrefsToCache(data);
+  } catch {
+    return null;
+  }
+}

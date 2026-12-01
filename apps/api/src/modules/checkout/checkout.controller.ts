@@ -1,4 +1,4 @@
-import { Body, Controller, Post } from '@nestjs/common';
+import { Body, Controller, Headers, Post } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
   ApiCreatedResponse,
@@ -22,7 +22,8 @@ export class CheckoutController {
   @ApiNotFoundResponse({ description: 'سبد خرید یافت نشد' })
   async checkout(
     @Body(new ZodValidationPipe(CheckoutRequestSchema)) input: CheckoutRequest,
+    @Headers('idempotency-key') idempotencyKey?: string,
   ): Promise<Order> {
-    return this.checkoutService.checkout(input);
+    return this.checkoutService.checkout(input, idempotencyKey);
   }
 }

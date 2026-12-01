@@ -26,6 +26,7 @@ export default function CheckoutPage() {
   const [serverDiscountMinor, setServerDiscountMinor] = useState(0);
   const [serverShippingMinor, setServerShippingMinor] = useState<number | null>(null);
   const [couponStatus, setCouponStatus] = useState("کدی انتخاب نشده است.");
+  const [couponBusy, setCouponBusy] = useState(false);
 
   // Guest shipping state
   const [savedAddresses, setSavedAddresses] = useState<CustomerAddress[]>([]);
@@ -138,11 +139,13 @@ export default function CheckoutPage() {
   };
 
   const handleApplyCoupon = async () => {
+    if (couponBusy) return;
     const code = couponInput.trim().toUpperCase();
     if (!code) {
       setCouponStatus("ابتدا کد تخفیف را وارد کنید.");
       return;
     }
+    setCouponBusy(true);
     try {
       const validated = await validateServerCoupon(code, totalMinor);
       setAppliedCoupon(validated.code);
@@ -161,6 +164,8 @@ export default function CheckoutPage() {
       setServerDiscountMinor(0);
       setServerShippingMinor(null);
       setCouponStatus(err instanceof Error ? err.message : "کد تخفیف معتبر نیست.");
+    } finally {
+      setCouponBusy(false);
     }
   };
 
@@ -423,6 +428,28 @@ export default function CheckoutPage() {
                   <p style={{ textAlign: "center", color: "var(--dv-muted, #705649)", padding: "24px 0" }}>
                     در حال بازیابی سبد خرید از سرور...
                   </p>
+                ) : status === "error" && items.length === 0 ? (
+                  <div
+                    role="alert"
+                    style={{
+                      textAlign: "center",
+                      padding: "28px 18px",
+                      borderRadius: 16,
+                      background: "var(--dv-paper, #FFFFFF)",
+                      border: "1.5px solid var(--dv-sand, #E8E2DC)",
+                    }}
+                  >
+                    <p style={{ color: "var(--dv-muted, #705649)", marginBottom: 14 }}>
+                      خطا در دریافت اطلاعات سبد خرید از سرور.
+                    </p>
+                    <button
+                      type="button"
+                      className="dv-outline-btn"
+                      onClick={() => void refresh()}
+                    >
+                      تلاش مجدد
+                    </button>
+                  </div>
                 ) : items.length === 0 ? (
                   <div
                     style={{
@@ -533,15 +560,15 @@ export default function CheckoutPage() {
                     onChange={(e) => setCouponInput(e.target.value)}
                     aria-describedby="checkoutCouponStatus"
                   />
-                  <button type="button" className="dv-soft-btn" id="applyCheckoutCoupon" onClick={handleApplyCoupon}>
-                    اعمال کد
+                  <button type="button" className="dv-soft-btn" id="applyCheckoutCoupon" disabled={couponBusy} onClick={handleApplyCoupon}>
+                    {couponBusy ? "در حال بررسی..." : "اعمال کد"}
                   </button>
                 </div>
                 <p id="checkoutCouponStatus" className="dv-muted" role="status" aria-live="polite" style={{ marginTop: 6, fontSize: "0.82rem" }}>
                   {couponStatus}
                 </p>
                 {appliedCoupon && (
-                  <button type="button" className="dv-text-btn" id="removeCheckoutCoupon" onClick={handleRemoveCoupon} style={{ marginTop: 4 }}>
+                  <button type="button" className="dv-text-btn" id="removeCheckoutCoupon" onClick={handleRemoveCoupon} style={{ marginTop: 4, minHeight: 44, paddingInline: 8 }}>
                     حذف کد انتخاب‌شده
                   </button>
                 )}
@@ -724,7 +751,7 @@ export default function CheckoutPage() {
                   </div>
                 </div>
 
-                <label style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 14, fontSize: "0.84rem", color: "var(--dv-ink-soft, #594F53)", cursor: "pointer" }}>
+                <label style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 14, minHeight: 44, fontSize: "0.84rem", color: "var(--dv-ink-soft, #594F53)", cursor: "pointer" }}>
                   <input
                     type="checkbox"
                     aria-label="ذخیره این نشانی در دفترچه آدرس‌های پنل کاربری من"

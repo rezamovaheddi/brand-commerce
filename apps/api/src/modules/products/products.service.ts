@@ -80,7 +80,6 @@ export class ProductsService {
 
     const where: Prisma.ProductWhereInput = {
       status: 'ACTIVE',
-      isSample: false,
       ...(category !== undefined ? { category: { is: { slug: category } } } : {}),
       ...(q !== undefined ? { OR: this.buildNameSearch(q) } : {}),
     };
@@ -127,7 +126,7 @@ export class ProductsService {
       where: { slug },
       include: { variants: { include: { inventory: true } }, category: true },
     });
-    if (!row || row.status !== 'ACTIVE' || row.isSample) {
+    if (!row || row.status !== 'ACTIVE') {
       return null;
     }
     const rowSkus = row.variants.map((v) => v.sku);
@@ -143,7 +142,7 @@ export class ProductsService {
   async listCategories(): Promise<Category[]> {
     const rows = await this.prisma.category.findMany({
       where: { isActive: true },
-      include: { _count: { select: { products: { where: { status: 'ACTIVE', isSample: false } } } } },
+      include: { _count: { select: { products: { where: { status: 'ACTIVE' } } } } },
     });
 
     return rows.map((row) => ({

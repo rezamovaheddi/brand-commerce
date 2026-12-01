@@ -13,8 +13,10 @@ import {
   removeCustomerAddress,
   removeWishlistItem,
   saveCustomerAddress,
+  saveCustomerPrefsToServer,
   saveSkinProfile,
   setSavedCustomerPhone,
+  syncCustomerPrefsFromServer,
   type CustomerAddress,
   type CustomerSkinProfile,
   type WishlistItem,
@@ -92,6 +94,26 @@ export default function AccountPage() {
   const [otpError, setOtpError] = useState<string | null>(null);
   const [devOtpHint, setDevOtpHint] = useState<string | null>(null);
 
+  const getCustomerToken = useCallback(() => {
+    if (typeof window === "undefined") return "";
+    try {
+      return window.localStorage.getItem("dermalight_customer_token") || "";
+    } catch {
+      return "";
+    }
+  }, []);
+
+  const syncPrefsFromToken = useCallback(async (token: string) => {
+    if (!token) return;
+    const synced = await syncCustomerPrefsFromServer(token).catch(() => null);
+    if (!synced) return;
+    setWishlist(synced.wishlist);
+    setAddresses(synced.addresses);
+    if (synced.skinProfile) {
+      setSkinProfile(synced.skinProfile);
+    }
+  }, []);
+
   useEffect(() => {
     if (typeof window === "undefined") return;
     const saved = getSavedCustomerPhone();
@@ -104,6 +126,11 @@ export default function AccountPage() {
     setAddresses(getSavedAddresses());
     const storedSkin = getSkinProfile();
     if (storedSkin) setSkinProfile(storedSkin);
+
+    const token = getCustomerToken();
+    if (token) {
+      void syncPrefsFromToken(token);
+    }
 
     const syncHash = () => {
       const hash = window.location.hash.replace("#", "") as Tab;
@@ -248,6 +275,7 @@ export default function AccountPage() {
       setOtpCode("");
       setDevOtpHint(null);
       void loadData(verifiedPhone);
+      void syncPrefsFromToken(String(data.token));
     } catch {
       setOtpError("خطا در تأیید کد ورود");
     } finally {
@@ -679,7 +707,14 @@ export default function AccountPage() {
                       type="button"
                       className="dv-outline-btn"
                       style={{ minHeight: 44, padding: "6px 12px", fontSize: "0.8rem" }}
-                      onClick={() => setWishlist(removeWishlistItem(item.sku))}
+                      onClick={() => {
+                        const next = removeWishlistItem(item.sku);
+                        setWishlist(next);
+                        const token = getCustomerToken();
+                        if (token) {
+                          void saveCustomerPrefsToServer(token, { wishlist: next }).catch(() => null);
+                        }
+                      }}
                     >
                       حذف
                     </button>
@@ -781,7 +816,7 @@ export default function AccountPage() {
 
       {/* Tab 4: Skin Profile & Saved Address Book */}
       {activeTab === "profile" && (
-        <section id="profile" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(310px, 1fr))", gap: 20 }}>
+        <section id="profile" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(310px, 100%), 1fr))", gap: 20 }}>
           {/* Skin Profile */}
           <div style={{ background: "var(--dv-paper, #FFFFFF)", border: "1px solid var(--dv-sand, #E8E2DC)", borderRadius: 20, padding: 24 }}>
             <span className="dv-section-kicker">PERSONAL SKIN DOSSIER</span>
@@ -794,6 +829,10 @@ export default function AccountPage() {
                 const updated = { ...skinProfile, updatedAt: new Date().toISOString() };
                 saveSkinProfile(updated);
                 setSkinProfile(updated);
+                const token = getCustomerToken();
+                if (token) {
+                  void saveCustomerPrefsToServer(token, { skinProfile: updated }).catch(() => null);
+                }
                 if (phone) {
                   void saveServerCustomerProfile(phone, {
                     skinType: updated.skinType,
@@ -885,8 +924,15 @@ export default function AccountPage() {
                     </div>
                     <button
                       type="button"
-                      onClick={() => setAddresses(removeCustomerAddress(a.id))}
-                      style={{ background: "none", border: "none", color: "var(--dv-danger, #9E3B3B)", cursor: "pointer", fontSize: "0.78rem", fontWeight: 700 }}
+                      onClick={() => {
+                        const next = removeCustomerAddress(a.id);
+                        setAddresses(next);
+                        const token = getCustomerToken();
+                        if (token) {
+                          void saveCustomerPrefsToServer(token, { addresses: next }).catch(() => null);
+                        }
+                      }}
+                      style={{ background: "none", border: "none", color: "var(--dv-danger, #9E3B3B)", cursor: "pointer", fontSize: "0.78rem", fontWeight: 700, minHeight: 44, minWidth: 44, padding: "0 10px" }}
                     >
                       حذف
                     </button>
@@ -931,11 +977,15 @@ export default function AccountPage() {
                 });
                 setAddresses(next);
                 setAddrForm((prev) => ({ ...prev, addressLine: "", postalCode: "" }));
+                const token = getCustomerToken();
+                if (token) {
+                  void saveCustomerPrefsToServer(token, { addresses: next }).catch(() => null);
+                }
                 if (phone) {
                   void saveServerCustomerProfile(phone, { addressesJson: next }).catch(() => null);
                 }
               }}
-              style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}
+              style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(200px, 100%), 1fr))", gap: 10 }}
               noValidate
             >
               {/* Baymard form rules: visible label per field, error copy below the
@@ -1058,7 +1108,7 @@ export default function AccountPage() {
           </div>
 
           {/* Live Loyalty Ledger + Skin-Matched Product Suggestions */}
-          <div style={{ gridColumn: "1 / -1", display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: 20 }}>
+          <div style={{ gridColumn: "1 / -1", display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(300px, 100%), 1fr))", gap: 20 }}>
             <div style={{ background: "var(--dv-paper, #FFFFFF)", border: "1px solid var(--dv-sand, #E8E2DC)", borderRadius: 20, padding: 24 }}>
               <span className="dv-section-kicker">LIVE LOYALTY LEDGER</span>
               <h2 style={{ fontSize: "1.12rem", color: "var(--dv-navy, #3D1F2D)", margin: "4px 0 10px" }}>

@@ -32,8 +32,13 @@ export interface BookSpreadData {
 interface ThreeBookCanvasProps {
   spreads: BookSpreadData[];
   spreadIndex: number;
-  isZoomed: boolean;
+  isZoomed?: boolean;
+  zoomLevel?: number;
+  viewMode?: "double" | "single";
+  singleSide?: "left" | "right";
+  isFullscreen?: boolean;
   onTurnPage: (delta: number) => void;
+  onFlipSound?: () => void;
 }
 
 const PAGE_W = 4.08;
@@ -164,9 +169,9 @@ const SPREAD_VIDEOS: Record<number, SpreadVideoConfig> = {
     fallbackLabel: "واکنش کارباکسی و اکسیژن‌رسانی",
   },
   2: {
-    src: "/videos/carboxygel-mechanism-of-action.mp4",
-    title: "مکانیزم اثر CarboxyGel® — اکسیژن‌رسانی سلولی",
-    fallbackLabel: "مکانیزم اکسیژن‌رسانی CarboxyGel®",
+    src: "/videos/skin-delivery-mechanism.mp4",
+    title: "فناوری انتقال هدفمند به لایه‌های عمقی پوست",
+    fallbackLabel: "انتقال هدفمند مواد مؤثر",
   },
 };
 
@@ -1109,6 +1114,8 @@ export default function ThreeBookCanvas({
   spreads,
   spreadIndex,
   isZoomed,
+  zoomLevel,
+  isFullscreen,
   onTurnPage,
 }: ThreeBookCanvasProps) {
   const mountRef = useRef<HTMLDivElement | null>(null);
@@ -1183,8 +1190,17 @@ export default function ThreeBookCanvas({
   const skipNextAutoFlipRef = useRef<boolean>(false);
 
   useEffect(() => {
-    targetZoomRef.current = isZoomed ? 1.1 : 1;
-  }, [isZoomed]);
+    targetZoomRef.current = zoomLevel ?? (isZoomed ? 1.15 : 1);
+  }, [isZoomed, zoomLevel]);
+
+  useEffect(() => {
+    const t1 = window.setTimeout(() => window.dispatchEvent(new Event("resize")), 60);
+    const t2 = window.setTimeout(() => window.dispatchEvent(new Event("resize")), 260);
+    return () => {
+      window.clearTimeout(t1);
+      window.clearTimeout(t2);
+    };
+  }, [isFullscreen]);
 
   useEffect(() => {
     const container = mountRef.current;
@@ -1222,8 +1238,8 @@ export default function ThreeBookCanvas({
       const halfFovRad = (34 * Math.PI) / 360;
       const neededZ = 5.05 / (Math.tan(halfFovRad) * aspect);
       const camZ = Math.max(9.5, neededZ);
-      camera.position.set(0, 1.25 * (camZ / 9.5), camZ);
-      camera.lookAt(0, -0.04, 0);
+      camera.position.set(0, 1.42 * (camZ / 9.5), camZ * 0.96);
+      camera.lookAt(0, -0.02, 0);
       camera.updateProjectionMatrix();
     };
     applyCameraFraming(width, height);
@@ -2381,7 +2397,7 @@ export default function ThreeBookCanvas({
         }
         style={{
           width: "100%",
-          height: "100%",
+          height: isFullscreen ? "100vh" : "100%",
           cursor: isHoveringVideo ? "pointer" : "grab",
           touchAction: "pan-y",
         }}

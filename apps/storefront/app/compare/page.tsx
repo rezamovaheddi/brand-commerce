@@ -91,7 +91,7 @@ export default function ComparePage() {
 
         {activeProducts.length > 0 && (
           <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-            <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: "0.84rem", fontWeight: 700, color: "var(--dv-navy, #3D1F2D)", cursor: "pointer" }}>
+            <label style={{ display: "inline-flex", alignItems: "center", minHeight: 44, gap: 8, fontSize: "0.84rem", fontWeight: 700, color: "var(--dv-navy, #3D1F2D)", cursor: "pointer" }}>
               <input
                 id="highlight-diff-checkbox"
                 type="checkbox"
@@ -190,16 +190,136 @@ export default function ComparePage() {
           </div>
         </div>
       ) : (
-        /* Comparison Table */
-        <div
-          style={{
-            backgroundColor: "var(--dv-paper, #FFFFFF)",
-            borderRadius: "var(--dv-radius-panel, 24px)",
-            border: "1px solid var(--dv-sand, #E8E2DC)",
-            boxShadow: "var(--dv-shadow, 0 16px 40px rgba(31, 26, 28, 0.07))",
-            overflowX: "auto",
-          }}
-        >
+        <>
+          <style>{`
+            .dv-compare-mobile { display: flex; flex-direction: column; gap: 16px; }
+            .dv-compare-desktop { display: none; }
+            @media (min-width: 768px) {
+              .dv-compare-mobile { display: none; }
+              .dv-compare-desktop { display: block; }
+            }
+          `}</style>
+
+          {/* Mobile Card View */}
+          <div className="dv-compare-mobile">
+            {activeProducts.map((p) => (
+              <div
+                key={p.id}
+                style={{
+                  backgroundColor: "var(--dv-paper, #FFFFFF)",
+                  borderRadius: "var(--dv-radius-panel, 24px)",
+                  border: "1px solid var(--dv-sand, #E8E2DC)",
+                  boxShadow: "var(--dv-shadow, 0 16px 40px rgba(31, 26, 28, 0.07))",
+                  padding: 18,
+                  position: "relative",
+                }}
+              >
+                <button
+                  type="button"
+                  onClick={() => removeProduct(p.id)}
+                  aria-label={`حذف ${p.title} از مقایسه`}
+                  style={{
+                    position: "absolute",
+                    top: 12,
+                    left: 12,
+                    background: "var(--dv-danger-bg, #FCEEEE)",
+                    color: "var(--dv-danger, #9E3B3B)",
+                    border: "1px solid rgba(158, 59, 59, 0.2)",
+                    borderRadius: "50%",
+                    width: 44,
+                    height: 44,
+                    cursor: "pointer",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
+                >
+                  <svg aria-hidden="true" width={14} height={14} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M18 6 6 18" />
+                    <path d="m6 6 12 12" />
+                  </svg>
+                </button>
+
+                <div style={{ display: "flex", alignItems: "center", gap: 14, marginBottom: 14, paddingLeft: 48 }}>
+                  <div style={{ position: "relative", width: 72, height: 88, flexShrink: 0 }}>
+                    <Image src={p.image} alt={p.title} fill sizes="80px" style={{ objectFit: "contain" }} />
+                  </div>
+                  <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                    <span style={{ fontSize: "0.94rem", fontWeight: 800, color: "var(--dv-navy, #3D1F2D)", lineHeight: 1.4 }}>
+                      {p.title}
+                    </span>
+                    <span style={{ fontSize: "1rem", fontWeight: 800, color: "var(--dv-action, #5C2E42)" }}>
+                      {formatPriceMinor(p.priceMinor)}
+                    </span>
+                  </div>
+                </div>
+
+                <div style={{ display: "flex", flexDirection: "column", borderTop: "1px solid var(--dv-line, rgba(31, 26, 28, 0.14))" }}>
+                  {SPEC_ROWS.map((row) => {
+                    const differing = isDiff(row.key as keyof CompareProduct);
+                    const isRowHighlighted = highlightDiff && differing;
+                    return (
+                      <div
+                        key={row.key}
+                        style={{
+                          display: "flex",
+                          justifyContent: "space-between",
+                          gap: 12,
+                          padding: "10px 8px",
+                          borderBottom: "1px solid var(--dv-line, rgba(31, 26, 28, 0.14))",
+                          backgroundColor: isRowHighlighted ? "var(--dv-warning-bg, #FBF6EC)" : "transparent",
+                          borderRight: isRowHighlighted ? "3px solid var(--dv-gold-rich, #C9A875)" : "none",
+                        }}
+                      >
+                        <span style={{ fontSize: "0.8rem", fontWeight: 700, color: "var(--dv-navy, #3D1F2D)" }}>
+                          {row.label}
+                        </span>
+                        <span style={{ fontSize: "0.8rem", color: "var(--dv-ink-soft, #594F53)", textAlign: "left", fontWeight: row.key === "brand" ? 700 : 500 }}>
+                          {p[row.key as keyof CompareProduct] || "—"}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => handleAddToCart(p)}
+                  style={{
+                    width: "100%",
+                    minHeight: 44,
+                    marginTop: 14,
+                    display: "inline-flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    gap: 6,
+                    padding: "8px 14px",
+                    borderRadius: 12,
+                    backgroundColor: addedSku === p.sku ? "var(--dv-success, #2B5E4B)" : "var(--dv-action, #5C2E42)",
+                    color: "var(--dv-paper, #FFFFFF)",
+                    border: "none",
+                    fontSize: "0.84rem",
+                    fontWeight: 700,
+                    cursor: "pointer",
+                  }}
+                >
+                  {addedSku === p.sku ? "اضافه شد" : "افزودن به سبد"}
+                </button>
+              </div>
+            ))}
+          </div>
+
+          {/* Desktop Comparison Table */}
+          <div
+            className="dv-compare-desktop"
+            style={{
+              backgroundColor: "var(--dv-paper, #FFFFFF)",
+              borderRadius: "var(--dv-radius-panel, 24px)",
+              border: "1px solid var(--dv-sand, #E8E2DC)",
+              boxShadow: "var(--dv-shadow, 0 16px 40px rgba(31, 26, 28, 0.07))",
+              overflowX: "auto",
+            }}
+          >
           <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 700 }}>
             <thead>
               <tr style={{ borderBottom: "2px solid var(--dv-sand, #E8E2DC)" }}>
@@ -355,7 +475,8 @@ export default function ComparePage() {
               })}
             </tbody>
           </table>
-        </div>
+          </div>
+        </>
       )}
 
       {/* Continuation Bar */}

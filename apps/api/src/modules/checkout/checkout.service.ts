@@ -12,12 +12,28 @@ const STANDARD_SHIPPING_MINOR = 550_000;
 
 @Injectable()
 export class CheckoutService {
+  private readonly idempotencyCache = new Map<string, string>();
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly inventoryService: InventoryService,
   ) {}
 
-  async checkout(input: CheckoutRequest): Promise<Order> {
+  async checkout(input: CheckoutRequest, idempotencyKey?: string): Promise<Order> {
+    const normalizedIdempotencyKey = idempotencyKey?.trim();
+    const cacheKey = normalizedIdempotencyKey ? `${normalizedIdempotencyKey}:${input.cartId}` : null;
+    if (cacheKey) {
+      const existingOrderId = this.idempotencyCache.get(cacheKey);
+      if (existingOrderId) {
+        const existingOrder = await this.prisma.order.findUnique({
+          where: { id: existingOrderId },
+          include: ORDER_INCLUDE,
+        });
+        if (existingOrder) {
+          return toOrderContract(existingOrder as unknown as Parameters<typeof toOrderContract>[0]);
+        }
+      }
+    }
     const cartRow = await this.prisma.cart.findUnique({
       where: { id: input.cartId },
       include: {
@@ -41,6 +57,7 @@ export class CheckoutService {
     // Server-authoritative promo coupon evaluation when provided
     let discountMinor = 0;
     let normalizedCoupon: string | null = null;
+    let couponMaxUses: number | null = null;
     const couponRepo = (this.prisma as unknown as {
       promoCoupon?: {
         findUnique: (args: { where: { code: string } }) => Promise<{
@@ -81,6 +98,7 @@ export class CheckoutService {
         discountMinor = coupon.maxDiscountMinor !== null ? Math.min(rawDiscount, coupon.maxDiscountMinor) : rawDiscount;
         discountMinor = Math.min(discountMinor, cart.subtotalMinor);
         normalizedCoupon = coupon.code;
+        couponMaxUses = coupon.maxUses;
       }
     }
 
@@ -107,6 +125,7 @@ export class CheckoutService {
           };
           promoCoupon?: {
             update: (args: Record<string, unknown>) => Promise<unknown>;
+            updateMany: (args: Record<string, unknown>) => Promise<{ count: number }>;
           };
         };
 
@@ -185,10 +204,20 @@ export class CheckoutService {
           cart.items.map((item) => ({ variantId: item.variantId, quantity: item.quantity })),
         );
         if (normalizedCoupon && txAny.promoCoupon) {
-          await txAny.promoCoupon.update({
-            where: { code: normalizedCoupon },
-            data: { usedCount: { increment: 1 } },
-          });
+          if (couponMaxUses !== null) {
+            const res = await txAny.promoCoupon.updateMany({
+              where: { code: normalizedCoupon, usedCount: { lt: couponMaxUses } },
+              data: { usedCount: { increment: 1 } },
+            });
+            if (res.count === 0) {
+              throw new BadRequestException('ظرفیت استفاده از این کد تخفیف تکمیل شده است');
+            }
+          } else {
+            await txAny.promoCoupon.update({
+              where: { code: normalizedCoupon },
+              data: { usedCount: { increment: 1 } },
+            });
+          }
         }
         await tx.cart.update({ where: { id: input.cartId }, data: { status: 'CONVERTED' } });
         return order.id;
@@ -198,6 +227,10 @@ export class CheckoutService {
         throw new BadRequestException('این سبد قبلاً به سفارش تبدیل شده است');
       }
       throw error;
+    }
+
+    if (cacheKey) {
+      this.idempotencyCache.set(cacheKey, createdId);
     }
 
     const full = await this.prisma.order.findUnique({

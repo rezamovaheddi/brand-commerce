@@ -2,6 +2,7 @@ import { createHash } from 'crypto';
 import {
   CanActivate,
   ExecutionContext,
+  ForbiddenException,
   Injectable,
   NotFoundException,
   Optional,
@@ -21,7 +22,10 @@ const VALID_ROLES = new Set<string>([
 ]);
 
 function normalizeRole(role?: string): StaffRole {
-  return role && VALID_ROLES.has(role) ? (role as StaffRole) : 'SUPER_ADMIN';
+  if (!role || !VALID_ROLES.has(role)) {
+    throw new ForbiddenException('نقش کاربری معتبر نیست');
+  }
+  return role as StaffRole;
 }
 
 export function hashStaffToken(rawToken: string): string {
@@ -74,6 +78,10 @@ export class AdminKeyGuard implements CanActivate {
       request.staffActor = actor;
       request.staffTokenHash = tokenHash;
       return true;
+    }
+
+    if (process.env.NODE_ENV === 'production') {
+      throw new UnauthorizedException('ورود با کلید ادمین در محیط عملیاتی غیرفعال است');
     }
 
     const configured = this.config.get<string>('ADMIN_API_KEY');

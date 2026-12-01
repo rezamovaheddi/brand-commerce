@@ -11,13 +11,37 @@ interface OtpEntry {
 const OTP_TTL_MS = 5 * 60 * 1000;
 const RESEND_COOLDOWN_MS = 30 * 1000;
 const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+const MAX_OTP_ATTEMPTS = 5;
+
+export interface CustomerPrefsRecord {
+  wishlist: unknown[];
+  addresses: unknown[];
+  skinProfile: Record<string, unknown> | null;
+  updatedAt: string;
+}
 
 @Injectable()
 export class CustomerAuthService {
   private readonly otpStore = new Map<string, OtpEntry>();
+  private readonly prefsStore = new Map<string, CustomerPrefsRecord>();
 
   private getSecret(): string {
-    return process.env.CUSTOMER_AUTH_SECRET || process.env.ADMIN_API_KEY || 'dermalight-customer-dev-secret';
+    const secret = process.env.CUSTOMER_AUTH_SECRET || process.env.ADMIN_API_KEY;
+    if (secret) {
+      return secret;
+    }
+    if (process.env.NODE_ENV === 'production') {
+      throw new Error('CUSTOMER_AUTH_SECRET (or ADMIN_API_KEY) must be configured in production.');
+    }
+    return 'dermalight-customer-dev-secret';
+  }
+
+  private cleanupExpiredOtps(now: number): void {
+    for (const [phone, entry] of this.otpStore.entries()) {
+      if (now > entry.expiresAt) {
+        this.otpStore.delete(phone);
+      }
+    }
   }
 
   normalizePhone(raw: string): string {
@@ -37,6 +61,7 @@ export class CustomerAuthService {
     }
 
     const now = Date.now();
+    this.cleanupExpiredOtps(now);
     const existing = this.otpStore.get(phone);
     if (existing && now - existing.lastSentAt < RESEND_COOLDOWN_MS) {
       const waitSec = Math.ceil((RESEND_COOLDOWN_MS - (now - existing.lastSentAt)) / 1000);
@@ -73,7 +98,7 @@ export class CustomerAuthService {
     }
 
     entry.attempts += 1;
-    if (entry.attempts > 5) {
+    if (entry.attempts > MAX_OTP_ATTEMPTS) {
       this.otpStore.delete(phone);
       throw new UnauthorizedException('تعداد تلاش‌های ناموفق بیش از حد مجاز است. لطفاً کد جدید درخواست کنید.');
     }
@@ -120,5 +145,32 @@ export class CustomerAuthService {
     } catch {
       return null;
     }
+  }
+
+  getCustomerPrefs(phone: string): CustomerPrefsRecord {
+    return (
+      this.prefsStore.get(phone) ?? {
+        wishlist: [],
+        addresses: [],
+        skinProfile: null,
+        updatedAt: new Date(0).toISOString(),
+      }
+    );
+  }
+
+  saveCustomerPrefs(
+    phone: string,
+    prefs: Partial<Omit<CustomerPrefsRecord, 'updatedAt'>>,
+  ): CustomerPrefsRecord {
+    const existing = this.getCustomerPrefs(phone);
+    const next: CustomerPrefsRecord = {
+      wishlist: Array.isArray(prefs.wishlist) ? prefs.wishlist : existing.wishlist,
+      addresses: Array.isArray(prefs.addresses) ? prefs.addresses : existing.addresses,
+      skinProfile:
+        prefs.skinProfile !== undefined ? prefs.skinProfile : existing.skinProfile,
+      updatedAt: new Date().toISOString(),
+    };
+    this.prefsStore.set(phone, next);
+    return next;
   }
 }

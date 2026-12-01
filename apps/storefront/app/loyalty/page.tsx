@@ -272,7 +272,7 @@ function renderTierIcon(icon: TierItem["icon"], color: string) {
 }
 
 export default function LoyaltyPage() {
-  const [memberPoints, setMemberPoints] = useState<number>(2450);
+  const [memberPoints, setMemberPoints] = useState<number>(0);
   const [selectedTierId, setSelectedTierId] = useState<string>("gold");
   const [purchaseAmountToman, setPurchaseAmountToman] = useState<number>(3_000_000);
   const [joinOpen, setJoinOpen] = useState(false);
@@ -873,7 +873,7 @@ export default function LoyaltyPage() {
                       می‌توانید این کد نمونه را در کشوی سبد خرید اعمال کنید.
                     </Typography>
                   </Box>
-                  <Button component={Link} href="/products" variant="contained" color="primary">
+                  <Button component={Link} href="/products" variant="contained" color="primary" sx={{ minHeight: 44 }}>
                     مشاهده محصولات و خرید ←
                   </Button>
                 </Card>
@@ -912,7 +912,7 @@ export default function LoyaltyPage() {
                   href="/about"
                   variant="text"
                   color="primary"
-                  sx={{ px: 0, fontWeight: 700 }}
+                  sx={{ px: 0, fontWeight: 700, minHeight: 44 }}
                 >
                   همه مزایا را مطالعه کنید ←
                 </Button>
@@ -1120,6 +1120,7 @@ export default function LoyaltyPage() {
                             bgcolor: "var(--dv-paper, #FFFFFF)",
                             color: "var(--dv-navy, #3D1F2D)",
                             px: 1.8,
+                            minHeight: 44,
                             fontSize: "0.78rem",
                             "&:hover": { bgcolor: "var(--dv-gold-pure, #C9A875)" },
                           }}
@@ -1302,10 +1303,10 @@ export default function LoyaltyPage() {
             />
           </DialogContent>
           <DialogActions sx={{ px: 3, pb: 2.5 }}>
-            <Button onClick={() => setJoinOpen(false)} color="inherit">
+            <Button onClick={() => setJoinOpen(false)} color="inherit" sx={{ minHeight: 44 }}>
               انصراف
             </Button>
-            <Button variant="contained" onClick={handleJoinSubmit}>
+            <Button variant="contained" onClick={handleJoinSubmit} sx={{ minHeight: 44 }}>
               ثبت عضویت و دریافت ۵۰ امتیاز
             </Button>
           </DialogActions>

@@ -1,5 +1,5 @@
-import { Body, Controller, Get, Headers, Post, UnauthorizedException } from '@nestjs/common';
-import { CustomerAuthService } from './customer-auth.service';
+import { Body, Controller, Get, Headers, Post, Put, UnauthorizedException } from '@nestjs/common';
+import { CustomerAuthService, CustomerPrefsRecord } from './customer-auth.service';
 
 @Controller('customer/auth')
 export class CustomerAuthController {
@@ -26,5 +26,33 @@ export class CustomerAuthController {
       throw new UnauthorizedException('نشست کاربری معتبر نیست.');
     }
     return { phone: session.phone, expiresAt: new Date(session.exp).toISOString() };
+  }
+
+  private requireSession(customerToken?: string, authHeader?: string) {
+    const bearer = authHeader?.startsWith('Bearer ') ? authHeader.slice(7).trim() : undefined;
+    const session = this.auth.verifyToken(customerToken || bearer);
+    if (!session) {
+      throw new UnauthorizedException('نشست کاربری معتبر نیست.');
+    }
+    return session;
+  }
+
+  @Get('prefs')
+  getPrefs(
+    @Headers('x-customer-token') customerToken?: string,
+    @Headers('authorization') authHeader?: string,
+  ) {
+    const session = this.requireSession(customerToken, authHeader);
+    return this.auth.getCustomerPrefs(session.phone);
+  }
+
+  @Put('prefs')
+  savePrefs(
+    @Body() body: Partial<Omit<CustomerPrefsRecord, 'updatedAt'>>,
+    @Headers('x-customer-token') customerToken?: string,
+    @Headers('authorization') authHeader?: string,
+  ) {
+    const session = this.requireSession(customerToken, authHeader);
+    return this.auth.saveCustomerPrefs(session.phone, body ?? {});
   }
 }

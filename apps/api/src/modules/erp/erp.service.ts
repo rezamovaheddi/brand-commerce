@@ -1,4 +1,4 @@
-import { createHash, randomBytes } from 'crypto';
+import { createHash, randomBytes, scryptSync, timingSafeEqual } from 'crypto';
 import { BadRequestException, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import type { Prisma } from '@prisma/client';
 import {
@@ -31,7 +31,30 @@ import { OrdersService } from '../orders/orders.service';
 import { InventoryService } from '../inventory/inventory.service';
 
 function hashPassword(raw: string): string {
-  return createHash('sha256').update(`dermalight-staff:${raw}`).digest('hex');
+  const salt = randomBytes(16).toString('hex');
+  const derived = scryptSync(raw, salt, 64).toString('hex');
+  return `scrypt$${salt}$${derived}`;
+}
+
+function verifyPassword(raw: string, storedHash: string): { valid: boolean; needsRehash: boolean } {
+  if (storedHash.startsWith('scrypt$')) {
+    const parts = storedHash.split('$');
+    if (parts.length !== 3) {
+      return { valid: false, needsRehash: false };
+    }
+    const [, salt, hashHex] = parts;
+    const expected = Buffer.from(hashHex, 'hex');
+    const actual = scryptSync(raw, salt, 64);
+    if (expected.length !== actual.length) {
+      return { valid: false, needsRehash: false };
+    }
+    return { valid: timingSafeEqual(expected, actual), needsRehash: false };
+  }
+  const legacyHash = createHash('sha256').update(`dermalight-staff:${raw}`).digest('hex');
+  const expected = Buffer.from(storedHash, 'hex');
+  const actual = Buffer.from(legacyHash, 'hex');
+  const valid = expected.length === actual.length && timingSafeEqual(expected, actual);
+  return { valid, needsRehash: valid };
 }
 
 @Injectable()
@@ -51,7 +74,11 @@ export class ErpService {
         OR: [{ username: username.trim() }, { email: username.trim().toLowerCase() }],
       },
     });
-    if (!user || !user.isActive || user.passwordHash !== hashPassword(password)) {
+    const verification =
+      user && user.isActive
+        ? verifyPassword(password, user.passwordHash)
+        : { valid: false, needsRehash: false };
+    if (!user || !user.isActive || !verification.valid) {
       throw new UnauthorizedException('نام کاربری یا رمز عبور اپراتور صحیح نیست');
     }
     const rawToken = `dvstf_${randomBytes(24).toString('hex')}`;
@@ -65,7 +92,10 @@ export class ErpService {
     });
     await this.prisma.staffUser.update({
       where: { id: user.id },
-      data: { lastLoginAt: new Date() },
+      data: {
+        lastLoginAt: new Date(),
+        ...(verification.needsRehash ? { passwordHash: hashPassword(password) } : {}),
+      },
     });
     await this.auditService.record({
       action: 'STAFF_LOGIN',
@@ -1328,7 +1358,7 @@ export class ErpService {
       const onHand = v.inventory?.onHand ?? 0;
       const available = Math.max(0, onHand - (v.inventory?.reserved ?? 0));
       if (available <= 5) lowStockCount++;
-      inventoryValuationMinor += onHand * (v.unitCostMinor > 0 ? v.unitCostMinor : Math.round(v.priceMinor * 0.48));
+      inventoryValuationMinor += onHand * (v.unitCostMinor > 0 ? v.unitCostMinor : Math.round((v.priceMinor * 48) / 100));
     }
 
     const grossProfitMinor = Math.max(0, paidRevenueMinor - cogsTotalMinor);
