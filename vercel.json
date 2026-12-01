@@ -3,5 +3,8 @@
   "framework": null,
   "installCommand": "npm install",
   "buildCommand": "npm run generate -w @bc/database && npm run build -w @bc/contracts && npm run build -w @bc/domain && npm run build -w @bc/api",
-  "outputDirectory": "public"
+  "outputDirectory": "public",
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "/api" }
+  ]
 }
