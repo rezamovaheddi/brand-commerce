@@ -1965,16 +1965,20 @@ export default function ThreeBookCanvas({
   }, [isVideoModalOpen]);
 
   const isPointerOverBookVideo = (clientX: number, clientY: number, el: HTMLDivElement): boolean => {
-    const mesh = videoStageMeshRef.current;
-    const cam = cameraRef.current;
-    const raycaster = raycasterRef.current;
-    if (!mesh || !mesh.visible || !cam || !raycaster) return false;
-    const rect = el.getBoundingClientRect();
-    if (rect.width <= 0 || rect.height <= 0) return false;
-    const ndcX = ((clientX - rect.left) / rect.width) * 2 - 1;
-    const ndcY = -((clientY - rect.top) / rect.height) * 2 + 1;
-    raycaster.setFromCamera(new THREE.Vector2(ndcX, ndcY), cam);
-    return raycaster.intersectObject(mesh, false).length > 0;
+    try {
+      const mesh = videoStageMeshRef.current;
+      const cam = cameraRef.current;
+      const raycaster = raycasterRef.current;
+      if (!mesh || !mesh.visible || !cam || !raycaster || isFlippingRef.current) return false;
+      const rect = el.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return false;
+      const ndcX = ((clientX - rect.left) / rect.width) * 2 - 1;
+      const ndcY = -((clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(new THREE.Vector2(ndcX, ndcY), cam);
+      return raycaster.intersectObject(mesh, false).length > 0;
+    } catch {
+      return false;
+    }
   };
 
   const openVideoModal = () => {
@@ -2260,8 +2264,12 @@ export default function ThreeBookCanvas({
         }}
         onPointerMove={(e) => {
           startBookVideoHover();
-          const overVideo = isPointerOverBookVideo(e.clientX, e.clientY, e.currentTarget);
-          setIsHoveringVideo((prev) => (prev === overVideo ? prev : overVideo));
+          if (!dragStateRef.current.active && !isFlippingRef.current) {
+            const overVideo = isPointerOverBookVideo(e.clientX, e.clientY, e.currentTarget);
+            setIsHoveringVideo((prev) => (prev === overVideo ? prev : overVideo));
+          } else if (isFlippingRef.current) {
+            setIsHoveringVideo(false);
+          }
           const rect = e.currentTarget.getBoundingClientRect();
           const relX = (e.clientX - rect.left) / Math.max(1, rect.width);
           const relY = (e.clientY - rect.top) / Math.max(1, rect.height);

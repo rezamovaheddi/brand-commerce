@@ -333,6 +333,47 @@ export default function CatalogView({
           <span className="current">{title}</span>
         </nav>
 
+        {/* Editorial Warm Hero & Guided Skin-Concern Discovery */}
+        <section className="dv-catalog-editorial-hero" aria-label="راهنمای انتخاب محصول">
+          <div className="dv-editorial-hero-content">
+            <span className="dv-editorial-eyebrow">مجموعه درموکازمتیک درمالایت</span>
+            <h1 className="dv-editorial-title">روتین علمی و ملایم، متناسب با نیاز پوست شما</h1>
+            <p className="dv-editorial-subtitle">
+              انتخاب‌شده توسط داروسازان و متخصصان پوست؛ با اصالت تضمین‌شده، فرمولاسیون ایمن و ارسال سریع.
+            </p>
+            <div className="dv-editorial-pills" role="group" aria-label="انتخاب سریع بر اساس نیاز پوست">
+              {[
+                { id: "all", label: "همه محصولات", cat: "all", q: "" },
+                { id: "sunscreen", label: "ضدآفتاب نامرئی", cat: "sunscreen", q: "" },
+                { id: "moisturizer", label: "آبرسانی و سد دفاعی", cat: "moisturizer", q: "" },
+                { id: "serum", label: "سرم‌های درمانی و روشن‌کننده", cat: "serum", q: "" },
+                { id: "cleanser", label: "پاک‌کننده ملایم", cat: "cleanser", q: "" },
+              ].map((pill) => {
+                const isActive = selectedCategory === pill.cat && !searchQuery;
+                return (
+                  <button
+                    key={pill.id}
+                    type="button"
+                    onClick={() => {
+                      setSelectedCategory(pill.cat);
+                      setSearchQuery(pill.q);
+                      setCurrentPage(1);
+                    }}
+                    className={`dv-editorial-pill ${isActive ? "is-active" : ""}`}
+                  >
+                    {pill.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+          <div className="dv-editorial-trust-row">
+            <span>✓ اصالت ۱۰۰٪ تضمین‌شده</span>
+            <span>✓ مشاوره رایگان روتین پوستی</span>
+            <span>✓ ارسال اکسپرس و بسته‌بندی ایمن</span>
+          </div>
+        </section>
+
         {/* 2-Column Main Section: In RTL, Column 1 is on the RIGHT and Column 2 is on the LEFT */}
         <div className="dv-catalog-main-layout">
           {/* Column 1 (Right in RTL): Sidebar Filters Column */}

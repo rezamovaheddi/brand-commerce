@@ -343,31 +343,53 @@ export default function AccountPage() {
       </nav>
 
       {/* Header Banner */}
-      <section style={{ textAlign: "center", marginBottom: "2rem" }}>
-        <SampleBadge />
-        <h1 style={{ fontSize: "clamp(1.6rem, 2.8vw, 2.1rem)", color: "var(--dv-navy, #3D1F2D)", margin: "0.8rem 0 0.4rem", fontFamily: "var(--font-vazirmatn)" }}>
-          پورتال مشتریان و کلینیک شخصی درمالایت
+      <section style={{ textAlign: "center", marginBottom: "2.25rem" }}>
+        <span
+          style={{
+            display: "inline-flex",
+            alignItems: "center",
+            gap: "6px",
+            padding: "5px 14px",
+            borderRadius: "999px",
+            background: "rgba(92, 46, 66, 0.08)",
+            color: "var(--dv-action, #5C2E42)",
+            fontSize: "0.78rem",
+            fontWeight: 700,
+          }}
+        >
+          کلینیک شخصی و باشگاه مشتریان درمالایت
+        </span>
+        <h1 style={{ fontSize: "clamp(1.65rem, 2.8vw, 2.2rem)", color: "var(--dv-navy, #3D1F2D)", margin: "0.85rem 0 0.45rem", fontFamily: "var(--font-vazirmatn)", fontWeight: 800 }}>
+          فضای شخصی مراقبت از پوست شما
         </h1>
-        <p style={{ color: "var(--dv-muted, #705649)", maxWidth: "660px", margin: "0 auto", fontSize: "0.95rem" }}>
-          مدیریت یکپارچه سفارش‌ها، تکرار خرید سریع، لیست علاقه‌مندی‌ها، پروفایل پوستی، دفترچه آدرس و پیگیری تیکت‌ها.
+        <p style={{ color: "var(--dv-muted, #705649)", maxWidth: "640px", margin: "0 auto", fontSize: "0.95rem", lineHeight: 1.7 }}>
+          پیگیری لحظه‌ای سفارش‌ها، پروفایل پوستی اختصاصی، امتیازهای باشگاه مشتریان و تکرار خرید سریع در یک فضای آرام و یکپارچه.
         </p>
       </section>
 
-      {/* Phone Login / Identity Bar or Modern RTL Auth Card */}
+      {/* Phone Login / Identity Bar or Modern RTL Auth Split */}
       {!phone ? (
-        <section
-          aria-label="ورود و ثبت‌نام حساب کاربری"
+        <div
           style={{
-            maxWidth: "480px",
-            margin: "0 auto 2.25rem",
-            background: "var(--dv-paper, #FFFFFF)",
-            border: "1px solid var(--dv-sand, #E8E2DC)",
-            borderRadius: "24px",
-            padding: "1.75rem",
-            boxShadow: "inset 0 1px 0 rgba(255, 255, 255, 0.75), 0 16px 40px rgba(31, 26, 28, 0.06)",
-            transition: "box-shadow 200ms ease, border-color 200ms ease",
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))",
+            gap: "24px",
+            alignItems: "stretch",
+            maxWidth: "980px",
+            margin: "0 auto 2.5rem",
           }}
         >
+          <section
+            aria-label="ورود و ثبت‌نام حساب کاربری"
+            style={{
+              background: "var(--dv-paper, #FFFFFF)",
+              border: "1px solid var(--dv-sand, #E8E2DC)",
+              borderRadius: "24px",
+              padding: "clamp(1.35rem, 3vw, 2rem)",
+              boxShadow: "inset 0 1px 0 rgba(255, 255, 255, 0.75), 0 16px 40px rgba(31, 26, 28, 0.06)",
+              transition: "box-shadow 200ms ease, border-color 200ms ease",
+            }}
+          >
           {/* Clean Tab Switcher (ورود / ثبت‌نام) */}
           <div
             role="tablist"
@@ -690,7 +712,101 @@ export default function AccountPage() {
               </div>
             </form>
           )}
-        </section>
+          </section>
+
+          <aside
+            aria-label="مزایای عضویت در کلینیک شخصی درمالایت"
+            style={{
+              background: "linear-gradient(145deg, #fffdf9 0%, #f4ede6 55%, #ebe1d7 100%)",
+              border: "1px solid var(--dv-sand, #E8E2DC)",
+              borderRadius: "24px",
+              padding: "clamp(1.5rem, 3vw, 2.25rem)",
+              boxShadow: "inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 14px 36px rgba(61, 31, 45, 0.05)",
+              display: "flex",
+              flexDirection: "column",
+              justifyContent: "space-between",
+              gap: "1.5rem",
+            }}
+          >
+            <div>
+              <span
+                style={{
+                  fontSize: "0.78rem",
+                  fontWeight: 700,
+                  color: "var(--dv-action, #5C2E42)",
+                  display: "inline-block",
+                  marginBottom: "0.5rem",
+                }}
+              >
+                تجربه اختصاصی اعضای درمالایت
+              </span>
+              <h2
+                style={{
+                  fontSize: "1.3rem",
+                  fontWeight: 800,
+                  color: "var(--dv-navy, #3D1F2D)",
+                  margin: "0 0 0.65rem",
+                  lineHeight: 1.4,
+                }}
+              >
+                روتین پوستی شما، همیشه در دسترس و هوشمند
+              </h2>
+              <p style={{ fontSize: "0.9rem", color: "var(--dv-muted, #705649)", margin: "0 0 1.25rem", lineHeight: 1.7 }}>
+                با ورود سریع از طریق شماره موبایل، تمام سفارش‌ها، امتیازهای باشگاه مشتریان و پیشنهادهای متناسب با نوع پوست شما همگام‌سازی می‌شوند.
+              </p>
+
+              <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gap: "0.85rem" }}>
+                {[
+                  { title: "امتیاز وفاداری و کد تخفیف", desc: "دریافت امتیاز با هر خرید و تبدیل آن به کد تخفیف اختصاصی." },
+                  { title: "پروفایل و دغدغه پوستی", desc: "ثبت نوع پوست و هدف روتین برای انتخاب دقیق‌تر محصولات." },
+                  { title: "تکرار خرید با یک کلیک", desc: "دسترسی سریع به محصولات همیشگی بدون جستجوی دوباره." },
+                  { title: "پشتیبانی و مشاوره تخصصی", desc: "ارسال تیکت و پیگیری مستقیم با کارشناسان پوست درمالایت." },
+                ].map((item) => (
+                  <li
+                    key={item.title}
+                    style={{
+                      display: "flex",
+                      alignItems: "flex-start",
+                      gap: "10px",
+                      background: "rgba(255, 255, 255, 0.72)",
+                      border: "1px solid rgba(232, 226, 220, 0.9)",
+                      borderRadius: "14px",
+                      padding: "0.75rem 0.95rem",
+                    }}
+                  >
+                    <span style={{ color: "var(--dv-action, #5C2E42)", fontWeight: 800, fontSize: "0.95rem", lineHeight: 1.4 }}>✦</span>
+                    <div>
+                      <div style={{ fontWeight: 700, fontSize: "0.88rem", color: "var(--dv-navy, #3D1F2D)" }}>{item.title}</div>
+                      <div style={{ fontSize: "0.8rem", color: "var(--dv-muted, #705649)", marginTop: "2px", lineHeight: 1.5 }}>{item.desc}</div>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div style={{ paddingTop: "0.75rem", borderTop: "1px solid rgba(112, 86, 73, 0.14)", display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "10px" }}>
+              <span style={{ fontSize: "0.82rem", color: "var(--dv-muted, #705649)" }}>هنوز محصولی انتخاب نکرده‌اید؟</span>
+              <Link
+                href="/products"
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "6px",
+                  padding: "8px 16px",
+                  borderRadius: "999px",
+                  background: "var(--dv-paper, #FFFFFF)",
+                  border: "1px solid rgba(92, 46, 66, 0.22)",
+                  color: "var(--dv-action, #5C2E42)",
+                  fontSize: "0.84rem",
+                  fontWeight: 700,
+                  textDecoration: "none",
+                }}
+              >
+                مشاهده کاتالوگ محصولات ←
+              </Link>
+            </div>
+          </aside>
+        </div>
       ) : (
         <section
           style={{

@@ -6,6 +6,7 @@ import PriceTag from "../../../components/PriceTag";
 import ProductMediaIllustration from "../../../components/ProductMediaIllustration";
 import RecentlyViewed from "../../../components/RecentlyViewed";
 import WishlistButton from "../../../components/WishlistButton";
+import ProductEditorialTabs from "../../../components/ProductEditorialTabs";
 import VariantAddToCart, {
   type VariantOption,
 } from "../../../components/cart/VariantAddToCart";
@@ -135,9 +136,9 @@ export default async function ProductPage({ params }: ProductPageProps) {
             {product.nameEn}
           </p>
 
-          <div className="dv-preview-note" style={{ marginBottom: 16 }}>
+          <p style={{ margin: "0 0 18px", fontSize: "0.94rem", lineHeight: 1.85, color: "var(--dv-muted, #705649)" }}>
             {(product.descriptionFa || "فرمولاسیون دارویی با خلوص بالا جهت ترمیم سد دفاعی و آبرسانی عمیق لایه‌های شاخی پوست.").replace(/\(داده نمونه\)/g, "").trim()}
-          </div>
+          </p>
 
           <div className="dv-pdp-price-box" style={{ marginBottom: 18 }}>
             <span>قیمت نهایی با احتساب مالیات</span>
@@ -267,77 +268,28 @@ export default async function ProductPage({ params }: ProductPageProps) {
         </div>
       </section>
 
-      {/* 7 Accordion Sections with Sticky TOC */}
-      <section className="dv-pdp-sections" aria-label="اطلاعات تکمیلی محصول">
-        <div className="dv-pdp-content">
-          <details id="section-overview" open>
-            <summary>معرفی و خواص محصول</summary>
-            <p>
-              {(product.descriptionFa ||
-                "این فرآورده با تکیه بر اصول نوین درماتولوژی، تعادل بیولوژیک میکروبیوم پوست را برقرار ساخته و سد دفاعی را در برابر آلودگی‌های شهری و استرس اکسیداتیو مقاوم می‌سازد.").replace(/\(داده نمونه\)/g, "").trim()}
-            </p>
-          </details>
-
-          <details id="section-howto">
-            <summary>روش مصرف و روتین پیشنهادی</summary>
-            <p>
-              {product.usageFa ||
-                "صبح و شب پس از شست‌وشوی پوست با پاک‌کننده ملایم، ۳ الی ۴ قطره را روی پوست تمیز صورت و گردن بمالید و با حرکات آرام رو به بالا ماساژ دهید تا جذب کامل صورت گیرد."}
-            </p>
-          </details>
-
-          <details id="section-cautions">
-            <summary>هشدارها و سازگاری پوستی</summary>
-            <p>
-              {product.cautionsFa ||
-                "تنها برای استعمال خارجی. از تماس با ناحیه داخل چشم خودداری فرمایید. در صورت بروز حساسیت غیرمنتظره، مصرف را متوقف کرده و با متخصص پوست مشورت نمایید. دور از تابش مستقیم خورشید نگهداری شود."}
-            </p>
-          </details>
-
-          <details id="section-inci">
-            <summary>ترکیبات کامل (INCI)</summary>
-            <div className="dv-inci-line" dir="ltr" style={{ fontFamily: "monospace", fontSize: "0.82rem", color: "var(--dv-ink-soft, #594F53)", lineHeight: 1.7, background: "var(--dv-surface, #F2EEE9)", padding: 12, borderRadius: 8 }}>
-              {product.inciText ||
-                "Aqua (Purified Water), Sodium Hyaluronate (Multi-molecular), Panthenol (Pro-Vitamin B5), Niacinamide (Vitamin B3), Madecassoside, Centella Asiatica Extract, Tocopherol (Vitamin E), Glycerin."}
-            </div>
-            <p style={{ marginTop: 8, fontSize: "0.8rem", color: "var(--dv-muted, #705649)" }}>
-              {product.originCountry ? `منشأ و استاندارد: ${product.originCountry} — ` : ""}فاقد پارابن، اسانس‌های مصنوعی، الکل دناتوره و روغن‌های معدنی مسدودکننده منافذ (Non-Comedogenic).
-            </p>
-          </details>
-
-          <details id="section-certificates">
-            <summary>گواهی‌ها و مستندات کیفیت</summary>
-            <p>
-              فرموله‌شده تحت استاندارد بین‌المللی Cleanroom ISO 22716 با گواهی سلامت از سازمان غذا و داروی ایران و رعایت کامل حقوق حیوانات (Cruelty-Free).
-            </p>
-          </details>
-
-          <details id="section-reviews">
-            <summary>دیدگاه مشتریان و امتیازات</summary>
-            <p>
-              رضایت ۹۴٪ از خریداران در دوره‌های بالینی ۳۰ روزه. تمامی نظرات پس از احراز شماره سفارش رسمی ثبت و منتشر می‌گردند.
-            </p>
-          </details>
-
-          <details id="section-faq">
-            <summary>پرسش‌های متداول</summary>
-            <p>
-              <strong>آیا این محصول برای دوران بارداری ایمن است؟</strong> بله، ترکیبات این فرمولاسیون فاقد رتینوئیدها و هیدروکینون است اما همواره مشورت با پزشک معالج ارجحیت دارد.
-            </p>
-          </details>
-        </div>
-
-        {/* Sticky Table of Contents on Desktop */}
-        <nav className="dv-pdp-toc" aria-label="فهرست بخش‌های محصول">
-          <a href="#section-overview">معرفی محصول</a>
-          <a href="#section-howto">روش مصرف</a>
-          <a href="#section-cautions">هشدارها</a>
-          <a href="#section-inci">ترکیبات INCI</a>
-          <a href="#section-certificates">گواهی‌ها</a>
-          <a href="#section-reviews">دیدگاه‌ها</a>
-          <a href="#section-faq">پرسش‌ها</a>
-        </nav>
-      </section>
+      {/* Interactive Editorial Tabs */}
+      <ProductEditorialTabs
+        overview={(
+          product.descriptionFa ||
+          "این فرآورده با تکیه بر اصول نوین درماتولوژی، تعادل بیولوژیک میکروبیوم پوست را برقرار ساخته و سد دفاعی را در برابر آلودگی‌های شهری و استرس اکسیداتیو مقاوم می‌سازد."
+        )
+          .replace(/\(داده نمونه\)/g, "")
+          .trim()}
+        usage={
+          product.usageFa ||
+          "صبح و شب پس از شست‌وشوی پوست با پاک‌کننده ملایم، ۳ الی ۴ قطره را روی پوست تمیز صورت و گردن بمالید و با حرکات آرام رو به بالا ماساژ دهید تا جذب کامل صورت گیرد."
+        }
+        cautions={
+          product.cautionsFa ||
+          "تنها برای استعمال خارجی. از تماس با ناحیه داخل چشم خودداری فرمایید. در صورت بروز حساسیت غیرمنتظره، مصرف را متوقف کرده و با متخصص پوست مشورت نمایید. دور از تابش مستقیم خورشید نگهداری شود."
+        }
+        inciText={
+          product.inciText ||
+          "Aqua (Purified Water), Sodium Hyaluronate (Multi-molecular), Panthenol (Pro-Vitamin B5), Niacinamide (Vitamin B3), Madecassoside, Centella Asiatica Extract, Tocopherol (Vitamin E), Glycerin."
+        }
+        originCountry={product.originCountry}
+      />
 
       {/* Recently Viewed Products */}
       <RecentlyViewed excludeId={product.id} />
