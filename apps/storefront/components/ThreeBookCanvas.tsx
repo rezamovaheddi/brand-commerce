@@ -1220,7 +1220,7 @@ export default function ThreeBookCanvas({
 
     const width = container.clientWidth || 1040;
     const height = container.clientHeight || 580;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     renderer.setSize(width, height);
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -1236,8 +1236,9 @@ export default function ThreeBookCanvas({
       const aspect = Math.max(0.55, w / Math.max(1, h));
       camera.aspect = aspect;
       const halfFovRad = (34 * Math.PI) / 360;
-      const neededZ = 5.05 / (Math.tan(halfFovRad) * aspect);
-      const camZ = Math.max(9.5, neededZ);
+      const halfSpan = w < 640 ? 4.35 : 5.05;
+      const neededZ = halfSpan / (Math.tan(halfFovRad) * aspect);
+      const camZ = Math.max(w < 640 ? 8.2 : 9.5, neededZ);
       camera.position.set(0, 1.42 * (camZ / 9.5), camZ * 0.96);
       camera.lookAt(0, -0.02, 0);
       camera.updateProjectionMatrix();
@@ -1251,8 +1252,8 @@ export default function ThreeBookCanvas({
     const keyLight = new THREE.DirectionalLight(0xfffcf6, 1.38);
     keyLight.position.set(4.2, 7.8, 7.2);
     keyLight.castShadow = true;
-    keyLight.shadow.mapSize.width = 1024;
-    keyLight.shadow.mapSize.height = 1024;
+    keyLight.shadow.mapSize.width = 512;
+    keyLight.shadow.mapSize.height = 512;
     scene.add(keyLight);
 
     const rimRose = new THREE.PointLight(0xc38aa3, 1.15, 18);

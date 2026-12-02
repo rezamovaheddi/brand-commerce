@@ -371,25 +371,79 @@ export default function AccountPage() {
       {!phone ? (
         <div
           style={{
+            position: "relative",
             display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))",
+            gridTemplateColumns: "repeat(auto-fit, minmax(min(320px, 100%), 1fr))",
             gap: "24px",
             alignItems: "stretch",
             maxWidth: "980px",
             margin: "0 auto 2.5rem",
           }}
         >
+          {/* Ambient Glassmorphism Orbs (Brand Palette) */}
+          <div
+            aria-hidden="true"
+            style={{
+              position: "absolute",
+              top: -42,
+              right: -36,
+              width: 210,
+              height: 210,
+              borderRadius: "50%",
+              background: "radial-gradient(circle, rgba(201, 168, 117, 0.36) 0%, rgba(201, 168, 117, 0) 70%)",
+              filter: "blur(24px)",
+              pointerEvents: "none",
+              zIndex: 0,
+            }}
+          />
+          <div
+            aria-hidden="true"
+            style={{
+              position: "absolute",
+              bottom: -48,
+              left: -32,
+              width: 240,
+              height: 240,
+              borderRadius: "50%",
+              background: "radial-gradient(circle, rgba(92, 46, 66, 0.22) 0%, rgba(92, 46, 66, 0) 70%)",
+              filter: "blur(28px)",
+              pointerEvents: "none",
+              zIndex: 0,
+            }}
+          />
           <section
             aria-label="ورود و ثبت‌نام حساب کاربری"
             style={{
-              background: "var(--dv-paper, #FFFFFF)",
-              border: "1px solid var(--dv-sand, #E8E2DC)",
-              borderRadius: "24px",
-              padding: "clamp(1.35rem, 3vw, 2rem)",
-              boxShadow: "inset 0 1px 0 rgba(255, 255, 255, 0.75), 0 16px 40px rgba(31, 26, 28, 0.06)",
+              position: "relative",
+              zIndex: 1,
+              background:
+                "linear-gradient(135deg, rgba(255, 255, 255, 0.85) 0%, rgba(249, 244, 241, 0.72) 55%, rgba(246, 239, 242, 0.76) 100%)",
+              backdropFilter: "blur(24px) saturate(160%)",
+              WebkitBackdropFilter: "blur(24px) saturate(160%)",
+              border: "1px solid rgba(255, 255, 255, 0.82)",
+              borderRadius: "28px",
+              padding: "clamp(1.5rem, 3.2vw, 2.4rem)",
+              boxShadow:
+                "0 24px 60px -16px rgba(61, 31, 45, 0.14), inset 0 1.5px 1px rgba(255, 255, 255, 0.92), inset 0 -1px 1px rgba(201, 168, 117, 0.18)",
               transition: "box-shadow 200ms ease, border-color 200ms ease",
             }}
           >
+            <div style={{ marginBottom: "1.35rem" }}>
+              <h2
+                style={{
+                  fontSize: "clamp(1.45rem, 2.4vw, 1.85rem)",
+                  fontWeight: 900,
+                  color: "var(--dv-plum-deep, #3D1F2D)",
+                  margin: "0 0 0.35rem",
+                  fontFamily: "var(--font-vazirmatn)",
+                }}
+              >
+                خوش آمدید!
+              </h2>
+              <p style={{ margin: 0, fontSize: "0.88rem", color: "var(--dv-muted, #705649)", lineHeight: 1.6 }}>
+                برای دسترسی به حساب کاربری، شماره موبایل و رمز عبور خود را وارد کنید
+              </p>
+            </div>
           {/* Clean Tab Switcher (ورود / ثبت‌نام) */}
           <div
             role="tablist"
@@ -399,8 +453,11 @@ export default function AccountPage() {
               gridTemplateColumns: "1fr 1fr",
               gap: "6px",
               padding: "5px",
-              background: "var(--dv-surface, #F2EEE9)",
-              borderRadius: "14px",
+              background: "rgba(255, 255, 255, 0.52)",
+              backdropFilter: "blur(10px)",
+              WebkitBackdropFilter: "blur(10px)",
+              border: "1px solid rgba(201, 168, 117, 0.22)",
+              borderRadius: "16px",
               marginBottom: "1.5rem",
             }}
           >
@@ -439,22 +496,16 @@ export default function AccountPage() {
             })}
           </div>
 
-          <div style={{ marginBottom: "1.25rem", textAlign: "right" }}>
-            <h2 style={{ fontSize: "1.15rem", margin: "0 0 0.3rem", color: "var(--dv-navy, #3D1F2D)", fontWeight: 700 }}>
-              {otpStep === "code"
-                ? "تأیید کد پیامکی"
-                : authMode === "login"
-                  ? "خوش آمدید! وارد شوید"
-                  : "ساخت حساب کاربری درمالایت"}
-            </h2>
-            <p style={{ fontSize: "0.84rem", color: "var(--dv-muted, #705649)", margin: 0, lineHeight: 1.6 }}>
-              {otpStep === "code"
-                ? `کد ۶ رقمی ارسال‌شده به شماره ${formatFaDigits(inputPhone)} را وارد کنید.`
-                : authMode === "login"
-                  ? "شماره همراه خود را وارد کنید تا تاریخچه سفارش‌ها، فاکتورها و تیکت‌ها بازیابی شوند."
-                  : "مشخصات خود را وارد کنید؛ پس از تأیید شماره همراه، حساب شما آماده است."}
-            </p>
-          </div>
+          {otpStep === "code" && (
+            <div style={{ marginBottom: "1.25rem", textAlign: "right" }}>
+              <h2 style={{ fontSize: "1.1rem", margin: "0 0 0.3rem", color: "var(--dv-navy, #3D1F2D)", fontWeight: 700 }}>
+                تأیید کد پیامکی
+              </h2>
+              <p style={{ fontSize: "0.84rem", color: "var(--dv-muted, #705649)", margin: 0, lineHeight: 1.6 }}>
+                {`کد ۶ رقمی ارسال‌شده به شماره ${formatFaDigits(inputPhone)} را وارد کنید.`}
+              </p>
+            </div>
+          )}
 
           {otpStep === "phone" ? (
             <form onSubmit={handleRequestOtp} style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
@@ -717,17 +768,34 @@ export default function AccountPage() {
           <aside
             aria-label="مزایای عضویت در کلینیک شخصی درمالایت"
             style={{
-              background: "linear-gradient(145deg, #fffdf9 0%, #f4ede6 55%, #ebe1d7 100%)",
-              border: "1px solid var(--dv-sand, #E8E2DC)",
-              borderRadius: "24px",
+              position: "relative",
+              background: "linear-gradient(155deg, #FBF8F4 0%, #F1EAE2 55%, #E8DDD2 100%)",
+              border: "1px solid rgba(201, 168, 117, 0.25)",
+              borderRadius: "28px",
               padding: "clamp(1.5rem, 3vw, 2.25rem)",
-              boxShadow: "inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 14px 36px rgba(61, 31, 45, 0.05)",
+              boxShadow: "inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 18px 42px rgba(61, 31, 45, 0.08)",
               display: "flex",
               flexDirection: "column",
               justifyContent: "space-between",
               gap: "1.5rem",
+              overflow: "hidden",
             }}
           >
+            <img
+              src="/images/v6/product-serum.png"
+              alt=""
+              aria-hidden="true"
+              style={{
+                position: "absolute",
+                left: -18,
+                bottom: -14,
+                width: "clamp(150px, 18vw, 210px)",
+                height: "auto",
+                opacity: 0.22,
+                pointerEvents: "none",
+                filter: "drop-shadow(0 12px 24px rgba(61, 31, 45, 0.18))",
+              }}
+            />
             <div>
               <span
                 style={{
