@@ -142,6 +142,7 @@ export default function BackofficeWorkspaceShell({
               fontFamily: "inherit",
               alignItems: "center",
               fontSize: "0.82rem",
+              transition: "background 200ms cubic-bezier(0.2, 0, 0, 1), border-color 200ms cubic-bezier(0.2, 0, 0, 1)",
             }}
           >
             {mobileMenuOpen ? "بستن منو" : "منوی بخش‌ها ☰"}

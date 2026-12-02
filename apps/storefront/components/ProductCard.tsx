@@ -19,7 +19,17 @@ export default function ProductCard({ product }: ProductCardProps) {
   const outOfStock = totalAvailable === 0;
 
   return (
-    <Link href={`/products/${product.slug}`} className="dv-product-card" style={{ textDecoration: "none", display: "flex", flexDirection: "column" }}>
+    <Link
+      href={`/products/${product.slug}`}
+      className="dv-product-card"
+      style={{
+        textDecoration: "none",
+        display: "flex",
+        flexDirection: "column",
+        border: "1px solid var(--dv-line, rgba(92, 46, 66, 0.12))",
+        transition: "border-color 200ms ease, transform 200ms ease, box-shadow 200ms ease",
+      }}
+    >
       <span className="dv-card-top">
         {product.category ? (
           <span className="dv-chip">{product.category.nameFa}</span>
@@ -59,9 +69,9 @@ export default function ProductCard({ product }: ProductCardProps) {
           {product.nameEn}
         </p>
 
-        <span className="dv-card-foot" style={{ marginTop: "auto", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+        <span className="dv-card-foot tnum" style={{ marginTop: "auto", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
           {variant ? (
-            <PriceTag priceMinor={variant.priceMinor} currency={variant.currency} />
+            <PriceTag priceMinor={variant.priceMinor} currency={variant.currency} className="tnum" />
           ) : (
             <span className="dv-muted" style={{ fontSize: "0.85rem" }}>قیمت استعلامی</span>
           )}

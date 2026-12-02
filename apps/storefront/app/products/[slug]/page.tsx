@@ -141,14 +141,14 @@ export default async function ProductPage({ params }: ProductPageProps) {
 
           <div className="dv-pdp-price-box" style={{ marginBottom: 18 }}>
             <span>قیمت نهایی با احتساب مالیات</span>
-            <strong id="pdpPrice">
+            <strong id="pdpPrice" className="tnum">
               {variant ? (
                 <PriceTag priceMinor={variant.priceMinor} currency={variant.currency} />
               ) : (
                 "در حال استعلام"
               )}
             </strong>
-            <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: "0.78rem", color: totalStock > 0 ? "var(--dv-muted, #705649)" : "var(--dv-danger, #9E3B3B)" }}>
+            <span className="tnum" style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: "0.78rem", color: totalStock > 0 ? "var(--dv-muted, #705649)" : "var(--dv-danger, #9E3B3B)" }}>
               {totalStock > 0 ? (
                 <>
                   <svg aria-hidden="true" width={14} height={14} viewBox="0 0 24 24" fill="none" stroke="var(--dv-success, #2B5E4B)" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">

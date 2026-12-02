@@ -36,7 +36,7 @@ export default function CatalogHeaderBar({
       >
         <div className="dv-catalog-title-wrap">
           <h1 className="dv-catalog-title">{title}</h1>
-          <span className="dv-catalog-count">
+          <span className="dv-catalog-count tnum">
             (نمایش {formatFaNumber(totalCount)} محصول)
           </span>
         </div>
@@ -91,13 +91,13 @@ export default function CatalogHeaderBar({
               padding: "8px 38px 8px 14px",
               borderRadius: "var(--dv-radius-sm, 12px)",
               backgroundColor: "var(--dv-paper, #FFFFFF)",
-              border: "1.5px solid var(--dv-sand, #E8E2DC)",
+              border: "1px solid var(--dv-sand, #E8E2DC)",
               color: "var(--dv-ink, #1F1A1C)",
               fontSize: "0.86rem",
               fontFamily: "inherit",
               letterSpacing: 0,
               outline: "none",
-              transition: "border-color var(--dv-duration-base, 180ms) var(--dv-ease, cubic-bezier(0.22, 1, 0.36, 1)), box-shadow var(--dv-duration-base, 180ms) var(--dv-ease, cubic-bezier(0.22, 1, 0.36, 1))",
+              transition: "border-color 200ms cubic-bezier(0.2, 0, 0, 1), box-shadow 200ms cubic-bezier(0.2, 0, 0, 1)",
             }}
           />
         </div>
@@ -125,7 +125,7 @@ export default function CatalogHeaderBar({
               display: "inline-flex",
               alignItems: "center",
               gap: 6,
-              transition: "all var(--dv-duration-base, 180ms) var(--dv-ease, cubic-bezier(0.22, 1, 0.36, 1))",
+              transition: "all 200ms cubic-bezier(0.2, 0, 0, 1)",
             }}
           >
             <span>پاک‌سازی فیلترها</span>

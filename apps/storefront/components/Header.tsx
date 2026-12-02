@@ -12,7 +12,7 @@ interface HeaderProps {
   onOpenConsultation?: () => void;
 }
 
-export default function Header({ onOpenConsultation: _onOpenConsultation }: HeaderProps) {
+export default function Header({ onOpenConsultation }: HeaderProps) {
   const pathname = usePathname();
   const { count, status, openDrawer } = useCart();
   const { products: compareProducts } = useCompare();
@@ -142,6 +142,7 @@ export default function Header({ onOpenConsultation: _onOpenConsultation }: Head
                 <Link
                   key={link.href}
                   href={link.href}
+                  aria-current={isActive ? "page" : undefined}
                   className={`dermalight-nav-link ${isActive ? "is-active" : ""}`}
                 >
                   {link.label}
@@ -156,7 +157,9 @@ export default function Header({ onOpenConsultation: _onOpenConsultation }: Head
             <button
               type="button"
               onClick={() => {
-                if (typeof window !== "undefined") {
+                if (onOpenConsultation) {
+                  onOpenConsultation();
+                } else if (typeof window !== "undefined") {
                   window.dispatchEvent(new CustomEvent("dermalight:open-advisor"));
                 }
               }}
@@ -184,19 +187,46 @@ export default function Header({ onOpenConsultation: _onOpenConsultation }: Head
               <span>مشاور پوست</span>
             </button>
 
-            {/* Live Search Icon Button */}
+            {/* Live Search / Command Palette Trigger Button */}
             <div ref={searchBoxRef} style={{ position: "relative" }}>
               <button
                 type="button"
                 className="dermalight-glass-btn"
-                onClick={() => setIsSearchOpen(!isSearchOpen)}
-                aria-label="جستجوی محصولات"
-                aria-expanded={isSearchOpen}
+                onClick={() => {
+                  if (typeof window !== "undefined") {
+                    window.dispatchEvent(new CustomEvent("dermalight:open-command-palette"));
+                  }
+                }}
+                aria-label="جستجوی محصولات (⌘K)"
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: 6,
+                  padding: "0 10px",
+                  width: "auto",
+                  transition: "background 200ms ease, border-color 200ms ease, transform 200ms ease",
+                }}
               >
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                   <circle cx="11" cy="11" r="8" />
                   <line x1="21" y1="21" x2="16.65" y2="16.65" />
                 </svg>
+                <kbd
+                  className="dermalight-hide-mobile tnum"
+                  dir="ltr"
+                  style={{
+                    fontSize: "0.68rem",
+                    fontWeight: 600,
+                    padding: "2px 6px",
+                    borderRadius: 6,
+                    background: "rgba(92, 46, 66, 0.06)",
+                    border: "1px solid rgba(92, 46, 66, 0.14)",
+                    color: "var(--dv-muted, #705649)",
+                    lineHeight: 1.2,
+                  }}
+                >
+                  ⌘K
+                </kbd>
               </button>
 
               {/* Search Dropdown */}
@@ -366,7 +396,8 @@ export default function Header({ onOpenConsultation: _onOpenConsultation }: Head
 
         {/* Mobile Navigation Drawer */}
         {isMobileMenuOpen && (
-          <div
+          <nav
+            aria-label="منوی ناوبری موبایل"
             style={{
               pointerEvents: "auto",
               position: "fixed",
@@ -375,9 +406,10 @@ export default function Header({ onOpenConsultation: _onOpenConsultation }: Head
               right: 20,
               padding: "20px 24px",
               background: "rgba(249, 247, 244, 0.96)",
-              backdropFilter: "blur(24px)",
+              backdropFilter: "var(--dv-backdrop-subtle, blur(24px))",
+              WebkitBackdropFilter: "var(--dv-backdrop-subtle, blur(24px))",
               borderRadius: 24,
-              boxShadow: "0 24px 60px rgba(61, 31, 45, 0.18)",
+              boxShadow: "var(--dv-shadow-overlay, 0 24px 60px rgba(61, 31, 45, 0.18))",
               border: "1px solid var(--dv-sand, #E8E2DC)",
               display: "flex",
               flexDirection: "column",
@@ -391,6 +423,7 @@ export default function Header({ onOpenConsultation: _onOpenConsultation }: Head
                 <Link
                   key={link.href}
                   href={link.href}
+                  aria-current={isActive ? "page" : undefined}
                   onClick={() => setIsMobileMenuOpen(false)}
                   style={{
                     fontSize: "1rem",
@@ -401,7 +434,7 @@ export default function Header({ onOpenConsultation: _onOpenConsultation }: Head
                     padding: "10px 14px",
                     borderRadius: 12,
                     textDecoration: "none",
-                    transition: "background 0.2s",
+                    transition: "background var(--motion, 200ms) var(--motion-ease, cubic-bezier(.2, 0, 0, 1))",
                   }}
                   onMouseEnter={(e) => (e.currentTarget.style.background = "var(--dv-surface, #F2EEE9)")}
                   onMouseLeave={(e) => (e.currentTarget.style.background = isActive ? "var(--dv-surface, #F2EEE9)" : "transparent")}
@@ -410,7 +443,7 @@ export default function Header({ onOpenConsultation: _onOpenConsultation }: Head
                 </Link>
               );
             })}
-          </div>
+          </nav>
         )}
       </header>
     </>

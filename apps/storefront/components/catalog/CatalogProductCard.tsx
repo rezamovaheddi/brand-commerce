@@ -232,7 +232,7 @@ export default function CatalogProductCard({
         <div className="dv-card-footer">
           <div className="dv-card-price-wrap">
             {product.oldPrice ? (
-              <span className="dv-card-old-price">
+              <span className="dv-card-old-price tnum">
                 {formatFaNumber(product.oldPrice)}
               </span>
             ) : null}

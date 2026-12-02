@@ -256,7 +256,7 @@ export default function CartPage() {
                             −
                           </button>
                           {/* Live region: announces quantity changes politely. */}
-                          <span className="dv-qty-value" aria-live="polite">
+                          <span className="dv-qty-value tnum" aria-live="polite">
                             {formatFaNumber(item.quantity)}
                           </span>
                           <button
@@ -270,7 +270,7 @@ export default function CartPage() {
                           </button>
                         </div>
 
-                        <span className="dv-cart-line-total">
+                        <span className="dv-cart-line-total tnum">
                           {formatPrice(item.lineTotalMinor, item.currency)}
                         </span>
 
@@ -296,11 +296,11 @@ export default function CartPage() {
                 <h2>خلاصه سفارش</h2>
                 <div className="dv-cart-totals-row">
                   <span>تعداد اقلام</span>
-                  <span aria-live="polite">{formatFaNumber(cart.itemCount)}</span>
+                  <span className="tnum" aria-live="polite">{formatFaNumber(cart.itemCount)}</span>
                 </div>
                 <div className="dv-cart-totals-row dv-cart-grand">
                   <span>جمع کل</span>
-                  <span>{formatPrice(cart.subtotalMinor, cart.currency)}</span>
+                  <span className="tnum">{formatPrice(cart.subtotalMinor, cart.currency)}</span>
                 </div>
 
                 {milestoneCopy !== "" && (

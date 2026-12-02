@@ -387,7 +387,7 @@ export default function CheckoutPage() {
                     <span className="dv-section-kicker">ORDER MILESTONES</span>
                     <h3 id="shippingGoalTitle">نوار هدف دومرحله‌ای سبد</h3>
                   </div>
-                  <strong id="checkoutItemCount">{formatFaNumber(totalItemCount)} قلم</strong>
+                  <strong id="checkoutItemCount" className="tnum">{formatFaNumber(totalItemCount)} قلم</strong>
                 </div>
 
                 <div
@@ -498,7 +498,7 @@ export default function CheckoutPage() {
                         <span style={{ fontSize: "0.82rem", color: "var(--dv-muted, #705649)" }}>
                           {item.titleFa} • SKU: {item.sku}
                         </span>
-                        <div style={{ marginTop: 6, fontSize: "0.9rem", color: "var(--dv-action, #5C2E42)", fontWeight: 700 }}>
+                        <div className="tnum" style={{ marginTop: 6, fontSize: "0.9rem", color: "var(--dv-action, #5C2E42)", fontWeight: 700 }}>
                           {formatPrice(item.lineTotalMinor, item.currency)}
                         </div>
                       </div>
@@ -518,7 +518,7 @@ export default function CheckoutPage() {
                           >
                             −
                           </button>
-                          <span className="dv-qty-value" aria-live="polite">
+                          <span className="dv-qty-value tnum" aria-live="polite">
                             {formatFaNumber(item.quantity)}
                           </span>
                           <button
@@ -781,19 +781,19 @@ export default function CheckoutPage() {
                 بازبینی نهایی و صدور سفارش
               </h2>
 
-              <div className="dv-review-card" style={{ padding: "20px 22px", backgroundColor: "var(--dv-paper, #FFFFFF)", borderRadius: 18, border: "1px solid var(--dv-sand, #E8E2DC)", boxShadow: "var(--dv-shadow-sm, 0 4px 14px rgba(31, 26, 28, 0.04))", marginBottom: 16 }}>
+              <div className="dv-review-card" style={{ padding: "20px 22px", backgroundColor: "var(--dv-paper, #FFFFFF)", borderRadius: 18, border: "1px solid var(--dv-sand, #E8E2DC)", boxShadow: "inset 0 1px 0 rgba(255, 255, 255, 0.85), var(--dv-shadow-sm, 0 4px 14px rgba(31, 26, 28, 0.04))", transition: "border-color 200ms ease, box-shadow 200ms ease", marginBottom: 16 }}>
                 <h3 style={{ fontSize: "1rem", color: "var(--dv-navy, #3D1F2D)", marginBottom: 12 }}>اقلام سفارش</h3>
                 <div id="checkoutReviewItems" className="dv-review-lines">
                   {items.map((item) => (
                     <div key={item.variantId} style={{ display: "flex", justifyContent: "space-between", padding: "6px 0", fontSize: "0.88rem" }}>
-                      <span>{item.productNameFa} × {formatFaNumber(item.quantity)}</span>
-                      <strong style={{ color: "var(--dv-action, #5C2E42)" }}>{formatPrice(item.lineTotalMinor, item.currency)}</strong>
+                      <span className="tnum">{item.productNameFa} × {formatFaNumber(item.quantity)}</span>
+                      <strong className="tnum" style={{ color: "var(--dv-action, #5C2E42)" }}>{formatPrice(item.lineTotalMinor, item.currency)}</strong>
                     </div>
                   ))}
                 </div>
               </div>
 
-              <div className="dv-review-card" style={{ padding: "20px 22px", backgroundColor: "var(--dv-paper, #FFFFFF)", borderRadius: 18, border: "1px solid var(--dv-sand, #E8E2DC)", boxShadow: "var(--dv-shadow-sm, 0 4px 14px rgba(31, 26, 28, 0.04))", marginBottom: 16 }}>
+              <div className="dv-review-card" style={{ padding: "20px 22px", backgroundColor: "var(--dv-paper, #FFFFFF)", borderRadius: 18, border: "1px solid var(--dv-sand, #E8E2DC)", boxShadow: "inset 0 1px 0 rgba(255, 255, 255, 0.85), var(--dv-shadow-sm, 0 4px 14px rgba(31, 26, 28, 0.04))", transition: "border-color 200ms ease, box-shadow 200ms ease", marginBottom: 16 }}>
                 <h3 style={{ fontSize: "1rem", color: "var(--dv-navy, #3D1F2D)", marginBottom: 8 }}>مشخصات گیرنده</h3>
                 <div id="checkoutReviewCustomer" className="dv-review-customer" style={{ fontSize: "0.88rem", lineHeight: 1.8, color: "var(--dv-ink-soft, #594F53)" }}>
                   <div><strong>گیرنده:</strong> {guestForm.fullName} (<span dir="ltr">{guestForm.mobile}</span>)</div>
@@ -811,7 +811,7 @@ export default function CheckoutPage() {
                   the aside stacks below the fold on mobile, so recap it inline. */}
               <div className="dv-checkout-inline-total" aria-live="polite">
                 <span>مبلغ نهایی قابل پرداخت</span>
-                <strong>
+                <strong className="tnum">
                   {formatPrice(
                     Math.max(0, totalMinor - serverDiscountMinor) + (serverShippingMinor ?? 0),
                     currency,

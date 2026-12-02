@@ -93,6 +93,12 @@ export default function AccountPage() {
   const [otpBusy, setOtpBusy] = useState(false);
   const [otpError, setOtpError] = useState<string | null>(null);
   const [devOtpHint, setDevOtpHint] = useState<string | null>(null);
+  const [authMode, setAuthMode] = useState<"login" | "register">("login");
+  const [registerName, setRegisterName] = useState("");
+  const [registerPassword, setRegisterPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [authFieldError, setAuthFieldError] = useState<string | null>(null);
+  const [focusedField, setFocusedField] = useState<string | null>(null);
 
   const getCustomerToken = useCallback(() => {
     if (typeof window === "undefined") return "";
@@ -218,9 +224,30 @@ export default function AccountPage() {
   const handleRequestOtp = async (e: React.FormEvent) => {
     e.preventDefault();
     const clean = inputPhone.replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d))).trim();
-    if (!clean) return;
-    setOtpBusy(true);
+    setAuthFieldError(null);
     setOtpError(null);
+
+    if (authMode === "register") {
+      if (registerName.trim().length < 2) {
+        setAuthFieldError("لطفاً نام و نام خانوادگی خود را وارد کنید (حداقل ۲ حرف).");
+        return;
+      }
+      if (registerPassword.length < 6) {
+        setAuthFieldError("رمز عبور باید حداقل ۶ کاراکتر باشد.");
+        return;
+      }
+    }
+
+    if (!/^09\d{9}$/.test(clean)) {
+      setAuthFieldError("شماره همراه باید با ۰۹ شروع شود و ۱۱ رقم باشد (مثلاً ۰۹۱۲۳۴۵۶۷۸۹).");
+      return;
+    }
+
+    if (authMode === "register" && registerName.trim()) {
+      setAddrForm((prev) => ({ ...prev, fullName: prev.fullName || registerName.trim() }));
+    }
+
+    setOtpBusy(true);
     setDevOtpHint(null);
     try {
       const res = await fetch("/backend/customer/auth/request-otp", {
@@ -326,30 +353,366 @@ export default function AccountPage() {
         </p>
       </section>
 
-      {/* Phone Login / Identity Bar */}
-      <section
-        style={{
-          background: "var(--dv-paper, #FFFFFF)",
-          border: "1.5px solid var(--dv-sand, #E8E2DC)",
-          borderRadius: "22px",
-          padding: "1.5rem",
-          marginBottom: "1.5rem",
-          boxShadow: "0 8px 24px rgba(31, 26, 28, 0.04)",
-        }}
-      >
-        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "1rem" }}>
-          <div>
-            <h2 style={{ fontSize: "1.1rem", margin: "0 0 0.25rem", color: "var(--dv-navy, #3D1F2D)" }}>
-              {phone ? `حساب فعال: ${formatFaDigits(phone)}` : "ورود سریع با شماره تلفن همراه"}
+      {/* Phone Login / Identity Bar or Modern RTL Auth Card */}
+      {!phone ? (
+        <section
+          aria-label="ورود و ثبت‌نام حساب کاربری"
+          style={{
+            maxWidth: "480px",
+            margin: "0 auto 2.25rem",
+            background: "var(--dv-paper, #FFFFFF)",
+            border: "1px solid var(--dv-sand, #E8E2DC)",
+            borderRadius: "24px",
+            padding: "1.75rem",
+            boxShadow: "inset 0 1px 0 rgba(255, 255, 255, 0.75), 0 16px 40px rgba(31, 26, 28, 0.06)",
+            transition: "box-shadow 200ms ease, border-color 200ms ease",
+          }}
+        >
+          {/* Clean Tab Switcher (ورود / ثبت‌نام) */}
+          <div
+            role="tablist"
+            aria-label="انتخاب نوع عملیات احراز هویت"
+            style={{
+              display: "grid",
+              gridTemplateColumns: "1fr 1fr",
+              gap: "6px",
+              padding: "5px",
+              background: "var(--dv-surface, #F2EEE9)",
+              borderRadius: "14px",
+              marginBottom: "1.5rem",
+            }}
+          >
+            {[
+              { id: "login" as const, label: "ورود به حساب" },
+              { id: "register" as const, label: "ثبت‌نام سریع" },
+            ].map((tab) => {
+              const active = authMode === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => {
+                    setAuthMode(tab.id);
+                    setAuthFieldError(null);
+                    setOtpError(null);
+                  }}
+                  style={{
+                    minHeight: 42,
+                    borderRadius: "10px",
+                    border: "none",
+                    cursor: "pointer",
+                    fontWeight: active ? 700 : 500,
+                    fontSize: "0.9rem",
+                    background: active ? "var(--dv-paper, #FFFFFF)" : "transparent",
+                    color: active ? "var(--dv-navy, #3D1F2D)" : "var(--dv-muted, #705649)",
+                    boxShadow: active ? "0 2px 8px rgba(31, 26, 28, 0.08)" : "none",
+                    transition: "all 0.2s ease",
+                  }}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
+          </div>
+
+          <div style={{ marginBottom: "1.25rem", textAlign: "right" }}>
+            <h2 style={{ fontSize: "1.15rem", margin: "0 0 0.3rem", color: "var(--dv-navy, #3D1F2D)", fontWeight: 700 }}>
+              {otpStep === "code"
+                ? "تأیید کد پیامکی"
+                : authMode === "login"
+                  ? "خوش آمدید! وارد شوید"
+                  : "ساخت حساب کاربری درمالایت"}
             </h2>
-            <p style={{ fontSize: "0.85rem", color: "var(--dv-muted, #705649)", margin: 0 }}>
-              {phone
-                ? "سوابق سفارش و تیکت‌های پشتیبانی مرتبط با این شماره به صورت خودکار همگام‌سازی شده‌اند."
-                : "شماره همراه خود را وارد کنید تا تاریخچه سفارش‌ها، فاکتورها و تیکت‌ها بازیابی شوند."}
+            <p style={{ fontSize: "0.84rem", color: "var(--dv-muted, #705649)", margin: 0, lineHeight: 1.6 }}>
+              {otpStep === "code"
+                ? `کد ۶ رقمی ارسال‌شده به شماره ${formatFaDigits(inputPhone)} را وارد کنید.`
+                : authMode === "login"
+                  ? "شماره همراه خود را وارد کنید تا تاریخچه سفارش‌ها، فاکتورها و تیکت‌ها بازیابی شوند."
+                  : "مشخصات خود را وارد کنید؛ پس از تأیید شماره همراه، حساب شما آماده است."}
             </p>
           </div>
 
-          {phone ? (
+          {otpStep === "phone" ? (
+            <form onSubmit={handleRequestOtp} style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
+              {authMode === "register" && (
+                <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                  <label htmlFor="auth-register-name" style={{ fontSize: "0.82rem", fontWeight: 600, color: "var(--dv-navy, #3D1F2D)" }}>
+                    نام و نام خانوادگی
+                  </label>
+                  <input
+                    id="auth-register-name"
+                    type="text"
+                    value={registerName}
+                    onChange={(e) => {
+                      setRegisterName(e.target.value);
+                      if (authFieldError) setAuthFieldError(null);
+                    }}
+                    onFocus={() => setFocusedField("name")}
+                    onBlur={() => setFocusedField(null)}
+                    placeholder="مثلاً سارا محمدی"
+                    style={{
+                      padding: "0.7rem 1rem",
+                      minHeight: 46,
+                      borderRadius: "12px",
+                      border: `1.5px solid ${focusedField === "name" ? "var(--dv-action, #5C2E42)" : "var(--dv-sand, #E8E2DC)"}`,
+                      boxShadow: focusedField === "name" ? "0 0 0 3px rgba(92, 46, 66, 0.12)" : "none",
+                      fontSize: "0.92rem",
+                      outline: "none",
+                      transition: "border-color 0.2s ease, box-shadow 0.2s ease",
+                      background: "var(--dv-paper, #FFFFFF)",
+                    }}
+                  />
+                </div>
+              )}
+
+              <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                <label htmlFor="auth-phone-input" style={{ fontSize: "0.82rem", fontWeight: 600, color: "var(--dv-navy, #3D1F2D)" }}>
+                  شماره تلفن همراه
+                </label>
+                <input
+                  id="auth-phone-input"
+                  type="tel"
+                  value={inputPhone}
+                  onChange={(e) => {
+                    setInputPhone(e.target.value);
+                    if (authFieldError) setAuthFieldError(null);
+                    if (otpError) setOtpError(null);
+                  }}
+                  onFocus={() => setFocusedField("phone")}
+                  onBlur={() => setFocusedField(null)}
+                  placeholder="۰۹۱۲۳۴۵۶۷۸۹"
+                  aria-label="شماره تلفن همراه"
+                  style={{
+                    padding: "0.7rem 1rem",
+                    minHeight: 46,
+                    borderRadius: "12px",
+                    border: `1.5px solid ${
+                      authFieldError && !/^09\d{9}$/.test(inputPhone.replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d))).trim())
+                        ? "var(--dv-danger, #9E3B3B)"
+                        : focusedField === "phone"
+                          ? "var(--dv-action, #5C2E42)"
+                          : "var(--dv-sand, #E8E2DC)"
+                    }`,
+                    boxShadow: focusedField === "phone" ? "0 0 0 3px rgba(92, 46, 66, 0.12)" : "none",
+                    fontSize: "0.94rem",
+                    direction: "ltr",
+                    textAlign: "right",
+                    outline: "none",
+                    transition: "border-color 0.2s ease, box-shadow 0.2s ease",
+                    background: "var(--dv-paper, #FFFFFF)",
+                  }}
+                />
+              </div>
+
+              {authMode === "register" && (
+                <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                  <label htmlFor="auth-register-password" style={{ fontSize: "0.82rem", fontWeight: 600, color: "var(--dv-navy, #3D1F2D)" }}>
+                    رمز عبور دلخواه
+                  </label>
+                  <div style={{ position: "relative", display: "flex", alignItems: "center" }}>
+                    <input
+                      id="auth-register-password"
+                      type={showPassword ? "text" : "password"}
+                      value={registerPassword}
+                      onChange={(e) => {
+                        setRegisterPassword(e.target.value);
+                        if (authFieldError) setAuthFieldError(null);
+                      }}
+                      onFocus={() => setFocusedField("password")}
+                      onBlur={() => setFocusedField(null)}
+                      placeholder="حداقل ۶ کاراکتر"
+                      style={{
+                        width: "100%",
+                        padding: "0.7rem 1rem 0.7rem 3rem",
+                        minHeight: 46,
+                        borderRadius: "12px",
+                        border: `1.5px solid ${focusedField === "password" ? "var(--dv-action, #5C2E42)" : "var(--dv-sand, #E8E2DC)"}`,
+                        boxShadow: focusedField === "password" ? "0 0 0 3px rgba(92, 46, 66, 0.12)" : "none",
+                        fontSize: "0.92rem",
+                        direction: "ltr",
+                        textAlign: "right",
+                        outline: "none",
+                        transition: "border-color 0.2s ease, box-shadow 0.2s ease",
+                        background: "var(--dv-paper, #FFFFFF)",
+                      }}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((prev) => !prev)}
+                      aria-label={showPassword ? "مخفی کردن رمز عبور" : "نمایش رمز عبور"}
+                      style={{
+                        position: "absolute",
+                        left: "10px",
+                        background: "transparent",
+                        border: "none",
+                        cursor: "pointer",
+                        padding: "4px 6px",
+                        fontSize: "0.8rem",
+                        color: "var(--dv-muted, #705649)",
+                        fontWeight: 600,
+                      }}
+                    >
+                      {showPassword ? "مخفی" : "نمایش"}
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {(authFieldError || otpError) && (
+                <div
+                  role="alert"
+                  style={{
+                    padding: "0.65rem 0.9rem",
+                    borderRadius: "10px",
+                    background: "var(--dv-danger-bg, #FCEEEE)",
+                    border: "1px solid rgba(158, 59, 59, 0.25)",
+                    color: "var(--dv-danger, #9E3B3B)",
+                    fontSize: "0.82rem",
+                    fontWeight: 600,
+                  }}
+                >
+                  {authFieldError || otpError}
+                </div>
+              )}
+
+              <button
+                type="submit"
+                className="dv-btn"
+                disabled={otpBusy}
+                style={{
+                  minHeight: 48,
+                  width: "100%",
+                  borderRadius: "12px",
+                  fontSize: "0.95rem",
+                  fontWeight: 700,
+                  opacity: otpBusy ? 0.75 : 1,
+                  cursor: otpBusy ? "wait" : "pointer",
+                }}
+              >
+                {otpBusy
+                  ? "در حال ارسال کد تأیید..."
+                  : authMode === "login"
+                    ? "دریافت کد تأیید (OTP)"
+                    : "ثبت‌نام و دریافت کد تأیید"}
+              </button>
+            </form>
+          ) : (
+            <form onSubmit={handleVerifyOtp} style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
+              <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                <label htmlFor="auth-otp-input" style={{ fontSize: "0.82rem", fontWeight: 600, color: "var(--dv-navy, #3D1F2D)" }}>
+                  کد تأیید ۶ رقمی
+                </label>
+                <input
+                  id="auth-otp-input"
+                  type="text"
+                  inputMode="numeric"
+                  value={otpCode}
+                  onChange={(e) => {
+                    setOtpCode(e.target.value);
+                    if (otpError) setOtpError(null);
+                  }}
+                  onFocus={() => setFocusedField("otp")}
+                  onBlur={() => setFocusedField(null)}
+                  placeholder="مثلاً ۱۲۳۴۵۶"
+                  aria-label="کد تأیید پیامکی"
+                  style={{
+                    padding: "0.75rem 1rem",
+                    minHeight: 48,
+                    borderRadius: "12px",
+                    border: `1.5px solid ${focusedField === "otp" ? "var(--dv-action, #5C2E42)" : "var(--dv-sand, #E8E2DC)"}`,
+                    boxShadow: focusedField === "otp" ? "0 0 0 3px rgba(92, 46, 66, 0.12)" : "none",
+                    fontSize: "1.05rem",
+                    letterSpacing: "0.25em",
+                    direction: "ltr",
+                    textAlign: "center",
+                    outline: "none",
+                    transition: "border-color 0.2s ease, box-shadow 0.2s ease",
+                  }}
+                />
+              </div>
+
+              {devOtpHint && (
+                <div
+                  style={{
+                    padding: "0.55rem 0.85rem",
+                    borderRadius: "10px",
+                    background: "rgba(43, 94, 75, 0.08)",
+                    border: "1px solid rgba(43, 94, 75, 0.25)",
+                    fontSize: "0.8rem",
+                    color: "var(--dv-success, #2B5E4B)",
+                    fontWeight: 700,
+                    textAlign: "center",
+                  }}
+                >
+                  کد آزمایشی (Dev): <span dir="ltr">{devOtpHint}</span>
+                </div>
+              )}
+
+              {otpError && (
+                <div
+                  role="alert"
+                  style={{
+                    padding: "0.65rem 0.9rem",
+                    borderRadius: "10px",
+                    background: "var(--dv-danger-bg, #FCEEEE)",
+                    border: "1px solid rgba(158, 59, 59, 0.25)",
+                    color: "var(--dv-danger, #9E3B3B)",
+                    fontSize: "0.82rem",
+                    fontWeight: 600,
+                  }}
+                >
+                  {otpError}
+                </div>
+              )}
+
+              <div style={{ display: "flex", gap: "0.65rem", flexWrap: "wrap" }}>
+                <button
+                  type="submit"
+                  className="dv-btn"
+                  disabled={otpBusy}
+                  style={{ flex: 1, minHeight: 46, borderRadius: "12px", fontWeight: 700 }}
+                >
+                  {otpBusy ? "در حال بررسی..." : "تأیید و ورود"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOtpStep("phone");
+                    setOtpError(null);
+                  }}
+                  className="dv-outline-btn"
+                  style={{ minHeight: 46, padding: "0 16px", borderRadius: "12px" }}
+                >
+                  تغییر شماره
+                </button>
+              </div>
+            </form>
+          )}
+        </section>
+      ) : (
+        <section
+          style={{
+            background: "var(--dv-paper, #FFFFFF)",
+            border: "1px solid var(--dv-sand, #E8E2DC)",
+            borderRadius: "22px",
+            padding: "1.5rem",
+            marginBottom: "1.5rem",
+            boxShadow: "inset 0 1px 0 rgba(255, 255, 255, 0.75), 0 8px 24px rgba(31, 26, 28, 0.04)",
+            transition: "box-shadow 200ms ease, border-color 200ms ease",
+          }}
+        >
+          <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "1rem" }}>
+            <div>
+              <h2 style={{ fontSize: "1.1rem", margin: "0 0 0.25rem", color: "var(--dv-navy, #3D1F2D)" }}>
+                حساب فعال: {formatFaDigits(phone)}
+              </h2>
+              <p style={{ fontSize: "0.85rem", color: "var(--dv-muted, #705649)", margin: 0 }}>
+                سوابق سفارش و تیکت‌های پشتیبانی مرتبط با این شماره به صورت خودکار همگام‌سازی شده‌اند.
+              </p>
+            </div>
+
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
               <Link href="/loyalty" className="dv-outline-btn" style={{ minHeight: 44, padding: "8px 14px", fontSize: "0.84rem", textDecoration: "none" }}>
                 باشگاه درماکلاب ✦
@@ -375,115 +738,41 @@ export default function AccountPage() {
                 تغییر شماره / خروج
               </button>
             </div>
-          ) : otpStep === "phone" ? (
-            <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-              <form onSubmit={handleRequestOtp} style={{ display: "flex", gap: "0.65rem", flexWrap: "wrap" }}>
-                <input
-                  type="tel"
-                  value={inputPhone}
-                  onChange={(e) => setInputPhone(e.target.value)}
-                  placeholder="مثلاً ۰۹۱۲۳۴۵۶۷۸۹"
-                  aria-label="شماره تلفن همراه"
-                  style={{
-                    padding: "0.65rem 1rem",
-                    minHeight: 44,
-                    borderRadius: "12px",
-                    border: "1.5px solid var(--dv-sand, #E8E2DC)",
-                    fontSize: "0.92rem",
-                    width: "210px",
-                    direction: "ltr",
-                    textAlign: "right",
-                  }}
-                />
-                <button type="submit" className="dv-btn" disabled={otpBusy} style={{ minHeight: 44 }}>
-                  {otpBusy ? "در حال ارسال..." : "دریافت کد تأیید (OTP)"}
-                </button>
-              </form>
-              {otpError && (
-                <span role="alert" style={{ fontSize: "0.8rem", color: "var(--dv-danger, #9E3B3B)", fontWeight: 600 }}>
-                  {otpError}
-                </span>
-              )}
-            </div>
-          ) : (
-            <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-              <form onSubmit={handleVerifyOtp} style={{ display: "flex", gap: "0.65rem", flexWrap: "wrap", alignItems: "center" }}>
-                <input
-                  type="text"
-                  inputMode="numeric"
-                  value={otpCode}
-                  onChange={(e) => setOtpCode(e.target.value)}
-                  placeholder="کد ۶ رقمی"
-                  aria-label="کد تأیید پیامکی"
-                  style={{
-                    padding: "0.65rem 1rem",
-                    minHeight: 44,
-                    borderRadius: "12px",
-                    border: "1.5px solid var(--dv-sand, #E8E2DC)",
-                    fontSize: "0.92rem",
-                    width: "150px",
-                    direction: "ltr",
-                    textAlign: "center",
-                  }}
-                />
-                <button type="submit" className="dv-btn" disabled={otpBusy} style={{ minHeight: 44 }}>
-                  {otpBusy ? "در حال بررسی..." : "تأیید و ورود"}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => { setOtpStep("phone"); setOtpError(null); }}
-                  className="dv-outline-btn"
-                  style={{ minHeight: 44, padding: "0 12px" }}
-                >
-                  تغییر شماره
-                </button>
-              </form>
-              {devOtpHint && (
-                <span style={{ fontSize: "0.78rem", color: "var(--dv-success, #2B5E4B)", fontWeight: 700 }}>
-                  کد آزمایشی (Dev): <span dir="ltr">{devOtpHint}</span>
-                </span>
-              )}
-              {otpError && (
-                <span role="alert" style={{ fontSize: "0.8rem", color: "var(--dv-danger, #9E3B3B)", fontWeight: 600 }}>
-                  {otpError}
-                </span>
-              )}
-            </div>
-          )}
-        </div>
-      </section>
+          </div>
+        </section>
+      )}
 
       {/* Customer Summary KPI Strip */}
       <div
         style={{
           display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))",
-          gap: 12,
+          gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))",
+          gap: 14,
           marginBottom: "1.75rem",
         }}
       >
-        <div style={{ padding: "14px 16px", borderRadius: 16, background: "var(--dv-surface, #F2EEE9)", border: "1px solid var(--dv-sand, #E8E2DC)" }}>
-          <span style={{ display: "block", fontSize: "0.76rem", color: "var(--dv-muted, #705649)" }}>تعداد سفارش‌ها</span>
-          <strong style={{ fontSize: "1.25rem", color: "var(--dv-navy, #3D1F2D)" }}>{formatFaNumber(orders.length)}</strong>
+        <div style={{ padding: "16px 18px", borderRadius: 18, background: "var(--dv-paper, #FFFFFF)", border: "1px solid var(--dv-sand, #E8E2DC)", boxShadow: "inset 0 1px 0 rgba(255, 255, 255, 0.75), 0 4px 14px rgba(31, 26, 28, 0.03)", transition: "box-shadow 200ms ease, border-color 200ms ease" }}>
+          <span style={{ display: "block", fontSize: "0.78rem", color: "var(--dv-muted, #705649)", marginBottom: 4 }}>تعداد سفارش‌ها</span>
+          <strong className="tnum" style={{ fontSize: "1.35rem", color: "var(--dv-navy, #3D1F2D)" }}>{formatFaNumber(orders.length)}</strong>
         </div>
-        <div style={{ padding: "14px 16px", borderRadius: 16, background: "var(--dv-surface, #F2EEE9)", border: "1px solid var(--dv-sand, #E8E2DC)" }}>
-          <span style={{ display: "block", fontSize: "0.76rem", color: "var(--dv-muted, #705649)" }}>اقلام لیست علاقه‌مندی</span>
-          <strong style={{ fontSize: "1.25rem", color: "var(--dv-action, #5C2E42)" }}>{formatFaNumber(wishlist.length)}</strong>
+        <div style={{ padding: "16px 18px", borderRadius: 18, background: "var(--dv-paper, #FFFFFF)", border: "1px solid var(--dv-sand, #E8E2DC)", boxShadow: "inset 0 1px 0 rgba(255, 255, 255, 0.75), 0 4px 14px rgba(31, 26, 28, 0.03)", transition: "box-shadow 200ms ease, border-color 200ms ease" }}>
+          <span style={{ display: "block", fontSize: "0.78rem", color: "var(--dv-muted, #705649)", marginBottom: 4 }}>اقلام لیست علاقه‌مندی</span>
+          <strong className="tnum" style={{ fontSize: "1.35rem", color: "var(--dv-action, #5C2E42)" }}>{formatFaNumber(wishlist.length)}</strong>
         </div>
-        <div style={{ padding: "14px 16px", borderRadius: 16, background: "var(--dv-surface, #F2EEE9)", border: "1px solid var(--dv-sand, #E8E2DC)" }}>
-          <span style={{ display: "block", fontSize: "0.76rem", color: "var(--dv-muted, #705649)" }}>تیکت‌های پشتیبانی</span>
-          <strong style={{ fontSize: "1.25rem", color: "var(--dv-navy, #3D1F2D)" }}>{formatFaNumber(tickets.length)}</strong>
+        <div style={{ padding: "16px 18px", borderRadius: 18, background: "var(--dv-paper, #FFFFFF)", border: "1px solid var(--dv-sand, #E8E2DC)", boxShadow: "inset 0 1px 0 rgba(255, 255, 255, 0.75), 0 4px 14px rgba(31, 26, 28, 0.03)", transition: "box-shadow 200ms ease, border-color 200ms ease" }}>
+          <span style={{ display: "block", fontSize: "0.78rem", color: "var(--dv-muted, #705649)", marginBottom: 4 }}>تیکت‌های پشتیبانی</span>
+          <strong className="tnum" style={{ fontSize: "1.35rem", color: "var(--dv-navy, #3D1F2D)" }}>{formatFaNumber(tickets.length)}</strong>
         </div>
-        <div style={{ padding: "14px 16px", borderRadius: 16, background: "var(--dv-surface, #F2EEE9)", border: "1px solid var(--dv-sand, #E8E2DC)" }}>
-          <span style={{ display: "block", fontSize: "0.76rem", color: "var(--dv-muted, #705649)" }}>
+        <div style={{ padding: "16px 18px", borderRadius: 18, background: "var(--dv-paper, #FFFFFF)", border: "1px solid var(--dv-sand, #E8E2DC)", boxShadow: "inset 0 1px 0 rgba(255, 255, 255, 0.75), 0 4px 14px rgba(31, 26, 28, 0.03)", transition: "box-shadow 200ms ease, border-color 200ms ease" }}>
+          <span style={{ display: "block", fontSize: "0.78rem", color: "var(--dv-muted, #705649)", marginBottom: 4 }}>
             امتیاز درماکلاب {serverProfile?.loyaltyTier ? `(${serverProfile.loyaltyTier})` : ""}
           </span>
-          <strong style={{ fontSize: "1.25rem", color: "var(--dv-action, #5C2E42)" }}>{formatFaNumber(estimatedClubPoints)} امتیاز</strong>
+          <strong className="tnum" style={{ fontSize: "1.35rem", color: "var(--dv-action, #5C2E42)" }}>{formatFaNumber(estimatedClubPoints)} امتیاز</strong>
         </div>
       </div>
 
       {/* Tabs Navigation */}
-      <div role="tablist" aria-label="بخش‌های پنل کاربری" style={{ display: "flex", flexWrap: "wrap", gap: "0.35rem", borderBottom: "1.5px solid var(--dv-sand, #E8E2DC)", marginBottom: "2rem" }}>
+      <div role="tablist" aria-label="بخش‌های پنل کاربری" style={{ display: "flex", flexWrap: "wrap", gap: "0.35rem", borderBottom: "1px solid var(--dv-sand, #E8E2DC)", marginBottom: "2rem" }}>
         {[
           { id: "orders" as const, label: `سفارش‌های من (${formatFaNumber(orders.length)})` },
           { id: "wishlist" as const, label: `علاقه‌مندی‌ها (${formatFaNumber(wishlist.length)})` },
@@ -497,16 +786,18 @@ export default function AccountPage() {
             role="tab"
             aria-selected={activeTab === t.id}
             onClick={() => switchTab(t.id)}
+            className="tnum"
             style={{
               padding: "0.75rem 1.25rem",
               minHeight: 44,
               background: "transparent",
               border: "none",
-              borderBottom: activeTab === t.id ? "2.5px solid var(--dv-action, #5C2E42)" : "2.5px solid transparent",
+              borderBottom: activeTab === t.id ? "2px solid var(--dv-action, #5C2E42)" : "2px solid transparent",
               color: activeTab === t.id ? "var(--dv-action, #5C2E42)" : "var(--dv-muted, #705649)",
               fontWeight: activeTab === t.id ? 800 : 500,
               cursor: "pointer",
               fontSize: "0.92rem",
+              transition: "color 200ms ease, border-color 200ms ease",
             }}
           >
             {t.label}
@@ -564,12 +855,13 @@ export default function AccountPage() {
                       alignItems: "center",
                       justifyContent: "space-between",
                       gap: "1.25rem",
-                      boxShadow: "var(--dv-shadow-sm, 0 4px 14px rgba(31, 26, 28, 0.04))",
+                      boxShadow: "inset 0 1px 0 rgba(255, 255, 255, 0.75), var(--dv-shadow-sm, 0 4px 14px rgba(31, 26, 28, 0.04))",
+                      transition: "box-shadow 200ms ease, border-color 200ms ease",
                     }}
                   >
                     <div>
                       <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", marginBottom: "0.5rem" }}>
-                        <span style={{ fontSize: "0.95rem", fontWeight: 700, color: "var(--dv-navy, #3D1F2D)" }}>
+                        <span className="tnum" style={{ fontSize: "0.95rem", fontWeight: 700, color: "var(--dv-navy, #3D1F2D)" }}>
                           سفارش #{order.id.slice(-8)}
                         </span>
                         <span
@@ -586,10 +878,10 @@ export default function AccountPage() {
                           {statusMeta.label}
                         </span>
                       </div>
-                      <p style={{ margin: "0 0 0.35rem", fontSize: "0.86rem", color: "var(--dv-ink-soft, #594F53)" }}>
+                      <p className="tnum" style={{ margin: "0 0 0.35rem", fontSize: "0.86rem", color: "var(--dv-ink-soft, #594F53)" }}>
                         اقلام: {formatFaNumber(order.itemCount)} عدد | گیرنده: {order.address.fullName} ({order.address.city})
                       </p>
-                      <p style={{ margin: 0, fontSize: "0.95rem", fontWeight: 700, color: "var(--dv-navy, #3D1F2D)" }}>
+                      <p className="tnum" style={{ margin: 0, fontSize: "0.95rem", fontWeight: 700, color: "var(--dv-navy, #3D1F2D)" }}>
                         مبلغ سفارش: {formatPrice(order.subtotalMinor, order.currency)}
                       </p>
                     </div>
@@ -774,7 +1066,8 @@ export default function AccountPage() {
                     alignItems: "center",
                     justifyContent: "space-between",
                     gap: "1rem",
-                    boxShadow: "var(--dv-shadow-sm, 0 4px 14px rgba(31, 26, 28, 0.04))",
+                    boxShadow: "inset 0 1px 0 rgba(255, 255, 255, 0.75), var(--dv-shadow-sm, 0 4px 14px rgba(31, 26, 28, 0.04))",
+                    transition: "box-shadow 200ms ease, border-color 200ms ease",
                   }}
                 >
                   <div>
@@ -795,7 +1088,7 @@ export default function AccountPage() {
                         {TICKET_STATUS_LABELS[t.status] || t.status}
                       </span>
                     </div>
-                    <p style={{ margin: 0, fontSize: "0.85rem", color: "var(--dv-muted, #705649)" }}>
+                    <p className="tnum" style={{ margin: 0, fontSize: "0.85rem", color: "var(--dv-muted, #705649)" }}>
                       شناسه: {t.id} | پیام‌ها: {formatFaNumber(t.messages.length)}
                     </p>
                   </div>
@@ -818,7 +1111,16 @@ export default function AccountPage() {
       {activeTab === "profile" && (
         <section id="profile" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(310px, 100%), 1fr))", gap: 20 }}>
           {/* Skin Profile */}
-          <div style={{ background: "var(--dv-paper, #FFFFFF)", border: "1px solid var(--dv-sand, #E8E2DC)", borderRadius: 20, padding: 24 }}>
+          <div
+            style={{
+              background: "var(--dv-paper, #FFFFFF)",
+              border: "1px solid var(--dv-sand, #E8E2DC)",
+              borderRadius: 20,
+              padding: 24,
+              boxShadow: "inset 0 1px 0 rgba(255, 255, 255, 0.75), 0 4px 14px rgba(31, 26, 28, 0.03)",
+              transition: "box-shadow 200ms ease, border-color 200ms ease",
+            }}
+          >
             <span className="dv-section-kicker">PERSONAL SKIN DOSSIER</span>
             <h2 style={{ fontSize: "1.15rem", color: "var(--dv-navy, #3D1F2D)", margin: "4px 0 14px" }}>
               پروفایل پوستی شخصی

@@ -67,7 +67,17 @@ export default function BackofficeAuthGate({ title, subtitle, onAuthenticated }:
           {subtitle}
         </p>
 
-        <div style={{ display: "flex", gap: 8, marginBottom: 18 }}>
+        <div
+          style={{
+            display: "flex",
+            gap: 4,
+            padding: 4,
+            marginBottom: 20,
+            borderRadius: "var(--dv-radius-sm)",
+            background: "var(--dv-surface)",
+            border: "1px solid var(--dv-hairline)",
+          }}
+        >
           <button
             type="button"
             className={`dv-bo-mode-btn${mode === "staff" ? " is-active" : ""}`}

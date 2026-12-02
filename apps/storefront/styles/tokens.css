@@ -138,11 +138,17 @@
   --dv-fs-body: 1rem;                              /* DTCG 16px */
   --dv-fs-caption: 0.8125rem;                      /* DTCG 13px */
 
-  /* Motion — DTCG motion.* (additive; --dv-ease above now uses the canon curve) */
+  /* Motion — DTCG motion.* & VibeFarsi-inspired crisp transitions */
+  --motion: 200ms;
+  --motion-ease: cubic-bezier(.2, 0, 0, 1);
   --dv-ease-standard: cubic-bezier(0.2, 0, 0, 1);
   --dv-duration-fast: 120ms;
   --dv-duration-base: 180ms;
   --dv-duration-slow: 280ms;
+
+  /* Crisp Overlay Shadows & Subtle Backdrop Filter */
+  --dv-shadow-overlay: 0 20px 48px rgba(31, 26, 28, 0.14), 0 4px 12px rgba(31, 26, 28, 0.06);
+  --dv-backdrop-subtle: blur(16px) saturate(160%);
 
   /* Ambient Gradients (canon surfaces) */
   --dv-bg-gradient: radial-gradient(140% 100% at 50% 0%, #FFFFFF 0%, #F9F7F4 40%, #F2EEE9 100%);
@@ -165,6 +171,9 @@
 
 /* Respect users who prefer reduced motion: kill every transition/animation. */
 @media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion: 0.001ms;
+  }
   *,
   *::before,
   *::after {

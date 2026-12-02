@@ -134,7 +134,7 @@ export default function VariantAddToCart({ variants }: VariantAddToCartProps) {
               {variant.isDefault ? (
                 <span className="dv-default-tag">پیش‌فرض</span>
               ) : null}
-              <span className="dv-variant-picker-price">
+              <span className="dv-variant-picker-price tnum">
                 {formatPrice(variant.priceMinor, variant.currency)}
               </span>
             </label>

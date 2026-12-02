@@ -117,11 +117,11 @@
   .dv-image-caption { position: absolute; inset-inline: 18px; inset-block-end: 17px; text-align: center; color: var(--dv-muted); font-size: .72rem; }
   .dv-pdp-copy h1 { margin: 5px 0 8px; color: var(--dv-navy); font-size: clamp(1.65rem,3vw,2.5rem); line-height: 1.45; }
   .dv-pdp-subtitle { color: var(--dv-muted); margin: 0 0 20px; font-size: .88rem; }
-  .dv-pdp-price-box { padding: 16px 18px; border: 1px solid color-mix(in srgb, var(--dv-champagne-text) 22%, transparent); border-radius: 18px; background: var(--dv-warning-bg); margin-block: 18px; }
+  .dv-pdp-price-box { padding: 16px 18px; border: 1px solid color-mix(in srgb, var(--dv-champagne-text) 22%, transparent); border-radius: 18px; background: var(--dv-warning-bg); margin-block: 18px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7); transition: border-color 200ms var(--dv-ease), box-shadow 200ms var(--dv-ease), background-color 200ms var(--dv-ease); }
   .dv-pdp-price-box strong { color: var(--dv-champagne-deep); display: block; font-size: 1.45rem; }
   .dv-pdp-price-box span { color: var(--dv-muted); font-size: .72rem; }
   .dv-variant-panel { display: grid; gap: 8px; margin-block: 18px; }
-  .dv-variant-static { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; padding: 12px 14px; border: 1px solid color-mix(in srgb, var(--dv-champagne-text) 35%, transparent); border-radius: 15px; background: var(--dv-paper); color: var(--dv-ink); }
+  .dv-variant-static { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; padding: 12px 14px; border: 1px solid var(--dv-line); border-radius: 15px; background: var(--dv-paper); color: var(--dv-ink); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7); transition: border-color 200ms var(--dv-ease), box-shadow 200ms var(--dv-ease), background-color 200ms var(--dv-ease); }
   .dv-variant-static b { color: var(--dv-gold); font-size: .78rem; }
   .dv-pdp-actions { display: flex; gap: 9px; flex-wrap: wrap; margin-block: 20px; }
   .dv-pdp-actions .dv-primary-btn { flex: 1; }
@@ -281,7 +281,7 @@
   .dv-coupon-note { color: var(--dv-muted); line-height: 1.9; font-size: .69rem !important; }
   .dv-wide-cta { width: 100%; }
   .dv-checkout-aside { position: sticky; inset-block-start: 112px; display: grid; gap: 13px; }
-  .dv-checkout-summary { display: grid; gap: 13px; padding: 20px; border-radius: 22px; border: 1px solid var(--dv-line); background: var(--dv-paper); box-shadow: var(--dv-shadow); }
+  .dv-checkout-summary { display: grid; gap: 13px; padding: 20px; border-radius: 22px; border: 1px solid var(--dv-line); background: var(--dv-paper); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), var(--dv-shadow); transition: border-color 200ms var(--dv-ease), box-shadow 200ms var(--dv-ease); }
   .dv-checkout-summary h3 { margin: 0 0 2px; color: var(--dv-navy); font-size: 1rem; }
   .dv-checkout-summary > div { display: flex; align-items: flex-start; justify-content: space-between; gap: 13px; font-size: .75rem; }
   .dv-checkout-summary > div span { color: var(--dv-muted); }

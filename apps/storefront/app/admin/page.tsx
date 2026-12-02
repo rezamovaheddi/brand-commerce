@@ -682,8 +682,88 @@ export default function AdminPage() {
         </div>
       )}
 
+      <style>{`
+        .dv-vf-toolbar {
+          display: flex;
+          gap: 8px;
+          flex-wrap: wrap;
+          align-items: center;
+          padding: 10px 12px;
+          border-radius: 16px;
+          background: rgba(251, 246, 236, 0.65);
+          border: 1px solid rgba(201, 168, 117, 0.28);
+          margin-bottom: 18px;
+        }
+        .dv-vf-kpis {
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+          gap: 14px;
+          margin-bottom: 22px;
+        }
+        .dv-vf-kpi-card {
+          border-radius: 18px;
+          padding: 16px 18px;
+          background: #FFFFFF;
+          border: 1px solid rgba(61, 31, 45, 0.08);
+          box-shadow: 0 4px 14px rgba(61, 31, 45, 0.04);
+          transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
+        }
+        .dv-vf-kpi-card:hover {
+          transform: translateY(-2px);
+          box-shadow: 0 10px 24px rgba(61, 31, 45, 0.08);
+          border-color: rgba(201, 168, 117, 0.55);
+        }
+        .dv-vf-kpi-top {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          margin-bottom: 10px;
+          font-size: 0.78rem;
+          font-weight: 700;
+          color: #705649;
+        }
+        .dv-vf-kpi-pill {
+          padding: 2px 9px;
+          border-radius: 999px;
+          font-size: 0.7rem;
+          font-weight: 700;
+        }
+        .dv-admin-table-wrap,
+        .dv-table-wrap {
+          border-radius: 16px;
+          border: 1px solid rgba(61, 31, 45, 0.09);
+          background: #FFFFFF;
+          overflow-x: auto;
+          box-shadow: 0 2px 10px rgba(61, 31, 45, 0.03);
+        }
+        table {
+          border-collapse: collapse;
+          width: 100%;
+        }
+        table thead th {
+          background: #FBF6EC;
+          color: #3D1F2D;
+          font-weight: 700;
+          font-size: 0.8rem;
+          border-bottom: 1px solid rgba(201, 168, 117, 0.35);
+          white-space: nowrap;
+        }
+        table tbody tr {
+          transition: background-color 140ms ease;
+        }
+        table tbody tr:hover {
+          background-color: rgba(251, 246, 236, 0.7);
+        }
+        .dv-admin-tab {
+          transition: background-color 150ms ease, border-color 150ms ease, transform 120ms ease;
+        }
+        .dv-admin-tab:hover {
+          transform: translateY(-1px);
+        }
+      `}</style>
+
       {/* Quick Action Shortcuts for Non-Technical Operators */}
-      <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 16 }}>
+      <div className="dv-vf-toolbar">
         <button type="button" className="dv-admin-tab" onClick={() => setSection("catalog")}>+ افزودن محصول جدید</button>
         <button type="button" className="dv-admin-tab" onClick={() => setSection("orders")}>سفارش‌های منتظر ارسال</button>
         <button type="button" className="dv-admin-tab" onClick={() => setSection("finance")}>ایجاد کد تخفیف و دفترکل</button>
@@ -692,37 +772,53 @@ export default function AdminPage() {
       </div>
 
       {/* Live DB KPI Overview */}
-      <div className="dv-admin-kpis" style={{ marginBottom: 20 }}>
-        <div className="dv-admin-kpi accent-navy">
+      <div className="dv-vf-kpis">
+        <div className="dv-vf-kpi-card">
+          <div className="dv-vf-kpi-top">
+            <span>فروش ثبتی</span>
+            <span className="dv-vf-kpi-pill" style={{ background: "#F3EDF0", color: "#3D1F2D" }}>مالی</span>
+          </div>
           <div style={{ fontSize: "1.35rem", fontWeight: 800, color: "var(--dv-navy, #3D1F2D)" }}>
             {summary ? formatPrice(summary.revenuePaidMinor, "IRR") : `${formatFaNumber(orders?.total ?? 0)} سفارش`}
           </div>
-          <div style={{ fontSize: "0.82rem", color: "var(--dv-muted, #705649)", marginTop: 4 }}>
-            فروش ثبتی ({formatFaNumber((summary?.ordersPaid ?? 0) + (summary?.ordersShipped ?? 0) + (summary?.ordersDelivered ?? 0))} سفارش پرداختی)
+          <div style={{ fontSize: "0.8rem", color: "var(--dv-muted, #705649)", marginTop: 6 }}>
+            {formatFaNumber((summary?.ordersPaid ?? 0) + (summary?.ordersShipped ?? 0) + (summary?.ordersDelivered ?? 0))} سفارش پرداختی
           </div>
         </div>
 
-        <div className="dv-admin-kpi accent-gold">
+        <div className="dv-vf-kpi-card">
+          <div className="dv-vf-kpi-top">
+            <span>وضعیت موجودی انبار</span>
+            <span className="dv-vf-kpi-pill" style={{ background: "#FBF6EC", color: "#8A6B3F" }}>انبار</span>
+          </div>
           <div style={{ fontSize: "1.35rem", fontWeight: 800, color: "var(--dv-gold, #8A6B3F)" }}>
             {formatFaNumber(summary?.lowStockCount ?? 0)} کالا
           </div>
-          <div style={{ fontSize: "0.82rem", color: "var(--dv-muted, #705649)", marginTop: 4 }}>
-            هشدار کم‌موجودی انبار (کل موجودی: {formatFaNumber(summary?.totalOnHand ?? 0)})
+          <div style={{ fontSize: "0.8rem", color: "var(--dv-muted, #705649)", marginTop: 6 }}>
+            هشدار کم‌موجودی (کل موجودی: {formatFaNumber(summary?.totalOnHand ?? 0)})
           </div>
         </div>
 
-        <div className="dv-admin-kpi accent-green">
+        <div className="dv-vf-kpi-card">
+          <div className="dv-vf-kpi-top">
+            <span>پرونده‌های سازمانی</span>
+            <span className="dv-vf-kpi-pill" style={{ background: "#EAF4F0", color: "#2B5E4B" }}>B2B</span>
+          </div>
           <div style={{ fontSize: "1.35rem", fontWeight: 800, color: "var(--dv-success, #2B5E4B)" }}>
             {formatFaNumber(summary?.pendingB2BCount ?? 0)} B2B / {formatFaNumber(summary?.pendingRfqCount ?? 0)} RFQ
           </div>
-          <div style={{ fontSize: "0.82rem", color: "var(--dv-muted, #705649)", marginTop: 4 }}>پرونده‌های سازمانی منتظر اقدام</div>
+          <div style={{ fontSize: "0.8rem", color: "var(--dv-muted, #705649)", marginTop: 6 }}>پرونده‌های سازمانی منتظر اقدام</div>
         </div>
 
-        <div className="dv-admin-kpi accent-purple">
+        <div className="dv-vf-kpi-card">
+          <div className="dv-vf-kpi-top">
+            <span>پشتیبانی و CRM</span>
+            <span className="dv-vf-kpi-pill" style={{ background: "#F6EEF2", color: "#5C2E42" }}>تیکت</span>
+          </div>
           <div style={{ fontSize: "1.35rem", fontWeight: 800, color: "var(--dv-action, #5C2E42)" }}>
             {formatFaNumber(summary?.openTicketsCount ?? crmTicketRows?.filter((t) => t.status === "OPEN" || t.status === "IN_PROGRESS").length ?? 0)} تیکت
           </div>
-          <div style={{ fontSize: "0.82rem", color: "var(--dv-muted, #705649)", marginTop: 4 }}>تیکت‌های باز پشتیبانی و CRM</div>
+          <div style={{ fontSize: "0.8rem", color: "var(--dv-muted, #705649)", marginTop: 6 }}>تیکت‌های باز پشتیبانی و CRM</div>
         </div>
       </div>
 

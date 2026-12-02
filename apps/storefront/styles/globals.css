@@ -992,7 +992,12 @@ button[aria-disabled="true"],
   background: var(--dv-paper);
   border: 1px solid var(--dv-line);
   border-radius: var(--dv-radius-card);
-  box-shadow: var(--dv-shadow-sm);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), var(--dv-shadow-sm);
+  transition: border-color 200ms var(--dv-ease), box-shadow 200ms var(--dv-ease);
+}
+
+.dv-cart-line:hover {
+  border-color: rgba(61, 31, 45, 0.18);
 }
 
 .dv-cart-line-info {
@@ -1089,7 +1094,8 @@ button[aria-disabled="true"],
   background: var(--dv-paper);
   border: 1px solid var(--dv-line);
   border-radius: var(--dv-radius-panel);
-  box-shadow: var(--dv-shadow);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), var(--dv-shadow);
+  transition: border-color 200ms var(--dv-ease), box-shadow 200ms var(--dv-ease);
 }
 
 .dv-cart-totals h2 {
@@ -1254,7 +1260,8 @@ button[aria-disabled="true"],
   background: var(--dv-paper);
   border: 1px solid var(--dv-line);
   border-radius: var(--dv-radius-panel);
-  box-shadow: var(--dv-shadow);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), var(--dv-shadow);
+  transition: border-color 200ms var(--dv-ease), box-shadow 200ms var(--dv-ease);
 }
 
 .dv-checkout-summary h2 {
@@ -1525,7 +1532,8 @@ button[aria-disabled="true"],
   cursor: pointer;
   font-weight: 600;
   font-size: .92rem;
-  transition: border-color .2s var(--dv-ease), background .2s var(--dv-ease);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  transition: border-color 200ms var(--dv-ease), background-color 200ms var(--dv-ease), box-shadow 200ms var(--dv-ease);
 }
 
 .dv-variant-picker-option:hover {
@@ -1536,7 +1544,7 @@ button[aria-disabled="true"],
 /* Selected option: navy outline. */
 .dv-variant-picker-option-selected {
   border-color: var(--dv-navy);
-  box-shadow: inset 0 0 0 1px var(--dv-navy);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65), inset 0 0 0 1px var(--dv-navy);
 }
 
 /* Keyboard focus ring lives on the option card (the radio input is sr-only). */
@@ -2039,12 +2047,13 @@ button[aria-disabled="true"],
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  gap: 14px;
-  padding: 18px 20px;
+  gap: 16px;
+  padding: 20px 24px;
   background: var(--dv-paper);
   border: 1px solid var(--dv-hairline);
   border-radius: var(--dv-radius-panel);
   box-shadow: var(--dv-shadow-sm);
+  transition: border-color 200ms cubic-bezier(0.2, 0, 0, 1), box-shadow 200ms cubic-bezier(0.2, 0, 0, 1);
 }
 
 .dv-bo-eyebrow {
@@ -2092,17 +2101,17 @@ button[aria-disabled="true"],
   min-height: var(--dv-touch);
   padding: 0 16px;
   border-radius: var(--dv-radius-pill);
-  border: 1px solid rgba(158, 59, 59, 0.4);
+  border: 1px solid rgba(158, 59, 59, 0.35);
   background: transparent;
   color: var(--dv-danger);
   font-weight: 700;
   font-family: inherit;
   cursor: pointer;
   font-size: 0.84rem;
-  transition: background var(--dv-duration-fast) var(--dv-ease);
+  transition: background 200ms cubic-bezier(0.2, 0, 0, 1), border-color 200ms cubic-bezier(0.2, 0, 0, 1), transform 200ms cubic-bezier(0.2, 0, 0, 1);
 }
 
-.dv-bo-logout:hover { background: var(--dv-danger-bg); }
+.dv-bo-logout:hover { background: var(--dv-danger-bg); border-color: rgba(158, 59, 59, 0.55); }
 
 .dv-bo-link-pill {
   display: inline-flex;
@@ -2117,10 +2126,10 @@ button[aria-disabled="true"],
   font-size: 0.84rem;
   text-decoration: none;
   cursor: pointer;
-  transition: background var(--dv-duration-fast) var(--dv-ease);
+  transition: background 200ms cubic-bezier(0.2, 0, 0, 1), border-color 200ms cubic-bezier(0.2, 0, 0, 1), transform 200ms cubic-bezier(0.2, 0, 0, 1);
 }
 
-.dv-bo-link-pill:hover { background: var(--dv-surface); }
+.dv-bo-link-pill:hover { background: var(--dv-surface); border-color: var(--dv-plum-border); }
 
 .dv-bo-link-pill--plum {
   background: var(--dv-action);
@@ -2128,18 +2137,19 @@ button[aria-disabled="true"],
   color: var(--dv-paper);
 }
 
-.dv-bo-link-pill--plum:hover { background: var(--dv-action-hover); }
+.dv-bo-link-pill--plum:hover { background: var(--dv-action-hover); border-color: var(--dv-action-hover); }
 
 .dv-bo-sidebar {
   background: var(--dv-paper);
   border: 1px solid var(--dv-hairline);
   border-radius: var(--dv-radius-panel);
-  padding: 16px;
+  padding: 18px 16px;
   box-shadow: var(--dv-shadow-sm);
   position: sticky;
   top: 16px;
   display: grid;
-  gap: 14px;
+  gap: 16px;
+  transition: border-color 200ms cubic-bezier(0.2, 0, 0, 1), box-shadow 200ms cubic-bezier(0.2, 0, 0, 1);
 }
 
 .dv-bo-nav-group-title {
@@ -2160,7 +2170,7 @@ button[aria-disabled="true"],
   min-height: var(--dv-touch);
   padding: 8px 12px;
   border-radius: var(--dv-radius-sm);
-  border: none;
+  border: 1px solid transparent;
   background: transparent;
   color: var(--dv-ink);
   font-family: inherit;
@@ -2169,13 +2179,14 @@ button[aria-disabled="true"],
   text-align: right;
   cursor: pointer;
   text-decoration: none;
-  transition: background var(--dv-duration-fast) var(--dv-ease);
+  transition: background 200ms cubic-bezier(0.2, 0, 0, 1), color 200ms cubic-bezier(0.2, 0, 0, 1), border-color 200ms cubic-bezier(0.2, 0, 0, 1);
 }
 
-.dv-bo-nav-item:hover { background: var(--dv-surface); }
+.dv-bo-nav-item:hover { background: var(--dv-surface); border-color: var(--dv-hairline); }
 
 .dv-bo-nav-item.is-active {
   background: var(--dv-plum-tint);
+  border-color: var(--dv-plum-border);
   color: var(--dv-plum);
   font-weight: 800;
 }
@@ -2199,18 +2210,20 @@ button[aria-disabled="true"],
   background: var(--dv-paper);
   border: 1px solid var(--dv-hairline);
   border-radius: var(--dv-radius-card);
-  padding: 18px 20px;
+  padding: 20px 22px;
   box-shadow: var(--dv-shadow-sm);
   min-width: 0;
+  transition: border-color 200ms cubic-bezier(0.2, 0, 0, 1), box-shadow 200ms cubic-bezier(0.2, 0, 0, 1);
 }
 
 .dv-bo-panel {
   background: var(--dv-paper);
   border: 1px solid var(--dv-hairline);
   border-radius: var(--dv-radius-panel);
-  padding: 24px;
+  padding: 24px 26px;
   box-shadow: var(--dv-shadow);
   min-width: 0;
+  transition: border-color 200ms cubic-bezier(0.2, 0, 0, 1), box-shadow 200ms cubic-bezier(0.2, 0, 0, 1);
 }
 
 .dv-bo-label {
@@ -2255,7 +2268,7 @@ textarea.dv-bo-input { resize: vertical; }
   font-size: 0.85rem;
   cursor: pointer;
   text-decoration: none;
-  transition: background var(--dv-duration-fast) var(--dv-ease), color var(--dv-duration-fast) var(--dv-ease);
+  transition: background 200ms cubic-bezier(0.2, 0, 0, 1), color 200ms cubic-bezier(0.2, 0, 0, 1), border-color 200ms cubic-bezier(0.2, 0, 0, 1), transform 200ms cubic-bezier(0.2, 0, 0, 1);
 }
 
 .dv-bo-btn-primary {
@@ -2450,8 +2463,9 @@ textarea.dv-bo-input { resize: vertical; }
   background: var(--dv-paper);
   border: 1px solid var(--dv-hairline);
   border-radius: var(--dv-radius-panel);
-  padding: 32px 28px;
+  padding: 36px 32px;
   box-shadow: var(--dv-shadow-lg);
+  transition: border-color 200ms cubic-bezier(0.2, 0, 0, 1), box-shadow 200ms cubic-bezier(0.2, 0, 0, 1);
 }
 
 .dv-bo-error-card {
@@ -2552,20 +2566,26 @@ textarea.dv-bo-input { resize: vertical; }
   flex: 1;
   min-height: var(--dv-touch);
   border-radius: var(--dv-radius-sm);
-  border: 1px solid var(--dv-hairline);
-  background: var(--dv-paper);
+  border: 1px solid transparent;
+  background: transparent;
   color: var(--dv-ink-soft);
   font-weight: 700;
   font-family: inherit;
   font-size: 0.84rem;
   cursor: pointer;
-  transition: background var(--dv-duration-fast) var(--dv-ease), color var(--dv-duration-fast) var(--dv-ease);
+  transition: background 200ms cubic-bezier(0.2, 0, 0, 1), color 200ms cubic-bezier(0.2, 0, 0, 1), border-color 200ms cubic-bezier(0.2, 0, 0, 1), box-shadow 200ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.dv-bo-mode-btn:hover:not(.is-active) {
+  color: var(--dv-ink);
+  background: rgba(255, 255, 255, 0.55);
 }
 
 .dv-bo-mode-btn.is-active {
-  border: 2px solid var(--dv-action);
-  background: var(--dv-plum-tint);
+  border: 1px solid var(--dv-action);
+  background: var(--dv-paper);
   color: var(--dv-plum);
+  box-shadow: var(--dv-shadow-sm);
 }
 
 /* Legacy accent hooks on the KPI cards — token-only. */
@@ -5488,9 +5508,10 @@ textarea.dv-bo-input { resize: vertical; }
   font-size: 0.88rem;
   color: var(--dv-muted, #705649);
   text-decoration: none;
-  transition: color 0.2s ease;
+  transition: color var(--motion, 200ms) var(--motion-ease, cubic-bezier(.2, 0, 0, 1));
 }
-.dermalight-footer-link:hover {
+.dermalight-footer-link:hover,
+.dermalight-footer-link:focus-visible {
   color: var(--dv-action, #5C2E42);
 }
 
@@ -5649,7 +5670,7 @@ textarea.dv-bo-input { resize: vertical; }
   text-decoration: none;
   padding: 7px 11px;
   border-radius: 9999px;
-  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: all var(--motion, 200ms) var(--motion-ease, cubic-bezier(.2, 0, 0, 1));
   background: transparent;
   white-space: nowrap;
 }
@@ -5684,7 +5705,7 @@ textarea.dv-bo-input { resize: vertical; }
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03), inset 0 1.5px 1px rgba(255, 255, 255, 0.9);
-  transition: all 0.22s ease;
+  transition: all var(--motion, 200ms) var(--motion-ease, cubic-bezier(.2, 0, 0, 1));
   text-decoration: none;
 }
 
@@ -5712,7 +5733,7 @@ textarea.dv-bo-input { resize: vertical; }
   box-shadow: 
     0 8px 24px rgba(92, 46, 66, 0.30),
     inset 0 1px 1px rgba(255, 255, 255, 0.5);
-  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: all var(--motion, 200ms) var(--motion-ease, cubic-bezier(.2, 0, 0, 1));
 }
 
 .dermalight-cart-pill:hover {
@@ -5744,5 +5765,30 @@ textarea.dv-bo-input { resize: vertical; }
   .dermalight-hero-track > .dermalight-hero-section {
     position: relative !important;
   }
+}
+
+/* VibeFarsi-inspired RTL UI/UX polish: crisp focus rings, surface transitions & fade-up */
+@keyframes vfFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.vf-fade-up {
+  animation: vfFadeUp var(--motion, 200ms) var(--motion-ease, cubic-bezier(0.2, 0, 0, 1)) both;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--dv-plum, #5C2E42);
+  outline-offset: 2px;
 }
 
