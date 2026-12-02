@@ -466,7 +466,7 @@ export default function LoyaltyPage() {
             background:
               "linear-gradient(125deg, var(--dv-champagne, #C9A875) 0%, var(--dv-plum, #5C2E42) 42%, var(--dv-plum, #5C2E42) 74%, var(--dv-plum-deep, #3D1F2D) 100%)",
             color: "var(--dv-canvas, #F9F7F4)",
-            pt: { xs: 7, md: 9 },
+            pt: { xs: 12, md: 14 },
             pb: { xs: 8, md: 10 },
           }}
         >
@@ -975,54 +975,54 @@ export default function LoyaltyPage() {
           <MotionSection>
             <Box
               sx={{
-                borderRadius: "28px",
+                borderRadius: { xs: "22px", md: "28px" },
                 background: "linear-gradient(145deg, var(--dv-plum-deep, #3D1F2D) 0%, var(--dv-plum-deep, #3D1F2D) 52%, var(--dv-plum, #5C2E42) 100%)",
                 border: "1px solid rgba(201, 168, 117, 0.18)",
                 color: "var(--dv-canvas, #F9F7F4)",
-                p: { xs: 3, md: 5 },
+                p: { xs: 2.25, sm: 3, md: 5 },
                 position: "relative",
                 overflow: "hidden",
               }}
             >
               <Stack
-                direction={{ xs: "column", sm: "row" }}
-                sx={{ justifyContent: "space-between", alignItems: { xs: "flex-start", sm: "center" }, mb: 4, gap: 2 }}
+                direction="row"
+                sx={{ justifyContent: "space-between", alignItems: "center", mb: { xs: 2.5, md: 4 }, gap: 1.5 }}
               >
-                <Box>
-                  <Typography variant="h2" sx={{ fontSize: { xs: "1.5rem", md: "1.9rem" }, color: "var(--dv-canvas, #F9F7F4)", mb: 0.8 }}>
+                <Box sx={{ minWidth: 0 }}>
+                  <Typography variant="h2" sx={{ fontSize: { xs: "1.35rem", md: "1.9rem" }, color: "var(--dv-canvas, #F9F7F4)", mb: 0.5 }}>
                     بازار پاداش‌ها
                   </Typography>
-                  <Typography sx={{ color: "rgba(255,255,255,0.8)", fontSize: "0.9rem" }}>
+                  <Typography sx={{ color: "rgba(255,255,255,0.8)", fontSize: { xs: "0.82rem", md: "0.9rem" } }}>
                     امتیازهای خود را به این محصولات و خدمات تبدیل کنید:
                   </Typography>
                 </Box>
 
-                <Stack direction="row" spacing={1} sx={{ gap: 1 }}>
+                <Stack direction="row" spacing={1} sx={{ gap: 1, flexShrink: 0 }}>
                   <IconButton
                     aria-label="قبلی"
                     onClick={() => scrollRewards("right")}
                     sx={{
-                      width: 44,
-                      height: 44,
+                      width: { xs: 38, md: 44 },
+                      height: { xs: 38, md: 44 },
                       bgcolor: "rgba(255,255,255,0.12)",
                       color: "var(--dv-canvas, #F9F7F4)",
                       "&:hover": { bgcolor: "rgba(255,255,255,0.22)" },
                     }}
                   >
-                    <ChevronRightIcon />
+                    <ChevronRightIcon fontSize="small" />
                   </IconButton>
                   <IconButton
                     aria-label="بعدی"
                     onClick={() => scrollRewards("left")}
                     sx={{
-                      width: 44,
-                      height: 44,
+                      width: { xs: 38, md: 44 },
+                      height: { xs: 38, md: 44 },
                       bgcolor: "rgba(255,255,255,0.12)",
                       color: "var(--dv-canvas, #F9F7F4)",
                       "&:hover": { bgcolor: "rgba(255,255,255,0.22)" },
                     }}
                   >
-                    <ChevronLeftIcon />
+                    <ChevronLeftIcon fontSize="small" />
                   </IconButton>
                 </Stack>
               </Stack>
@@ -1033,9 +1033,11 @@ export default function LoyaltyPage() {
                 sx={{
                   display: "grid",
                   gridAutoFlow: "column",
-                  gridAutoColumns: { xs: "82%", sm: "46%", md: "23.5%" },
-                  gap: 2.5,
+                  gridAutoColumns: { xs: "84%", sm: "46%", md: "23.5%" },
+                  gap: { xs: 1.5, md: 2.5 },
                   overflowX: "auto",
+                  scrollSnapType: "x mandatory",
+                  WebkitOverflowScrolling: "touch",
                   pb: 1,
                   scrollbarWidth: "none",
                   "&::-webkit-scrollbar": { display: "none" },
@@ -1046,6 +1048,7 @@ export default function LoyaltyPage() {
                     key={reward.id}
                     id={`reward-card-${reward.id}`}
                     className="gsap-reward-card"
+                    style={{ scrollSnapAlign: "start" }}
                     whileHover={{ y: -6 }}
                     transition={{ duration: 0.2 }}
                   >

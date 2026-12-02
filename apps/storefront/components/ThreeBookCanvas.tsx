@@ -2217,7 +2217,7 @@ export default function ThreeBookCanvas({
       style={{
         position: "relative",
         width: "100%",
-        height: "clamp(300px, 60vw, 600px)",
+        height: "clamp(400px, 80vw, 600px)",
       }}
       onPointerEnter={startBookVideoHover}
       onPointerLeave={stopBookVideoHover}
