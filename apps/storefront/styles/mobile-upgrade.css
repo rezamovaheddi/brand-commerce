@@ -27,14 +27,22 @@
 
   .dermalight-liquid-navbar {
     max-width: 100% !important;
-    border-radius: 0 !important;
+    border-radius: 0 0 22px 22px !important;
     padding: 10px 16px !important;
-    background: rgba(249, 247, 244, 0.96) !important;
-    backdrop-filter: blur(18px) !important;
-    -webkit-backdrop-filter: blur(18px) !important;
-    border: none !important;
-    border-bottom: 1px solid rgba(31, 26, 28, 0.08) !important;
-    box-shadow: 0 4px 18px rgba(31, 26, 28, 0.04) !important;
+    background: linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.82) 0%,
+      rgba(253, 244, 249, 0.74) 50%,
+      rgba(242, 247, 255, 0.78) 100%
+    ) !important;
+    backdrop-filter: blur(24px) saturate(180%) !important;
+    -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.82) !important;
+    border-top: none !important;
+    box-shadow:
+      0 14px 32px -8px rgba(61, 31, 45, 0.12),
+      0 6px 18px -6px rgba(186, 146, 224, 0.18),
+      inset 0 -1px 1px rgba(255, 255, 255, 0.65) !important;
   }
 
   .dermalight-mobile-toggle,

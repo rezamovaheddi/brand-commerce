@@ -56,10 +56,10 @@ export default function WhyDermatologists() {
           zIndex: 1,
           maxWidth: "1360px",
           margin: "0 auto",
-          padding: "0 clamp(20px, 4vw, 48px)",
+          padding: "0 clamp(16px, 4vw, 48px)",
           display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))",
-          gap: "clamp(36px, 5vw, 68px)",
+          gridTemplateColumns: "repeat(auto-fit, minmax(min(300px, 100%), 1fr))",
+          gap: "clamp(28px, 5vw, 68px)",
           alignItems: "center",
         }}
       >
@@ -67,8 +67,8 @@ export default function WhyDermatologists() {
         <div
           style={{
             display: "grid",
-            gridTemplateColumns: "repeat(2, minmax(170px, 1fr))",
-            gap: "clamp(20px, 2.4vw, 28px)",
+            gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
+            gap: "clamp(12px, 2.4vw, 28px)",
             width: "100%",
             alignItems: "start",
           }}

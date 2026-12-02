@@ -134,7 +134,22 @@ export default function DermaClubBanner() {
             </p>
 
             {/* Action Buttons */}
-            <div style={{ display: "flex", alignItems: "center", gap: 16, flexWrap: "wrap" }}>
+            <style>{`
+              @media (max-width: 767px) {
+                .dv-club-actions {
+                  flex-direction: column !important;
+                  align-items: stretch !important;
+                  gap: 12px !important;
+                }
+                .dv-club-actions > a,
+                .dv-club-actions > button {
+                  width: 100% !important;
+                  justify-content: center !important;
+                  text-align: center !important;
+                }
+              }
+            `}</style>
+            <div className="dv-club-actions" style={{ display: "flex", alignItems: "center", gap: 16, flexWrap: "wrap" }}>
               <Link
                 href="/loyalty"
                 style={{

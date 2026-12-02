@@ -139,34 +139,69 @@ export default function ClinicalTrustSection() {
       aria-label="تعهدات و ضمانت‌های درموکازمتیک درمالایت"
       style={{
         width: "100%",
-        padding: "clamp(36px, 6vw, 64px) 16px",
-        backgroundColor: "var(--dv-canvas, #F9F7F4)",
+        padding: "clamp(40px, 6vw, 68px) 16px",
+        background: "linear-gradient(180deg, #FBF8F5 0%, #F5EFEA 100%)",
         borderTop: "1px solid var(--dv-sand, #E8E2DC)",
         borderBottom: "1px solid var(--dv-sand, #E8E2DC)",
       }}
       dir="rtl"
     >
+      <style>{`
+        .dv-trust-card {
+          background: linear-gradient(180deg, #FFFFFF 0%, #FCF9F6 100%);
+          border-radius: 22px;
+          border: 1px solid rgba(201, 168, 117, 0.24);
+          padding: 24px 20px;
+          display: flex;
+          flex-direction: column;
+          justify-content: space-between;
+          box-shadow: 0 8px 24px -12px rgba(61, 31, 45, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+          transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.28s ease;
+          position: relative;
+          overflow: hidden;
+        }
+        .dv-trust-card::before {
+          content: "";
+          position: absolute;
+          top: 0;
+          right: 20px;
+          left: 20px;
+          height: 2px;
+          border-radius: 0 0 4px 4px;
+          background: linear-gradient(90deg, transparent, rgba(201, 168, 117, 0.55), transparent);
+          opacity: 0.7;
+          transition: opacity 0.28s ease;
+        }
+        .dv-trust-card:hover {
+          transform: translateY(-4px);
+          box-shadow: 0 18px 36px -14px rgba(61, 31, 45, 0.14);
+          border-color: rgba(201, 168, 117, 0.5);
+        }
+        .dv-trust-card:hover::before {
+          opacity: 1;
+        }
+      `}</style>
       <div style={{ maxWidth: 1280, margin: "0 auto" }}>
-        <div style={{ textAlign: "center", marginBottom: 36 }}>
+        <div style={{ textAlign: "center", marginBottom: 38 }}>
           <span
             style={{
               fontSize: "0.78rem",
               fontWeight: 800,
-              padding: "4px 14px",
+              padding: "5px 16px",
               borderRadius: 9999,
-              backgroundColor: "var(--dv-rose-mist, #F6EFF2)",
+              background: "linear-gradient(135deg, #F8EFF3 0%, #F3E9DF 100%)",
               color: "var(--dv-action, #5C2E42)",
               display: "inline-block",
-              marginBottom: 10,
-              border: "1px solid var(--dv-sand, #E8E2DC)",
+              marginBottom: 12,
+              border: "1px solid rgba(201, 168, 117, 0.32)",
             }}
           >
             استانداردهای طلایی سلامت و توزیع درموکازمتیک
           </span>
           <h2
             style={{
-              fontSize: "clamp(1.25rem, 2.5vw, 1.75rem)",
-              fontWeight: 800,
+              fontSize: "clamp(1.3rem, 2.5vw, 1.8rem)",
+              fontWeight: 900,
               color: "var(--dv-navy, #3D1F2D)",
               letterSpacing: 0,
             }}
@@ -183,44 +218,33 @@ export default function ClinicalTrustSection() {
           }}
         >
           {dynamicBadges.map((b, idx) => (
-            <div
-              key={idx}
-              style={{
-                backgroundColor: "var(--dv-paper, #FFFFFF)",
-                borderRadius: 20,
-                border: "1px solid var(--dv-sand, #E8E2DC)",
-                padding: "24px 20px",
-                display: "flex",
-                flexDirection: "column",
-                justifyContent: "space-between",
-                boxShadow: "0 4px 16px rgba(31, 26, 28, 0.04)",
-                transition: "all 0.25s ease",
-              }}
-            >
+            <div key={idx} className="dv-trust-card">
               <div>
-                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 14 }}>
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 16 }}>
                   <div
                     style={{
-                      width: 44,
-                      height: 44,
-                      borderRadius: 14,
-                      backgroundColor: "var(--dv-rose-mist, #F6EFF2)",
+                      width: 46,
+                      height: 46,
+                      borderRadius: 15,
+                      background: "linear-gradient(135deg, #F8EFF3 0%, #F3E8DC 100%)",
+                      border: "1px solid rgba(201, 168, 117, 0.28)",
                       display: "flex",
                       alignItems: "center",
                       justifyContent: "center",
+                      boxShadow: "0 4px 10px -4px rgba(92, 46, 66, 0.12)",
                     }}
                   >
                     {b.icon}
                   </div>
                   <span
                     style={{
-                      fontSize: "0.68rem",
+                      fontSize: "0.7rem",
                       fontWeight: 700,
                       color: "var(--dv-action, #5C2E42)",
-                      padding: "2px 8px",
+                      padding: "3px 10px",
                       borderRadius: 9999,
-                      backgroundColor: "var(--dv-rose-mist, #F6EFF2)",
-                      border: "1px solid var(--dv-sand, #E8E2DC)",
+                      backgroundColor: "rgba(246, 239, 242, 0.85)",
+                      border: "1px solid rgba(201, 168, 117, 0.28)",
                     }}
                   >
                     {b.badge}
@@ -229,16 +253,17 @@ export default function ClinicalTrustSection() {
 
                 <h3
                   style={{
-                    fontSize: "0.92rem",
+                    fontSize: "0.95rem",
                     fontWeight: 800,
-                    color: "var(--dv-ink, #1F1A1C)",
+                    color: "var(--dv-plum-deep, #3D1F2D)",
                     marginBottom: 8,
+                    lineHeight: 1.45,
                     letterSpacing: 0,
                   }}
                 >
                   {b.title}
                 </h3>
-                <p style={{ fontSize: "0.8rem", color: "var(--dv-muted, #705649)", lineHeight: 1.65 }}>
+                <p style={{ fontSize: "0.81rem", color: "var(--dv-muted, #6A5045)", lineHeight: 1.75, margin: 0 }}>
                   {b.description}
                 </p>
               </div>

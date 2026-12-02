@@ -175,11 +175,14 @@ export default function HomeHero() {
     gsap.registerPlugin(ScrollTrigger);
 
     const mm = gsap.matchMedia();
-    mm.add("(min-width: 960px)", () => {
+    mm.add("all", () => {
+      if (!scrollTrackRef.current || !heroSectionRef.current) return;
       ScrollTrigger.create({
         trigger: scrollTrackRef.current,
         start: "top top",
         end: "bottom bottom",
+        pin: heroSectionRef.current,
+        pinSpacing: false,
         scrub: 0.4,
         onUpdate: (self) => {
           setScrollProgress(self.progress);
@@ -193,6 +196,8 @@ export default function HomeHero() {
         },
       });
     });
+
+    ScrollTrigger.refresh();
 
     return () => mm.revert();
   }, [switchVariantWithSpin]);
@@ -316,49 +321,59 @@ export default function HomeHero() {
               willChange: "transform, opacity",
             }}
           >
-            {/* Swatch Layer underneath */}
             <div
               style={{
-                position: "absolute",
-                width: currentVariant.swatchWidth,
-                height: currentVariant.swatchHeight,
-                transform: currentVariant.swatchTransform,
-                ...currentVariant.swatchOffset,
-                zIndex: 1,
-                filter: "drop-shadow(0 14px 24px rgba(0, 0, 0, 0.08))",
-                pointerEvents: "none",
+                position: "relative",
+                width: "100%",
+                height: "100%",
+                transform: "scale(1.15)",
+                transformOrigin: "50% 50%",
               }}
             >
-              <Image
-                src={currentVariant.swatchImage}
-                alt={`${currentVariant.name} بافت`}
-                fill
-                priority
-                sizes="(max-width: 768px) 70vw, 35vw"
-                style={{ objectFit: "contain" }}
-              />
-            </div>
+              {/* Swatch Layer underneath */}
+              <div
+                style={{
+                  position: "absolute",
+                  width: currentVariant.swatchWidth,
+                  height: currentVariant.swatchHeight,
+                  transform: currentVariant.swatchTransform,
+                  ...currentVariant.swatchOffset,
+                  zIndex: 1,
+                  filter: "drop-shadow(0 14px 24px rgba(0, 0, 0, 0.08))",
+                  pointerEvents: "none",
+                }}
+              >
+                <Image
+                  src={currentVariant.swatchImage}
+                  alt={`${currentVariant.name} بافت`}
+                  fill
+                  priority
+                  sizes="(max-width: 768px) 70vw, 35vw"
+                  style={{ objectFit: "contain" }}
+                />
+              </div>
 
-            {/* Product Bottle Layer on top */}
-            <div
-              style={{
-                position: "absolute",
-                width: currentVariant.productWidth,
-                height: currentVariant.productHeight,
-                transform: currentVariant.productTransform,
-                ...currentVariant.productOffset,
-                zIndex: 2,
-                filter: "drop-shadow(0 22px 38px rgba(0, 0, 0, 0.15))",
-              }}
-            >
-              <Image
-                src={currentVariant.productImage}
-                alt={currentVariant.name}
-                fill
-                priority
-                sizes="(max-width: 768px) 80vw, 40vw"
-                style={{ objectFit: "contain" }}
-              />
+              {/* Product Bottle Layer on top */}
+              <div
+                style={{
+                  position: "absolute",
+                  width: currentVariant.productWidth,
+                  height: currentVariant.productHeight,
+                  transform: currentVariant.productTransform,
+                  ...currentVariant.productOffset,
+                  zIndex: 2,
+                  filter: "drop-shadow(0 22px 38px rgba(0, 0, 0, 0.15))",
+                }}
+              >
+                <Image
+                  src={currentVariant.productImage}
+                  alt={currentVariant.name}
+                  fill
+                  priority
+                  sizes="(max-width: 768px) 80vw, 40vw"
+                  style={{ objectFit: "contain" }}
+                />
+              </div>
             </div>
           </div>
         </div>
@@ -375,107 +390,180 @@ export default function HomeHero() {
           }}
         >
           {/* Main Headline */}
-          {/* Editorial kicker — MyBaby Cutie branded display (latin script only) */}
-          <div style={{ marginBottom: 14, display: 'flex', alignItems: 'center', gap: 14 }}>
-            <span
-              aria-hidden="true"
-              style={{
-                width: 36,
-                height: 2,
-                borderRadius: 2,
-                background: "linear-gradient(90deg, var(--dv-gold-rich, #C9A875), transparent)",
-                flexShrink: 0,
-              }}
-            />
-            <span
-              style={{
-                fontFamily: "var(--dv-font-brand, 'MyBaby Cutie'), cursive",
-                fontSize: "clamp(0.88rem, 1.4vw, 1.12rem)",
-                fontWeight: 400,
-                letterSpacing: "0.18em",
-                textTransform: "uppercase",
-                color: "var(--dv-champagne-text, #8A6B3F)",
-                lineHeight: 1.3,
-              }}
-            >
-              DERMALIGHT ATELIER
-            </span>
-          </div>
-          <h1
-            style={{
-              fontSize: "clamp(2.15rem, 3.8vw, 3.35rem)",
-              fontWeight: 800,
-              color: "var(--dv-plum-deep, #3D1F2D)",
-              lineHeight: 1.24,
-              marginBottom: 6,
-              letterSpacing: "-0.01em",
-              fontFamily: "var(--dv-font-fa, 'Vazirmatn', Tahoma, sans-serif)",
-            }}
-          >
-            زیبایی اصیل پوست؛
-            <br />
-            <span
-              style={{
-                fontFamily: "var(--dv-font-fa, 'Vazirmatn', Tahoma, sans-serif)",
-                fontSize: "clamp(1.3rem, 2.2vw, 1.85rem)",
-                fontWeight: 700,
-                background: "linear-gradient(135deg, var(--dv-action, #5C2E42) 0%, var(--dv-dusty-rose, #C9A875) 60%, var(--dv-champagne, #C9A875) 100%)",
-                WebkitBackgroundClip: "text",
-                WebkitTextFillColor: "transparent",
-                lineHeight: 1.35,
-                display: "block",
-              }}
-            >
-              فرمولاسیون علمی با جذب سلولی
-            </span>
-          </h1>
-          {/* Latin decorative accent line — MyBaby Cheeky for brand flair */}
-          <p
-            style={{
-              fontFamily: "var(--dv-font-brand-playful, 'MyBaby Cheeky'), cursive",
-              fontSize: "clamp(1.1rem, 1.8vw, 1.5rem)",
-              fontWeight: 400,
-              fontStyle: "italic",
-              color: "var(--dv-plum-muted, #8A566C)",
-              marginTop: 14,
-              marginBottom: 22,
-              opacity: 0.9,
-              letterSpacing: "0.04em",
-            }}
-          >
-            skin love · pure radiance · clinical glow
-          </p>
+          <div style={{ position: "relative" }}>
+            <style>{`
+              @keyframes dvHeroHaloSeesaw {
+                0% {
+                  transform: translateX(-50%) rotate(-3.5deg) scale(0.97);
+                  opacity: 0.7;
+                }
+                50% {
+                  transform: translateX(-50%) rotate(0deg) translateY(-3px) scale(1.04);
+                  opacity: 0.95;
+                }
+                100% {
+                  transform: translateX(-50%) rotate(3.5deg) scale(0.97);
+                  opacity: 0.7;
+                }
+              }
+              .dv-hero-halo-seesaw {
+                animation: dvHeroHaloSeesaw 6.5s ease-in-out infinite;
+                transform-origin: center center;
+              }
+              @media (prefers-reduced-motion: reduce) {
+                .dv-hero-halo-seesaw {
+                  animation: none;
+                }
+              }
+              @media (max-width: 959px) {
+                .dermalight-hero-section {
+                  padding-top: 118px !important;
+                }
+                .dv-hero-thumbs {
+                  display: none !important;
+                }
+                .dv-hero-visual-col {
+                  min-height: 290px !important;
+                  margin-bottom: 24px !important;
+                }
+                .dv-hero-text-col {
+                  padding-top: 8px !important;
+                }
+              }
+            `}</style>
 
-          {/* Dynamic Variant Subtitle & Description */}
-          <div
-            key={`desc-${currentVariant.id}`}
-            style={{
-              animation: "fadeInScale 0.35s ease-out forwards",
-              minHeight: 88,
-            }}
-          >
-            <p
+            {/* Editorial kicker — MyBaby Cutie branded display (latin script only) */}
+            <div style={{ marginBottom: 14, display: "flex", alignItems: "center", gap: 14 }}>
+              <span
+                aria-hidden="true"
+                style={{
+                  width: 36,
+                  height: 2,
+                  borderRadius: 2,
+                  background: "linear-gradient(90deg, var(--dv-gold-rich, #C9A875), transparent)",
+                  flexShrink: 0,
+                }}
+              />
+              <span
+                style={{
+                  fontFamily: "var(--dv-font-brand, 'MyBaby Cutie'), cursive",
+                  fontSize: "clamp(0.88rem, 1.4vw, 1.12rem)",
+                  fontWeight: 400,
+                  letterSpacing: "0.18em",
+                  textTransform: "uppercase",
+                  color: "var(--dv-champagne-text, #8A6B3F)",
+                  lineHeight: 1.3,
+                }}
+              >
+                DERMALIGHT ATELIER
+              </span>
+            </div>
+            <h1
               style={{
-                fontSize: "clamp(0.98rem, 1.2vw, 1.1rem)",
-                fontWeight: 700,
-                color: "var(--dv-ink, #1F1A1C)",
-                lineHeight: 1.5,
+                fontSize: "clamp(2.1rem, 3.6vw, 3.2rem)",
+                fontWeight: 900,
+                color: "var(--dv-plum-deep, #3D1F2D)",
+                lineHeight: 1.25,
                 marginBottom: 6,
+                letterSpacing: "-0.015em",
+                fontFamily: "var(--dv-font-fa, 'Vazirmatn', Tahoma, sans-serif)",
               }}
             >
-              {currentVariant.name}
-            </p>
-            <p
+              <span
+                style={{
+                  position: "relative",
+                  display: "inline-block",
+                  padding: "0 6px",
+                  color: "var(--dv-plum-deep, #3D1F2D)",
+                  marginBottom: 6,
+                  zIndex: 1,
+                }}
+              >
+                {/* Editorial fading highlight band behind text */}
+                <span
+                  aria-hidden="true"
+                  style={{
+                    position: "absolute",
+                    top: "12%",
+                    bottom: "6%",
+                    right: -8,
+                    left: -16,
+                    background:
+                      "linear-gradient(270deg, rgba(226, 189, 128, 0.58) 0%, rgba(226, 189, 128, 0.32) 55%, rgba(226, 189, 128, 0) 100%)",
+                    zIndex: -1,
+                    pointerEvents: "none",
+                  }}
+                />
+                {/* Seesaw-like glowing halo under the text */}
+                <span
+                  aria-hidden="true"
+                  className="dv-hero-halo-seesaw"
+                  style={{
+                    position: "absolute",
+                    left: "50%",
+                    bottom: -14,
+                    width: "96%",
+                    height: 28,
+                    borderRadius: "999px",
+                    background:
+                      "radial-gradient(ellipse at 30% 50%, rgba(201, 168, 117, 0.65) 0%, rgba(196, 132, 152, 0.45) 50%, rgba(92, 46, 66, 0.25) 100%)",
+                    filter: "blur(18px)",
+                    zIndex: -2,
+                    pointerEvents: "none",
+                  }}
+                />
+                زیبایی اصیل پوست؛
+              </span>
+              <br />
+              <span
+                style={{
+                  fontFamily: "var(--dv-font-fa, 'Vazirmatn', Tahoma, sans-serif)",
+                  fontSize: "clamp(1.22rem, 2.05vw, 1.72rem)",
+                  fontWeight: 700,
+                  color: "var(--dv-action, #5C2E42)",
+                  lineHeight: 1.45,
+                  display: "block",
+                  marginTop: 6,
+                }}
+              >
+                فرمولاسیون علمی با جذب سلولی
+              </span>
+            </h1>
+
+            {/* Dynamic Variant Subtitle & Description */}
+            <div
+              key={`desc-${currentVariant.id}`}
               style={{
-                fontSize: "clamp(0.88rem, 1vw, 0.96rem)",
-                color: "var(--dv-muted, #705649)",
-                lineHeight: 1.7,
-                maxWidth: "520px",
-                margin: 0,
+                animation: "fadeInScale 0.35s ease-out forwards",
+                minHeight: 84,
+                marginTop: 18,
+                paddingTop: 16,
+                borderTop: "1px solid var(--dv-sand, #E8E2DC)",
               }}
             >
-              {currentVariant.subtitle}. {currentVariant.description}
-            </p>
+              <p
+                style={{
+                  fontSize: "clamp(0.98rem, 1.2vw, 1.1rem)",
+                  fontWeight: 700,
+                  color: "var(--dv-ink, #1F1A1C)",
+                  lineHeight: 1.5,
+                  marginBottom: 6,
+                }}
+              >
+                {currentVariant.name}
+              </p>
+              <p
+                style={{
+                  fontSize: "clamp(0.88rem, 1vw, 0.96rem)",
+                  color: "var(--dv-muted, #705649)",
+                  lineHeight: 1.75,
+                  maxWidth: "520px",
+                  margin: 0,
+                }}
+              >
+                {currentVariant.subtitle}. {currentVariant.description}
+              </p>
+            </div>
           </div>
 
           {/* 4 Thumbnails Strip — premium glass (round-013) */}
