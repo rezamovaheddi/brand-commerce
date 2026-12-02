@@ -1193,6 +1193,70 @@ export default function LoyaltyPage() {
               </Box>
             </MotionStaggerGrid>
 
+            {/* Interactive Referral Invite Card */}
+            <Card
+              id="referral-box"
+              sx={{
+                mt: 4,
+                p: { xs: 2.5, md: 3 },
+                borderRadius: "20px",
+                border: "1px solid var(--dv-sand, #E8E2DC)",
+                bgcolor: "var(--dv-paper, #FFFFFF)",
+                boxShadow: "inset 0 1px 0 rgba(255, 255, 255, 0.75)",
+                display: "flex",
+                flexWrap: "wrap",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: 2,
+              }}
+            >
+              <Box>
+                <Typography sx={{ fontWeight: 800, fontSize: "1rem", color: "var(--dv-navy, #3D1F2D)" }}>
+                  کد معرف اختصاصی شما (۱۰۰ امتیاز برای هر دعوت موفق)
+                </Typography>
+                <Typography sx={{ fontSize: "0.84rem", color: "var(--dv-muted, #635B58)", mt: 0.5 }}>
+                  کد <strong dir="ltr" style={{ color: "var(--dv-action, #5C2E42)" }}>{joinPhone ? `DL-${joinPhone.slice(-4)}` : "DERMA-VIP-26"}</strong> را برای دوستان خود ارسال کنید.
+                </Typography>
+              </Box>
+              <Box sx={{ display: "flex", gap: 1.5, flexWrap: "wrap" }}>
+                <Button
+                  variant="contained"
+                  onClick={() => {
+                    const code = joinPhone ? `DL-${joinPhone.slice(-4)}` : "DERMA-VIP-26";
+                    navigator.clipboard?.writeText(code);
+                  }}
+                  sx={{
+                    bgcolor: "var(--dv-action, #5C2E42)",
+                    "&:hover": { bgcolor: "var(--dv-action-hover, #3D1F2D)" },
+                    borderRadius: "12px",
+                    minHeight: 44,
+                    px: 2.5,
+                    fontWeight: 700,
+                  }}
+                >
+                  کپی کد معرف
+                </Button>
+                <Button
+                  variant="outlined"
+                  onClick={() => {
+                    const code = joinPhone ? `DL-${joinPhone.slice(-4)}` : "DERMA-VIP-26";
+                    const link = typeof window !== "undefined" ? `${window.location.origin}/loyalty?ref=${code}` : "";
+                    navigator.clipboard?.writeText(link);
+                  }}
+                  sx={{
+                    borderColor: "var(--dv-sand, #E8E2DC)",
+                    color: "var(--dv-navy, #3D1F2D)",
+                    borderRadius: "12px",
+                    minHeight: 44,
+                    px: 2.5,
+                    fontWeight: 700,
+                  }}
+                >
+                  کپی لینک دعوت
+                </Button>
+              </Box>
+            </Card>
+
             {/* Interactive Points Calculator Card */}
             <Card
               sx={{
