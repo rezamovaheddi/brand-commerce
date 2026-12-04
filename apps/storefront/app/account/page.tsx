@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useEffect, useState, useCallback } from "react";
 import type { Order, Ticket } from "@bc/contracts";
-import SampleBadge from "../../components/SampleBadge";
 import { useCart } from "../../components/cart/CartProvider";
 import {
   getSavedAddresses,

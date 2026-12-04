@@ -1,0 +1,587 @@
+/* ---- Backoffice panels (ERP console, CMS studio) --------------------------
+   Imported by the backoffice pages, i.e. after the layout stylesheets, so a rule
+   with the same specificity as one in globals.css wins here. Tokens only: no
+   raw colours, no px for anything a token expresses. */
+
+/* ===== Panel heading — every tab starts with one =========================== */
+.dv-bo-panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--dv-space-3) var(--dv-space-4);
+  margin-block-end: var(--dv-space-4);
+}
+
+.dv-bo-panel-head__text {
+  flex: 1 1 280px;
+  min-width: 0;
+}
+
+.dv-bo-panel-head__side {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--dv-space-2);
+}
+
+.dv-bo-panel-title {
+  margin: 0;
+  font-family: inherit; /* Persian text: never the Latin-only display face */
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--dv-ink);
+}
+
+.dv-bo-panel-desc {
+  max-width: 68ch;
+  margin: 4px 0 0;
+  font-size: 0.875rem;
+  line-height: 1.7;
+  color: var(--dv-ink-soft);
+}
+
+.dv-bo-panel-count {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 2px 12px;
+  border-radius: var(--dv-radius-pill);
+  background: var(--dv-plum-tint);
+  border: 1px solid var(--dv-plum-border);
+  color: var(--dv-plum);
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+/* ===== Async states: loading / empty / failed ============================== */
+.dv-bo-state {
+  display: grid;
+  justify-items: center;
+  gap: var(--dv-space-2);
+  padding: var(--dv-space-7) var(--dv-space-5);
+  text-align: center;
+  border: 1px dashed var(--dv-champagne-border);
+  border-radius: var(--dv-radius-lg);
+  background: var(--dv-paper);
+  color: var(--dv-ink-soft);
+}
+
+.dv-bo-state__icon {
+  color: var(--dv-plum-muted);
+}
+
+.dv-bo-state__title {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--dv-ink);
+}
+
+.dv-bo-state__text {
+  max-width: 52ch;
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.8;
+}
+
+.dv-bo-state__action {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--dv-space-2);
+  margin-block-start: var(--dv-space-2);
+}
+
+.dv-bo-state--error {
+  border-style: solid;
+  border-color: rgba(158, 59, 59, 0.4);
+  background: var(--dv-danger-bg);
+}
+
+.dv-bo-state--error .dv-bo-state__icon,
+.dv-bo-state--error .dv-bo-state__title {
+  color: var(--dv-danger);
+}
+
+.dv-bo-state__spinner {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2px solid var(--dv-plum-border);
+  border-top-color: var(--dv-plum);
+  animation: dv-bo-spin 0.8s linear infinite;
+}
+
+@keyframes dv-bo-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* The global kill-switch freezes the animation: leave a static half-ring instead. */
+  .dv-bo-state__spinner {
+    animation: none;
+    border-inline-end-color: var(--dv-plum);
+  }
+}
+
+/* ===== Status chip ========================================================= */
+.dv-bo-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: var(--dv-radius-pill);
+  border: 1px solid transparent;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1.6;
+  white-space: nowrap;
+}
+
+.dv-bo-status__raw {
+  font-weight: 500;
+}
+
+/* waiting — champagne-deep on its tint is ≥ 5.3:1 */
+.dv-bo-status--pending {
+  background: var(--dv-warning-bg);
+  border-color: var(--dv-champagne-border);
+  color: var(--dv-champagne-deep);
+}
+
+.dv-bo-status--ok {
+  background: var(--dv-success-bg);
+  border-color: var(--dv-sage-border);
+  color: var(--dv-success);
+}
+
+.dv-bo-status--bad {
+  background: var(--dv-danger-bg);
+  border-color: rgba(158, 59, 59, 0.35);
+  color: var(--dv-danger);
+}
+
+.dv-bo-status--neutral {
+  background: var(--dv-surface);
+  border-color: var(--dv-hairline);
+  color: var(--dv-ink-soft);
+}
+
+.dv-bo-status--info {
+  background: var(--dv-plum-tint);
+  border-color: var(--dv-plum-border);
+  color: var(--dv-plum);
+}
+
+/* ===== Filter chips ======================================================== */
+.dv-bo-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--dv-space-2);
+  margin-block-end: var(--dv-space-4);
+}
+
+.dv-bo-filter__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--dv-touch);
+  padding: 0 14px;
+  border-radius: var(--dv-radius-pill);
+  border: 1px solid var(--dv-hairline);
+  background: var(--dv-paper);
+  color: var(--dv-ink-soft);
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--dv-duration-base) var(--dv-ease-standard),
+    border-color var(--dv-duration-base) var(--dv-ease-standard),
+    color var(--dv-duration-base) var(--dv-ease-standard);
+}
+
+.dv-bo-filter__chip:hover {
+  background: var(--dv-surface);
+  border-color: var(--dv-plum-border);
+  color: var(--dv-plum);
+}
+
+.dv-bo-filter__chip.is-active {
+  background: var(--dv-action);
+  border-color: var(--dv-action);
+  color: var(--dv-paper);
+}
+
+.dv-bo-filter__count {
+  padding: 0 8px;
+  border-radius: var(--dv-radius-pill);
+  background: var(--dv-navy-subtle);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.dv-bo-filter__chip.is-active .dv-bo-filter__count {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+/* ===== Overview tab: shortcuts, KPI cards, pending actions ================= */
+.dv-vf-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--dv-space-2);
+  padding: 10px 12px;
+  border-radius: var(--dv-radius-md);
+  background: rgba(251, 246, 236, 0.65);
+  border: 1px solid var(--dv-champagne-border);
+  margin-block-end: var(--dv-space-4);
+}
+
+.dv-vf-toolbar .dv-admin-tab {
+  text-decoration: none;
+}
+
+.dv-vf-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+  margin-block-end: var(--dv-space-5);
+}
+
+.dv-vf-kpi-card {
+  display: grid;
+  gap: 6px;
+  border-radius: 18px;
+  padding: var(--dv-space-4) 18px;
+  background: var(--dv-paper);
+  border: 1px solid rgba(61, 31, 45, 0.08);
+  box-shadow: var(--dv-shadow-sm);
+  transition: transform 160ms var(--dv-ease-standard), box-shadow 160ms var(--dv-ease-standard),
+    border-color 160ms var(--dv-ease-standard);
+}
+
+.dv-vf-kpi-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(61, 31, 45, 0.08);
+  border-color: rgba(201, 168, 117, 0.55);
+}
+
+.dv-vf-kpi-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--dv-ink-soft);
+}
+
+.dv-vf-kpi-value {
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--dv-ink);
+}
+
+.dv-vf-kpi-note {
+  font-size: 0.8125rem;
+  line-height: 1.7;
+  color: var(--dv-ink-soft);
+}
+
+.dv-vf-kpi-pill {
+  padding: 2px 10px;
+  border-radius: var(--dv-radius-pill);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.dv-vf-kpi-pill--finance { background: var(--dv-surface); color: var(--dv-ink); }
+.dv-vf-kpi-pill--stock { background: var(--dv-warning-bg); color: var(--dv-champagne-deep); }
+.dv-vf-kpi-pill--b2b { background: var(--dv-success-bg); color: var(--dv-success); }
+.dv-vf-kpi-pill--crm { background: var(--dv-plum-tint); color: var(--dv-plum); }
+
+.dv-bo-todo {
+  display: grid;
+  gap: var(--dv-space-2);
+}
+
+.dv-bo-todo__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--dv-space-3);
+  padding: var(--dv-space-3) var(--dv-space-4);
+  border: 1px solid var(--dv-hairline);
+  border-radius: var(--dv-radius-md);
+  background: var(--dv-paper);
+  color: var(--dv-ink);
+  text-decoration: none;
+  transition: background-color var(--dv-duration-base) var(--dv-ease-standard),
+    border-color var(--dv-duration-base) var(--dv-ease-standard);
+}
+
+.dv-bo-todo__item:hover {
+  border-color: var(--dv-plum-border);
+  background: var(--dv-whisper);
+}
+
+.dv-bo-todo__label {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.dv-bo-todo__label strong {
+  font-size: 0.9375rem;
+}
+
+.dv-bo-todo__label small {
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  color: var(--dv-ink-soft);
+}
+
+.dv-bo-todo__count {
+  flex: none;
+  min-width: 40px;
+  padding: 4px 10px;
+  border-radius: var(--dv-radius-pill);
+  background: var(--dv-plum-tint);
+  color: var(--dv-plum);
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+/* ===== Tables inside the workspace ========================================= */
+.dv-admin-table-wrap,
+.dv-table-wrap {
+  border-radius: var(--dv-radius-md);
+  border: 1px solid rgba(61, 31, 45, 0.09);
+  background: var(--dv-paper);
+  overflow-x: auto;
+  box-shadow: var(--dv-shadow-sm);
+}
+
+.dv-bo-workspace table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+.dv-bo-workspace table thead th {
+  background: var(--dv-warning-bg);
+  color: var(--dv-plum-deep);
+  font-weight: 700;
+  font-size: 0.875rem;
+  border-bottom: 1px solid var(--dv-champagne-border);
+  white-space: nowrap;
+}
+
+.dv-bo-workspace table tbody tr {
+  transition: background-color 140ms var(--dv-ease-standard);
+}
+
+.dv-bo-workspace table tbody tr:hover {
+  background-color: rgba(251, 246, 236, 0.7);
+}
+
+.dv-admin-tab {
+  transition: background-color 150ms var(--dv-ease-standard), border-color 150ms var(--dv-ease-standard),
+    transform 120ms var(--dv-ease-standard);
+}
+
+.dv-admin-tab:hover {
+  transform: translateY(-1px);
+}
+
+/* Cards inside a tab stack with one rhythm */
+.dv-bo-workspace .dv-b2b-app {
+  margin-block-end: var(--dv-space-4);
+}
+
+/* ===== Workspace header actions ============================================ */
+.dv-bo-topbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--dv-space-2);
+}
+
+/* ===== Record cards inside a tab =========================================== */
+.dv-bo-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--dv-space-2) var(--dv-space-3);
+}
+
+.dv-bo-card-head h3,
+.dv-bo-card-head h4 {
+  flex: 1 1 200px;
+  min-width: 0;
+  margin: 0;
+}
+
+.dv-bo-card-head h4 {
+  font-size: 1rem;
+}
+
+.dv-bo-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* Secondary line under a title or a table cell (date, slug, note) */
+.dv-bo-cell-sub {
+  display: block;
+  margin-block-start: 2px;
+  font-size: 0.8125rem;
+  font-weight: 400;
+  line-height: 1.7;
+  color: var(--dv-muted);
+}
+
+/* Key/value rows: label on the start side, value on the end side */
+.dv-bo-lines {
+  list-style: none;
+  display: grid;
+  gap: 2px;
+  margin: var(--dv-space-2) 0;
+  padding: 0;
+}
+
+.dv-bo-lines li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--dv-space-3);
+  padding-block: 6px;
+  border-bottom: 1px dashed var(--dv-hairline);
+  font-size: 0.9375rem;
+}
+
+.dv-bo-lines__qty {
+  display: inline-flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+}
+
+.dv-bo-quote {
+  margin-block: var(--dv-space-3);
+  padding: var(--dv-space-3) var(--dv-space-4);
+  border: 1px solid var(--dv-hairline);
+  border-radius: var(--dv-radius-md);
+  background: var(--dv-canvas);
+}
+
+.dv-bo-subheading {
+  margin: var(--dv-space-6) 0 var(--dv-space-3);
+  font-family: inherit;
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--dv-ink);
+}
+
+/* A full-width sentence inside an otherwise inline control row */
+.dv-bo-help {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.7;
+}
+
+.dv-bo-workspace a.dv-admin-tab {
+  text-decoration: none;
+}
+
+/* ===== Sidebar as a bottom sheet (the shell hides it above 960px) ========== */
+.dv-bo-sidebar-backdrop {
+  display: none;
+}
+
+@media (max-width: 960px) {
+  /* globals.css prints the base `display: grid` AFTER its own `display: none` media rule, so the
+     sidebar was never hidden on narrow screens. Re-stated here because this file loads later. */
+  .dv-bo-sidebar {
+    display: none;
+  }
+
+  .dv-bo-sidebar.is-open {
+    display: grid;
+    position: fixed;
+    top: auto; /* the sticky rule's top offset must not pin the sheet to the top of the screen */
+    inset-inline: 12px;
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    z-index: var(--dv-z-drawer, 1000);
+    max-height: min(72vh, 600px);
+    overflow-y: auto;
+    box-shadow: var(--dv-shadow-overlay);
+  }
+
+  .dv-bo-sidebar-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 990;
+    display: block;
+    padding: 0;
+    border: none;
+    background: var(--dv-overlay-scrim, rgba(31, 26, 28, 0.45));
+  }
+
+  /* Every menu row is a full-width 44px target */
+  .dv-bo-nav-item {
+    min-height: var(--dv-touch);
+  }
+}
+
+/* ===== Narrow screens ====================================================== */
+@media (max-width: 767px) {
+  /* The workspace header must not eat the first screen: two buttons per row, no subtitle. */
+  .dv-bo-topbar {
+    padding: var(--dv-space-4);
+  }
+
+  .dv-bo-topbar .dv-bo-subtitle {
+    display: none;
+  }
+
+  .dv-bo-topbar-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+  }
+
+  .dv-bo-topbar-actions > * {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .dv-bo-panel-title {
+    font-size: 1.125rem;
+  }
+
+  .dv-bo-panel-head__side,
+  .dv-bo-filter,
+  .dv-bo-state__action {
+    width: 100%;
+  }
+
+  /* Chips fill the row so each is a full-width 44px target */
+  .dv-bo-filter__chip {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+
+  .dv-bo-todo__item {
+    align-items: flex-start;
+  }
+}

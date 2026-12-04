@@ -1,14 +1,12 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
-import { CheckoutRequest, Order } from '@bc/contracts';
+import { CheckoutRequest, Order, shippingMinorFor } from '@bc/contracts';
 import { PrismaService } from '../../prisma/prisma.service';
 import { toCartContract } from '../carts/cart.mapper';
 import { toOrderContract } from '../orders/order.mapper';
 import { InventoryService } from '../inventory/inventory.service';
 
 const ORDER_INCLUDE = { lines: true } as const;
-const FREE_SHIPPING_THRESHOLD_MINOR = 4_500_000;
-const STANDARD_SHIPPING_MINOR = 550_000;
 
 @Injectable()
 export class CheckoutService {
@@ -102,14 +100,11 @@ export class CheckoutService {
       }
     }
 
-    const hasCouponOrNote = Boolean(normalizedCoupon || input.customerNote);
+    // Server-authoritative totals. Shipping follows the published rule for EVERY order
+    // (it used to be charged only when a coupon or a customer note was present).
     const netAfterDiscount = Math.max(0, cart.subtotalMinor - discountMinor);
-    const shippingMinor = hasCouponOrNote
-      ? netAfterDiscount >= FREE_SHIPPING_THRESHOLD_MINOR
-        ? 0
-        : STANDARD_SHIPPING_MINOR
-      : 0;
-    const totalMinor = hasCouponOrNote ? netAfterDiscount + shippingMinor : cart.subtotalMinor;
+    const shippingMinor = shippingMinorFor(netAfterDiscount);
+    const totalMinor = netAfterDiscount + shippingMinor;
 
     let createdId: string;
     try {
@@ -162,17 +157,11 @@ export class CheckoutService {
             currency: cart.currency,
             itemCount: cart.itemCount,
             subtotalMinor: cart.subtotalMinor,
-            ...(hasCouponOrNote
-              ? {
-                  discountMinor,
-                  shippingMinor,
-                  totalMinor,
-                  couponCode: normalizedCoupon,
-                  customerNote: input.customerNote ?? null,
-                }
-              : {
-                  totalMinor: cart.subtotalMinor,
-                }),
+            discountMinor,
+            shippingMinor,
+            totalMinor,
+            couponCode: normalizedCoupon,
+            customerNote: input.customerNote ?? null,
             fullName: input.address.fullName,
             phone: input.address.phone,
             province: input.address.province,

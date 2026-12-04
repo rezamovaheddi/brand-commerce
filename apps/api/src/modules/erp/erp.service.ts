@@ -24,6 +24,7 @@ import type {
   UpsertPromoCoupon,
   ValidateCouponRequest,
 } from '@bc/contracts';
+import { shippingMinorFor } from '@bc/contracts';
 import { PrismaService } from '../../prisma/prisma.service';
 import { AuditService } from '../admin/audit.service';
 import { hashStaffToken } from '../admin/admin-key.guard';
@@ -916,7 +917,8 @@ export class ErpService {
       input.subtotalMinor,
       coupon.maxDiscountMinor !== null ? Math.min(raw, coupon.maxDiscountMinor) : raw,
     );
-    const shippingMinor = input.subtotalMinor - discountMinor >= 4_500_000 ? 0 : 550_000;
+    // Same published rule as checkout (@bc/contracts commerce-rules) — never a local copy.
+    const shippingMinor = shippingMinorFor(input.subtotalMinor - discountMinor);
     return {
       valid: true,
       code: coupon.code,

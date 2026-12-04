@@ -8,7 +8,6 @@ import {
   ShieldAlert,
   FlaskConical,
   Award,
-  MessageSquare,
   HelpCircle,
 } from "lucide-react";
 

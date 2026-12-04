@@ -13,6 +13,7 @@ import {
 import { z } from "zod";
 import { CartApiError } from "./cart-client";
 import { describeZodErrorFa, type FaFieldLabels } from "./fa-zod";
+import { getAdminHeaders } from "./erp-client";
 
 /** Persian labels for CRM-lite contract fields (honest Persian validation copy). */
 const FIELD_FA: FaFieldLabels = {
@@ -155,8 +156,11 @@ const AdminCustomerProfile = z.object({
 });
 export type AdminCustomerProfile = z.infer<typeof AdminCustomerProfile>;
 
+// A staff session must travel as x-staff-token (see getAdminHeaders); x-admin-key only carries the
+// bootstrap ADMIN_API_KEY. The passed key is the fallback when no backoffice session is stored.
 function adminHeaders(key: string): HeadersInit {
-  return { "x-admin-key": key };
+  const session = getAdminHeaders();
+  return Object.keys(session).length > 0 ? session : { "x-admin-key": key };
 }
 
 export async function adminListTickets(key: string, status?: string): Promise<AdminTicketRow[]> {
@@ -174,7 +178,7 @@ export async function adminListTickets(key: string, status?: string): Promise<Ad
 export async function adminReplyTicket(key: string, id: string, body: string): Promise<Ticket> {
   return requestJson<Ticket>(
     `${BASE}/admin/crm/tickets/${encodeURIComponent(id)}/replies`,
-    { method: "POST", headers: { "Content-Type": "application/json", "x-admin-key": key }, body: JSON.stringify({ body }) },
+    { method: "POST", headers: { "Content-Type": "application/json", ...adminHeaders(key) }, body: JSON.stringify({ body }) },
     (raw) => (TicketSchema.safeParse(raw).success ? (raw as Ticket) : null),
   );
 }
@@ -186,7 +190,7 @@ export async function adminUpdateTicket(
 ): Promise<Ticket> {
   return requestJson<Ticket>(
     `${BASE}/admin/crm/tickets/${encodeURIComponent(id)}/update`,
-    { method: "POST", headers: { "Content-Type": "application/json", "x-admin-key": key }, body: JSON.stringify(input) },
+    { method: "POST", headers: { "Content-Type": "application/json", ...adminHeaders(key) }, body: JSON.stringify(input) },
     (raw) => (TicketSchema.safeParse(raw).success ? (raw as Ticket) : null),
   );
 }
@@ -206,7 +210,7 @@ export async function adminListLeads(key: string, status?: string): Promise<Admi
 export async function adminUpdateLead(key: string, id: string, status: string): Promise<Lead> {
   return requestJson<Lead>(
     `${BASE}/admin/crm/leads/${encodeURIComponent(id)}/update`,
-    { method: "POST", headers: { "Content-Type": "application/json", "x-admin-key": key }, body: JSON.stringify({ status }) },
+    { method: "POST", headers: { "Content-Type": "application/json", ...adminHeaders(key) }, body: JSON.stringify({ status }) },
     (raw) => (LeadSchema.safeParse(raw).success ? (raw as Lead) : null),
   );
 }

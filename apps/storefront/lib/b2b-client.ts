@@ -14,6 +14,7 @@ import {
 import { z } from "zod";
 import { CartApiError } from "./cart-client";
 import { describeZodErrorFa, type FaFieldLabels } from "./fa-zod";
+import { getAdminHeaders } from "./erp-client";
 
 /** Persian labels for contract fields (honest Persian validation copy). */
 const FIELD_FA: FaFieldLabels = {
@@ -189,7 +190,7 @@ export async function adminListRfqs(key: string, status?: string): Promise<Admin
   const query = status ? `?status=${encodeURIComponent(status)}` : "";
   return requestJson<AdminRfqRow[]>(
     `${BASE}/admin/b2b/rfqs${query}`,
-    { method: "GET", headers: { "x-admin-key": key } },
+    { method: "GET", headers: adminHeaders(key) },
     (body) => {
       const parsed = z.object({ items: z.array(AdminRfq) }).safeParse(body);
       return parsed.success ? parsed.data.items : null;
@@ -221,8 +222,15 @@ export async function adminAddQuoteRevision(
   );
 }
 
+// A staff session must travel as x-staff-token (see getAdminHeaders); x-admin-key only carries the
+// bootstrap ADMIN_API_KEY. The passed key is the fallback when no backoffice session is stored.
+function adminHeaders(key: string): HeadersInit {
+  const session = getAdminHeaders();
+  return Object.keys(session).length > 0 ? session : { "x-admin-key": key };
+}
+
 function adminJsonHeaders(key: string): HeadersInit {
-  return { "Content-Type": "application/json", "x-admin-key": key };
+  return { "Content-Type": "application/json", ...adminHeaders(key) };
 }
 
 /* ---- org portal (N16: x-org-key access) ------------------------------------ */
@@ -471,7 +479,7 @@ export type AdminMemberRow = z.infer<typeof AdminMember>;
 export async function adminListOrgs(key: string): Promise<AdminOrgRow[]> {
   return requestJson<AdminOrgRow[]>(
     `${BASE}/admin/b2b/orgs`,
-    { method: "GET", headers: { "x-admin-key": key } },
+    { method: "GET", headers: adminHeaders(key) },
     (body) => {
       const parsed = z.object({ items: z.array(AdminOrg) }).safeParse(body);
       return parsed.success ? parsed.data.items : null;
@@ -482,7 +490,7 @@ export async function adminListOrgs(key: string): Promise<AdminOrgRow[]> {
 export async function adminListOrgMembers(key: string, orgId: string): Promise<AdminMemberRow[]> {
   return requestJson<AdminMemberRow[]>(
     `${BASE}/admin/b2b/orgs/${encodeURIComponent(orgId)}/members`,
-    { method: "GET", headers: { "x-admin-key": key } },
+    { method: "GET", headers: adminHeaders(key) },
     (body) => {
       const parsed = z.object({ items: z.array(AdminMember) }).safeParse(body);
       return parsed.success ? parsed.data.items : null;
@@ -511,7 +519,7 @@ export async function adminIssueMemberKey(
 ): Promise<AdminMemberRow & { accessKey: string }> {
   return requestJson<AdminMemberRow & { accessKey: string }>(
     `${BASE}/admin/b2b/members/${encodeURIComponent(memberId)}/key`,
-    { method: "POST", headers: { "x-admin-key": key } },
+    { method: "POST", headers: adminHeaders(key) },
     (body) => {
       const parsed = AdminMember.extend({ accessKey: z.string() }).safeParse(body);
       return parsed.success ? parsed.data : null;
@@ -522,7 +530,7 @@ export async function adminIssueMemberKey(
 export async function adminRevokeMemberKey(key: string, memberId: string): Promise<AdminMemberRow> {
   return requestJson<AdminMemberRow>(
     `${BASE}/admin/b2b/members/${encodeURIComponent(memberId)}/revoke`,
-    { method: "POST", headers: { "x-admin-key": key } },
+    { method: "POST", headers: adminHeaders(key) },
     (body) => (AdminMember.safeParse(body).success ? (body as AdminMemberRow) : null),
   );
 }

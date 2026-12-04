@@ -5,10 +5,11 @@ import Link from "next/link";
 import { useCart } from "./cart/CartProvider";
 import { formatFaNumber, formatPriceMinor } from "../lib/format";
 import { validateServerCoupon } from "../lib/erp-client";
+import { FREE_GIFT_THRESHOLD_MINOR, FREE_SHIPPING_THRESHOLD_MINOR } from "@bc/contracts";
 
-// Business thresholds from Dermalight specification (values in IRR minor units)
-const FREE_SHIPPING_THRESHOLD_IRR = 25_000_000; // 2,500,000 Toman
-const FREE_GIFT_THRESHOLD_IRR = 45_000_000;     // 4,500,000 Toman
+// Published thresholds — single source in @bc/contracts (commerce-rules), IRR minor units.
+const FREE_SHIPPING_THRESHOLD_IRR = FREE_SHIPPING_THRESHOLD_MINOR; // 2,500,000 Toman
+const FREE_GIFT_THRESHOLD_IRR = FREE_GIFT_THRESHOLD_MINOR; // 4,500,000 Toman
 
 export default function CartDrawer() {
   const { cart, status, error, isDrawerOpen, closeDrawer, update, remove } = useCart();

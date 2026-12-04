@@ -779,5 +779,6 @@ export * from "./content-governance";
 export * from "./feature-flags";
 export * from "./integrations";
 export * from "./erp-cms";
+export * from "./commerce-rules";
 
 

@@ -574,7 +574,8 @@ async function main() {
         primaryCtaHref: "/products",
         secondaryCtaFa: "روتین اختصاصی پوست من",
         secondaryCtaHref: "/p/skincare-guide",
-        freeShippingThresholdMinor: 4_500_000,
+        // Same value as FREE_SHIPPING_THRESHOLD_MINOR in packages/contracts/src/commerce-rules.ts.
+        freeShippingThresholdMinor: 25_000_000,
       },
     },
     {

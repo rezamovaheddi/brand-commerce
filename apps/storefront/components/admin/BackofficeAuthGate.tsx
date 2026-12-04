@@ -12,13 +12,20 @@ interface Props {
 }
 
 /**
+ * Seed account hints are a development convenience. A deployed backoffice must not
+ * advertise account names (let alone a password) on its login form, so everything
+ * below is limited to non-production builds and never contains a password.
+ */
+const SHOW_DEV_ACCOUNT_HINTS = process.env.NODE_ENV !== "production";
+
+/**
  * Backoffice auth gate — calm editorial login per Cycle-26 canon:
  * linen backdrop, paper panel card (radius-panel), serif title, plum submit
  * at 44px, token-only severity error card, password visibility toggle.
  */
 export default function BackofficeAuthGate({ title, subtitle, onAuthenticated }: Props) {
   const [mode, setMode] = useState<"staff" | "key">("staff");
-  const [username, setUsername] = useState("admin");
+  const [username, setUsername] = useState(SHOW_DEV_ACCOUNT_HINTS ? "admin" : "");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [apiKey, setApiKey] = useState("");
@@ -117,7 +124,7 @@ export default function BackofficeAuthGate({ title, subtitle, onAuthenticated }:
                 type="text"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                placeholder="admin | cms-editor | erp-ops"
+                placeholder={SHOW_DEV_ACCOUNT_HINTS ? "admin | cms-editor | erp-ops" : "نام کاربری اپراتور"}
                 required
                 autoComplete="username"
               />
@@ -157,18 +164,23 @@ export default function BackofficeAuthGate({ title, subtitle, onAuthenticated }:
                 </button>
               </span>
             </label>
-            <div
-              className="dv-bo-muted"
-              style={{
-                fontSize: "0.78rem",
-                background: "var(--dv-surface)",
-                border: "1px solid var(--dv-hairline)",
-                padding: "10px 12px",
-                borderRadius: "var(--dv-radius-sm)",
-              }}
-            >
-              حساب‌های نمونه آماده: <code>admin</code> (کل سیستم)، <code>cms-editor</code> (CMS)، <code>erp-ops</code> (عملیات/انبار) — رمز اولیه: <code>dermalight2026</code>
-            </div>
+            {SHOW_DEV_ACCOUNT_HINTS && (
+              <div
+                className="dv-bo-muted"
+                style={{
+                  fontSize: "0.8125rem",
+                  lineHeight: 1.7,
+                  background: "var(--dv-surface)",
+                  border: "1px solid var(--dv-hairline)",
+                  padding: "10px 12px",
+                  borderRadius: "var(--dv-radius-sm)",
+                }}
+              >
+                محیط توسعه — حساب‌های نمونه: <code>admin</code> (کل سیستم)، <code>cms-editor</code> (CMS)،{" "}
+                <code>erp-ops</code> (عملیات/انبار). رمز اولیه را کسی که پایگاه‌داده را مقداردهی کرده است می‌داند
+                (متغیر <code dir="ltr">SEED_STAFF_PASSWORD</code> هنگام اجرای seed).
+              </div>
+            )}
             <button type="submit" className="dv-bo-btn dv-bo-btn-primary" disabled={loading}>
               {loading ? "در حال بررسی..." : "ورود به پنل یکپارچه"}
             </button>

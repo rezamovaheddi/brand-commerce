@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, type ReactNode } from "react";
+import { usePathname } from "next/navigation";
 import Header from "./Header";
 import CartDrawer from "./CartDrawer";
 import SkinConsultationModal from "./SkinConsultationModal";
@@ -18,6 +19,7 @@ function LiveAnnouncementStrip() {
 }
 
 export default function StorefrontShell({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
   const [isConsultationOpen, setIsConsultationOpen] = useState(false);
   const [isWheelOpen, setIsWheelOpen] = useState(false);
 
@@ -30,6 +32,21 @@ export default function StorefrontShell({ children }: { children: ReactNode }) {
       window.removeEventListener("dermalight:open-lucky-wheel", handleOpenWheel);
     };
   }, []);
+
+  // The backoffice brings its own navigation (BackofficeWorkspaceShell). The floating
+  // storefront navbar, the mobile tab bar and the shopping widgets would cover it and
+  // fight over Ctrl+K, so they are not rendered on /admin routes. Contexts stay available.
+  if (pathname === "/admin" || pathname.startsWith("/admin/")) {
+    return (
+      <CmsProvider>
+        <CanopyProvider>
+          <CompareProvider>
+            <main id="main">{children}</main>
+          </CompareProvider>
+        </CanopyProvider>
+      </CmsProvider>
+    );
+  }
 
   return (
     <CmsProvider>

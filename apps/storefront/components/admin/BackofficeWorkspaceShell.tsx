@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
+import "../../styles/pages/admin.css";
 
 export interface BackofficeNavItem {
   id: string;
@@ -36,6 +37,8 @@ interface BackofficeWorkspaceShellProps {
  * panels. Plum active nav via plum-tint background, serif panel titles,
  * staff identity chip, danger-outline logout, 44px touch targets, and a
  * single-column stack at tablet/phone widths so document overflow stays 0.
+ * Below 960px the sidebar opens as a bottom sheet over a backdrop instead of
+ * pushing the workspace down.
  */
 export default function BackofficeWorkspaceShell({
   mode,
@@ -52,6 +55,13 @@ export default function BackofficeWorkspaceShell({
   const [sidebarSearch, setSidebarSearch] = useState("");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
+  const menuButtonRef = useRef<HTMLButtonElement | null>(null);
+
+  const closeMobileMenu = useCallback(() => {
+    setMobileMenuOpen(false);
+    // Hand focus back to the control that opened the sheet (no-op where it is hidden).
+    menuButtonRef.current?.focus();
+  }, []);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -64,6 +74,20 @@ export default function BackofficeWorkspaceShell({
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) {
+      return;
+    }
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        closeMobileMenu();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    searchInputRef.current?.focus();
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [mobileMenuOpen, closeMobileMenu]);
 
   const q = sidebarSearch.trim().toLowerCase();
   const filteredGroups = groups
@@ -82,6 +106,7 @@ export default function BackofficeWorkspaceShell({
   return (
     <div
       dir="rtl"
+      className="dv-bo-shell"
       style={{
         maxWidth: 1440,
         margin: "0 auto",
@@ -94,7 +119,7 @@ export default function BackofficeWorkspaceShell({
       {/* Top workspace header — paper, hairline, serif title */}
       <header className="dv-bo-topbar">
         <div style={{ minWidth: 0 }}>
-          <nav aria-label="مسیر صفحه" style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap", marginBottom: 8, fontSize: "0.74rem", color: "var(--dv-ink-faint)" }}>
+          <nav aria-label="مسیر صفحه" style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap", marginBottom: 8, fontSize: "0.8125rem", color: "var(--dv-muted)" }}>
             <Link href="/" style={{ color: "var(--dv-ink-soft)", textDecoration: "none", fontWeight: 600 }}>
               فروشگاه درمالایت
             </Link>
@@ -123,8 +148,9 @@ export default function BackofficeWorkspaceShell({
           <p className="dv-bo-subtitle">{subtitle}</p>
         </div>
 
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+        <div className="dv-bo-topbar-actions">
           <button
+            ref={menuButtonRef}
             type="button"
             className="dv-bo-mobile-btn"
             aria-expanded={mobileMenuOpen}
@@ -141,7 +167,7 @@ export default function BackofficeWorkspaceShell({
               cursor: "pointer",
               fontFamily: "inherit",
               alignItems: "center",
-              fontSize: "0.82rem",
+              fontSize: "0.875rem",
               transition: "background 200ms cubic-bezier(0.2, 0, 0, 1), border-color 200ms cubic-bezier(0.2, 0, 0, 1)",
             }}
           >
@@ -164,6 +190,9 @@ export default function BackofficeWorkspaceShell({
       </header>
 
       <div className="dv-bo-grid">
+        {mobileMenuOpen && (
+          <div className="dv-bo-sidebar-backdrop" onClick={() => setMobileMenuOpen(false)} aria-hidden="true" />
+        )}
         {/* Grouped RTL sidebar */}
         <aside
           id="dv-bo-sidebar-nav"
@@ -178,7 +207,7 @@ export default function BackofficeWorkspaceShell({
             onChange={(e) => setSidebarSearch(e.target.value)}
             placeholder="جستجوی بخش (Ctrl+K)..."
             className="dv-bo-input"
-            style={{ minHeight: 40, fontSize: "0.82rem" }}
+            style={{ minHeight: 44, fontSize: "1rem" }}
           />
 
           <nav style={{ display: "grid", gap: 14 }}>
@@ -192,7 +221,7 @@ export default function BackofficeWorkspaceShell({
                       return (
                         <Link key={item.id} href={item.href} className="dv-bo-nav-item">
                           <span>{item.label}</span>
-                          <span style={{ fontSize: "0.75rem" }} aria-hidden="true">↗</span>
+                          <span style={{ fontSize: "0.8125rem" }} aria-hidden="true">↗</span>
                         </Link>
                       );
                     }
@@ -213,8 +242,8 @@ export default function BackofficeWorkspaceShell({
                             <span
                               style={{
                                 display: "block",
-                                fontSize: "0.71rem",
-                                color: active ? "var(--dv-plum-muted)" : "var(--dv-ink-faint)",
+                                fontSize: "0.75rem",
+                                color: active ? "var(--dv-plum)" : "var(--dv-muted)",
                                 fontWeight: 400,
                                 marginTop: 1,
                               }}
@@ -235,8 +264,10 @@ export default function BackofficeWorkspaceShell({
           </nav>
         </aside>
 
-        {/* Main workspace content */}
-        <main style={{ minWidth: 0 }}>{children}</main>
+        {/* Workspace content; the page already sits in the layout's <main> landmark */}
+        <div className="dv-bo-workspace" style={{ minWidth: 0 }}>
+          {children}
+        </div>
       </div>
     </div>
   );

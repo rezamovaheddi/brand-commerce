@@ -17,12 +17,31 @@ export function formatFaNumber(value: number): string {
   return faNumberFormatter.format(value);
 }
 
+export interface PriceParts {
+  /** Persian-digit amount, already converted for display. */
+  amount: string;
+  /** Unit shown after the amount. */
+  unit: string;
+}
+
+/**
+ * Splits a price given in minor units (rials) into its display amount and unit.
+ * IRR is shown in toman (1 toman = 10 rials); any other currency code is shown as-is.
+ * Use this (not formatFaNumber) wherever the unit has its own markup.
+ */
+export function formatPriceParts(priceMinor: number, currency = "IRR"): PriceParts {
+  if (currency === "IRR") {
+    return { amount: faNumberFormatter.format(Math.round(priceMinor / 10)), unit: "تومان" };
+  }
+  return { amount: faNumberFormatter.format(priceMinor), unit: currency };
+}
+
 /**
  * Formats a price given in minor units (rials) as clean Persian Toman.
  */
 export function formatPrice(priceMinor: number, currency = "IRR"): string {
-  const toman = currency === "IRR" ? Math.round(priceMinor / 10) : priceMinor;
-  return `${faNumberFormatter.format(toman)} تومان`;
+  const { amount, unit } = formatPriceParts(priceMinor, currency);
+  return `${amount} ${unit}`;
 }
 
 /** Convenience helper defaulting currency to IRR. */

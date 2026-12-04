@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { FREE_GIFT_THRESHOLD_MINOR, FREE_SHIPPING_THRESHOLD_MINOR, shippingMinorFor } from "@bc/contracts";
 import { useCart } from "../../components/cart/CartProvider";
 import { CartApiError, checkout } from "../../lib/order-client";
 import {
@@ -94,9 +95,12 @@ export default function CheckoutPage() {
       .catch(() => null);
   }, [appliedCoupon, totalMinor, serverDiscountMinor]);
 
-  // 2-stage milestone: Stage 1 = 2,500,000 IRR, Stage 2 = 4,500,000 IRR
-  const milestoneStage1 = 2_500_000;
-  const milestoneStage2 = 4_500_000;
+  // 2-stage milestone from the published rule shared with the API (@bc/contracts commerce-rules).
+  // Until the server answers, the page previews the very same rule the server applies.
+  const milestoneStage1 = FREE_SHIPPING_THRESHOLD_MINOR;
+  const milestoneStage2 = FREE_GIFT_THRESHOLD_MINOR;
+  const netMinor = Math.max(0, totalMinor - serverDiscountMinor);
+  const shippingMinor = serverShippingMinor ?? shippingMinorFor(netMinor);
   const progressPercent = Math.min(100, Math.round((totalMinor / milestoneStage2) * 100));
 
   let shippingGoalMsg = "";
@@ -812,10 +816,7 @@ export default function CheckoutPage() {
               <div className="dv-checkout-inline-total" aria-live="polite">
                 <span>مبلغ نهایی قابل پرداخت</span>
                 <strong className="tnum">
-                  {formatPrice(
-                    Math.max(0, totalMinor - serverDiscountMinor) + (serverShippingMinor ?? 0),
-                    currency,
-                  )}
+                  {formatPrice(items.length === 0 ? 0 : netMinor + shippingMinor, currency)}
                 </strong>
               </div>
 
@@ -860,13 +861,9 @@ export default function CheckoutPage() {
               <strong id="checkoutShipping" className="tnum">
                 {items.length === 0
                   ? "—"
-                  : serverShippingMinor !== null
-                    ? serverShippingMinor === 0
-                      ? "رایگان"
-                      : formatPrice(serverShippingMinor, currency)
-                    : totalMinor >= milestoneStage1
-                      ? "رایگان"
-                      : formatPrice(550000, currency)}
+                  : shippingMinor === 0
+                    ? "رایگان"
+                    : formatPrice(shippingMinor, currency)}
               </strong>
             </div>
             <div>
@@ -875,12 +872,9 @@ export default function CheckoutPage() {
             </div>
             <div className="is-total">
               <span>مبلغ قابل پرداخت</span>
-              <strong id="checkoutTotal" className="tnum">
-                {formatPrice(
-                  Math.max(0, totalMinor - serverDiscountMinor) + (items.length === 0 ? 0 : (serverShippingMinor ?? 0)),
-                  currency,
-                )}
-              </strong>
+                <strong id="checkoutTotal" className="tnum">
+                  {formatPrice(items.length === 0 ? 0 : netMinor + shippingMinor, currency)}
+                </strong>
             </div>
             <small>مبالغ با احتساب مالیات و بر اساس تعرفه رسمی درمالایت محاسبه شده‌اند.</small>
           </div>

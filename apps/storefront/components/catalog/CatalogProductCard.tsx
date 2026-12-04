@@ -9,7 +9,7 @@ import {
   SPECIAL_FEATURES,
   type CatalogProduct,
 } from "../../lib/catalogData";
-import { formatFaNumber } from "../../lib/format";
+import { formatPriceParts } from "../../lib/format";
 import { useCart } from "../cart/CartProvider";
 import { useCompare } from "../CompareContext";
 import { recordViewedProduct } from "../RecentlyViewed";
@@ -43,7 +43,7 @@ export default function CatalogProductCard({
       title: product.title,
       brand: product.brand,
       image: product.image,
-      priceMinor: product.price * 10,
+      priceMinor: product.price,
       categoryName: categoryNameFa,
     });
   };
@@ -61,7 +61,7 @@ export default function CatalogProductCard({
         title: product.title,
         brand: product.brand,
         image: product.image,
-        priceMinor: product.price * 10,
+        priceMinor: product.price,
         categoryName: categoryNameFa,
         activeIngredients:
           product.specialFeatures
@@ -231,14 +231,15 @@ export default function CatalogProductCard({
         {/* Footer: Price on right, Cart button on left */}
         <div className="dv-card-footer">
           <div className="dv-card-price-wrap">
+            {/* price/oldPrice are IRR minor units (rials): same conversion as PDP, cart and checkout */}
             {product.oldPrice ? (
               <span className="dv-card-old-price tnum">
-                {formatFaNumber(product.oldPrice)}
+                {formatPriceParts(product.oldPrice, product.currency).amount}
               </span>
             ) : null}
             <div className="dv-card-current-price tnum">
-              <span>{formatFaNumber(product.price)}</span>
-              <span className="unit">{product.currency === "IRR" ? "تومان" : product.currency}</span>
+              <span>{formatPriceParts(product.price, product.currency).amount}</span>
+              <span className="unit">{formatPriceParts(product.price, product.currency).unit}</span>
             </div>
           </div>
 

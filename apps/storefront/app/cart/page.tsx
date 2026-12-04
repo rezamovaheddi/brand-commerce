@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import type { CartItem } from "@bc/contracts";
+import { FREE_GIFT_THRESHOLD_MINOR, FREE_SHIPPING_THRESHOLD_MINOR } from "@bc/contracts";
 import PriceTag from "../../components/PriceTag";
 import { useCart } from "../../components/cart/CartProvider";
 import { CartApiError } from "../../lib/cart-client";
@@ -11,9 +12,9 @@ import { formatFaNumber, formatPrice } from "../../lib/format";
 /** Maximum quantity the contract allows per line (AddCartItemSchema max). */
 const MAX_LINE_QUANTITY = 99;
 
-/** Shipping milestones (IRR minor units) — same promise as the checkout page. */
-const MILESTONE_STAGE_1 = 2_500_000;
-const MILESTONE_STAGE_2 = 4_500_000;
+/** Shipping milestones — the published rule shared with the API (@bc/contracts commerce-rules). */
+const MILESTONE_STAGE_1 = FREE_SHIPPING_THRESHOLD_MINOR;
+const MILESTONE_STAGE_2 = FREE_GIFT_THRESHOLD_MINOR;
 
 /** Honest default copy for the global cart failure card. */
 const SERVICE_UNAVAILABLE_MESSAGE =

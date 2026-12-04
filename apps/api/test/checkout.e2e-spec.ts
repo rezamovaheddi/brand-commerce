@@ -2,7 +2,12 @@ import { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { Prisma } from '@prisma/client';
-import { OrderSchema, type Order } from '@bc/contracts';
+import {
+  FREE_SHIPPING_THRESHOLD_MINOR,
+  OrderSchema,
+  STANDARD_SHIPPING_MINOR,
+  type Order,
+} from '@bc/contracts';
 import { AppModule } from '../src/app.module';
 import { applyAppConfig } from '../src/app.setup';
 import { PrismaService } from '../src/prisma/prisma.service';
@@ -68,6 +73,11 @@ interface FakeOrder {
   currency: string;
   itemCount: number;
   subtotalMinor: number;
+  discountMinor: number;
+  shippingMinor: number;
+  totalMinor: number;
+  couponCode: string | null;
+  customerNote: string | null;
   fullName: string;
   phone: string;
   province: string;
@@ -140,6 +150,12 @@ const fakePrismaCore = {
         currency: data.currency,
         itemCount: data.itemCount,
         subtotalMinor: data.subtotalMinor,
+        // Money columns exist on Order with these defaults in schema.prisma.
+        discountMinor: data.discountMinor ?? 0,
+        shippingMinor: data.shippingMinor ?? 0,
+        totalMinor: data.totalMinor ?? 0,
+        couponCode: data.couponCode ?? null,
+        customerNote: data.customerNote ?? null,
         fullName: data.fullName,
         phone: data.phone,
         province: data.province,
@@ -235,6 +251,30 @@ describe('Checkout API (e2e, in-memory Prisma)', () => {
     // cart became CONVERTED — a follow-up add is rejected
     const cartRes = await request(app.getHttpServer()).get('/api/v1/carts/cart-1').expect(200);
     expect(cartRes.body.status).toBe('CONVERTED');
+  });
+
+  it('applies the published shipping rule to every order — no coupon or note required', async () => {
+    // 2 × 2,250,000 is below the free-shipping threshold: the standard fee is charged and
+    // the order stores discount, shipping and total even without a coupon or a note.
+    makeCart('cart-ship', [{ cartId: 'cart-ship', variantId: 'var-1', quantity: 2 }]);
+    const below: Order = OrderSchema.parse(
+      (await request(app.getHttpServer()).post('/api/v1/checkout').send(checkoutBody('cart-ship'))).body,
+    );
+    expect(below.subtotalMinor).toBe(4_500_000);
+    expect(below.discountMinor).toBe(0);
+    expect(below.shippingMinor).toBe(STANDARD_SHIPPING_MINOR);
+    expect(below.totalMinor).toBe(4_500_000 + STANDARD_SHIPPING_MINOR);
+    expect(below.couponCode).toBeNull();
+
+    // Enough units to cross the threshold (2,250,000 × units ≥ threshold): shipping is free.
+    const freeUnits = Math.ceil(FREE_SHIPPING_THRESHOLD_MINOR / 2_250_000);
+    makeCart('cart-free', [{ cartId: 'cart-free', variantId: 'var-1', quantity: freeUnits }]);
+    const free: Order = OrderSchema.parse(
+      (await request(app.getHttpServer()).post('/api/v1/checkout').send(checkoutBody('cart-free'))).body,
+    );
+    expect(free.subtotalMinor).toBe(2_250_000 * freeUnits);
+    expect(free.shippingMinor).toBe(0);
+    expect(free.totalMinor).toBe(free.subtotalMinor);
   });
 
   it('rejects a second checkout of the same cart (unique cartId → clean 400)', async () => {
