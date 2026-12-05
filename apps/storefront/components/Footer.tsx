@@ -236,7 +236,7 @@ export default function Footer() {
 
           {/* Column 2: Quick Links */}
           <div>
-            <h4
+            <h2
               style={{
                 fontSize: "0.95rem",
                 fontWeight: 700,
@@ -246,7 +246,7 @@ export default function Footer() {
               }}
             >
               دسترسی سریع
-            </h4>
+            </h2>
             <ul
               style={{
                 listStyle: "none",
@@ -269,7 +269,7 @@ export default function Footer() {
 
           {/* Column 3: Customer Service & B2B */}
           <div>
-            <h4
+            <h2
               style={{
                 fontSize: "0.95rem",
                 fontWeight: 700,
@@ -279,7 +279,7 @@ export default function Footer() {
               }}
             >
               خدمات و پورتال سازمانی
-            </h4>
+            </h2>
             <ul
               style={{
                 listStyle: "none",
@@ -314,7 +314,7 @@ export default function Footer() {
 
           {/* Column 4: Contact Info */}
           <div>
-            <h4
+            <h2
               style={{
                 fontSize: "0.95rem",
                 fontWeight: 700,
@@ -324,7 +324,7 @@ export default function Footer() {
               }}
             >
               ارتباط با درمالایت
-            </h4>
+            </h2>
             <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
               <div style={{ display: "flex", alignItems: "flex-start", gap: 10 }}>
                 <span

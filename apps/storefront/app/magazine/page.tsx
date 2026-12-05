@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
+import { ArrowUpLeft, Bookmark, BookOpen, Clock, Search, X } from "lucide-react";
 import { formatFaNumber } from "../../lib/format";
 import { useCart } from "../../components/cart/CartProvider";
 import {
@@ -167,23 +168,37 @@ export default function MagazinePage() {
           ))}
         </div>
 
-        <input
-          type="search"
-          aria-label="جستجو در مقالات مجله"
-          placeholder="جستجو در عنوان یا ترکیبات..."
-          value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
-          style={{
-            minHeight: 42,
-            padding: "8px 14px",
-            borderRadius: 999,
-            border: "1px solid var(--dv-sand, #E8E2DC)",
-            background: "var(--dv-paper)",
-            color: "var(--dv-ink, #1F1A1C)",
-            fontSize: "0.86rem",
-            width: "min(280px, 100%)",
-          }}
-        />
+        <div style={{ position: "relative", width: "min(300px, 100%)" }}>
+          <Search
+            size={16}
+            color="#705649"
+            aria-hidden="true"
+            style={{
+              position: "absolute",
+              right: 14,
+              top: "50%",
+              transform: "translateY(-50%)",
+              pointerEvents: "none",
+            }}
+          />
+          <input
+            type="search"
+            aria-label="جستجو در مقالات مجله"
+            placeholder="جستجو در عنوان یا ترکیبات..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            style={{
+              minHeight: 42,
+              padding: "8px 40px 8px 14px",
+              borderRadius: 9999,
+              border: "1px solid var(--dv-sand, #E8E2DC)",
+              background: "#FFFFFF",
+              color: "var(--dv-ink, #1F1A1C)",
+              fontSize: "0.86rem",
+              width: "100%",
+            }}
+          />
+        </div>
       </div>
 
       {/* Articles Grid */}
@@ -221,7 +236,7 @@ export default function MagazinePage() {
                 className="dv-article-card"
                 style={{
                   backgroundColor: "var(--dv-paper, #FFFFFF)",
-                  borderRadius: 22,
+                  borderRadius: 24,
                   border: "1px solid var(--dv-sand, #E8E2DC)",
                   overflow: "hidden",
                   display: "flex",
@@ -236,9 +251,27 @@ export default function MagazinePage() {
 
                 <div style={{ padding: 24, display: "flex", flexDirection: "column", justifyContent: "space-between", flex: 1 }}>
                   <div>
-                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
-                      <span className="dv-section-kicker" style={{ margin: 0 }}>{article.category}</span>
-                      <span style={{ fontSize: "0.78rem", color: "var(--dv-muted, #705649)" }}>
+                    <div
+                      style={{
+                        display: "flex",
+                        justifyContent: "space-between",
+                        alignItems: "center",
+                        paddingBottom: 10,
+                        marginBottom: 12,
+                        borderBottom: "1px solid var(--dv-sand, #E8E2DC)",
+                      }}
+                    >
+                      <span className="dv-section-kicker" style={{ margin: 0, color: "#5C2E42" }}>{article.category}</span>
+                      <span
+                        style={{
+                          display: "inline-flex",
+                          alignItems: "center",
+                          gap: 5,
+                          fontSize: "0.78rem",
+                          color: "var(--dv-muted, #705649)",
+                        }}
+                      >
+                        <Clock size={13} aria-hidden="true" />
                         {formatFaNumber(article.minutes)} دقیقه مطالعه
                       </span>
                     </div>
@@ -257,16 +290,33 @@ export default function MagazinePage() {
                       type="button"
                       className="dv-soft-btn"
                       onClick={() => setReadingArticle(article)}
-                      style={{ flex: 1, textAlign: "center", minHeight: 42 }}
+                      style={{
+                        flex: 1,
+                        minHeight: 42,
+                        display: "inline-flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        gap: 6,
+                      }}
                     >
-                      مطالعه سریع
+                      <BookOpen size={15} aria-hidden="true" />
+                      <span>مطالعه سریع</span>
                     </button>
                     <Link
                       href={`/magazine/${article.id}`}
                       className="dv-outline-btn"
-                      style={{ minHeight: 42, paddingInline: 14, fontSize: "0.8rem", textDecoration: "none", display: "inline-flex", alignItems: "center" }}
+                      style={{
+                        minHeight: 42,
+                        paddingInline: 14,
+                        fontSize: "0.8rem",
+                        textDecoration: "none",
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: 4,
+                      }}
                     >
-                      صفحه مقاله ↗
+                      <span>صفحه مقاله</span>
+                      <ArrowUpLeft size={14} aria-hidden="true" />
                     </Link>
                     <button
                       type="button"
@@ -277,13 +327,15 @@ export default function MagazinePage() {
                         minHeight: 42,
                         borderRadius: 12,
                         border: "1px solid var(--dv-sand, #E8E2DC)",
-                        background: isSaved ? "var(--dv-rose-mist, #F6EFF2)" : "#FFFFFF",
+                        background: isSaved ? "#FBF8F5" : "#FFFFFF",
                         color: "var(--dv-action, #5C2E42)",
-                        fontWeight: 800,
+                        display: "inline-flex",
+                        alignItems: "center",
+                        justifyContent: "center",
                         cursor: "pointer",
                       }}
                     >
-                      {isSaved ? "★" : "☆"}
+                      <Bookmark size={16} fill={isSaved ? "#5C2E42" : "none"} aria-hidden="true" />
                     </button>
                   </div>
                 </div>
@@ -359,10 +411,7 @@ export default function MagazinePage() {
                 aria-label="بستن مقاله"
                 style={{ background: "none", border: "none", fontSize: "1.2rem", cursor: "pointer", color: "var(--dv-muted, #705649)", minWidth: 44, minHeight: 44, display: "inline-flex", alignItems: "center", justifyContent: "center" }}
               >
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="M18 6 6 18" />
-                  <path d="m6 6 12 12" />
-                </svg>
+                <X size={18} aria-hidden="true" />
               </button>
             </div>
 

@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { motion } from "framer-motion";
 import {
   CATALOG_CATEGORIES,
   SKIN_TYPES,
@@ -116,7 +117,12 @@ export default function CatalogProductCard({
   };
 
   return (
-    <div className="dv-card-figma">
+    <motion.div
+      className="dv-card-figma"
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.24, ease: "easeOut" }}
+    >
       {/* Product Image Area */}
       <div className="dv-card-img-box">
         {/* Badges on top-right */}
@@ -259,6 +265,6 @@ export default function CatalogProductCard({
           </button>
         </div>
       </div>
-    </div>
+    </motion.div>
   );
 }

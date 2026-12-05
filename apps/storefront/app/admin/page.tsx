@@ -2,6 +2,18 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import {
+  AlertTriangle,
+  ArrowUpLeft,
+  Award,
+  BarChart3,
+  Building2,
+  Headphones,
+  Package,
+  Plus,
+  Tag,
+  Truck,
+} from "lucide-react";
 import type { AuditLog, SystemTelemetry } from "@bc/contracts";
 import {
   AdminApiError,
@@ -795,10 +807,11 @@ export default function AdminPage() {
           aria-label="هشدارهای اولویت‌دار عملیاتی"
           style={{
             marginBottom: 18,
-            padding: "12px 16px",
-            borderRadius: 16,
-            background: "#FBF6EC",
-            border: "1px solid #C9A875",
+            padding: "14px 18px",
+            borderRadius: 20,
+            background: "#FBF8F5",
+            border: "1px solid rgba(92, 46, 66, 0.18)",
+            boxShadow: "0 6px 20px rgba(61, 31, 45, 0.04)",
             display: "flex",
             flexWrap: "wrap",
             gap: 10,
@@ -806,7 +819,18 @@ export default function AdminPage() {
             justifyContent: "space-between",
           }}
         >
-          <strong style={{ fontSize: "0.86rem", color: "#8A6B3F" }}>اقدام‌های اولویت‌دار سیستم:</strong>
+          <strong
+            style={{
+              fontSize: "0.86rem",
+              color: "#3D1F2D",
+              display: "inline-flex",
+              alignItems: "center",
+              gap: 8,
+            }}
+          >
+            <AlertTriangle size={16} style={{ color: "#5C2E42" }} />
+            <span>اقدام‌های اولویت‌دار سیستم:</span>
+          </strong>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
             {alerts.map((al) => (
               <button
@@ -815,9 +839,12 @@ export default function AdminPage() {
                 onClick={() => setSection(al.targetTab as Section)}
                 style={{
                   minHeight: 34,
-                  padding: "0 12px",
+                  padding: "0 14px",
                   borderRadius: 999,
-                  border: "1px solid rgba(92, 46, 66, 0.35)",
+                  border:
+                    al.severity === "CRITICAL"
+                      ? "1px solid rgba(158, 59, 59, 0.35)"
+                      : "1px solid rgba(92, 46, 66, 0.25)",
                   background: al.severity === "CRITICAL" ? "#FCEEEE" : "#FFFFFF",
                   color: al.severity === "CRITICAL" ? "#9E3B3B" : "#3D1F2D",
                   fontSize: "0.78rem",
@@ -841,6 +868,177 @@ export default function AdminPage() {
           </button>
         </div>
       ) : null}
+
+      <style>{`
+        .dv-vf-toolbar {
+          display: flex;
+          gap: 8px;
+          flex-wrap: wrap;
+          align-items: center;
+          padding: 12px 14px;
+          border-radius: 20px;
+          background: #FBF8F5;
+          border: 1px solid rgba(92, 46, 66, 0.12);
+          margin-bottom: 18px;
+        }
+        .dv-vf-kpis {
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+          gap: 14px;
+          margin-bottom: 22px;
+        }
+        .dv-vf-kpi-card {
+          border-radius: 22px;
+          padding: 18px 20px;
+          background: #FFFFFF;
+          border: 1px solid rgba(61, 31, 45, 0.1);
+          box-shadow: 0 6px 20px rgba(61, 31, 45, 0.04);
+          transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
+        }
+        .dv-vf-kpi-card:hover {
+          transform: translateY(-2px);
+          box-shadow: 0 12px 28px rgba(61, 31, 45, 0.08);
+          border-color: rgba(92, 46, 66, 0.32);
+        }
+        .dv-vf-kpi-top {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          margin-bottom: 10px;
+          font-size: 0.78rem;
+          font-weight: 700;
+          color: #705649;
+        }
+        .dv-vf-kpi-pill {
+          padding: 3px 10px;
+          border-radius: 999px;
+          font-size: 0.7rem;
+          font-weight: 700;
+        }
+        .dv-admin-table-wrap,
+        .dv-table-wrap {
+          border-radius: 20px;
+          border: 1px solid rgba(61, 31, 45, 0.1);
+          background: #FFFFFF;
+          overflow-x: auto;
+          box-shadow: 0 4px 14px rgba(61, 31, 45, 0.03);
+        }
+        table {
+          border-collapse: collapse;
+          width: 100%;
+        }
+        table thead th {
+          background: #F2EEE9;
+          color: #3D1F2D;
+          font-weight: 700;
+          font-size: 0.8rem;
+          border-bottom: 1px solid rgba(92, 46, 66, 0.16);
+          white-space: nowrap;
+        }
+        table tbody tr {
+          transition: background-color 140ms ease;
+        }
+        table tbody tr:hover {
+          background-color: rgba(251, 248, 245, 0.85);
+        }
+        .dv-admin-tab {
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          transition: background-color 150ms ease, border-color 150ms ease, transform 120ms ease;
+        }
+        .dv-admin-tab:hover {
+          transform: translateY(-1px);
+        }
+      `}</style>
+
+      {/* Quick Action Shortcuts for Non-Technical Operators */}
+      <div className="dv-vf-toolbar">
+        <button type="button" className="dv-admin-tab" onClick={() => setSection("catalog")}>
+          <Plus size={14} />
+          <span>افزودن محصول جدید</span>
+        </button>
+        <button type="button" className="dv-admin-tab" onClick={() => setSection("orders")}>
+          <Truck size={14} />
+          <span>سفارش‌های منتظر ارسال</span>
+        </button>
+        <button type="button" className="dv-admin-tab" onClick={() => setSection("finance")}>
+          <Tag size={14} />
+          <span>ایجاد کد تخفیف و دفترکل</span>
+        </button>
+        <button type="button" className="dv-admin-tab" onClick={() => setSection("customers")}>
+          <Award size={14} />
+          <span>امتیازات باشگاه مشتریان</span>
+        </button>
+        <Link href="/admin/cms?tab=pages" className="dv-admin-tab" style={{ textDecoration: "none" }}>
+          <span>ویرایش صفحات در CMS</span>
+          <ArrowUpLeft size={14} />
+        </Link>
+      </div>
+
+      {/* Live DB KPI Overview */}
+      <div className="dv-vf-kpis">
+        <div className="dv-vf-kpi-card">
+          <div className="dv-vf-kpi-top">
+            <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+              <BarChart3 size={15} style={{ color: "#5C2E42" }} />
+              <span>فروش ثبتی</span>
+            </span>
+            <span className="dv-vf-kpi-pill" style={{ background: "#F2EEE9", color: "#3D1F2D" }}>مالی</span>
+          </div>
+          <div style={{ fontSize: "1.35rem", fontWeight: 800, color: "var(--dv-navy, #3D1F2D)" }}>
+            {summary ? formatPrice(summary.revenuePaidMinor, "IRR") : `${formatFaNumber(orders?.total ?? 0)} سفارش`}
+          </div>
+          <div style={{ fontSize: "0.8rem", color: "var(--dv-muted, #705649)", marginTop: 6 }}>
+            {formatFaNumber((summary?.ordersPaid ?? 0) + (summary?.ordersShipped ?? 0) + (summary?.ordersDelivered ?? 0))} سفارش پرداختی
+          </div>
+        </div>
+
+        <div className="dv-vf-kpi-card">
+          <div className="dv-vf-kpi-top">
+            <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+              <Package size={15} style={{ color: "#5C2E42" }} />
+              <span>وضعیت موجودی انبار</span>
+            </span>
+            <span className="dv-vf-kpi-pill" style={{ background: "#FBF8F5", color: "#5C2E42", border: "1px solid rgba(92, 46, 66, 0.14)" }}>انبار</span>
+          </div>
+          <div style={{ fontSize: "1.35rem", fontWeight: 800, color: "var(--dv-gold, #8A6B3F)" }}>
+            {formatFaNumber(summary?.lowStockCount ?? 0)} کالا
+          </div>
+          <div style={{ fontSize: "0.8rem", color: "var(--dv-muted, #705649)", marginTop: 6 }}>
+            هشدار کم‌موجودی (کل موجودی: {formatFaNumber(summary?.totalOnHand ?? 0)})
+          </div>
+        </div>
+
+        <div className="dv-vf-kpi-card">
+          <div className="dv-vf-kpi-top">
+            <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+              <Building2 size={15} style={{ color: "#2B5E4B" }} />
+              <span>پرونده‌های سازمانی</span>
+            </span>
+            <span className="dv-vf-kpi-pill" style={{ background: "#EAF4F0", color: "#2B5E4B" }}>B2B</span>
+          </div>
+          <div style={{ fontSize: "1.35rem", fontWeight: 800, color: "var(--dv-success, #2B5E4B)" }}>
+            {formatFaNumber(summary?.pendingB2BCount ?? 0)} B2B / {formatFaNumber(summary?.pendingRfqCount ?? 0)} RFQ
+          </div>
+          <div style={{ fontSize: "0.8rem", color: "var(--dv-muted, #705649)", marginTop: 6 }}>پرونده‌های سازمانی منتظر اقدام</div>
+        </div>
+
+        <div className="dv-vf-kpi-card">
+          <div className="dv-vf-kpi-top">
+            <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+              <Headphones size={15} style={{ color: "#5C2E42" }} />
+              <span>پشتیبانی و CRM</span>
+            </span>
+            <span className="dv-vf-kpi-pill" style={{ background: "#F6EEF2", color: "#5C2E42" }}>تیکت</span>
+          </div>
+          <div style={{ fontSize: "1.35rem", fontWeight: 800, color: "var(--dv-action, #5C2E42)" }}>
+            {formatFaNumber(summary?.openTicketsCount ?? crmTicketRows?.filter((t) => t.status === "OPEN" || t.status === "IN_PROGRESS").length ?? 0)} تیکت
+          </div>
+          <div style={{ fontSize: "0.8rem", color: "var(--dv-muted, #705649)", marginTop: 6 }}>تیکت‌های باز پشتیبانی و CRM</div>
+        </div>
+      </div>
+
       <p className="dv-order-announce" role="status" aria-live="polite">
         {notice}
       </p>

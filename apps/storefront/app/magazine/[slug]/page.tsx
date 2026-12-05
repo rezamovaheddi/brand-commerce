@@ -3,6 +3,18 @@
 import { use, useEffect, useState } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Bookmark,
+  BookmarkCheck,
+  Calendar,
+  Clock,
+  Plus,
+  ShoppingBag,
+  Sparkles,
+  User,
+} from "lucide-react";
 import { useCart } from "../../../components/cart/CartProvider";
 import { formatFaNumber } from "../../../lib/format";
 import {
@@ -143,20 +155,44 @@ export default function MagazineArticlePage({
           <div>
             <span
               style={{
-                display: "inline-block",
-                padding: "4px 12px",
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 6,
+                padding: "5px 14px",
                 borderRadius: 999,
-                background: "rgba(255, 255, 255, 0.86)",
+                background: "rgba(251, 248, 245, 0.92)",
                 color: "var(--dv-action, #5C2E42)",
                 fontSize: "0.78rem",
                 fontWeight: 700,
-                marginBottom: 10,
+                marginBottom: 12,
               }}
             >
-              {article.category}
+              <Sparkles size={13} strokeWidth={2} aria-hidden="true" />
+              <span>{article.category}</span>
             </span>
-            <p style={{ margin: 0, fontSize: "0.84rem", color: "var(--dv-paper)" }}>
-              {article.author} • {article.publishedAt} • {formatFaNumber(article.minutes)} دقیقه مطالعه
+            <p
+              style={{
+                margin: 0,
+                fontSize: "0.84rem",
+                color: "var(--dv-paper, #FBF8F5)",
+                display: "flex",
+                flexWrap: "wrap",
+                alignItems: "center",
+                gap: 14,
+              }}
+            >
+              <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
+                <User size={14} strokeWidth={1.8} aria-hidden="true" />
+                {article.author}
+              </span>
+              <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
+                <Calendar size={14} strokeWidth={1.8} aria-hidden="true" />
+                {article.publishedAt}
+              </span>
+              <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
+                <Clock size={14} strokeWidth={1.8} aria-hidden="true" />
+                {formatFaNumber(article.minutes)} دقیقه مطالعه
+              </span>
             </p>
           </div>
           <span className="dv-article-glyph" aria-hidden="true" style={{ fontSize: "2.4rem" }}>
@@ -192,9 +228,26 @@ export default function MagazineArticlePage({
               type="button"
               onClick={() => setBookmarks(toggleArticleBookmark(article.id))}
               className={isSaved ? "dv-primary-btn" : "dv-outline-btn"}
-              style={{ minHeight: 44, paddingInline: 16, fontSize: "0.84rem" }}
+              style={{
+                minHeight: 44,
+                paddingInline: 16,
+                fontSize: "0.84rem",
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 7,
+              }}
             >
-              {isSaved ? "✓ ذخیره‌شده در لیست مطالعه" : "ذخیره برای مطالعه بعدی"}
+              {isSaved ? (
+                <>
+                  <BookmarkCheck size={16} strokeWidth={2} aria-hidden="true" />
+                  <span>ذخیره‌شده در لیست مطالعه</span>
+                </>
+              ) : (
+                <>
+                  <Bookmark size={16} strokeWidth={1.8} aria-hidden="true" />
+                  <span>ذخیره برای مطالعه بعدی</span>
+                </>
+              )}
             </button>
           </div>
 
@@ -271,14 +324,19 @@ export default function MagazineArticlePage({
                       </span>
                     </div>
                     <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-                      <Link href={`/products/${p.slug}`} className="dv-outline-btn" style={{ minHeight: 40, fontSize: "0.8rem", padding: "6px 14px" }}>
-                        بررسی محصول
+                      <Link
+                        href={`/products/${p.slug}`}
+                        className="dv-outline-btn"
+                        style={{ minHeight: 40, fontSize: "0.8rem", padding: "6px 14px", display: "inline-flex", alignItems: "center", gap: 6 }}
+                      >
+                        <ShoppingBag size={14} strokeWidth={1.8} aria-hidden="true" />
+                        <span>بررسی محصول</span>
                       </Link>
                       <button
                         type="button"
                         className="dv-primary-btn"
                         disabled={addingSku === p.sku}
-                        style={{ minHeight: 40, fontSize: "0.8rem", padding: "6px 14px" }}
+                        style={{ minHeight: 40, fontSize: "0.8rem", padding: "6px 14px", display: "inline-flex", alignItems: "center", gap: 5 }}
                         onClick={async () => {
                           setAddingSku(p.sku);
                           try {
@@ -291,7 +349,8 @@ export default function MagazineArticlePage({
                           }
                         }}
                       >
-                        {addingSku === p.sku ? "در حال افزودن..." : "+ افزودن به سبد"}
+                        <Plus size={14} strokeWidth={2} aria-hidden="true" />
+                        <span>{addingSku === p.sku ? "در حال افزودن..." : "افزودن به سبد"}</span>
                       </button>
                     </div>
                   </div>
@@ -316,15 +375,18 @@ export default function MagazineArticlePage({
           <Link
             href={`/magazine/${prevArticle.id}`}
             style={{
-              padding: "16px 18px",
-              borderRadius: 16,
-              background: "var(--dv-paper, #FFFFFF)",
-              border: "1px solid var(--dv-sand, #E8E2DC)",
+              padding: "18px 20px",
+              borderRadius: 24,
+              background: "#FBF8F5",
+              border: "1px solid #E8E2DC",
               textDecoration: "none",
             }}
           >
-            <small style={{ display: "block", color: "var(--dv-muted, #705649)", marginBottom: 4 }}>→ مقاله قبلی</small>
-            <strong style={{ color: "var(--dv-navy, #3D1F2D)", fontSize: "0.9rem" }}>{prevArticle.title}</strong>
+            <small style={{ display: "inline-flex", alignItems: "center", gap: 5, color: "var(--dv-muted, #705649)", marginBottom: 6 }}>
+              <ArrowRight size={14} strokeWidth={1.8} aria-hidden="true" />
+              <span>مقاله قبلی</span>
+            </small>
+            <strong style={{ display: "block", color: "var(--dv-navy, #3D1F2D)", fontSize: "0.9rem" }}>{prevArticle.title}</strong>
           </Link>
         ) : (
           <div />
@@ -333,16 +395,19 @@ export default function MagazineArticlePage({
           <Link
             href={`/magazine/${nextArticle.id}`}
             style={{
-              padding: "16px 18px",
-              borderRadius: 16,
-              background: "var(--dv-paper, #FFFFFF)",
-              border: "1px solid var(--dv-sand, #E8E2DC)",
+              padding: "18px 20px",
+              borderRadius: 24,
+              background: "#FBF8F5",
+              border: "1px solid #E8E2DC",
               textDecoration: "none",
               textAlign: "left",
             }}
           >
-            <small style={{ display: "block", color: "var(--dv-muted, #705649)", marginBottom: 4 }}>مقاله بعدی ←</small>
-            <strong style={{ color: "var(--dv-navy, #3D1F2D)", fontSize: "0.9rem" }}>{nextArticle.title}</strong>
+            <small style={{ display: "inline-flex", alignItems: "center", gap: 5, color: "var(--dv-muted, #705649)", marginBottom: 6 }}>
+              <span>مقاله بعدی</span>
+              <ArrowLeft size={14} strokeWidth={1.8} aria-hidden="true" />
+            </small>
+            <strong style={{ display: "block", color: "var(--dv-navy, #3D1F2D)", fontSize: "0.9rem" }}>{nextArticle.title}</strong>
           </Link>
         ) : (
           <div />

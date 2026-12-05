@@ -1,4 +1,4 @@
-import { createHash, randomBytes, scryptSync, timingSafeEqual } from 'crypto';
+import { createHash, randomBytes, randomInt, scryptSync, timingSafeEqual } from 'crypto';
 import { BadRequestException, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import type { Prisma } from '@prisma/client';
 import {
@@ -208,6 +208,7 @@ export class ErpService {
           usageFa: input.usageFa ?? null,
           cautionsFa: input.cautionsFa ?? null,
           phLevel: input.phLevel ?? null,
+          originCountry: input.originCountry ?? undefined,
           isFeatured: input.isFeatured,
           isNew: input.isNew,
           status: input.status,
@@ -266,11 +267,24 @@ export class ErpService {
 
   async updateProductExtended(
     id: string,
-    input: Partial<CreateProductAdmin> & { categoryId?: string | null },
+    input: Partial<CreateProductAdmin> & { categoryId?: string | null; originCountry?: string | null },
     actorId: string,
   ) {
     const existing = await this.prisma.product.findUnique({ where: { id } });
     if (!existing) throw new NotFoundException('محصول یافت نشد');
+
+    const nextSlug = input.slug !== undefined ? input.slug.trim() : undefined;
+    if (nextSlug !== undefined) {
+      if (nextSlug.length < 2) {
+        throw new BadRequestException('نامک (slug) باید حداقل ۲ کاراکتر باشد');
+      }
+      if (nextSlug !== existing.slug) {
+        const conflict = await this.prisma.product.findUnique({ where: { slug: nextSlug } });
+        if (conflict) {
+          throw new BadRequestException(`نامک «${nextSlug}» قبلاً برای محصول دیگری ثبت شده است`);
+        }
+      }
+    }
 
     const category = input.categorySlug
       ? await this.prisma.category.findUnique({ where: { slug: input.categorySlug } })
@@ -279,6 +293,7 @@ export class ErpService {
     const updated = await this.prisma.product.update({
       where: { id },
       data: {
+        ...(nextSlug !== undefined ? { slug: nextSlug } : {}),
         ...(input.nameFa !== undefined ? { nameFa: input.nameFa } : {}),
         ...(input.nameEn !== undefined ? { nameEn: input.nameEn } : {}),
         ...(input.descriptionFa !== undefined ? { descriptionFa: input.descriptionFa } : {}),
@@ -293,6 +308,7 @@ export class ErpService {
         ...(input.usageFa !== undefined ? { usageFa: input.usageFa } : {}),
         ...(input.cautionsFa !== undefined ? { cautionsFa: input.cautionsFa } : {}),
         ...(input.phLevel !== undefined ? { phLevel: input.phLevel } : {}),
+        ...(input.originCountry !== undefined ? { originCountry: input.originCountry } : {}),
         ...(input.isFeatured !== undefined ? { isFeatured: input.isFeatured } : {}),
         ...(input.isNew !== undefined ? { isNew: input.isNew } : {}),
         ...(input.status !== undefined ? { status: input.status } : {}),
@@ -307,6 +323,9 @@ export class ErpService {
       operation: 'UPDATE',
       actorId,
       changes: [
+        ...(nextSlug && nextSlug !== existing.slug
+          ? [{ field: 'slug', oldValue: existing.slug, newValue: nextSlug }]
+          : []),
         ...(input.status && input.status !== existing.status
           ? [{ field: 'status', oldValue: existing.status, newValue: input.status }]
           : []),
@@ -320,21 +339,79 @@ export class ErpService {
 
   async updateVariantCostAndPrice(
     id: string,
-    input: { priceMinor?: number; unitCostMinor?: number; compareAtPriceMinor?: number | null; status?: 'DRAFT' | 'ACTIVE' | 'ARCHIVED'; isColdChain?: boolean },
+    input: {
+      priceMinor?: number;
+      unitCostMinor?: number;
+      compareAtPriceMinor?: number | null;
+      status?: 'DRAFT' | 'ACTIVE' | 'ARCHIVED';
+      isColdChain?: boolean;
+      stock?: number;
+      sku?: string;
+      titleFa?: string;
+    },
     actorId: string,
   ) {
-    const existing = await this.prisma.productVariant.findUnique({ where: { id } });
-    if (!existing) throw new NotFoundException('واریانت یافت نشد');
-    const updated = await this.prisma.productVariant.update({
+    const existing = await this.prisma.productVariant.findUnique({
       where: { id },
-      data: {
-        ...(input.priceMinor !== undefined ? { priceMinor: input.priceMinor } : {}),
-        ...(input.unitCostMinor !== undefined ? { unitCostMinor: input.unitCostMinor } : {}),
-        ...(input.compareAtPriceMinor !== undefined ? { compareAtPriceMinor: input.compareAtPriceMinor } : {}),
-        ...(input.status !== undefined ? { status: input.status } : {}),
-        ...(input.isColdChain !== undefined ? { isColdChain: input.isColdChain } : {}),
-      },
+      include: { inventory: true },
     });
+    if (!existing) throw new NotFoundException('واریانت یافت نشد');
+
+    const nextSku = input.sku !== undefined ? input.sku.trim() : undefined;
+    if (nextSku !== undefined && nextSku !== existing.sku) {
+      if (nextSku.length < 2) {
+        throw new BadRequestException('کد SKU باید حداقل ۲ کاراکتر باشد');
+      }
+      const conflict = await this.prisma.productVariant.findUnique({ where: { sku: nextSku } });
+      if (conflict) {
+        throw new BadRequestException(`کد SKU «${nextSku}» قبلاً ثبت شده است`);
+      }
+    }
+
+    if (input.stock !== undefined && (!Number.isInteger(input.stock) || input.stock < 0)) {
+      throw new BadRequestException('موجودی باید عدد صحیح غیرمنفی باشد');
+    }
+
+    const prevOnHand = existing.inventory?.onHand ?? 0;
+
+    const updated = await this.prisma.$transaction(async (tx) => {
+      const variant = await tx.productVariant.update({
+        where: { id },
+        data: {
+          ...(nextSku !== undefined ? { sku: nextSku } : {}),
+          ...(input.titleFa !== undefined ? { titleFa: input.titleFa.trim() } : {}),
+          ...(input.priceMinor !== undefined ? { priceMinor: input.priceMinor } : {}),
+          ...(input.unitCostMinor !== undefined ? { unitCostMinor: input.unitCostMinor } : {}),
+          ...(input.compareAtPriceMinor !== undefined ? { compareAtPriceMinor: input.compareAtPriceMinor } : {}),
+          ...(input.status !== undefined ? { status: input.status } : {}),
+          ...(input.isColdChain !== undefined ? { isColdChain: input.isColdChain } : {}),
+        },
+      });
+
+      if (input.stock !== undefined) {
+        const delta = input.stock - prevOnHand;
+        await tx.inventoryItem.upsert({
+          where: { variantId: id },
+          update: { onHand: input.stock },
+          create: { variantId: id, onHand: input.stock, reserved: 0 },
+        });
+        if (delta !== 0) {
+          await tx.inventoryLedger.create({
+            data: {
+              variantId: id,
+              deltaOnHand: delta,
+              deltaReserved: 0,
+              reason: 'ADJUSTMENT',
+              refType: 'erp_variant_edit',
+              refId: id,
+            },
+          });
+        }
+      }
+
+      return variant;
+    });
+
     await this.auditService.recordEntityChange({
       entityType: 'variant',
       entityId: id,
@@ -346,6 +423,9 @@ export class ErpService {
           : []),
         ...(input.unitCostMinor !== undefined && input.unitCostMinor !== existing.unitCostMinor
           ? [{ field: 'unitCostMinor', oldValue: existing.unitCostMinor, newValue: input.unitCostMinor }]
+          : []),
+        ...(input.stock !== undefined && input.stock !== prevOnHand
+          ? [{ field: 'stock', oldValue: prevOnHand, newValue: input.stock }]
           : []),
       ],
     });
@@ -950,8 +1030,20 @@ export class ErpService {
         loyaltyPoints: 0,
         loyaltyTier: 'PEARL',
         loyaltyLedger: [],
+        referralCode: cleanPhone ? `DL-${cleanPhone.slice(-4)}` : null,
+        referredBy: null,
+        referralCount: 0,
       };
     }
+    const notesObj =
+      profile.notesJson && typeof profile.notesJson === 'object' && !Array.isArray(profile.notesJson)
+        ? (profile.notesJson as Record<string, unknown>)
+        : {};
+    const referralCode =
+      typeof notesObj.referralCode === 'string' && notesObj.referralCode
+        ? notesObj.referralCode
+        : `DL-${cleanPhone.slice(-4)}`;
+    const referralCount = profile.loyaltyLedger.filter((l) => l.reason === 'REFERRAL_BONUS').length;
     return {
       id: profile.id,
       phone: profile.phone,
@@ -965,6 +1057,9 @@ export class ErpService {
       loyaltyPoints: profile.loyaltyPoints,
       loyaltyTier: profile.loyaltyTier,
       loyaltyLedger: profile.loyaltyLedger,
+      referralCode,
+      referredBy: typeof notesObj.referredBy === 'string' ? notesObj.referredBy : null,
+      referralCount,
     };
   }
 
@@ -1040,6 +1135,210 @@ export class ErpService {
     });
 
     return { code, discountPercent, pointsSpent: pointsToRedeem };
+  }
+
+  async claimReferral(phone: string, referralCode: string) {
+    const cleanPhone = phone
+      .replace(/[۰-۹]/g, (d) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))
+      .trim();
+    const cleanCode = referralCode.trim().toUpperCase();
+    if (!/^09\d{9}$/.test(cleanPhone)) {
+      throw new BadRequestException('شماره موبایل معتبر نیست (مثال: 09123456789)');
+    }
+    if (!cleanCode || cleanCode.length < 4) {
+      throw new BadRequestException('کد معرف معتبر نیست');
+    }
+
+    const invitee = await this.prisma.customerProfile.findUnique({
+      where: { phone: cleanPhone },
+      include: { loyaltyLedger: { where: { reason: 'REFERRAL_WELCOME' }, take: 1 } },
+    });
+    const inviteeNotes =
+      invitee?.notesJson && typeof invitee.notesJson === 'object' && !Array.isArray(invitee.notesJson)
+        ? (invitee.notesJson as Record<string, unknown>)
+        : {};
+    if (invitee && (invitee.loyaltyLedger.length > 0 || typeof inviteeNotes.referredBy === 'string')) {
+      throw new BadRequestException('کد معرف قبلاً برای این شماره ثبت شده است');
+    }
+
+    const last4Match = cleanCode.match(/^DL-(\d{4})$/);
+    const allProfiles = await this.prisma.customerProfile.findMany({ take: 500 });
+    const referrer = allProfiles.find((p) => {
+      if (p.phone === cleanPhone) return false;
+      const n =
+        p.notesJson && typeof p.notesJson === 'object' && !Array.isArray(p.notesJson)
+          ? (p.notesJson as Record<string, unknown>)
+          : {};
+      if (typeof n.referralCode === 'string' && n.referralCode.toUpperCase() === cleanCode) return true;
+      if (last4Match && p.phone.endsWith(last4Match[1]!)) return true;
+      return false;
+    });
+
+    if (!referrer) {
+      if (`DL-${cleanPhone.slice(-4)}` === cleanCode) {
+        throw new BadRequestException('امکان استفاده از کد معرف خودتان وجود ندارد');
+      }
+      throw new NotFoundException('کد معرف معتبر یافت نشد');
+    }
+
+    const INVITEE_BONUS = 50;
+    const REFERRER_BONUS = 100;
+
+    const result = await this.prisma.$transaction(async (tx) => {
+      const nextReferrerPoints = referrer.loyaltyPoints + REFERRER_BONUS;
+      await tx.customerProfile.update({
+        where: { id: referrer.id },
+        data: {
+          loyaltyPoints: nextReferrerPoints,
+          loyaltyTier: calculateLoyaltyTier(nextReferrerPoints),
+        },
+      });
+      await tx.loyaltyLedger.create({
+        data: {
+          customerId: referrer.id,
+          deltaPoints: REFERRER_BONUS,
+          reason: 'REFERRAL_BONUS',
+          refType: 'referral',
+          refId: cleanPhone,
+          note: `پاداش معرفی دوست (${cleanPhone})`,
+        },
+      });
+
+      const currentInviteePoints = invitee?.loyaltyPoints ?? 0;
+      const nextInviteePoints = currentInviteePoints + INVITEE_BONUS;
+      const nextInviteeNotes = {
+        ...inviteeNotes,
+        referredBy: referrer.phone,
+        referralCode: typeof inviteeNotes.referralCode === 'string' ? inviteeNotes.referralCode : `DL-${cleanPhone.slice(-4)}`,
+      };
+      const updatedInvitee = await tx.customerProfile.upsert({
+        where: { phone: cleanPhone },
+        update: {
+          loyaltyPoints: nextInviteePoints,
+          loyaltyTier: calculateLoyaltyTier(nextInviteePoints),
+          notesJson: nextInviteeNotes as Prisma.InputJsonValue,
+        },
+        create: {
+          phone: cleanPhone,
+          loyaltyPoints: nextInviteePoints,
+          loyaltyTier: calculateLoyaltyTier(nextInviteePoints),
+          notesJson: nextInviteeNotes as Prisma.InputJsonValue,
+        },
+      });
+      await tx.loyaltyLedger.create({
+        data: {
+          customerId: updatedInvitee.id,
+          deltaPoints: INVITEE_BONUS,
+          reason: 'REFERRAL_WELCOME',
+          refType: 'referral',
+          refId: referrer.phone,
+          note: `هدیه خوش‌آمدگویی با کد معرف ${cleanCode}`,
+        },
+      });
+
+      return {
+        ok: true,
+        inviteePointsAdded: INVITEE_BONUS,
+        referrerPointsAdded: REFERRER_BONUS,
+        newPoints: updatedInvitee.loyaltyPoints,
+        newTier: updatedInvitee.loyaltyTier,
+      };
+    });
+
+    return result;
+  }
+
+  async spinLoyaltyWheel(phone?: string) {
+    const cleanPhone = (phone ?? '')
+      .replace(/[۰-۹]/g, (d) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))
+      .trim();
+    const hasValidPhone = /^09\d{9}$/.test(cleanPhone);
+
+    if (hasValidPhone) {
+      const profile = await this.prisma.customerProfile.findUnique({ where: { phone: cleanPhone } });
+      if (profile) {
+        const since = new Date(Date.now() - 24 * 60 * 60 * 1000);
+        const recentSpin = await this.prisma.loyaltyLedger.findFirst({
+          where: {
+            customerId: profile.id,
+            reason: 'WHEEL_SPIN',
+            createdAt: { gte: since },
+          },
+        });
+        if (recentSpin) {
+          throw new BadRequestException('شما در ۲۴ ساعت گذشته گردونه را چرخانده‌اید؛ فردا دوباره امتحان کنید');
+        }
+      }
+    }
+
+    const prizeIndex = randomInt(0, 6);
+    const suffix = randomBytes(2).toString('hex').toUpperCase();
+    const prizes = [
+      { label: '۱۰٪ تخفیف خرید', type: 'PERCENT' as const, value: 10, points: 0, prefix: 'WHEEL10' },
+      { label: 'اعتبار ارسال رایگان', type: 'FIXED_MINOR' as const, value: 250_000, points: 0, prefix: 'FREESHIP' },
+      { label: '۵۰ امتیاز VIP', type: null, value: 0, points: 50, prefix: 'VIP50' },
+      { label: '۱۵٪ تخفیف ویژه', type: 'PERCENT' as const, value: 15, points: 0, prefix: 'WHEEL15' },
+      { label: 'اعتبار نقدی ۱۰۰ هزار ریال', type: 'FIXED_MINOR' as const, value: 100_000, points: 0, prefix: 'CASH100K' },
+      { label: '۲۵ امتیاز کلینیکی', type: null, value: 0, points: 25, prefix: 'VIP25' },
+    ];
+    const chosen = prizes[prizeIndex]!;
+    const code = `${chosen.prefix}-${suffix}`;
+
+    let newPoints: number | null = null;
+
+    await this.prisma.$transaction(async (tx) => {
+      if (chosen.type) {
+        await tx.promoCoupon.create({
+          data: {
+            code,
+            titleFa: `جایزه گردونه شانس: ${chosen.label}`,
+            discountType: chosen.type,
+            value: chosen.value,
+            minOrderMinor: 500_000,
+            maxDiscountMinor: chosen.type === 'PERCENT' ? 2_500_000 : null,
+            maxUses: 1,
+            isActive: true,
+          },
+        });
+      }
+
+      if (hasValidPhone) {
+        const existing = await tx.customerProfile.findUnique({ where: { phone: cleanPhone } });
+        const nextPts = (existing?.loyaltyPoints ?? 0) + chosen.points;
+        newPoints = nextPts;
+        const prof = await tx.customerProfile.upsert({
+          where: { phone: cleanPhone },
+          update: {
+            loyaltyPoints: nextPts,
+            loyaltyTier: calculateLoyaltyTier(nextPts),
+          },
+          create: {
+            phone: cleanPhone,
+            loyaltyPoints: nextPts,
+            loyaltyTier: calculateLoyaltyTier(nextPts),
+          },
+        });
+        await tx.loyaltyLedger.create({
+          data: {
+            customerId: prof.id,
+            deltaPoints: chosen.points,
+            reason: 'WHEEL_SPIN',
+            refType: 'lucky_wheel',
+            refId: code,
+            note: `چرخ شانس: ${chosen.label}`,
+          },
+        });
+      }
+    });
+
+    return {
+      prizeIndex,
+      label: chosen.label,
+      code,
+      pointsAwarded: chosen.points,
+      couponCode: chosen.type ? code : null,
+      newPoints,
+    };
   }
 
   // ---- 7. General Ledger & Card-to-Card Payment Receipts -------------------

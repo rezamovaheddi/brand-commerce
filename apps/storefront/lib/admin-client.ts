@@ -269,6 +269,9 @@ const AdminCatalogVariantSchema = z.object({
   sku: z.string(),
   titleFa: z.string(),
   priceMinor: z.number(),
+  unitCostMinor: z.number().optional(),
+  compareAtPriceMinor: z.number().nullable().optional(),
+  isColdChain: z.boolean().optional(),
   currency: z.string(),
   status: z.enum(["DRAFT", "ACTIVE", "ARCHIVED"]),
   onHand: z.number(),
@@ -284,6 +287,13 @@ const AdminCatalogProductSchema = z.object({
   status: z.enum(["DRAFT", "ACTIVE", "ARCHIVED"]),
   isSample: z.boolean(),
   categoryNameFa: z.string().nullable(),
+  categorySlug: z.string().nullable().optional(),
+  volumeLabel: z.string().nullable().optional(),
+  phLevel: z.string().nullable().optional(),
+  inciText: z.string().nullable().optional(),
+  originCountry: z.string().nullable().optional(),
+  imageUrl: z.string().nullable().optional(),
+  badgeFa: z.string().nullable().optional(),
   variants: z.array(AdminCatalogVariantSchema),
 });
 

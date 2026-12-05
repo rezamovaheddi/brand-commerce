@@ -56,7 +56,12 @@ import {
 } from "../../components/motion/MotionPrimitives";
 import { formatFaNumber, formatPriceMinor } from "../../lib/format";
 import { getSavedCustomerPhone, setSavedCustomerPhone } from "../../lib/customer-prefs";
-import { fetchServerCustomerProfile, redeemLoyaltyToServerCoupon, saveServerCustomerProfile } from "../../lib/erp-client";
+import {
+  claimReferralCode,
+  fetchServerCustomerProfile,
+  redeemLoyaltyToServerCoupon,
+  saveServerCustomerProfile,
+} from "../../lib/erp-client";
 
 interface TierItem {
   id: string;
@@ -277,6 +282,11 @@ export default function LoyaltyPage() {
   const [purchaseAmountToman, setPurchaseAmountToman] = useState<number>(3_000_000);
   const [joinOpen, setJoinOpen] = useState(false);
   const [joinPhone, setJoinPhone] = useState("");
+  const [myReferralCode, setMyReferralCode] = useState<string>("");
+  const [referralCount, setReferralCount] = useState<number>(0);
+  const [referredBy, setReferredBy] = useState<string | null>(null);
+  const [referralInput, setReferralInput] = useState<string>("");
+  const [referralBusy, setReferralBusy] = useState<boolean>(false);
   const [snack, setSnack] = useState<{ open: boolean; message: string; severity: "success" | "info" | "warning" }>({
     open: false,
     message: "",
@@ -287,12 +297,21 @@ export default function LoyaltyPage() {
   const statusCardRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
+    if (typeof window !== "undefined") {
+      const refParam = new URLSearchParams(window.location.search).get("ref");
+      if (refParam) {
+        setReferralInput(refParam.trim().toUpperCase());
+      }
+    }
     const savedPhone = getSavedCustomerPhone();
     if (savedPhone) {
       setJoinPhone(savedPhone);
       fetchServerCustomerProfile(savedPhone)
         .then((p) => {
-          if (p.loyaltyPoints > 0) setMemberPoints(p.loyaltyPoints);
+          setMemberPoints(p.loyaltyPoints);
+          setMyReferralCode(p.referralCode || `DL-${savedPhone.slice(-4)}`);
+          setReferralCount(p.referralCount ?? 0);
+          setReferredBy(p.referredBy ?? null);
         })
         .catch(() => null);
     }
@@ -405,27 +424,34 @@ export default function LoyaltyPage() {
     }
 
     const activePhone = getSavedCustomerPhone() || joinPhone.trim();
-    if (activePhone) {
-      try {
-        const res = await redeemLoyaltyToServerCoupon(activePhone, Math.max(100, reward.points), reward.title);
-        setMemberPoints((prev) => Math.max(0, prev - res.pointsSpent));
-        setSnack({
-          open: true,
-          severity: "success",
-          message: `کد تخفیف واقعی یک‌بارمصرف ${res.code} (${formatFaNumber(res.discountPercent)}٪) صادر شد و در تسویه قابل استفاده است!`,
-        });
-        return;
-      } catch {
-        /* fallback if account has only preview points */
-      }
+    if (!activePhone) {
+      setJoinOpen(true);
+      setSnack({
+        open: true,
+        severity: "warning",
+        message: "برای دریافت کد تخفیف واقعی، ابتدا شماره موبایل خود را در باشگاه درماکلاب ثبت کنید.",
+      });
+      return;
     }
 
-    setMemberPoints((prev) => prev - reward.points);
-    setSnack({
-      open: true,
-      severity: "success",
-      message: `پاداش «${reward.title}» با کد ${reward.code} برای شما فعال شد.`,
-    });
+    try {
+      const res = await redeemLoyaltyToServerCoupon(activePhone, Math.max(100, reward.points), reward.title);
+      setMemberPoints((prev) => Math.max(0, prev - res.pointsSpent));
+      if (typeof window !== "undefined") {
+        localStorage.setItem("dermavia_v6_selected_coupon", res.code);
+      }
+      setSnack({
+        open: true,
+        severity: "success",
+        message: `کد تخفیف واقعی یک‌بارمصرف ${res.code} (${formatFaNumber(res.discountPercent)}٪) صادر شد و در تسویه قابل استفاده است!`,
+      });
+    } catch (err) {
+      setSnack({
+        open: true,
+        severity: "warning",
+        message: err instanceof Error ? err.message : "خطا در تبدیل امتیاز به کد تخفیف",
+      });
+    }
   };
 
   const scrollRewards = (dir: "left" | "right") => {
@@ -441,8 +467,11 @@ export default function LoyaltyPage() {
       setSavedCustomerPhone(cleanPhone);
       await saveServerCustomerProfile(cleanPhone, { consentMarketing: true }).catch(() => null);
       const profile = await fetchServerCustomerProfile(cleanPhone).catch(() => null);
-      if (profile && profile.loyaltyPoints > 0) {
+      if (profile) {
         setMemberPoints(profile.loyaltyPoints);
+        setMyReferralCode(profile.referralCode || `DL-${cleanPhone.slice(-4)}`);
+        setReferralCount(profile.referralCount ?? 0);
+        setReferredBy(profile.referredBy ?? null);
       }
     }
     setSnack({
@@ -1206,57 +1235,159 @@ export default function LoyaltyPage() {
                 border: "1px solid var(--dv-sand, #E8E2DC)",
                 bgcolor: "var(--dv-paper, #FFFFFF)",
                 boxShadow: "inset 0 1px 0 rgba(255, 255, 255, 0.75)",
-                display: "flex",
-                flexWrap: "wrap",
-                alignItems: "center",
-                justifyContent: "space-between",
-                gap: 2,
+                display: "grid",
+                gap: 2.5,
               }}
             >
-              <Box>
-                <Typography sx={{ fontWeight: 800, fontSize: "1rem", color: "var(--dv-navy, #3D1F2D)" }}>
-                  کد معرف اختصاصی شما (۱۰۰ امتیاز برای هر دعوت موفق)
-                </Typography>
-                <Typography sx={{ fontSize: "0.84rem", color: "var(--dv-muted, #635B58)", mt: 0.5 }}>
-                  کد <strong dir="ltr" style={{ color: "var(--dv-action, #5C2E42)" }}>{joinPhone ? `DL-${joinPhone.slice(-4)}` : "DERMA-VIP-26"}</strong> را برای دوستان خود ارسال کنید.
-                </Typography>
+              <Box sx={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 2 }}>
+                <Box>
+                  <Typography sx={{ fontWeight: 800, fontSize: "1rem", color: "var(--dv-navy, #3D1F2D)" }}>
+                    کد معرف اختصاصی شما (۱۰۰ امتیاز برای هر دعوت موفق)
+                  </Typography>
+                  <Typography sx={{ fontSize: "0.84rem", color: "var(--dv-muted, #635B58)", mt: 0.5 }}>
+                    کد{" "}
+                    <strong dir="ltr" style={{ color: "var(--dv-action, #5C2E42)" }}>
+                      {myReferralCode || (joinPhone ? `DL-${joinPhone.slice(-4)}` : "ثبت شماره برای دریافت کد")}
+                    </strong>{" "}
+                    را برای دوستان خود ارسال کنید.{" "}
+                    {referralCount > 0 && (
+                      <span>• دعوت‌های موفق شما: <strong>{formatFaNumber(referralCount)}</strong></span>
+                    )}
+                  </Typography>
+                </Box>
+                <Box sx={{ display: "flex", gap: 1.5, flexWrap: "wrap" }}>
+                  <Button
+                    variant="contained"
+                    onClick={() => {
+                      const code = myReferralCode || (joinPhone ? `DL-${joinPhone.slice(-4)}` : "");
+                      if (!code) {
+                        setJoinOpen(true);
+                        setSnack({ open: true, severity: "warning", message: "ابتدا شماره موبایل خود را ثبت کنید تا کد معرف اختصاصی شما ساخته شود." });
+                        return;
+                      }
+                      navigator.clipboard?.writeText(code);
+                      setSnack({
+                        open: true,
+                        severity: "success",
+                        message: `کد معرف ${code} کپی شد.`,
+                      });
+                    }}
+                    sx={{
+                      bgcolor: "var(--dv-action, #5C2E42)",
+                      "&:hover": { bgcolor: "var(--dv-action-hover, #3D1F2D)" },
+                      borderRadius: "12px",
+                      minHeight: 44,
+                      px: 2.5,
+                      fontWeight: 700,
+                    }}
+                  >
+                    کپی کد معرف
+                  </Button>
+                  <Button
+                    variant="outlined"
+                    onClick={() => {
+                      const code = myReferralCode || (joinPhone ? `DL-${joinPhone.slice(-4)}` : "");
+                      if (!code) {
+                        setJoinOpen(true);
+                        setSnack({ open: true, severity: "warning", message: "ابتدا شماره موبایل خود را ثبت کنید تا لینک دعوت ساخته شود." });
+                        return;
+                      }
+                      const link = typeof window !== "undefined" ? `${window.location.origin}/loyalty?ref=${code}` : "";
+                      navigator.clipboard?.writeText(link);
+                      setSnack({
+                        open: true,
+                        severity: "success",
+                        message: "لینک دعوت اختصاصی کپی شد.",
+                      });
+                    }}
+                    sx={{
+                      borderColor: "var(--dv-sand, #E8E2DC)",
+                      color: "var(--dv-navy, #3D1F2D)",
+                      borderRadius: "12px",
+                      minHeight: 44,
+                      px: 2.5,
+                      fontWeight: 700,
+                    }}
+                  >
+                    کپی لینک دعوت
+                  </Button>
+                </Box>
               </Box>
-              <Box sx={{ display: "flex", gap: 1.5, flexWrap: "wrap" }}>
-                <Button
-                  variant="contained"
-                  onClick={() => {
-                    const code = joinPhone ? `DL-${joinPhone.slice(-4)}` : "DERMA-VIP-26";
-                    navigator.clipboard?.writeText(code);
-                  }}
-                  sx={{
-                    bgcolor: "var(--dv-action, #5C2E42)",
-                    "&:hover": { bgcolor: "var(--dv-action-hover, #3D1F2D)" },
-                    borderRadius: "12px",
-                    minHeight: 44,
-                    px: 2.5,
-                    fontWeight: 700,
-                  }}
-                >
-                  کپی کد معرف
-                </Button>
-                <Button
-                  variant="outlined"
-                  onClick={() => {
-                    const code = joinPhone ? `DL-${joinPhone.slice(-4)}` : "DERMA-VIP-26";
-                    const link = typeof window !== "undefined" ? `${window.location.origin}/loyalty?ref=${code}` : "";
-                    navigator.clipboard?.writeText(link);
-                  }}
-                  sx={{
-                    borderColor: "var(--dv-sand, #E8E2DC)",
-                    color: "var(--dv-navy, #3D1F2D)",
-                    borderRadius: "12px",
-                    minHeight: 44,
-                    px: 2.5,
-                    fontWeight: 700,
-                  }}
-                >
-                  کپی لینک دعوت
-                </Button>
+
+              {/* Claim Referral Code Form */}
+              <Box
+                sx={{
+                  pt: 2,
+                  borderTop: "1px solid var(--dv-sand, #E8E2DC)",
+                  display: "flex",
+                  flexWrap: "wrap",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  gap: 1.5,
+                }}
+              >
+                <Typography sx={{ fontSize: "0.84rem", color: "var(--dv-muted, #635B58)" }}>
+                  {referredBy
+                    ? `کد معرف برای حساب شما قبلاً ثبت شده است (معرف: ${referredBy}).`
+                    : "کد معرف از دوستانتان دریافت کرده‌اید؟ با ثبت آن ۵۰ امتیاز خوش‌آمدگویی بگیرید و ۱۰۰ امتیاز به دوستتان هدیه بدهید:"}
+                </Typography>
+                {!referredBy && (
+                  <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap", alignItems: "center" }}>
+                    <TextField
+                      size="small"
+                      placeholder="مثال: DL-1234"
+                      value={referralInput}
+                      onChange={(e) => setReferralInput(e.target.value)}
+                      slotProps={{ htmlInput: { dir: "ltr", "aria-label": "کد معرف دوست" } }}
+                      sx={{ width: 160, bgcolor: "#FFFFFF" }}
+                    />
+                    <Button
+                      variant="outlined"
+                      disabled={referralBusy}
+                      onClick={async () => {
+                        const activePhone = getSavedCustomerPhone() || joinPhone.trim();
+                        if (!activePhone) {
+                          setJoinOpen(true);
+                          setSnack({ open: true, severity: "warning", message: "ابتدا شماره موبایل خود را ثبت کنید و سپس کد معرف را بزنید." });
+                          return;
+                        }
+                        if (!referralInput.trim()) {
+                          setSnack({ open: true, severity: "warning", message: "لطفاً کد معرف را وارد کنید." });
+                          return;
+                        }
+                        setReferralBusy(true);
+                        try {
+                          const res = await claimReferralCode(activePhone, referralInput.trim());
+                          setMemberPoints(res.newPoints);
+                          setReferredBy(referralInput.trim().toUpperCase());
+                          setSnack({
+                            open: true,
+                            severity: "success",
+                            message: `کد معرف ثبت شد! ${formatFaNumber(res.inviteePointsAdded)} امتیاز خوش‌آمدگویی به شما و ${formatFaNumber(res.referrerPointsAdded)} امتیاز به معرف اضافه شد.`,
+                          });
+                        } catch (err) {
+                          setSnack({
+                            open: true,
+                            severity: "warning",
+                            message: err instanceof Error ? err.message : "خطا در ثبت کد معرف",
+                          });
+                        } finally {
+                          setReferralBusy(false);
+                        }
+                      }}
+                      sx={{
+                        borderColor: "var(--dv-action, #5C2E42)",
+                        color: "var(--dv-action, #5C2E42)",
+                        borderRadius: "12px",
+                        minHeight: 40,
+                        px: 2,
+                        fontWeight: 700,
+                      }}
+                    >
+                      {referralBusy ? "در حال ثبت..." : "ثبت کد معرف"}
+                    </Button>
+                  </Box>
+                )}
               </Box>
             </Card>
 

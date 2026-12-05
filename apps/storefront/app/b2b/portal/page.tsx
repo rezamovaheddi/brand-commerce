@@ -2,6 +2,16 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  Building2,
+  CheckCircle2,
+  Clock,
+  CreditCard,
+  FileText,
+  KeyRound,
+  LogOut,
+  Sparkles,
+} from "lucide-react";
 import type { Rfq } from "@bc/contracts";
 import {
   CartApiError,
@@ -258,16 +268,35 @@ export default function OrgPortalPage() {
           <span aria-current="page">پورتال اعضای سازمانی</span>
         </nav>
 
-        <div className="dv-b2b-hero">
-          <h1 className="dv-b2b-header-title">پورتال تجاری و سازمانی درمالایت (DERMALIGHT)</h1>
-          <p className="dv-b2b-header-desc">
+        <div
+          className="dv-b2b-hero"
+          style={{
+            background: "linear-gradient(135deg, #FBF8F5 0%, #F2EEE9 100%)",
+            border: "1px solid rgba(61, 31, 45, 0.12)",
+            borderRadius: 24,
+          }}
+        >
+          <h1 className="dv-b2b-header-title" style={{ color: "#3D1F2D" }}>پورتال تجاری و سازمانی درمالایت (DERMALIGHT)</h1>
+          <p className="dv-b2b-header-desc" style={{ color: "#594F53" }}>
             درگاه یکپارچه تأمین عمده، فرمولاسیون اختصاصی (OEM) و استعلام قیمت سازمانی.
             اگر مجموعه شما توسط واحد فروش تأیید شده است، کلید دسترسی سازمان را وارد کنید.
           </p>
         </div>
 
-        <div className="dv-b2b-card" style={{ maxWidth: 520, margin: "0 auto" }}>
-          <h2>ورود با کلید دسترسی سازمان</h2>
+        <div
+          className="dv-b2b-card"
+          style={{
+            maxWidth: 520,
+            margin: "0 auto",
+            background: "#FBF8F5",
+            border: "1px solid rgba(61, 31, 45, 0.12)",
+            borderRadius: 24,
+          }}
+        >
+          <h2 style={{ color: "#3D1F2D", display: "flex", alignItems: "center", gap: 8 }}>
+            <KeyRound size={20} strokeWidth={1.8} color="#5C2E42" aria-hidden="true" />
+            <span>ورود با کلید دسترسی سازمان</span>
+          </h2>
           <form className="dv-checkout-form" onSubmit={handleKeySubmit}>
             <label htmlFor="org-key" style={{ fontWeight: 600 }}>کلید دسترسی سازمانی (Access Key)</label>
             <input
@@ -279,7 +308,7 @@ export default function OrgPortalPage() {
               onChange={(event) => setKeyInput(event.target.value)}
               required
             />
-            <button type="submit" className="dv-btn dv-btn-gold dv-btn-block" disabled={busy} aria-busy={busy} style={{ marginTop: 12 }}>
+            <button type="submit" className="dv-btn dv-btn-gold dv-btn-block" disabled={busy} aria-busy={busy} style={{ marginTop: 12, background: "#5C2E42", color: "#FBF8F5", borderRadius: 14 }}>
               {busy ? "در حال بررسی…" : "ورود به پیشخوان سازمان"}
             </button>
             {error !== null ? (
@@ -297,9 +326,10 @@ export default function OrgPortalPage() {
               onClick={() => {
                 setKeyInput("dvorg_fa16962f6d0d398f3c00207c4026f4db");
               }}
-              style={{ fontSize: "0.84rem", color: "var(--dv-action, #5C2E42)", fontWeight: 600, background: "none", border: "none", cursor: "pointer", padding: 0 }}
+              style={{ fontSize: "0.84rem", color: "#5C2E42", fontWeight: 600, background: "none", border: "none", cursor: "pointer", padding: 0, display: "inline-flex", alignItems: "center", gap: 6 }}
             >
-              ✧ ورود نمونه با کلید سازمانی تستی (شرکت پخش سلامت پویا)
+              <Sparkles size={14} strokeWidth={1.8} aria-hidden="true" />
+              <span>ورود نمونه با کلید سازمانی تستی (شرکت پخش سلامت پویا)</span>
             </button>
           </div>
 
@@ -324,53 +354,79 @@ export default function OrgPortalPage() {
   return (
     <div className="dv-b2b-container">
       {/* Enterprise Organization Header */}
-      <div className="dv-b2b-hero">
+      <div
+        className="dv-b2b-hero"
+        style={{
+          background: "linear-gradient(135deg, #FBF8F5 0%, #F2EEE9 100%)",
+          border: "1px solid rgba(61, 31, 45, 0.12)",
+          borderRadius: 24,
+        }}
+      >
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: 16 }}>
           <div>
-            <h1 className="dv-b2b-header-title">
-              {me.organizationName}
-              {me.isSample ? <span className="dv-badge" style={{ fontSize: "0.75rem", background: "var(--dv-warning-bg, #FBF6EC)", color: "var(--dv-warning, #8A6B3F)", border: "1px solid rgba(122, 92, 51, 0.25)", marginInlineStart: 8 }}>حساب نمونه</span> : null}
+            <h1 className="dv-b2b-header-title" style={{ color: "#3D1F2D", display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+              <Building2 size={24} strokeWidth={1.7} color="#5C2E42" aria-hidden="true" />
+              <span>{me.organizationName}</span>
+              {me.isSample ? <span className="dv-badge" style={{ fontSize: "0.75rem", background: "#FBF6EC", color: "#8A6B3F", border: "1px solid rgba(122, 92, 51, 0.25)", marginInlineStart: 4 }}>حساب نمونه</span> : null}
             </h1>
-            <p className="dv-b2b-header-desc">
+            <p className="dv-b2b-header-desc" style={{ color: "#594F53" }}>
               نماینده: <strong>{me.memberName}</strong> | سمت و دسترسی:{" "}
-              <span className="dv-badge" style={{ background: "var(--dv-success-bg, #EBF3EF)", color: "var(--dv-success, #2B5E4B)", border: "1px solid rgba(43, 94, 75, 0.25)", fontWeight: 700 }}>
+              <span className="dv-badge" style={{ background: "#EBF3EF", color: "#2B5E4B", border: "1px solid rgba(43, 94, 75, 0.25)", fontWeight: 700 }}>
                 {ROLE_LABELS[me.role] ?? me.role}
               </span>
             </p>
           </div>
-          <button type="button" className="dv-btn" onClick={handleLogout} style={{ background: "var(--dv-paper, #FFFFFF)", border: "1px solid var(--dv-sand, #E8E2DC)", color: "var(--dv-ink, #1F1A1C)", minHeight: 44 }}>
-            خروج از حساب
+          <button
+            type="button"
+            className="dv-btn"
+            onClick={handleLogout}
+            style={{
+              background: "#FFFFFF",
+              border: "1px solid rgba(61, 31, 45, 0.16)",
+              color: "#3D1F2D",
+              minHeight: 44,
+              borderRadius: 14,
+              display: "inline-flex",
+              alignItems: "center",
+              gap: 8,
+            }}
+          >
+            <LogOut size={16} strokeWidth={1.8} aria-hidden="true" />
+            <span>خروج از حساب</span>
           </button>
         </div>
       </div>
 
       {/* Organization KPIs */}
       <div className="dv-b2b-stats">
-        <div className="dv-b2b-stat-card">
-          <div className="dv-b2b-stat-num">{totalRfqs}</div>
+        <div className="dv-b2b-stat-card" style={{ background: "#FBF8F5", border: "1px solid rgba(61, 31, 45, 0.12)", borderRadius: 24 }}>
+          <div className="dv-b2b-stat-num" style={{ color: "#3D1F2D" }}>{totalRfqs}</div>
           <div className="dv-b2b-stat-label">کل درخواست‌های استعلام (RFQ)</div>
         </div>
-        <div className="dv-b2b-stat-card">
-          <div className="dv-b2b-stat-num" style={{ color: "var(--dv-success, #2B5E4B)" }}>{activeQuotesCount}</div>
+        <div className="dv-b2b-stat-card" style={{ background: "#FBF8F5", border: "1px solid rgba(61, 31, 45, 0.12)", borderRadius: 24 }}>
+          <div className="dv-b2b-stat-num" style={{ color: "#2B5E4B" }}>{activeQuotesCount}</div>
           <div className="dv-b2b-stat-label">پیش‌فاکتورهای آماده پذیرش</div>
         </div>
-        <div className="dv-b2b-stat-card">
-          <div className="dv-b2b-stat-num" style={{ color: "var(--dv-gold, #8A6B3F)" }}>{acceptedQuotesCount}</div>
+        <div className="dv-b2b-stat-card" style={{ background: "#FBF8F5", border: "1px solid rgba(61, 31, 45, 0.12)", borderRadius: 24 }}>
+          <div className="dv-b2b-stat-num" style={{ color: "#5C2E42" }}>{acceptedQuotesCount}</div>
           <div className="dv-b2b-stat-label">سفارش‌های نهایی شده</div>
         </div>
-        <div className="dv-b2b-stat-card">
-          <div className="dv-b2b-stat-num" style={{ fontSize: "1.2rem", color: "var(--dv-navy, #3D1F2D)" }}>سطح طلایی B2B</div>
+        <div className="dv-b2b-stat-card" style={{ background: "#F2EEE9", border: "1px solid rgba(61, 31, 45, 0.12)", borderRadius: 24 }}>
+          <div className="dv-b2b-stat-num" style={{ fontSize: "1.15rem", color: "#3D1F2D" }}>سطح طلایی B2B</div>
           <div className="dv-b2b-stat-label">تخفیف حجمی سازمانی فعال</div>
         </div>
       </div>
 
       {acceptedOrder !== null ? (
-        <div className="dv-b2b-card" style={{ background: "var(--dv-success-bg, #EBF3EF)", borderColor: "rgba(43, 94, 75, 0.3)" }} role="status">
-          <h3 style={{ color: "var(--dv-success, #2B5E4B)", margin: 0 }}>✓ پیش‌فاکتور با موفقیت پذیرفته شد و سفارش ثبت گردید</h3>
-          <p style={{ margin: "8px 0 16px", color: "var(--dv-ink-soft, #594F53)" }}>
+        <div className="dv-b2b-card" style={{ background: "#EBF3EF", borderColor: "rgba(43, 94, 75, 0.3)", borderRadius: 24 }} role="status">
+          <h3 style={{ color: "#2B5E4B", margin: 0, display: "flex", alignItems: "center", gap: 8 }}>
+            <CheckCircle2 size={20} strokeWidth={2} aria-hidden="true" />
+            <span>پیش‌فاکتور با موفقیت پذیرفته شد و سفارش ثبت گردید</span>
+          </h3>
+          <p style={{ margin: "8px 0 16px", color: "#594F53" }}>
             کد رهگیری سفارش: <strong dir="ltr">{acceptedOrder}</strong>
           </p>
-          <Link href={`/orders/${acceptedOrder}`} className="dv-btn dv-btn-gold">
+          <Link href={`/orders/${acceptedOrder}`} className="dv-btn dv-btn-gold" style={{ background: "#5C2E42", color: "#FBF8F5", borderRadius: 14 }}>
             مشاهده جزئیات سفارش و پرداخت
           </Link>
         </div>
@@ -627,10 +683,7 @@ export default function OrgPortalPage() {
                               style={{ background: "none", border: "none", padding: 0, cursor: "pointer", fontWeight: 600, display: "inline-flex", alignItems: "center", gap: 6 }}
                               onClick={() => void handleOrgDownload(rfq.id, att.id, att.filename)}
                             >
-                              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                                <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z" />
-                                <polyline points="14 2 14 8 20 8" />
-                              </svg>
+                              <FileText size={14} strokeWidth={1.8} color="#5C2E42" aria-hidden="true" />
                               <span>{att.filename}</span>
                             </button>
                             <span className="dv-attach-size" style={{ fontSize: "0.8rem", color: "var(--dv-muted)" }}>
@@ -706,19 +759,13 @@ export default function OrgPortalPage() {
                           <div style={{ display: "flex", flexWrap: "wrap", gap: 20, marginTop: 10, fontSize: "0.85rem", color: "var(--dv-muted, #705649)" }}>
                             {latest.leadTimeDays ? (
                               <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                                  <circle cx="12" cy="12" r="10" />
-                                  <polyline points="12 6 12 12 16 14" />
-                                </svg>
+                                <Clock size={14} strokeWidth={1.8} color="#5C2E42" aria-hidden="true" />
                                 <span>زمان تحویل: {latest.leadTimeDays} روز کاری</span>
                               </span>
                             ) : null}
                             {latest.paymentTerms ? (
                               <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                                  <rect width="20" height="14" x="2" y="5" rx="2" />
-                                  <line x1="2" x2="22" y1="10" y2="10" />
-                                </svg>
+                                <CreditCard size={14} strokeWidth={1.8} color="#5C2E42" aria-hidden="true" />
                                 <span>نحوه تسویه: {latest.paymentTerms}</span>
                               </span>
                             ) : null}
@@ -794,11 +841,8 @@ export default function OrgPortalPage() {
                       ) : null}
                     </div>
                   ) : (
-                    <div style={{ background: "var(--dv-surface, #F2EEE9)", padding: "14px 18px", borderRadius: 12, color: "var(--dv-ink-soft, #594F53)", fontSize: "0.88rem", display: "flex", alignItems: "center", gap: 8 }}>
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--dv-action, #5C2E42)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }} aria-hidden="true">
-                        <circle cx="12" cy="12" r="10" />
-                        <polyline points="12 6 12 12 16 14" />
-                      </svg>
+                    <div style={{ background: "#F2EEE9", padding: "14px 18px", borderRadius: 16, color: "#594F53", fontSize: "0.88rem", display: "flex", alignItems: "center", gap: 8 }}>
+                      <Clock size={16} strokeWidth={1.8} color="#5C2E42" style={{ flexShrink: 0 }} aria-hidden="true" />
                       <span>استعلام در حال بررسی واحد فنی و بازرگانی است — پیش‌فاکتور قیمت پس از تعیین تخفیف سازمانی صادر خواهد شد.</span>
                     </div>
                   )}

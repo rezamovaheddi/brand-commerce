@@ -2,6 +2,7 @@
 
 import React, { useState, useMemo } from "react";
 import Link from "next/link";
+import { HelpCircle, MessageSquare, Minus, Phone, Plus, Search, Sparkles } from "lucide-react";
 
 const FAQ_CATEGORIES = [
   { id: "all", label: "همه موضوعات" },
@@ -78,17 +79,40 @@ export default function FaqPage() {
         <span>پرسش‌های متداول</span>
       </nav>
 
-      <section className="dv-editorial-hero">
-        <span className="dv-editorial-kicker">راهنمای خرید و استانداردهای بالینی</span>
+      <section
+        className="dv-editorial-hero"
+        style={{
+          background: "linear-gradient(135deg, #FBF8F5 0%, #F2EEE9 100%)",
+          border: "1px solid rgba(61, 31, 45, 0.1)",
+          borderRadius: 24,
+        }}
+      >
+        <span className="dv-editorial-kicker" style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+          <Sparkles size={14} strokeWidth={1.8} aria-hidden="true" />
+          راهنمای خرید و استانداردهای بالینی
+        </span>
         <h1 style={{ marginBottom: 12, color: "var(--dv-plum-deep, #3D1F2D)" }}>پرسش‌های متداول (FAQ)</h1>
         <p style={{ maxWidth: "60ch", color: "var(--dv-text-secondary, #594F53)", marginBottom: 20 }}>
           پاسخ شفاف درباره اصالت محصولات، زنجیره سرد، ارسال، بازگشت کالا و همکاری کلینیکی درمالایت.
         </p>
 
-        <div style={{ maxWidth: 480 }}>
+        <div style={{ maxWidth: 480, position: "relative" }}>
           <label htmlFor="faq-search" className="dv-sr-only">
             جستجو در پرسش‌های متداول
           </label>
+          <Search
+            size={18}
+            strokeWidth={1.75}
+            aria-hidden="true"
+            style={{
+              position: "absolute",
+              right: 14,
+              top: "50%",
+              transform: "translateY(-50%)",
+              color: "var(--dv-plum, #5C2E42)",
+              pointerEvents: "none",
+            }}
+          />
           <input
             id="faq-search"
             type="search"
@@ -96,6 +120,7 @@ export default function FaqPage() {
             placeholder="عبارت مورد نظر را جستجو کنید (مثلاً: زنجیره سرد، اصالت، ارسال)..."
             value={query}
             onChange={(e) => setQuery(e.target.value)}
+            style={{ paddingRight: 42, borderRadius: 14 }}
           />
         </div>
 
@@ -139,7 +164,17 @@ export default function FaqPage() {
           filtered.map((item) => {
             const isOpen = openId === item.id;
             return (
-              <article key={item.id} className="dv-surface-card" style={{ padding: 0, overflow: "hidden" }}>
+              <article
+                key={item.id}
+                className="dv-surface-card"
+                style={{
+                  padding: 0,
+                  overflow: "hidden",
+                  borderRadius: 24,
+                  background: "#FBF8F5",
+                  border: "1px solid rgba(61, 31, 45, 0.1)",
+                }}
+              >
                 <button
                   type="button"
                   aria-expanded={isOpen}
@@ -161,19 +196,18 @@ export default function FaqPage() {
                   <span
                     aria-hidden="true"
                     style={{
-                      width: 28,
-                      height: 28,
+                      width: 30,
+                      height: 30,
                       borderRadius: "50%",
-                      background: "var(--dv-whisper, #F6EFF2)",
-                      color: "var(--dv-plum, #5C2E42)",
+                      background: isOpen ? "var(--dv-plum, #5C2E42)" : "var(--dv-whisper, #F6EFF2)",
+                      color: isOpen ? "#FFFFFF" : "var(--dv-plum, #5C2E42)",
                       display: "inline-flex",
                       alignItems: "center",
                       justifyContent: "center",
                       flexShrink: 0,
-                      fontSize: "1.1rem",
                     }}
                   >
-                    {isOpen ? "−" : "+"}
+                    {isOpen ? <Minus size={16} strokeWidth={2} /> : <Plus size={16} strokeWidth={2} />}
                   </span>
                 </button>
                 {isOpen && (
@@ -204,23 +238,28 @@ export default function FaqPage() {
           alignItems: "center",
           justifyContent: "space-between",
           gap: 16,
-          background: "var(--dv-whisper, #F6EFF2)",
+          background: "#F2EEE9",
+          border: "1px solid rgba(61, 31, 45, 0.1)",
+          borderRadius: 24,
         }}
       >
         <div>
-          <h2 style={{ fontSize: "1.15rem", marginBottom: 4, color: "var(--dv-plum-deep, #3D1F2D)" }}>
-            پاسخ خود را پیدا نکردید؟
+          <h2 style={{ fontSize: "1.15rem", marginBottom: 4, color: "var(--dv-plum-deep, #3D1F2D)", display: "inline-flex", alignItems: "center", gap: 8 }}>
+            <HelpCircle size={18} strokeWidth={1.8} aria-hidden="true" style={{ color: "var(--dv-plum, #5C2E42)" }} />
+            <span>پاسخ خود را پیدا نکردید؟</span>
           </h2>
           <p style={{ margin: 0, fontSize: "0.88rem", color: "var(--dv-text-secondary, #594F53)" }}>
             کارشناسان پشتیبانی و مشاوران درموکازمتیک آماده پاسخ‌گویی به شما هستند.
           </p>
         </div>
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-          <Link href="/support" className="dv-pill-btn-primary">
-            ثبت تیکت پشتیبانی
+          <Link href="/support" className="dv-pill-btn-primary" style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+            <MessageSquare size={15} strokeWidth={1.8} aria-hidden="true" />
+            <span>ثبت تیکت پشتیبانی</span>
           </Link>
-          <Link href="/contact" className="dv-pill-btn-secondary">
-            تماس با ما
+          <Link href="/contact" className="dv-pill-btn-secondary" style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+            <Phone size={15} strokeWidth={1.8} aria-hidden="true" />
+            <span>تماس با ما</span>
           </Link>
         </div>
       </section>

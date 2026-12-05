@@ -185,6 +185,7 @@ export const CreateProductAdminSchema = z.object({
   usageFa: z.string().max(1000).optional(),
   cautionsFa: z.string().max(1000).optional(),
   phLevel: z.string().max(40).optional(),
+  originCountry: z.string().max(120).optional(),
   isFeatured: z.boolean().default(false),
   isNew: z.boolean().default(false),
   status: z.enum(["DRAFT", "ACTIVE", "ARCHIVED"]).default("DRAFT"),

@@ -326,9 +326,102 @@ export function PimCatalogPanel({
   const [cost, setCost] = useState("1350000");
   const [stock, setStock] = useState("30");
   const [inciText, setInciText] = useState("Aqua, Niacinamide, Panthenol, Glycerin");
+  const [descriptionFa, setDescriptionFa] = useState("");
+  const [volumeLabel, setVolumeLabel] = useState("30ml");
+  const [phLevel, setPhLevel] = useState("5.5");
+  const [originCountry, setOriginCountry] = useState("ایران / فرمولاسیون سوئیس");
+  const [status, setStatus] = useState<"ACTIVE" | "DRAFT" | "ARCHIVED">("ACTIVE");
   const [newCatSlug, setNewCatSlug] = useState("");
   const [newCatFa, setNewCatFa] = useState("");
   const [newCatEn, setNewCatEn] = useState("");
+
+  // Full Edit Modal state
+  const [editingProduct, setEditingProduct] = useState<AdminCatalogProduct | null>(null);
+  const [editNameFa, setEditNameFa] = useState("");
+  const [editNameEn, setEditNameEn] = useState("");
+  const [editSlug, setEditSlug] = useState("");
+  const [editCatSlug, setEditCatSlug] = useState("serums");
+  const [editStatus, setEditStatus] = useState<"ACTIVE" | "DRAFT" | "ARCHIVED">("ACTIVE");
+  const [editDescriptionFa, setEditDescriptionFa] = useState("");
+  const [editVolumeLabel, setEditVolumeLabel] = useState("");
+  const [editPhLevel, setEditPhLevel] = useState("");
+  const [editInciText, setEditInciText] = useState("");
+  const [editOriginCountry, setEditOriginCountry] = useState("");
+  const [editPriceMinor, setEditPriceMinor] = useState("");
+  const [editUnitCostMinor, setEditUnitCostMinor] = useState("");
+  const [editStock, setEditStock] = useState("");
+  const [editSku, setEditSku] = useState("");
+  const [editTitleFa, setEditTitleFa] = useState("");
+
+  function openEditModal(p: AdminCatalogProduct) {
+    setEditingProduct(p);
+    setEditNameFa(p.nameFa);
+    setEditNameEn(p.nameEn);
+    setEditSlug(p.slug);
+    const matchedCat = categories.find((c) => c.slug === p.categorySlug || c.nameFa === p.categoryNameFa);
+    setEditCatSlug(matchedCat?.slug ?? p.categorySlug ?? "serums");
+    setEditStatus(p.status);
+    setEditDescriptionFa(p.descriptionFa ?? "");
+    setEditVolumeLabel(p.volumeLabel ?? "");
+    setEditPhLevel(p.phLevel ?? "");
+    setEditInciText(p.inciText ?? "");
+    setEditOriginCountry(p.originCountry ?? "");
+    const v = p.variants[0];
+    setEditPriceMinor(v ? String(v.priceMinor) : "");
+    setEditUnitCostMinor(v && v.unitCostMinor !== undefined ? String(v.unitCostMinor) : "");
+    setEditStock(v ? String(v.onHand) : "");
+    setEditSku(v ? v.sku : "");
+    setEditTitleFa(v ? v.titleFa : "");
+  }
+
+  async function handleSaveEdit(e: FormEvent) {
+    e.preventDefault();
+    if (!editingProduct) return;
+    try {
+      await erpUpdateProduct(editingProduct.id, {
+        nameFa: editNameFa.trim(),
+        nameEn: editNameEn.trim(),
+        slug: editSlug.trim(),
+        categorySlug: editCatSlug,
+        status: editStatus,
+        descriptionFa: editDescriptionFa.trim() || null,
+        volumeLabel: editVolumeLabel.trim() || null,
+        phLevel: editPhLevel.trim() || null,
+        inciText: editInciText.trim() || null,
+        originCountry: editOriginCountry.trim() || null,
+      });
+      const v = editingProduct.variants[0];
+      if (v) {
+        const nextPrice = Number(editPriceMinor);
+        const nextCost = Number(editUnitCostMinor);
+        const nextStock = Number(editStock);
+        const variantPatch: Record<string, unknown> = {};
+        if (editSku.trim() && editSku.trim() !== v.sku) {
+          variantPatch.sku = editSku.trim();
+        }
+        if (editTitleFa.trim() && editTitleFa.trim() !== v.titleFa) {
+          variantPatch.titleFa = editTitleFa.trim();
+        }
+        if (Number.isFinite(nextPrice) && nextPrice >= 0 && nextPrice !== v.priceMinor) {
+          variantPatch.priceMinor = nextPrice;
+        }
+        if (editUnitCostMinor.trim() !== "" && Number.isFinite(nextCost) && nextCost >= 0 && nextCost !== v.unitCostMinor) {
+          variantPatch.unitCostMinor = nextCost;
+        }
+        if (editStock.trim() !== "" && Number.isInteger(nextStock) && nextStock >= 0 && nextStock !== v.onHand) {
+          variantPatch.stock = nextStock;
+        }
+        if (Object.keys(variantPatch).length > 0) {
+          await erpUpdateVariant(v.id, variantPatch);
+        }
+      }
+      flash(true, `محصول «${editNameFa.trim()}» با تمام فیلدها بروزرسانی شد.`);
+      setEditingProduct(null);
+      await onRefresh();
+    } catch (err) {
+      flash(false, err instanceof Error ? err.message : "خطا در ویرایش محصول");
+    }
+  }
 
   useEffect(() => {
     void erpListCategories().then((r) => setCategories(r.items)).catch(() => null);
@@ -342,11 +435,15 @@ export function PimCatalogPanel({
         nameFa: nameFa.trim(),
         nameEn: nameEn.trim(),
         categorySlug: catSlug,
+        descriptionFa: descriptionFa.trim() || undefined,
+        volumeLabel: volumeLabel.trim() || undefined,
+        phLevel: phLevel.trim() || undefined,
         inciText: inciText.trim(),
-        status: "ACTIVE",
+        originCountry: originCountry.trim() || undefined,
+        status,
         defaultVariant: {
           sku: sku.trim(),
-          titleFa: "حجم استاندارد کلینیکی",
+          titleFa: volumeLabel.trim() || "حجم استاندارد کلینیکی",
           titleEn: "Standard Size",
           priceMinor: Number(price),
           unitCostMinor: Number(cost),
@@ -357,6 +454,7 @@ export function PimCatalogPanel({
       setNameFa("");
       setNameEn("");
       setSku("");
+      setDescriptionFa("");
       flash(true, "محصول جدید در دیتابیس ایجاد و فوراً در فروشگاه و کاتالوگ فعال شد.");
       await onRefresh();
     } catch (err) {
@@ -382,7 +480,16 @@ export function PimCatalogPanel({
             <input aria-label="قیمت فروش (ریال)" type="number" value={price} onChange={(e) => setPrice(e.target.value)} placeholder="قیمت فروش (ریال)" style={inputStyle} />
             <input aria-label="بهای تمام‌شده COGS (ریال)" type="number" value={cost} onChange={(e) => setCost(e.target.value)} placeholder="بهای تمام‌شده (ریال)" style={inputStyle} />
             <input aria-label="موجودی اولیه" type="number" value={stock} onChange={(e) => setStock(e.target.value)} placeholder="موجودی اولیه" style={inputStyle} />
+            <input aria-label="حجم محصول" value={volumeLabel} onChange={(e) => setVolumeLabel(e.target.value)} placeholder="حجم (مثلاً 30ml)" style={{ ...inputStyle, direction: "ltr" }} />
+            <input aria-label="سطح pH" value={phLevel} onChange={(e) => setPhLevel(e.target.value)} placeholder="pH (مثلاً 5.5)" style={{ ...inputStyle, direction: "ltr" }} />
+            <input aria-label="کشور مبدا" value={originCountry} onChange={(e) => setOriginCountry(e.target.value)} placeholder="کشور مبدا / فرمولاسیون" style={inputStyle} />
+            <select aria-label="وضعیت انتشار" value={status} onChange={(e) => setStatus(e.target.value as "ACTIVE" | "DRAFT" | "ARCHIVED")} style={inputStyle}>
+              <option value="ACTIVE">ACTIVE (فعال)</option>
+              <option value="DRAFT">DRAFT (پیش‌نویس)</option>
+              <option value="ARCHIVED">ARCHIVED (بایگانی)</option>
+            </select>
           </div>
+          <textarea aria-label="توضیحات فارسی محصول" value={descriptionFa} onChange={(e) => setDescriptionFa(e.target.value)} placeholder="توضیحات کامل فارسی محصول..." rows={2} style={{ ...inputStyle, resize: "vertical" }} />
           <input aria-label="فهرست ترکیبات INCI" value={inciText} onChange={(e) => setInciText(e.target.value)} placeholder="ترکیبات INCI..." style={{ ...inputStyle, direction: "ltr" }} />
           <button type="submit" style={btnPrimary}>+ ثبت و انتشار فوری در فروشگاه</button>
         </form>
@@ -415,7 +522,7 @@ export function PimCatalogPanel({
                   "dermalight-catalog.csv",
                   ["SKU", "نام محصول", "وضعیت", "قیمت (ریال)", "موجودی"],
                   (products ?? []).flatMap((p) =>
-                    p.variants.map((v) => [v.sku, p.nameFa, p.status, v.priceMinor, 0]),
+                    p.variants.map((v) => [v.sku, p.nameFa, p.status, v.priceMinor, v.onHand]),
                   ),
                 )
               }
@@ -426,40 +533,129 @@ export function PimCatalogPanel({
           </div>
 
           <div style={{ borderTop: "1px solid #F2EEE9", paddingTop: 10, display: "grid", gap: 8, maxHeight: 240, overflowY: "auto" }}>
-            {(products ?? []).map((p) => (
-              <div key={p.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: "0.82rem", padding: "6px 8px", background: "#FFFFFF", borderRadius: 8 }}>
-                <span><strong>{p.nameFa}</strong> ({p.variants[0]?.sku})</span>
-                <div style={{ display: "flex", gap: 6 }}>
-                  <button
-                    type="button"
-                    onClick={async () => {
-                      await erpUpdateProduct(p.id, { status: p.status === "ACTIVE" ? "DRAFT" : "ACTIVE" });
-                      flash(true, `وضعیت ${p.nameFa} تغییر یافت.`);
-                      await onRefresh();
-                    }}
-                    style={{ ...btnSecondary, minHeight: 28, padding: "0 10px", fontSize: "0.72rem" }}
-                  >
-                    {p.status === "ACTIVE" ? "تبدیل به پیش‌نویس" : "انتشار"}
-                  </button>
-                  {p.variants[0] && (
+            {products === null ? (
+              <p style={{ margin: 0, fontSize: "0.82rem", color: "#705649" }}>در حال بارگذاری محصولات از پایگاه‌داده...</p>
+            ) : products.length === 0 ? (
+              <p style={{ margin: 0, fontSize: "0.82rem", color: "#705649" }}>هنوز محصولی ثبت نشده است.</p>
+            ) : (
+              products.map((p) => (
+                <div key={p.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: "0.82rem", padding: "6px 8px", background: "#FFFFFF", borderRadius: 8 }}>
+                  <span><strong>{p.nameFa}</strong> ({p.variants[0]?.sku ?? "بدون واریانت"})</span>
+                  <div style={{ display: "flex", gap: 6 }}>
+                    <button
+                      type="button"
+                      onClick={() => openEditModal(p)}
+                      style={{ ...btnSecondary, minHeight: 28, padding: "0 10px", fontSize: "0.72rem" }}
+                    >
+                      ویرایش کامل
+                    </button>
                     <button
                       type="button"
                       onClick={async () => {
-                        await erpUpdateVariant(p.variants[0].id, { priceMinor: p.variants[0].priceMinor + 50_000 });
-                        flash(true, "قیمت واریانت ۵۰٬۰۰۰ ریال بروزرسانی شد.");
-                        await onRefresh();
+                        try {
+                          await erpUpdateProduct(p.id, { status: p.status === "ACTIVE" ? "DRAFT" : "ACTIVE" });
+                          flash(true, `وضعیت ${p.nameFa} تغییر یافت.`);
+                          await onRefresh();
+                        } catch (err) {
+                          flash(false, err instanceof Error ? err.message : "خطا در تغییر وضعیت محصول");
+                        }
                       }}
                       style={{ ...btnSecondary, minHeight: 28, padding: "0 10px", fontSize: "0.72rem" }}
                     >
-                      +۵۰ هزار
+                      {p.status === "ACTIVE" ? "تبدیل به پیش‌نویس" : "انتشار"}
                     </button>
-                  )}
+                    {p.variants[0] && (
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          try {
+                            await erpUpdateVariant(p.variants[0].id, { priceMinor: p.variants[0].priceMinor + 50_000 });
+                            flash(true, "قیمت واریانت ۵۰٬۰۰۰ ریال بروزرسانی شد.");
+                            await onRefresh();
+                          } catch (err) {
+                            flash(false, err instanceof Error ? err.message : "خطا در بروزرسانی قیمت");
+                          }
+                        }}
+                        style={{ ...btnSecondary, minHeight: 28, padding: "0 10px", fontSize: "0.72rem" }}
+                      >
+                        +۵۰ هزار
+                      </button>
+                    )}
+                  </div>
                 </div>
-              </div>
-            ))}
+              ))
+            )}
           </div>
         </div>
       </div>
+
+      {editingProduct && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`ویرایش کامل ${editingProduct.nameFa}`}
+          style={{
+            position: "fixed",
+            inset: 0,
+            zIndex: 1000,
+            background: "rgba(28, 16, 22, 0.55)",
+            display: "grid",
+            placeItems: "center",
+            padding: 16,
+          }}
+        >
+          <form
+            onSubmit={handleSaveEdit}
+            style={{
+              ...cardStyle,
+              width: "min(680px, 100%)",
+              maxHeight: "90vh",
+              overflowY: "auto",
+              display: "grid",
+              gap: 12,
+              background: "#FFFFFF",
+            }}
+          >
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+              <h3 style={{ margin: 0, fontSize: "1.05rem", fontWeight: 800 }}>
+                ویرایش کامل محصول: {editingProduct.nameFa}
+              </h3>
+              <button type="button" onClick={() => setEditingProduct(null)} style={btnSecondary}>
+                بستن
+              </button>
+            </div>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
+              <input aria-label="ویرایش نام فارسی" value={editNameFa} onChange={(e) => setEditNameFa(e.target.value)} required placeholder="نام فارسی" style={inputStyle} />
+              <input aria-label="ویرایش نام انگلیسی" value={editNameEn} onChange={(e) => setEditNameEn(e.target.value)} required placeholder="English Name" style={{ ...inputStyle, direction: "ltr" }} />
+              <input aria-label="ویرایش نامک" value={editSlug} onChange={(e) => setEditSlug(e.target.value)} required placeholder="slug" style={{ ...inputStyle, direction: "ltr" }} />
+              <select aria-label="ویرایش دسته‌بندی" value={editCatSlug} onChange={(e) => setEditCatSlug(e.target.value)} style={inputStyle}>
+                {categories.map((c) => (
+                  <option key={c.id} value={c.slug}>{c.nameFa}</option>
+                ))}
+              </select>
+              <input aria-label="ویرایش قیمت فروش (ریال)" type="number" value={editPriceMinor} onChange={(e) => setEditPriceMinor(e.target.value)} placeholder="قیمت فروش (ریال)" style={inputStyle} />
+              <input aria-label="ویرایش بهای تمام‌شده (ریال)" type="number" value={editUnitCostMinor} onChange={(e) => setEditUnitCostMinor(e.target.value)} placeholder="بهای تمام‌شده (ریال)" style={inputStyle} />
+              <input aria-label="ویرایش موجودی" type="number" value={editStock} onChange={(e) => setEditStock(e.target.value)} placeholder="موجودی" style={inputStyle} />
+              <input aria-label="ویرایش کد SKU" value={editSku} onChange={(e) => setEditSku(e.target.value)} placeholder="کد SKU" style={{ ...inputStyle, direction: "ltr" }} />
+              <input aria-label="ویرایش عنوان واریانت" value={editTitleFa} onChange={(e) => setEditTitleFa(e.target.value)} placeholder="عنوان واریانت (مثلاً ۵۰ میلی‌لیتر)" style={inputStyle} />
+              <input aria-label="ویرایش حجم" value={editVolumeLabel} onChange={(e) => setEditVolumeLabel(e.target.value)} placeholder="حجم (مثلاً 30ml)" style={{ ...inputStyle, direction: "ltr" }} />
+              <input aria-label="ویرایش pH" value={editPhLevel} onChange={(e) => setEditPhLevel(e.target.value)} placeholder="pH (مثلاً 5.5)" style={{ ...inputStyle, direction: "ltr" }} />
+              <input aria-label="ویرایش کشور مبدا" value={editOriginCountry} onChange={(e) => setEditOriginCountry(e.target.value)} placeholder="کشور مبدا" style={inputStyle} />
+              <select aria-label="ویرایش وضعیت" value={editStatus} onChange={(e) => setEditStatus(e.target.value as "ACTIVE" | "DRAFT" | "ARCHIVED")} style={inputStyle}>
+                <option value="ACTIVE">ACTIVE (فعال)</option>
+                <option value="DRAFT">DRAFT (پیش‌نویس)</option>
+                <option value="ARCHIVED">ARCHIVED (بایگانی)</option>
+              </select>
+            </div>
+            <textarea aria-label="ویرایش توضیحات فارسی" value={editDescriptionFa} onChange={(e) => setEditDescriptionFa(e.target.value)} placeholder="توضیحات فارسی محصول..." rows={3} style={{ ...inputStyle, resize: "vertical" }} />
+            <input aria-label="ویرایش ترکیبات INCI" value={editInciText} onChange={(e) => setEditInciText(e.target.value)} placeholder="ترکیبات INCI..." style={{ ...inputStyle, direction: "ltr" }} />
+            <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
+              <button type="button" onClick={() => setEditingProduct(null)} style={btnSecondary}>انصراف</button>
+              <button type="submit" style={btnPrimary}>ذخیره تغییرات محصول</button>
+            </div>
+          </form>
+        </div>
+      )}
     </div>
   );
 }
@@ -800,10 +996,10 @@ export function FinancePromosRmaPanel({
       setCoupons(c.items);
       setReturns(r.items);
       setTrialBalance(tb);
-    } catch {
-      /* ignore */
+    } catch (err) {
+      flash(false, err instanceof Error ? err.message : "خطا در بارگذاری اطلاعات مالی و کدهای تخفیف");
     }
-  }, []);
+  }, [flash]);
 
   useEffect(() => {
     void loadAll();
@@ -1089,10 +1285,10 @@ export function ErpStaffRbacPanel({ flash }: { flash: (ok: boolean, msg: string)
     try {
       const res = await erpListStaff();
       setStaff(res.items);
-    } catch {
-      /* ignore */
+    } catch (err) {
+      flash(false, err instanceof Error ? err.message : "خطا در بارگذاری فهرست اپراتورها");
     }
-  }, []);
+  }, [flash]);
 
   useEffect(() => {
     void loadAll();
@@ -1235,10 +1431,10 @@ export function ErpCustomersCrmPanel({ flash }: { flash: (ok: boolean, msg: stri
     try {
       const res = await erpListCustomers(q);
       setCustomers(res.items);
-    } catch {
-      /* ignore */
+    } catch (err) {
+      flash(false, err instanceof Error ? err.message : "خطا در بارگذاری پرونده مشتریان");
     }
-  }, []);
+  }, [flash]);
 
   useEffect(() => {
     void loadAll();

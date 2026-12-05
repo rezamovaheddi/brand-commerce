@@ -297,7 +297,7 @@ export default function CheckoutPage() {
 
       {/* Intro */}
       <section className="dv-page-intro">
-        <span className="dv-section-kicker">پرداخت امن درمالایت</span>
+        <span className="dv-section-kicker">ثبت سفارش و هماهنگی با کارشناس</span>
         <h1>تسویه‌حساب و ثبت سفارش</h1>
         <p>سبد خرید خود را مرور کنید، نشانی ارسال با زنجیره سرد را ثبت نمایید و سفارش را نهایی کنید.</p>
       </section>
@@ -807,8 +807,8 @@ export default function CheckoutPage() {
               </div>
 
               <div className="dv-payment-offline" style={{ marginTop: 18 }}>
-                <strong>تأیید و پرداخت امن سفارش</strong>
-                <p>با زدن دکمه زیر، سفارش شما ثبت شده و به صفحه فاکتور و پیگیری منتقل می‌شوید.</p>
+                <strong>تأیید نهایی و تماس کارشناس درمالایت</strong>
+                <p>با ثبت سفارش، کارشناسان تخصصی ما جهت هماهنگی نحوه تسویه حساب و راهنمای دقیق استفاده از محصولات با شما تماس می‌گیرند.</p>
               </div>
 
               {/* Baymard: the final amount must sit next to the final action —
@@ -835,7 +835,7 @@ export default function CheckoutPage() {
                   onClick={() => void handleSubmitOrder()}
                   style={{ minHeight: 46, paddingInline: 24 }}
                 >
-                  {busyAction ? "در حال ثبت سفارش..." : "ثبت نهایی سفارش و پرداخت امن ←"}
+                  {busyAction ? "در حال ثبت سفارش..." : "ثبت نهایی سفارش ←"}
                 </button>
               </div>
             </section>

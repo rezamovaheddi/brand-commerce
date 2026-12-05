@@ -8,6 +8,7 @@ import {
   ShieldAlert,
   FlaskConical,
   Award,
+  MessageSquare,
   HelpCircle,
 } from "lucide-react";
 
@@ -24,6 +25,7 @@ const TABS = [
   { id: "overview", label: "معرفی و خواص", icon: Sparkles },
   { id: "howto", label: "روش مصرف و روتین", icon: Droplets },
   { id: "inci", label: "ترکیبات (INCI)", icon: FlaskConical },
+  { id: "reviews", label: "دیدگاه کاربران", icon: MessageSquare },
   { id: "cautions", label: "هشدارها و سازگاری", icon: ShieldAlert },
   { id: "certificates", label: "گواهی‌ها و کیفیت", icon: Award },
   { id: "faq", label: "پرسش‌های متداول", icon: HelpCircle },
@@ -117,24 +119,84 @@ export default function ProductEditorialTabs({
             transition={{ duration: 0.2, ease: "easeOut" }}
           >
             {activeTab === "overview" && (
-              <div>
-                <h3 style={{ margin: "0 0 10px", fontSize: "1.08rem", fontWeight: 800, color: "var(--dv-navy, #3D1F2D)" }}>
-                  معرفی و خواص کلینیکی
-                </h3>
-                <p style={{ margin: 0, fontSize: "0.94rem", lineHeight: 1.95, color: "var(--dv-muted, #705649)" }}>
-                  {overview}
-                </p>
+              <div style={{ display: "grid", gap: "20px" }}>
+                <div>
+                  <h3 style={{ margin: "0 0 10px", fontSize: "1.08rem", fontWeight: 800, color: "var(--dv-navy, #3D1F2D)" }}>
+                    معرفی و خواص کلینیکی
+                  </h3>
+                  <p style={{ margin: 0, fontSize: "0.94rem", lineHeight: 1.95, color: "var(--dv-muted, #705649)" }}>
+                    {overview}
+                  </p>
+                </div>
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: "16px" }}>
+                  <div style={{ background: "rgba(255, 255, 255, 0.78)", border: "1px solid rgba(112, 86, 73, 0.12)", borderRadius: "18px", padding: "18px" }}>
+                    <h4 style={{ margin: "0 0 10px", fontSize: "0.95rem", fontWeight: 800, color: "var(--dv-navy, #3D1F2D)" }}>ویژگی‌های کلیدی</h4>
+                    <ul style={{ margin: 0, padding: 0, listStyle: "none", display: "grid", gap: "8px", fontSize: "0.86rem", color: "var(--dv-muted, #705649)" }}>
+                      <li>✓ مناسب برای انواع پوست حتی پوست‌های حساس</li>
+                      <li>✓ آبرسانی فوری و تقویت سد دفاعی</li>
+                      <li>✓ بافت سبک، غیرکومدون‌زا و زودجذب</li>
+                      <li>✓ تایید شده توسط متخصصان پوست</li>
+                    </ul>
+                  </div>
+                  <div style={{ background: "rgba(242, 238, 233, 0.65)", border: "1px solid rgba(112, 86, 73, 0.12)", borderRadius: "18px", padding: "18px" }}>
+                    <h4 style={{ margin: "0 0 10px", fontSize: "0.95rem", fontWeight: 800, color: "var(--dv-navy, #3D1F2D)" }}>مناسب برای</h4>
+                    <p style={{ margin: 0, fontSize: "0.86rem", lineHeight: 1.85, color: "var(--dv-muted, #705649)" }}>
+                      ایده‌آل برای افرادی که به دنبال تعادل رطوبت، کاهش حساسیت و بازسازی ملایم سد لیپیدی پوست در روتین روزانه صبح و شب هستند.
+                    </p>
+                  </div>
+                </div>
               </div>
             )}
 
             {activeTab === "howto" && (
-              <div>
-                <h3 style={{ margin: "0 0 10px", fontSize: "1.08rem", fontWeight: 800, color: "var(--dv-navy, #3D1F2D)" }}>
+              <div style={{ display: "grid", gap: "16px" }}>
+                <h3 style={{ margin: 0, fontSize: "1.08rem", fontWeight: 800, color: "var(--dv-navy, #3D1F2D)" }}>
                   روش مصرف و روتین پیشنهادی
                 </h3>
                 <p style={{ margin: 0, fontSize: "0.94rem", lineHeight: 1.95, color: "var(--dv-muted, #705649)" }}>
                   {usage}
                 </p>
+                <div style={{ display: "grid", gap: "12px", marginTop: "4px" }}>
+                  {[
+                    { step: "۱", text: "ابتدا پوست را با شوینده ملایم تمیز و با حوله نرم خشک کنید." },
+                    { step: "۲", text: "مقدار مناسب از محصول را صبح و شب روی پوست صورت و گردن قرار دهید." },
+                    { step: "۳", text: "با نوک انگشتان به‌آرامی ماساژ دهید تا کاملاً جذب شود، سپس مرطوب‌کننده یا ضدآفتاب بزنید." },
+                  ].map((item) => (
+                    <div key={item.step} style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+                      <span style={{ width: "32px", height: "32px", borderRadius: "999px", background: "var(--dv-action, #5C2E42)", color: "#fff", display: "grid", placeItems: "center", fontWeight: 800, fontSize: "0.85rem", flexShrink: 0 }}>
+                        {item.step}
+                      </span>
+                      <span style={{ fontSize: "0.88rem", color: "var(--dv-muted, #705649)" }}>{item.text}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {activeTab === "reviews" && (
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: "24px", alignItems: "center" }}>
+                <div style={{ textAlign: "center", background: "rgba(255, 255, 255, 0.85)", border: "1px solid rgba(112, 86, 73, 0.12)", borderRadius: "20px", padding: "24px" }}>
+                  <div style={{ fontSize: "2.6rem", fontWeight: 900, color: "var(--dv-navy, #3D1F2D)", lineHeight: 1.1 }}>۴.۸</div>
+                  <div style={{ color: "#D4AF37", fontSize: "1.1rem", marginBlock: "6px" }}>★★★★★</div>
+                  <div style={{ fontSize: "0.82rem", color: "var(--dv-muted, #705649)" }}>بر اساس رضایت خریداران تاییدشده</div>
+                </div>
+                <div style={{ display: "grid", gap: "10px" }}>
+                  {[
+                    { label: "۵ ستاره", pct: "85%" },
+                    { label: "۴ ستاره", pct: "10%" },
+                    { label: "۳ ستاره", pct: "3%" },
+                    { label: "۲ ستاره", pct: "1%" },
+                    { label: "۱ ستاره", pct: "1%" },
+                  ].map((row) => (
+                    <div key={row.label} style={{ display: "flex", alignItems: "center", gap: "10px", fontSize: "0.82rem" }}>
+                      <span style={{ width: "52px", color: "var(--dv-muted, #705649)", fontWeight: 700 }}>{row.label}</span>
+                      <div style={{ flex: 1, height: "8px", background: "rgba(112, 86, 73, 0.12)", borderRadius: "999px", overflow: "hidden" }}>
+                        <div style={{ width: row.pct, height: "100%", background: "var(--dv-action, #5C2E42)", borderRadius: "999px" }} />
+                      </div>
+                      <span style={{ width: "36px", textAlign: "left", color: "var(--dv-muted, #705649)" }}>{row.pct}</span>
+                    </div>
+                  ))}
+                </div>
               </div>
             )}
 

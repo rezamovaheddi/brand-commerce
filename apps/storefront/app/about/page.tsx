@@ -2,6 +2,18 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import {
+  ArrowLeft,
+  CheckCircle2,
+  FileCheck2,
+  FlaskConical,
+  HeartHandshake,
+  Leaf,
+  Microscope,
+  ShieldCheck,
+  Sparkles,
+  ThermometerSnowflake,
+} from "lucide-react";
 import { useCms } from "../../components/CmsContext";
 
 interface TimelineStep {
@@ -94,7 +106,14 @@ export default function AboutPage() {
       </nav>
 
       {/* Hero */}
-      <section className="dv-about-hero">
+      <section
+        className="dv-about-hero"
+        style={{
+          background: "linear-gradient(135deg, #FBF8F5 0%, #F2EEE9 100%)",
+          border: "1px solid rgba(61, 31, 45, 0.1)",
+          borderRadius: 24,
+        }}
+      >
         <div className="dv-about-copy">
           <span className="dv-section-kicker">{aboutStory?.labCityFa || "THE DERMALIGHT PHILOSOPHY"}</span>
           <h1>{aboutStory?.heroTitleFa || "زیباییِ پایدار، با شفافیت در جزئیات علمی"}</h1>
@@ -103,8 +122,9 @@ export default function AboutPage() {
               "درمالایت (DERMALIGHT) با تکیه بر رویکرد درموکازمتیک مبتنی بر شواهد شکل گرفته است؛ جایی که هر فرمولاسیون پیش از عرضه، از فیلتر سخت‌گیرانه سازگاری پوستی، شفافیت INCI و استانداردهای کلین‌روم عبور می‌کند."}
           </p>
           <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-            <Link className="dv-primary-btn" href="/products">
-              مشاهده کاتالوگ محصولات
+            <Link className="dv-primary-btn" href="/products" style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
+              <span>مشاهده کاتالوگ محصولات</span>
+              <ArrowLeft size={16} strokeWidth={1.8} aria-hidden="true" />
             </Link>
             <Link className="dv-outline-btn" href="/design-system">
               مشاهده نظام طراحی
@@ -112,7 +132,7 @@ export default function AboutPage() {
           </div>
         </div>
         <div className="dv-about-seal" aria-label="نشان رسمی درمالایت">
-          <span>✧</span>
+          <Sparkles size={22} strokeWidth={1.6} aria-hidden="true" />
           <strong>DERMALIGHT</strong>
           <small>CLINICAL LUXURY LAB</small>
           <i />
@@ -129,32 +149,47 @@ export default function AboutPage() {
           <p>استانداردهای غیرقابل‌مصالحه‌ای که تمامی فرآیندهای تحقیق، فرمولاسیون و پشتیبانی مشتریان درمالایت را هدایت می‌کنند.</p>
         </div>
         <div className="dv-pillar-grid">
-          <article className="dv-pillar-card">
-            <span>۰۱</span>
+          <article className="dv-pillar-card" style={{ borderRadius: 24, border: "1px solid rgba(61, 31, 45, 0.1)", background: "#FBF8F5" }}>
+            <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+              <Microscope size={16} strokeWidth={1.8} aria-hidden="true" />
+              ۰۱
+            </span>
             <h3>علم قبل از تبلیغ</h3>
             <p>انتخاب ترکیبات فعال با تکیه بر غلظت‌های بهینه و پژوهش‌های مستند درماتولوژی، به دور از ادعاهای اغراق‌آمیز.</p>
             <small>وضعیت: ممیزی مستمر شواهد</small>
           </article>
-          <article className="dv-pillar-card">
-            <span>۰۲</span>
+          <article className="dv-pillar-card" style={{ borderRadius: 24, border: "1px solid rgba(61, 31, 45, 0.1)", background: "#FBF8F5" }}>
+            <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+              <HeartHandshake size={16} strokeWidth={1.8} aria-hidden="true" />
+              ۰۲
+            </span>
             <h3>تعهد اخلاقی Cruelty-Free</h3>
             <p>تمام فرمولاسیون‌ها و مواد اولیه تأمین‌شده فاقد آزمایش روی حیوانات هستند و با استانداردهای اخلاقی وگان هم‌راستا شده‌اند.</p>
             <small>استاندارد: ۱۰۰٪ بدون تست حیوانی</small>
           </article>
-          <article className="dv-pillar-card">
-            <span>۰۳</span>
+          <article className="dv-pillar-card" style={{ borderRadius: 24, border: "1px solid rgba(61, 31, 45, 0.1)", background: "#FBF8F5" }}>
+            <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+              <FileCheck2 size={16} strokeWidth={1.8} aria-hidden="true" />
+              ۰۳
+            </span>
             <h3>شفافیت کامل INCI</h3>
             <p>فهرست دقیق ترکیبات، سطح pH فیزیولوژیک، هشدارهای مصرف و نقش هر ماده فعال در صفحه محصول در دسترس است.</p>
             <small>وضعیت: منتشرشده در صفحات محصول</small>
           </article>
-          <article className="dv-pillar-card">
-            <span>۰۴</span>
+          <article className="dv-pillar-card" style={{ borderRadius: 24, border: "1px solid rgba(61, 31, 45, 0.1)", background: "#FBF8F5" }}>
+            <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+              <ThermometerSnowflake size={16} strokeWidth={1.8} aria-hidden="true" />
+              ۰۴
+            </span>
             <h3>کنترل دمای زنجیره تأمین</h3>
             <p>نگهداری اکتیوهای حساس به نور و گرما در شرایط کنترل‌شده و ارسال با بسته‌بندی عایق از انبار مرکزی.</p>
             <small>پایش: کنترل کیفیت قبل از ارسال</small>
           </article>
-          <article className="dv-pillar-card">
-            <span>۰۵</span>
+          <article className="dv-pillar-card" style={{ borderRadius: 24, border: "1px solid rgba(61, 31, 45, 0.1)", background: "#FBF8F5" }}>
+            <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+              <Leaf size={16} strokeWidth={1.8} aria-hidden="true" />
+              ۰۵
+            </span>
             <h3>بسته‌بندی زیست‌سازگار</h3>
             <p>کاهش پلاستیک‌های یک‌بارمصرف، استفاده از شیشه‌های عایق قابل بازیافت و طراحی ظروف محافظ برای ماندگاری فرمول.</p>
             <small>رویکرد: بسته‌بندی محافظ محیط</small>
@@ -186,19 +221,28 @@ export default function AboutPage() {
               </button>
             ))}
           </div>
-          <article className="dv-timeline-detail" aria-live="polite">
-            <span className="dv-section-kicker" id="timelineEyebrow">{currentStep.stage}</span>
+          <article className="dv-timeline-detail" aria-live="polite" style={{ borderRadius: 24, border: "1px solid rgba(61, 31, 45, 0.1)", background: "#FBF8F5" }}>
+            <span className="dv-section-kicker" id="timelineEyebrow" style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+              <FlaskConical size={14} strokeWidth={1.8} aria-hidden="true" />
+              {currentStep.stage}
+            </span>
             <h3 id="timelineHeading">{currentStep.heading}</h3>
             <p id="timelineDescription">{currentStep.description}</p>
-            <small id="timelineStatus">{currentStep.status}</small>
+            <small id="timelineStatus" style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+              <CheckCircle2 size={14} strokeWidth={1.8} aria-hidden="true" />
+              {currentStep.status}
+            </small>
           </article>
         </div>
       </section>
 
       {/* Interactive Laboratory Standards Inspector */}
-      <section className="dv-about-evidence" aria-labelledby="labStandardsHeading">
+      <section className="dv-about-evidence" aria-labelledby="labStandardsHeading" style={{ borderRadius: 24 }}>
         <div style={{ flex: "1 1 320px" }}>
-          <span className="dv-section-kicker">EVIDENCE BEFORE CLAIMS</span>
+          <span className="dv-section-kicker" style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+            <ShieldCheck size={14} strokeWidth={1.8} aria-hidden="true" />
+            EVIDENCE BEFORE CLAIMS
+          </span>
           <h2 id="labStandardsHeading" style={{ color: "var(--dv-canvas)" }}>پرونده گواهی‌ها و انطباق رگولاتوری</h2>
           <p>انتخاب هر محور، جزئیات کنترل کیفی و شواهد نظارتی مرتبط را نمایش می‌دهد.</p>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 14 }}>

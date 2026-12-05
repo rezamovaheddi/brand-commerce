@@ -54,6 +54,18 @@ export class ErpPublicController {
     return this.erpService.redeemLoyaltyToCoupon(phone, Number(body.pointsToRedeem), body.rewardTitleFa || 'تخفیف باشگاه');
   }
 
+  @Post('customer/loyalty/referral/claim')
+  @ApiOperation({ summary: 'ثبت کد معرف و دریافت امتیاز خوش‌آمدگویی و پاداش معرف' })
+  claimReferral(@Body() body: { phone: string; referralCode: string }) {
+    return this.erpService.claimReferral(body.phone ?? '', body.referralCode ?? '');
+  }
+
+  @Post('customer/loyalty/wheel/spin')
+  @ApiOperation({ summary: 'چرخاندن سرورمحور گردونه شانس و صدور کد تخفیف یا امتیاز واقعی' })
+  spinWheel(@Body() body: { phone?: string }) {
+    return this.erpService.spinLoyaltyWheel(body.phone);
+  }
+
   @Post('returns')
   @ApiOperation({ summary: 'ثبت درخواست مرجوعی کالا (RMA) توسط مشتری' })
   createReturn(

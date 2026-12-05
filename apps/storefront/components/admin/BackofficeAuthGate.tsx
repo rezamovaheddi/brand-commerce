@@ -62,7 +62,7 @@ export default function BackofficeAuthGate({ title, subtitle, onAuthenticated }:
   }
 
   return (
-    <div className="dv-bo-auth">
+    <div className="dv-bo-auth" style={{ paddingTop: "clamp(96px, 11vw, 120px)", paddingBottom: 48 }}>
       <div className="dv-bo-auth-card">
         <span className="dv-bo-eyebrow" style={{ marginBottom: 14 }}>
           پلتفرم یکپارچه مدیریت و محتوای درمالایت

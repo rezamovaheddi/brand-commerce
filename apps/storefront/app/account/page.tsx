@@ -297,6 +297,9 @@ export default function AccountPage() {
       setPhone(verifiedPhone);
       setSavedCustomerPhone(verifiedPhone);
       setAddrForm((prev) => ({ ...prev, phone: prev.phone || verifiedPhone }));
+      if (authMode === "register" && registerName.trim()) {
+        await saveServerCustomerProfile(verifiedPhone, { fullName: registerName.trim() }).catch(() => null);
+      }
       setOtpStep("phone");
       setOtpCode("");
       setDevOtpHint(null);
@@ -372,7 +375,7 @@ export default function AccountPage() {
           style={{
             position: "relative",
             display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(min(320px, 100%), 1fr))",
+            gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 280px), 1fr))",
             gap: "24px",
             alignItems: "stretch",
             maxWidth: "980px",
@@ -477,7 +480,7 @@ export default function AccountPage() {
                     setOtpError(null);
                   }}
                   style={{
-                    minHeight: 42,
+                    minHeight: 44,
                     borderRadius: "10px",
                     border: "none",
                     cursor: "pointer",
@@ -877,12 +880,12 @@ export default function AccountPage() {
       ) : (
         <section
           style={{
-            background: "var(--dv-paper, #FFFFFF)",
+            background: "linear-gradient(135deg, #fffdf9 0%, #f6efe8 100%)",
             border: "1px solid var(--dv-sand, #E8E2DC)",
-            borderRadius: "22px",
-            padding: "1.5rem",
+            borderRadius: "24px",
+            padding: "1.6rem 1.75rem",
             marginBottom: "1.5rem",
-            boxShadow: "inset 0 1px 0 rgba(255, 255, 255, 0.75), 0 8px 24px rgba(31, 26, 28, 0.04)",
+            boxShadow: "inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 12px 32px rgba(61, 31, 45, 0.05)",
             transition: "box-shadow 200ms ease, border-color 200ms ease",
           }}
         >
@@ -929,7 +932,7 @@ export default function AccountPage() {
       <div
         style={{
           display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))",
+          gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 200px), 1fr))",
           gap: 14,
           marginBottom: "1.75rem",
         }}
@@ -1129,7 +1132,7 @@ export default function AccountPage() {
               </Link>
             </div>
           ) : (
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 16 }}>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 260px), 1fr))", gap: 16 }}>
               {wishlist.map((item) => (
                 <article
                   key={item.sku}
@@ -1292,7 +1295,7 @@ export default function AccountPage() {
 
       {/* Tab 4: Skin Profile & Saved Address Book */}
       {activeTab === "profile" && (
-        <section id="profile" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(310px, 100%), 1fr))", gap: 20 }}>
+        <section id="profile" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 280px), 1fr))", gap: 20 }}>
           {/* Skin Profile */}
           <div
             style={{
@@ -1593,7 +1596,7 @@ export default function AccountPage() {
           </div>
 
           {/* Live Loyalty Ledger + Skin-Matched Product Suggestions */}
-          <div style={{ gridColumn: "1 / -1", display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(300px, 100%), 1fr))", gap: 20 }}>
+          <div style={{ gridColumn: "1 / -1", display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 280px), 1fr))", gap: 20 }}>
             <div style={{ background: "var(--dv-paper, #FFFFFF)", border: "1px solid var(--dv-sand, #E8E2DC)", borderRadius: 20, padding: 24 }}>
               <span className="dv-section-kicker">LIVE LOYALTY LEDGER</span>
               <h2 style={{ fontSize: "1.12rem", color: "var(--dv-navy, #3D1F2D)", margin: "4px 0 10px" }}>
@@ -1616,8 +1619,8 @@ export default function AccountPage() {
                         localStorage.setItem("dermavia_v6_selected_coupon", res.code);
                       }
                       await loadData(phone);
-                    } catch {
-                      /* handled cleanly */
+                    } catch (err) {
+                      setProfileNotice(err instanceof Error ? err.message : "خطا در تبدیل امتیاز به کد تخفیف");
                     }
                   }}
                 >

@@ -254,6 +254,9 @@ export interface ServerCustomerProfile {
   loyaltyPoints: number;
   loyaltyTier: string;
   loyaltyLedger: Array<{ id: string; deltaPoints: number; reason: string; note?: string | null; createdAt: string }>;
+  referralCode?: string | null;
+  referredBy?: string | null;
+  referralCount?: number;
 }
 
 export const fetchServerCustomerProfile = (phone: string) =>
@@ -264,6 +267,25 @@ export const redeemLoyaltyToServerCoupon = (phone: string, pointsToRedeem: numbe
   erpFetch<{ code: string; discountPercent: number; pointsSpent: number }>(
     `/customer/loyalty/${encodeURIComponent(phone)}/redeem`,
     { method: "POST", body: JSON.stringify({ pointsToRedeem, rewardTitleFa }) },
+    false,
+  );
+export const claimReferralCode = (phone: string, referralCode: string) =>
+  erpFetch<{ ok: boolean; inviteePointsAdded: number; referrerPointsAdded: number; newPoints: number; newTier: string }>(
+    `/customer/loyalty/referral/claim`,
+    { method: "POST", body: JSON.stringify({ phone, referralCode }) },
+    false,
+  );
+export const spinLoyaltyWheel = (phone?: string) =>
+  erpFetch<{
+    prizeIndex: number;
+    label: string;
+    code: string;
+    pointsAwarded: number;
+    couponCode: string | null;
+    newPoints: number | null;
+  }>(
+    `/customer/loyalty/wheel/spin`,
+    { method: "POST", body: JSON.stringify({ phone }) },
     false,
   );
 

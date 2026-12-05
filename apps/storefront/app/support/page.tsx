@@ -2,6 +2,23 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import {
+  ArrowLeft,
+  Check,
+  CheckCircle2,
+  ChevronDown,
+  Clock,
+  Copy,
+  MessageSquare,
+  Microscope,
+  Search,
+  Send,
+  ShieldCheck,
+  Sparkles,
+  Stethoscope,
+  Ticket as TicketIcon,
+  User,
+} from "lucide-react";
 import type { Ticket, TicketCategory } from "@bc/contracts";
 import { useCms } from "../../components/CmsContext";
 import {
@@ -223,47 +240,116 @@ export default function SupportPage() {
       </nav>
 
       {/* Hero */}
-      <div className="dv-b2b-hero" style={{ textAlign: "center", padding: "44px 24px" }}>
-        <span className="dv-badge" style={{ background: "var(--dv-rose-mist, #F6EFF2)", color: "var(--dv-action, #5C2E42)", border: "1px solid var(--dv-dusty-rose, #C9A875)", fontWeight: 700, marginBottom: 12 }}>
-          HUMAN CLINICAL SUPPORT
+      <div
+        className="dv-b2b-hero"
+        style={{
+          textAlign: "center",
+          padding: "44px 28px",
+          background: "var(--dv-canvas, #FBF8F5)",
+          border: "1px solid var(--dv-hairline, #E8E2DC)",
+          borderRadius: 24,
+          marginBottom: 28,
+        }}
+      >
+        <span
+          className="dv-badge"
+          style={{
+            display: "inline-flex",
+            alignItems: "center",
+            gap: 6,
+            background: "var(--dv-surface, #F2EEE9)",
+            color: "var(--dv-action, #5C2E42)",
+            border: "1px solid var(--dv-hairline, #E8E2DC)",
+            fontWeight: 700,
+            marginBottom: 14,
+            padding: "6px 14px",
+            borderRadius: 9999,
+          }}
+        >
+          <Sparkles size={13} strokeWidth={1.8} aria-hidden="true" />
+          <span>HUMAN CLINICAL SUPPORT</span>
         </span>
-        <h1 className="dv-b2b-header-title" style={{ fontSize: "2.2rem", margin: "0 0 14px", fontWeight: 800 }}>
+        <h1
+          className="dv-b2b-header-title"
+          style={{
+            fontSize: "clamp(1.7rem, 3vw, 2.25rem)",
+            margin: "0 0 14px",
+            fontWeight: 800,
+            color: "var(--dv-plum-deep, #3D1F2D)",
+          }}
+        >
           مرکز پشتیبانی و ارتباط با مشتریان DERMALIGHT
         </h1>
-        <p className="dv-b2b-header-desc" style={{ maxWidth: 780, margin: "0 auto 24px", lineHeight: 1.8 }}>
+        <p
+          className="dv-b2b-header-desc"
+          style={{
+            maxWidth: 740,
+            margin: "0 auto 26px",
+            lineHeight: 1.85,
+            color: "var(--dv-muted, #705649)",
+          }}
+        >
           پاسخگویی انسانی، بدون ربات‌های خودکار. برای پیگیری سفارش، مشاوره اختصاصی پوست، گزارش عوارض یا سؤالات فروش تیکت ثبت نمایید؛ کارشناسان بالینی در اسرع وقت پاسخگوی شما خواهند بود.
         </p>
 
         {/* Quick Trust Badges */}
-        <div style={{ display: "flex", justifyContent: "center", flexWrap: "wrap", gap: 14 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 6, background: "var(--dv-paper, #FFFFFF)", padding: "8px 16px", borderRadius: 9999, border: "1px solid var(--dv-sand, #E8E2DC)", fontSize: "0.82rem", color: "var(--dv-ink, #1F1A1C)" }}>
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--dv-action, #5C2E42)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <circle cx="12" cy="12" r="10" />
-              <polyline points="12 6 12 12 16 14" />
-            </svg>
+        <div style={{ display: "flex", justifyContent: "center", flexWrap: "wrap", gap: 12 }}>
+          <div
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: 8,
+              background: "var(--dv-paper, #FFFFFF)",
+              padding: "8px 16px",
+              borderRadius: 9999,
+              border: "1px solid var(--dv-hairline, #E8E2DC)",
+              fontSize: "0.82rem",
+              color: "var(--dv-plum-deep, #3D1F2D)",
+              fontWeight: 600,
+            }}
+          >
+            <Clock size={15} strokeWidth={1.8} color="var(--dv-action, #5C2E42)" aria-hidden="true" />
             <span>پاسخگویی تضمینی کمتر از ۲۴ ساعت</span>
           </div>
-          <div style={{ display: "flex", alignItems: "center", gap: 6, background: "var(--dv-paper, #FFFFFF)", padding: "8px 16px", borderRadius: 9999, border: "1px solid var(--dv-sand, #E8E2DC)", fontSize: "0.82rem", color: "var(--dv-ink, #1F1A1C)" }}>
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--dv-navy, #3D1F2D)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M6 18h8" />
-              <path d="M3 22h18" />
-              <path d="M14 22a7 7 0 1 0 0-14h-1" />
-              <path d="M9 12a2 2 0 0 1-2-2V6h6v4a2 2 0 0 1-2 2Z" />
-            </svg>
+          <div
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: 8,
+              background: "var(--dv-paper, #FFFFFF)",
+              padding: "8px 16px",
+              borderRadius: 9999,
+              border: "1px solid var(--dv-hairline, #E8E2DC)",
+              fontSize: "0.82rem",
+              color: "var(--dv-plum-deep, #3D1F2D)",
+              fontWeight: 600,
+            }}
+          >
+            <Microscope size={15} strokeWidth={1.8} color="var(--dv-plum-deep, #3D1F2D)" aria-hidden="true" />
             <span>مشاوران رسمی درماتولوژی</span>
           </div>
-          <div style={{ display: "flex", alignItems: "center", gap: 6, background: "var(--dv-paper, #FFFFFF)", padding: "8px 16px", borderRadius: 9999, border: "1px solid var(--dv-sand, #E8E2DC)", fontSize: "0.82rem", color: "var(--dv-ink, #1F1A1C)" }}>
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--dv-action, #5C2E42)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10" />
-              <path d="m9 12 2 2 4-4" />
-            </svg>
+          <div
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: 8,
+              background: "var(--dv-paper, #FFFFFF)",
+              padding: "8px 16px",
+              borderRadius: 9999,
+              border: "1px solid var(--dv-hairline, #E8E2DC)",
+              fontSize: "0.82rem",
+              color: "var(--dv-plum-deep, #3D1F2D)",
+              fontWeight: 600,
+            }}
+          >
+            <ShieldCheck size={15} strokeWidth={1.8} color="var(--dv-action, #5C2E42)" aria-hidden="true" />
             <span>پیگیری سریع بدون نیاز به لاگین</span>
           </div>
         </div>
       </div>
 
       {/* Tabs */}
-      <div className="dv-admin-tabs-nav" role="tablist" style={{ justifyContent: "center", marginBottom: 30 }}>
+      <div className="dv-admin-tabs-nav" role="tablist" style={{ justifyContent: "center", marginBottom: 30, gap: 10 }}>
         <button
           type="button"
           role="tab"
@@ -273,8 +359,10 @@ export default function SupportPage() {
             setTab("ticket");
             setNewTicketCreated(null);
           }}
+          style={{ display: "inline-flex", alignItems: "center", gap: 7, borderRadius: 9999 }}
         >
-          ثبت تیکت جدید
+          <TicketIcon size={15} strokeWidth={1.8} aria-hidden="true" />
+          <span>ثبت تیکت جدید</span>
         </button>
         <button
           type="button"
@@ -285,8 +373,10 @@ export default function SupportPage() {
             setTab("lead");
             setNewTicketCreated(null);
           }}
+          style={{ display: "inline-flex", alignItems: "center", gap: 7, borderRadius: 9999 }}
         >
-          درخواست مشاوره تخصصی
+          <Stethoscope size={15} strokeWidth={1.8} aria-hidden="true" />
+          <span>درخواست مشاوره تخصصی</span>
         </button>
         <button
           type="button"
@@ -294,8 +384,10 @@ export default function SupportPage() {
           aria-selected={tab === "track"}
           className={`dv-admin-tab-btn ${tab === "track" ? "is-active" : ""}`}
           onClick={() => setTab("track")}
+          style={{ display: "inline-flex", alignItems: "center", gap: 7, borderRadius: 9999 }}
         >
-          پیگیری تیکت و گفت‌وگو
+          <MessageSquare size={15} strokeWidth={1.8} aria-hidden="true" />
+          <span>پیگیری تیکت و گفت‌وگو</span>
         </button>
       </div>
 
@@ -307,25 +399,39 @@ export default function SupportPage() {
 
       {/* Tab 1: Ticket Creation */}
       {tab === "ticket" ? (
-        <div className="dv-b2b-card" style={{ maxWidth: 700, margin: "0 auto" }}>
+        <div
+          className="dv-b2b-card"
+          style={{
+            maxWidth: 720,
+            margin: "0 auto",
+            background: "var(--dv-canvas, #FBF8F5)",
+            border: "1px solid var(--dv-hairline, #E8E2DC)",
+            borderRadius: 24,
+            padding: "clamp(24px, 3vw, 36px)",
+            boxShadow: "0 8px 30px rgba(61, 31, 45, 0.04)",
+          }}
+        >
           {newTicketCreated ? (
-            <div style={{ background: "var(--dv-success-bg, #EBF3EF)", border: "1px solid rgba(43, 94, 75, 0.3)", borderRadius: 18, padding: 32, textAlign: "center" }}>
-              <div style={{ fontSize: "2.4rem", marginBottom: 8, color: "var(--dv-success, #2B5E4B)" }}>✓</div>
-              <h2 style={{ color: "var(--dv-success, #2B5E4B)", margin: "0 0 10px", fontSize: "1.5rem" }}>تیکت شما با موفقیت ثبت شد</h2>
-              <p style={{ color: "var(--dv-ink-soft, #594F53)", fontSize: "0.95rem", lineHeight: 1.7, maxWidth: 520, margin: "0 auto 20px" }}>
+            <div style={{ background: "var(--dv-success-bg, #EBF3EF)", border: "1px solid rgba(43, 94, 75, 0.25)", borderRadius: 20, padding: 32, textAlign: "center" }}>
+              <div style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: 52, height: 52, borderRadius: 9999, background: "#FFFFFF", color: "var(--dv-success, #2B5E4B)", marginBottom: 12 }}>
+                <CheckCircle2 size={28} strokeWidth={1.8} aria-hidden="true" />
+              </div>
+              <h2 style={{ color: "var(--dv-success, #2B5E4B)", margin: "0 0 10px", fontSize: "1.45rem", fontWeight: 800 }}>تیکت شما با موفقیت ثبت شد</h2>
+              <p style={{ color: "var(--dv-ink-soft, #594F53)", fontSize: "0.95rem", lineHeight: 1.8, maxWidth: 520, margin: "0 auto 22px" }}>
                 شناسه پیگیری زیر به درخواست شما تخصیص یافت. لطفاً این شناسه را یادداشت فرمایید تا در هر زمان بتوانید پاسخ کارشناسان را در بخش «پیگیری تیکت» مشاهده نمایید.
               </p>
-              
-              <div style={{ display: "inline-flex", alignItems: "center", gap: 10, background: "var(--dv-paper)", border: "1px solid rgba(43, 94, 75, 0.3)", borderRadius: 12, padding: "10px 18px", marginBottom: 24 }}>
+
+              <div style={{ display: "inline-flex", alignItems: "center", gap: 10, background: "var(--dv-paper, #FFFFFF)", border: "1px solid rgba(43, 94, 75, 0.25)", borderRadius: 14, padding: "10px 18px", marginBottom: 24, flexWrap: "wrap", justifyContent: "center" }}>
                 <span style={{ fontSize: "0.85rem", color: "var(--dv-muted, #705649)" }}>شناسه پیگیری:</span>
-                <code dir="ltr" style={{ fontSize: "1.1rem", fontWeight: 800, color: "var(--dv-navy, #3D1F2D)" }}>{newTicketCreated.id}</code>
+                <code dir="ltr" style={{ fontSize: "1.05rem", fontWeight: 800, color: "var(--dv-plum-deep, #3D1F2D)" }}>{newTicketCreated.id}</code>
                 <button
                   type="button"
                   className="dv-btn"
                   onClick={() => handleCopyTicketId(newTicketCreated.id)}
-                  style={{ background: "var(--dv-success-bg, #EBF3EF)", border: "1px solid rgba(43, 94, 75, 0.3)", padding: "6px 12px", fontSize: "0.8rem", color: "var(--dv-success, #2B5E4B)", minHeight: 36 }}
+                  style={{ display: "inline-flex", alignItems: "center", gap: 6, background: "var(--dv-success-bg, #EBF3EF)", border: "1px solid rgba(43, 94, 75, 0.3)", padding: "6px 12px", fontSize: "0.8rem", color: "var(--dv-success, #2B5E4B)", minHeight: 36, borderRadius: 10 }}
                 >
-                  {copiedId ? "کپی شد! ✓" : "کپی شناسه"}
+                  {copiedId ? <Check size={14} strokeWidth={2} aria-hidden="true" /> : <Copy size={14} strokeWidth={1.8} aria-hidden="true" />}
+                  <span>{copiedId ? "کپی شد!" : "کپی شناسه"}</span>
                 </button>
               </div>
 
@@ -337,9 +443,10 @@ export default function SupportPage() {
                     setTab("track");
                     setTrackId(newTicketCreated.id);
                   }}
-                  style={{ padding: "10px 24px" }}
+                  style={{ display: "inline-flex", alignItems: "center", gap: 8, padding: "10px 24px", borderRadius: 14 }}
                 >
-                  مشاهده وضعیت و شروع گفت‌وگو →
+                  <span>مشاهده وضعیت و شروع گفت‌وگو</span>
+                  <ArrowLeft size={16} strokeWidth={1.9} aria-hidden="true" />
                 </button>
               </div>
             </div>
@@ -390,7 +497,7 @@ export default function SupportPage() {
                       dir="ltr"
                       inputMode="numeric"
                       className="dv-checkout-input"
-                      placeholder="09123456789"
+                      placeholder="۰۹۱۲۳۴۵۶۷۸۹"
                       value={ticketForm.contactPhone}
                       onChange={(event) => setTicketForm({ ...ticketForm, contactPhone: event.target.value })}
                       required
@@ -436,22 +543,36 @@ export default function SupportPage() {
 
       {/* Tab 2: Lead / Consultation */}
       {tab === "lead" ? (
-        <div className="dv-b2b-card" style={{ maxWidth: 650, margin: "0 auto" }}>
-          <h2>درخواست مشاوره رایگان با کارشناس پوست</h2>
-          <p className="dv-muted" style={{ fontSize: "0.88rem", marginBottom: 20 }}>
+        <div
+          className="dv-b2b-card"
+          style={{
+            maxWidth: 680,
+            margin: "0 auto",
+            background: "var(--dv-canvas, #FBF8F5)",
+            border: "1px solid var(--dv-hairline, #E8E2DC)",
+            borderRadius: 24,
+            padding: "clamp(24px, 3vw, 36px)",
+            boxShadow: "0 8px 30px rgba(61, 31, 45, 0.04)",
+          }}
+        >
+          <h2 style={{ color: "var(--dv-plum-deep, #3D1F2D)", margin: "0 0 8px", fontWeight: 800 }}>درخواست مشاوره رایگان با کارشناس پوست</h2>
+          <p className="dv-muted" style={{ fontSize: "0.9rem", marginBottom: 22, lineHeight: 1.8 }}>
             اگر برای انتخاب روتین مناسب نوع پوست خود مردد هستید، شماره تماس خود را ثبت کنید تا مشاوران درمالایت ظرف ۲۴ ساعت با شما تماس بگیرند.
           </p>
 
           {createdLead ? (
-            <div style={{ background: "var(--dv-success-bg, #EBF3EF)", border: "1px solid rgba(43, 94, 75, 0.3)", borderRadius: 16, padding: 28, textAlign: "center" }}>
-              <h3 style={{ color: "var(--dv-success, #2B5E4B)", margin: "0 0 10px" }}>✓ درخواست مشاوره شما با موفقیت ثبت شد</h3>
-              <p className="dv-muted" style={{ fontSize: "0.9rem" }}>
+            <div style={{ background: "var(--dv-success-bg, #EBF3EF)", border: "1px solid rgba(43, 94, 75, 0.25)", borderRadius: 20, padding: 28, textAlign: "center" }}>
+              <div style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: 48, height: 48, borderRadius: 9999, background: "#FFFFFF", color: "var(--dv-success, #2B5E4B)", marginBottom: 10 }}>
+                <CheckCircle2 size={24} strokeWidth={1.8} aria-hidden="true" />
+              </div>
+              <h3 style={{ color: "var(--dv-success, #2B5E4B)", margin: "0 0 10px", fontWeight: 800 }}>درخواست مشاوره شما با موفقیت ثبت شد</h3>
+              <p className="dv-muted" style={{ fontSize: "0.9rem", lineHeight: 1.7 }}>
                 کارشناسان پوست در اولین فرصت با شماره اعلامی تماس خواهند گرفت.
               </p>
               <button
                 type="button"
                 className="dv-btn dv-btn-gold"
-                style={{ marginTop: 14 }}
+                style={{ marginTop: 14, borderRadius: 14 }}
                 onClick={() => {
                   setCreatedLead(false);
                   setTab("ticket");
@@ -483,7 +604,7 @@ export default function SupportPage() {
                     dir="ltr"
                     inputMode="numeric"
                     className="dv-checkout-input"
-                    placeholder="09123456789"
+                    placeholder="۰۹۱۲۳۴۵۶۷۸۹"
                     value={leadForm.contactPhone}
                     onChange={(event) => setLeadForm({ ...leadForm, contactPhone: event.target.value })}
                     required
@@ -515,9 +636,20 @@ export default function SupportPage() {
 
       {/* Tab 3: Track Ticket */}
       {tab === "track" ? (
-        <div className="dv-b2b-card" style={{ maxWidth: 750, margin: "0 auto" }}>
-          <h2>پیگیری گفت‌وگو و وضعیت تیکت</h2>
-          <p className="dv-muted" style={{ fontSize: "0.88rem", marginBottom: 16 }}>
+        <div
+          className="dv-b2b-card"
+          style={{
+            maxWidth: 760,
+            margin: "0 auto",
+            background: "var(--dv-canvas, #FBF8F5)",
+            border: "1px solid var(--dv-hairline, #E8E2DC)",
+            borderRadius: 24,
+            padding: "clamp(24px, 3vw, 36px)",
+            boxShadow: "0 8px 30px rgba(61, 31, 45, 0.04)",
+          }}
+        >
+          <h2 style={{ color: "var(--dv-plum-deep, #3D1F2D)", margin: "0 0 8px", fontWeight: 800 }}>پیگیری گفت‌وگو و وضعیت تیکت</h2>
+          <p className="dv-muted" style={{ fontSize: "0.9rem", marginBottom: 18, lineHeight: 1.8 }}>
             شناسه تیکت خود را وارد کنید تا پاسخ کارشناس را مشاهده و در صورت نیاز پیام جدید ارسال کنید.
           </p>
 
@@ -530,9 +662,17 @@ export default function SupportPage() {
               placeholder="شناسه تیکت (مثال: cmwrg2dba...)"
               value={trackId}
               onChange={(event) => setTrackId(event.target.value)}
+              style={{ borderRadius: 14, border: "1px solid var(--dv-hairline, #E8E2DC)", background: "var(--dv-paper, #FFFFFF)" }}
             />
-            <button type="button" className="dv-btn dv-btn-gold" onClick={() => void handleTrack()} disabled={busy}>
-              {busy ? "در حال جستجو…" : "استعلام"}
+            <button
+              type="button"
+              className="dv-btn dv-btn-gold"
+              onClick={() => void handleTrack()}
+              disabled={busy}
+              style={{ display: "inline-flex", alignItems: "center", gap: 6, borderRadius: 14, minWidth: 110, justifyContent: "center" }}
+            >
+              <Search size={15} strokeWidth={1.9} aria-hidden="true" />
+              <span>{busy ? "در حال جستجو…" : "استعلام"}</span>
             </button>
           </div>
 
@@ -542,26 +682,27 @@ export default function SupportPage() {
               type="button"
               className="dv-link"
               onClick={() => void handleTrack("cmwrg2dba0007ezwkvzzaxmj1")}
-              style={{ fontSize: "0.84rem", color: "var(--dv-action, #5C2E42)", fontWeight: 600, background: "none", border: "none", cursor: "pointer", padding: 0 }}
+              style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: "0.84rem", color: "var(--dv-action, #5C2E42)", fontWeight: 600, background: "none", border: "none", cursor: "pointer", padding: 0 }}
             >
-              ✧ مشاهده نمونه گفت‌وگوی فعال (شناسه تستی cmwrg2dba0007ezwkvzzaxmj1)
+              <Sparkles size={14} strokeWidth={1.8} aria-hidden="true" />
+              <span>مشاهده نمونه گفت‌وگوی فعال (شناسه تستی cmwrg2dba0007ezwkvzzaxmj1)</span>
             </button>
           </div>
 
           {ticket !== null ? (
-            <div style={{ background: "var(--dv-paper, #FFFFFF)", border: "1px solid var(--dv-sand, #E8E2DC)", borderRadius: 18, padding: 24 }}>
+            <div style={{ background: "var(--dv-paper, #FFFFFF)", border: "1px solid var(--dv-hairline, #E8E2DC)", borderRadius: 20, padding: 24 }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10, marginBottom: 16 }}>
                 <div>
-                  <h3 style={{ margin: "0 0 6px", color: "var(--dv-navy, #3D1F2D)", fontSize: "1.15rem", fontWeight: 800 }}>
+                  <h3 style={{ margin: "0 0 6px", color: "var(--dv-plum-deep, #3D1F2D)", fontSize: "1.15rem", fontWeight: 800 }}>
                     {ticket.subject || "تیکت پشتیبانی"}
                   </h3>
                   <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: "0.84rem", color: "var(--dv-muted, #705649)" }}>
                     <span>دسته‌بندی: <strong>{CATEGORY_LABELS[ticket.category]?.label ?? ticket.category}</strong></span>
                     <span>•</span>
-                    <span>شناسه: <code dir="ltr" style={{ color: "var(--dv-navy, #3D1F2D)" }}>{ticket.id}</code></span>
+                    <span>شناسه: <code dir="ltr" style={{ color: "var(--dv-plum-deep, #3D1F2D)" }}>{ticket.id}</code></span>
                   </div>
                 </div>
-                <span className="dv-badge" style={{ background: "var(--dv-navy, #3D1F2D)", color: "#FFFFFF", padding: "6px 14px", fontSize: "0.85rem", fontWeight: 700 }}>
+                <span className="dv-badge" style={{ background: "var(--dv-plum-deep, #3D1F2D)", color: "#FFFFFF", padding: "6px 14px", fontSize: "0.84rem", fontWeight: 700, borderRadius: 9999 }}>
                   {STATUS_LABELS[ticket.status] ?? ticket.status}
                 </span>
               </div>
@@ -576,29 +717,20 @@ export default function SupportPage() {
                       style={{
                         alignSelf: isAgent ? "flex-start" : "flex-end",
                         maxWidth: "85%",
-                        background: isAgent ? "var(--dv-paper)" : "var(--dv-surface, #F2EEE9)",
-                        border: isAgent ? "1px solid var(--dv-sand, #E8E2DC)" : "1px solid var(--dv-dusty-rose, #C9A875)",
-                        borderRadius: 16,
+                        background: isAgent ? "var(--dv-canvas, #FBF8F5)" : "var(--dv-surface, #F2EEE9)",
+                        border: isAgent ? "1px solid var(--dv-hairline, #E8E2DC)" : "1px solid rgba(92, 46, 66, 0.22)",
+                        borderRadius: 18,
                         padding: "14px 18px",
-                        boxShadow: "var(--dv-shadow-sm, 0 4px 14px rgba(31, 26, 28, 0.04))",
                       }}
                     >
                       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 14, marginBottom: 6, fontSize: "0.8rem" }}>
                         <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
                           {isAgent ? (
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--dv-success, #2B5E4B)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                              <path d="M6 18h8" />
-                              <path d="M3 22h18" />
-                              <path d="M14 22a7 7 0 1 0 0-14h-1" />
-                              <path d="M9 12a2 2 0 0 1-2-2V6h6v4a2 2 0 0 1-2 2Z" />
-                            </svg>
+                            <Microscope size={14} strokeWidth={1.8} color="var(--dv-success, #2B5E4B)" aria-hidden="true" />
                           ) : (
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--dv-navy, #3D1F2D)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                              <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
-                              <circle cx="12" cy="7" r="4" />
-                            </svg>
+                            <User size={14} strokeWidth={1.8} color="var(--dv-plum-deep, #3D1F2D)" aria-hidden="true" />
                           )}
-                          <strong style={{ color: isAgent ? "var(--dv-success, #2B5E4B)" : "var(--dv-navy, #3D1F2D)" }}>
+                          <strong style={{ color: isAgent ? "var(--dv-success, #2B5E4B)" : "var(--dv-plum-deep, #3D1F2D)" }}>
                             {isAgent ? "کارشناس بالینی درمالایت" : "شما (کاربر)"}
                           </strong>
                         </div>
@@ -616,8 +748,8 @@ export default function SupportPage() {
 
               {/* Reply Box */}
               {canReply ? (
-                <div style={{ marginTop: 22, paddingTop: 18, borderTop: "1px solid var(--dv-sand, #E8E2DC)" }}>
-                  <label htmlFor="sup-reply" style={{ display: "block", fontWeight: 700, fontSize: "0.9rem", marginBottom: 8, color: "var(--dv-navy)" }}>
+                <div style={{ marginTop: 22, paddingTop: 18, borderTop: "1px solid var(--dv-hairline, #E8E2DC)" }}>
+                  <label htmlFor="sup-reply" style={{ display: "block", fontWeight: 700, fontSize: "0.9rem", marginBottom: 8, color: "var(--dv-plum-deep, #3D1F2D)" }}>
                     ارسال پاسخ تکمیلی به کارشناس:
                   </label>
                   <textarea
@@ -634,11 +766,12 @@ export default function SupportPage() {
                   <button
                     type="button"
                     className="dv-btn dv-btn-gold"
-                    style={{ marginTop: 12, padding: "10px 22px" }}
+                    style={{ marginTop: 12, padding: "10px 22px", display: "inline-flex", alignItems: "center", gap: 8, borderRadius: 14 }}
                     disabled={busy}
                     onClick={() => void handleReply()}
                   >
-                    {busy ? "در حال ارسال…" : "ثبت پاسخ به گفت‌وگو"}
+                    <Send size={15} strokeWidth={1.9} aria-hidden="true" />
+                    <span>{busy ? "در حال ارسال…" : "ثبت پاسخ به گفت‌وگو"}</span>
                   </button>
                 </div>
               ) : (
@@ -652,15 +785,25 @@ export default function SupportPage() {
       ) : null}
 
       {/* Common FAQ Accordion Section */}
-      <div style={{ maxWidth: 750, margin: "48px auto 0", background: "var(--dv-paper, #FFFFFF)", border: "1px solid var(--dv-sand, #E8E2DC)", borderRadius: 22, padding: 32 }}>
-        <h2 style={{ fontSize: "1.35rem", color: "var(--dv-navy, #3D1F2D)", margin: "0 0 8px", fontWeight: 800 }}>
+      <div
+        style={{
+          maxWidth: 760,
+          margin: "48px auto 0",
+          background: "var(--dv-canvas, #FBF8F5)",
+          border: "1px solid var(--dv-hairline, #E8E2DC)",
+          borderRadius: 24,
+          padding: "clamp(24px, 3vw, 34px)",
+          boxShadow: "0 8px 30px rgba(61, 31, 45, 0.04)",
+        }}
+      >
+        <h2 style={{ fontSize: "1.35rem", color: "var(--dv-plum-deep, #3D1F2D)", margin: "0 0 8px", fontWeight: 800 }}>
           پرسش‌های متداول مشتریان (FAQ)
         </h2>
         <p style={{ fontSize: "0.88rem", color: "var(--dv-muted, #705649)", margin: "0 0 24px" }}>
           پاسخ سریع به سؤالات پرتکرار پیرامون سفارشات، اصالت و شرایط بازگشت کالا
         </p>
 
-        <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
           {(cmsFaqs.length > 0
             ? [...cmsFaqs.map((f) => ({ q: f.questionFa, a: f.answerFa })), ...FAQS]
             : FAQS
@@ -670,9 +813,10 @@ export default function SupportPage() {
               <div
                 key={faq.q}
                 style={{
-                  border: "1px solid var(--dv-sand, #E8E2DC)",
-                  borderRadius: 14,
+                  border: "1px solid var(--dv-hairline, #E8E2DC)",
+                  borderRadius: 16,
                   overflow: "hidden",
+                  background: "var(--dv-paper, #FFFFFF)",
                   transition: "border-color 0.2s ease",
                 }}
               >
@@ -682,27 +826,36 @@ export default function SupportPage() {
                   aria-expanded={isOpen}
                   style={{
                     width: "100%",
-                    minHeight: 48,
+                    minHeight: 50,
                     display: "flex",
                     justifyContent: "space-between",
                     alignItems: "center",
+                    gap: 12,
                     padding: "16px 18px",
-                    background: isOpen ? "var(--dv-surface, #F2EEE9)" : "var(--dv-paper)",
+                    background: isOpen ? "var(--dv-surface, #F2EEE9)" : "var(--dv-paper, #FFFFFF)",
                     border: "none",
                     cursor: "pointer",
                     textAlign: "right",
                     fontWeight: 700,
                     fontSize: "0.95rem",
-                    color: "var(--dv-navy, #3D1F2D)",
+                    color: "var(--dv-plum-deep, #3D1F2D)",
                   }}
                 >
                   <span>{faq.q}</span>
-                  <span style={{ fontSize: "1.2rem", transform: isOpen ? "rotate(180deg)" : "none", transition: "transform 0.2s ease" }}>
-                    ▾
-                  </span>
+                  <ChevronDown
+                    size={18}
+                    strokeWidth={1.9}
+                    color="var(--dv-action, #5C2E42)"
+                    aria-hidden="true"
+                    style={{
+                      flexShrink: 0,
+                      transform: isOpen ? "rotate(180deg)" : "none",
+                      transition: "transform 0.2s ease",
+                    }}
+                  />
                 </button>
                 {isOpen ? (
-                  <div style={{ padding: "16px 18px", fontSize: "0.9rem", color: "var(--dv-ink-soft, #594F53)", lineHeight: 1.8, background: "var(--dv-canvas, #F9F7F4)", borderTop: "1px solid var(--dv-sand, #E8E2DC)" }}>
+                  <div style={{ padding: "16px 18px", fontSize: "0.9rem", color: "var(--dv-ink-soft, #594F53)", lineHeight: 1.85, background: "var(--dv-canvas, #FBF8F5)", borderTop: "1px solid var(--dv-hairline, #E8E2DC)" }}>
                     {faq.a}
                   </div>
                 ) : null}

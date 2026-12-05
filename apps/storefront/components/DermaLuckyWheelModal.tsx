@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { getSavedCustomerPhone, setSavedCustomerPhone } from "../lib/customer-prefs";
+import { spinLoyaltyWheel } from "../lib/erp-client";
 
 interface Prize {
   id: number;
@@ -12,12 +14,12 @@ interface Prize {
 }
 
 const PRIZES: Prize[] = [
-  { id: 1, label: "۱۰٪ تخفیف خرید", code: "DERMALIGHT10", color: "var(--dv-plum, #5C2E42)", textColor: "var(--dv-canvas, #F9F7F4)" },
+  { id: 1, label: "۱۰٪ تخفیف خرید", code: "WHEEL10", color: "var(--dv-plum, #5C2E42)", textColor: "var(--dv-canvas, #F9F7F4)" },
   { id: 2, label: "ارسال رایگان", code: "FREESHIP", color: "var(--dv-plum-deep, #3D1F2D)", textColor: "var(--dv-canvas, #F9F7F4)" },
-  { id: 3, label: "سمپل هدیه سرم B5", code: "GIFT-B5", color: "var(--dv-champagne, #C9A875)", textColor: "var(--dv-plum-deep, #3D1F2D)" },
-  { id: 4, label: "۵۰ امتیاز VIP", code: "VIP50", color: "var(--dv-sage, #2B5E4B)", textColor: "var(--dv-canvas, #F9F7F4)" },
-  { id: 5, label: "اعتبار نقدی", code: "CREDIT100K", color: "var(--dv-plum-muted, #8A566C)", textColor: "var(--dv-canvas, #F9F7F4)" },
-  { id: 6, label: "مشاوره اختصاصی", code: "FREE-CONSULT", color: "var(--dv-sage, #2B5E4B)", textColor: "var(--dv-canvas, #F9F7F4)" },
+  { id: 3, label: "۵۰ امتیاز VIP", code: "VIP50", color: "var(--dv-champagne, #C9A875)", textColor: "var(--dv-plum-deep, #3D1F2D)" },
+  { id: 4, label: "۱۵٪ تخفیف ویژه", code: "WHEEL15", color: "var(--dv-sage, #2B5E4B)", textColor: "var(--dv-canvas, #F9F7F4)" },
+  { id: 5, label: "اعتبار نقدی", code: "CASH100K", color: "var(--dv-plum-muted, #8A566C)", textColor: "var(--dv-canvas, #F9F7F4)" },
+  { id: 6, label: "۲۵ امتیاز کلینیکی", code: "VIP25", color: "var(--dv-sage, #2B5E4B)", textColor: "var(--dv-canvas, #F9F7F4)" },
 ];
 
 interface DermaLuckyWheelModalProps {
@@ -32,9 +34,13 @@ export default function DermaLuckyWheelModal({
   const [isSpinning, setIsSpinning] = useState(false);
   const [rotation, setRotation] = useState(0);
   const [wonPrize, setWonPrize] = useState<Prize | null>(null);
+  const [spinError, setSpinError] = useState<string | null>(null);
+  const [phone, setPhone] = useState("");
 
   useEffect(() => {
     if (!isOpen) return;
+    const saved = getSavedCustomerPhone();
+    if (saved) setPhone(saved);
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") onClose();
     };
@@ -44,25 +50,34 @@ export default function DermaLuckyWheelModal({
 
   if (!isOpen) return null;
 
-  const handleSpin = () => {
+  const handleSpin = async () => {
     if (isSpinning) return;
     setIsSpinning(true);
     setWonPrize(null);
+    setSpinError(null);
 
-    // Pick random prize
-    const randomIndex = Math.floor(Math.random() * PRIZES.length);
-    const chosenPrize = PRIZES[randomIndex]!;
+    try {
+      const cleanPhone = phone.trim();
+      if (cleanPhone) setSavedCustomerPhone(cleanPhone);
+      const res = await spinLoyaltyWheel(cleanPhone || undefined);
+      const basePrize = PRIZES[res.prizeIndex] ?? PRIZES[0]!;
+      const chosenPrize: Prize = { ...basePrize, label: res.label, code: res.code };
 
-    // 360 deg * 5 rotations + offset for the selected slice
-    const sliceAngle = 360 / PRIZES.length;
-    const targetAngle = 1800 + randomIndex * sliceAngle + sliceAngle / 2;
+      const sliceAngle = 360 / PRIZES.length;
+      const targetAngle = 1800 + res.prizeIndex * sliceAngle + sliceAngle / 2;
+      setRotation((prev) => prev + targetAngle);
 
-    setRotation((prev) => prev + targetAngle);
-
-    setTimeout(() => {
+      setTimeout(() => {
+        setIsSpinning(false);
+        setWonPrize(chosenPrize);
+        if (res.couponCode && typeof window !== "undefined") {
+          localStorage.setItem("dermavia_v6_selected_coupon", res.couponCode);
+        }
+      }, 3200);
+    } catch (err) {
       setIsSpinning(false);
-      setWonPrize(chosenPrize);
-    }, 3200);
+      setSpinError(err instanceof Error ? err.message : "خطا در ارتباط با سرور گردونه شانس");
+    }
   };
 
   return (
@@ -147,9 +162,47 @@ export default function DermaLuckyWheelModal({
         <h3 style={{ fontSize: "1.25rem", fontWeight: 800, color: "var(--dv-navy, #3D1F2D)", marginBottom: 6, letterSpacing: 0 }}>
           گردونه جوایز و شانس درما کلاب
         </h3>
-        <p style={{ fontSize: "0.82rem", color: "var(--dv-muted, #705649)", marginBottom: 20, letterSpacing: 0 }}>
+        <p style={{ fontSize: "0.82rem", color: "var(--dv-muted, #705649)", marginBottom: 12, letterSpacing: 0 }}>
           هر روز یک بار گردونه را بچرخانید و جوایز اختصاصی یا کدهای تخفیف خرید دریافت کنید!
         </p>
+
+        <input
+          type="tel"
+          dir="ltr"
+          aria-label="شماره موبایل برای ثبت امتیاز گردونه"
+          placeholder="09123456789 (اختیاری برای ثبت امتیاز)"
+          value={phone}
+          onChange={(e) => setPhone(e.target.value)}
+          style={{
+            width: "100%",
+            minHeight: 40,
+            padding: "0 12px",
+            borderRadius: 12,
+            border: "1px solid var(--dv-sand, #E8E2DC)",
+            backgroundColor: "var(--dv-canvas, #F9F7F4)",
+            fontSize: "0.84rem",
+            marginBottom: 10,
+            textAlign: "center",
+          }}
+        />
+
+        {spinError && (
+          <div
+            role="alert"
+            style={{
+              width: "100%",
+              padding: "8px 12px",
+              borderRadius: 12,
+              backgroundColor: "#FCEEEE",
+              color: "#9E3B3B",
+              fontSize: "0.8rem",
+              fontWeight: 700,
+              marginBottom: 10,
+            }}
+          >
+            {spinError}
+          </div>
+        )}
 
         {/* Wheel Container */}
         <div style={{ position: "relative", width: 260, height: 260, margin: "10px auto 24px" }}>

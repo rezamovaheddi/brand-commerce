@@ -121,7 +121,7 @@ export class ErpAdminController {
   @Post('erp/products/:id')
   updateProduct(
     @Param('id') id: string,
-    @Body() body: Partial<ReturnType<typeof CreateProductAdminSchema.parse>>,
+    @Body() body: Partial<ReturnType<typeof CreateProductAdminSchema.parse>> & { originCountry?: string | null },
     @Req() req: RequestWithActor,
   ) {
     return this.erpService.updateProductExtended(id, body, this.actorId(req));
@@ -137,6 +137,9 @@ export class ErpAdminController {
       compareAtPriceMinor?: number | null;
       status?: 'DRAFT' | 'ACTIVE' | 'ARCHIVED';
       isColdChain?: boolean;
+      stock?: number;
+      sku?: string;
+      titleFa?: string;
     },
     @Req() req: RequestWithActor,
   ) {

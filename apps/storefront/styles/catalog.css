@@ -7,6 +7,8 @@
 .dv-catalog-root {
   background-color: var(--dv-canvas, #F9F7F4);
   min-height: 100vh;
+  max-width: 100%;
+  overflow-x: clip;
   padding-block: 96px 80px;
   color: var(--dv-ink, #1F1A1C);
   direction: rtl;
@@ -19,7 +21,9 @@
 }
 
 .dv-catalog-container {
+  width: 100%;
   max-width: 1440px;
+  box-sizing: border-box;
   margin-inline: auto;
   padding-inline: clamp(14px, 3vw, 36px);
 }
@@ -80,6 +84,11 @@
 
 .dv-editorial-pill {
   appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  max-width: 100%;
   border: 1px solid rgba(92, 46, 66, 0.16);
   background: rgba(255, 255, 255, 0.86);
   color: var(--dv-navy, #3D1F2D);
@@ -328,6 +337,7 @@
     width: 100%;
     max-width: 100%;
     min-width: 0;
+    flex-wrap: wrap;
     gap: 10px;
   }
 
@@ -353,13 +363,18 @@
     min-width: 0;
     flex-wrap: wrap;
     justify-content: flex-start;
+    gap: 6px;
     padding: 4px;
     border-radius: var(--dv-radius-sm, 12px);
   }
 
   .dv-sort-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
     font-size: 0.78rem;
-    padding: 6px 10px;
+    padding: 8px 12px;
     border-radius: var(--dv-radius-sm, 12px);
   }
 }
@@ -431,6 +446,8 @@
    Luxury Product Card
    ---------------------------------------------------- */
 .dv-card-figma {
+  min-width: 0;
+  box-sizing: border-box;
   background: var(--dv-paper, #FFFFFF);
   border: 1px solid var(--dv-sand, #E8E2DC);
   border-radius: 20px;

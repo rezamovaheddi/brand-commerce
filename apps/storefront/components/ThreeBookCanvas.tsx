@@ -224,7 +224,7 @@ function createLeftVideoStageGeo(): THREE.BufferGeometry {
 
       positions[idx * 3] = x;
       positions[idx * 3 + 1] = y;
-      positions[idx * 3 + 2] = z + 0.006;
+      positions[idx * 3 + 2] = z + 0.022;
 
       uvs[idx * 2] = tU;
       uvs[idx * 2 + 1] = tV;

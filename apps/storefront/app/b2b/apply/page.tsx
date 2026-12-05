@@ -2,6 +2,17 @@
 
 import Link from "next/link";
 import { useRef, useState } from "react";
+import {
+  Award,
+  BadgePercent,
+  CheckCircle2,
+  FileText,
+  GraduationCap,
+  MessageSquareText,
+  Search,
+  Sparkles,
+  Upload,
+} from "lucide-react";
 import type { B2BApplication } from "@bc/contracts";
 import {
   applicationAttachmentDownloadUrl,
@@ -119,9 +130,28 @@ export default function B2BApplyPage() {
   };
 
   const renderDocPanel = (application: B2BApplication): React.ReactNode => (
-    <div style={{ background: "var(--dv-paper, #FFFFFF)", border: "1px solid var(--dv-sand, #E8E2DC)", borderRadius: 16, padding: 20, marginBlock: 16 }}>
-      <h4 style={{ margin: "0 0 10px", color: "var(--dv-navy)", fontSize: "0.95rem" }}>
-        مدارک و پروانه‌های بارگذاری‌شده ({application.attachments.length}/3)
+    <div
+      style={{
+        background: "#FBF8F5",
+        border: "1px solid rgba(61, 31, 45, 0.12)",
+        borderRadius: 20,
+        padding: 20,
+        marginBlock: 16,
+        textAlign: "right",
+      }}
+    >
+      <h4
+        style={{
+          margin: "0 0 10px",
+          color: "#3D1F2D",
+          fontSize: "0.95rem",
+          display: "flex",
+          alignItems: "center",
+          gap: 8,
+        }}
+      >
+        <Upload size={16} strokeWidth={1.8} color="#5C2E42" aria-hidden="true" />
+        <span>مدارک و پروانه‌های بارگذاری‌شده ({application.attachments.length}/3)</span>
       </h4>
       {application.attachments.length === 0 ? (
         <p className="dv-muted" style={{ fontSize: "0.85rem", margin: "0 0 12px" }}>
@@ -135,15 +165,12 @@ export default function B2BApplyPage() {
                 href={applicationAttachmentDownloadUrl(application.id, doc.id)}
                 className="dv-link"
                 download={doc.filename}
-                style={{ fontWeight: 600, display: "inline-flex", alignItems: "center", gap: 6 }}
+                style={{ fontWeight: 600, display: "inline-flex", alignItems: "center", gap: 6, color: "#5C2E42" }}
               >
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z" />
-                  <polyline points="14 2 14 8 20 8" />
-                </svg>
+                <FileText size={15} strokeWidth={1.8} aria-hidden="true" />
                 <span>{doc.filename}</span>
               </a>
-              <span className="dv-attach-size" style={{ fontSize: "0.8rem", color: "var(--dv-muted)" }}>
+              <span className="dv-attach-size" style={{ fontSize: "0.8rem", color: "#705649" }}>
                 {Math.max(1, Math.round(doc.sizeBytes / 1024))} کیلوبایت
               </span>
             </li>
@@ -185,9 +212,18 @@ export default function B2BApplyPage() {
       </nav>
 
       {/* Header Banner */}
-      <div className="dv-b2b-hero">
-        <h1 className="dv-b2b-header-title">پیوستن به شبکه توزیع و نمایندگی درمالایت (DERMALIGHT)</h1>
-        <p className="dv-b2b-header-desc">
+      <div
+        className="dv-b2b-hero"
+        style={{
+          background: "linear-gradient(135deg, #FBF8F5 0%, #F2EEE9 100%)",
+          border: "1px solid rgba(61, 31, 45, 0.12)",
+          borderRadius: 24,
+        }}
+      >
+        <h1 className="dv-b2b-header-title" style={{ color: "#3D1F2D" }}>
+          پیوستن به شبکه توزیع و نمایندگی درمالایت (DERMALIGHT)
+        </h1>
+        <p className="dv-b2b-header-desc" style={{ color: "#594F53" }}>
           همکاری تخصصی با داروخانه‌ها، کلینیک‌های پوست، گالری‌های بهداشتی لوکس و هتل‌های پنج‌ستاره.
           از شرایط ویژه قیمت‌گذاری عمده، سهمیه تخصیص منظم و مشاوره فرمولاسیون بالینی بهره‌مند شوید.
         </p>
@@ -195,37 +231,61 @@ export default function B2BApplyPage() {
 
       {/* Advantage Cards */}
       <div className="dv-b2b-stats">
-        <div className="dv-b2b-stat-card">
-          <div className="dv-b2b-stat-num" style={{ fontSize: "1.2rem", color: "var(--dv-gold)" }}>حاشیه سود رقابتی</div>
+        <div
+          className="dv-b2b-stat-card"
+          style={{ background: "#FBF8F5", border: "1px solid rgba(61, 31, 45, 0.12)", borderRadius: 24 }}
+        >
+          <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6 }}>
+            <BadgePercent size={20} strokeWidth={1.7} color="#5C2E42" aria-hidden="true" />
+            <div className="dv-b2b-stat-num" style={{ fontSize: "1.15rem", color: "#3D1F2D", margin: 0 }}>حاشیه سود رقابتی</div>
+          </div>
           <div className="dv-b2b-stat-label">تخفیف پلکانی بر اساس حجم سفارش ماهانه و فصلی</div>
         </div>
-        <div className="dv-b2b-stat-card">
-          <div className="dv-b2b-stat-num" style={{ fontSize: "1.2rem", color: "var(--dv-navy)" }}>اصالت با بچ اختصاصی</div>
+        <div
+          className="dv-b2b-stat-card"
+          style={{ background: "#FBF8F5", border: "1px solid rgba(61, 31, 45, 0.12)", borderRadius: 24 }}
+        >
+          <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6 }}>
+            <Award size={20} strokeWidth={1.7} color="#5C2E42" aria-hidden="true" />
+            <div className="dv-b2b-stat-num" style={{ fontSize: "1.15rem", color: "#3D1F2D", margin: 0 }}>اصالت با بچ اختصاصی</div>
+          </div>
           <div className="dv-b2b-stat-label">ارسال همراه با سرتیفیکیت آنالیز و داسیه بهداشتی</div>
         </div>
-        <div className="dv-b2b-stat-card">
-          <div className="dv-b2b-stat-num" style={{ fontSize: "1.2rem", color: "var(--dv-success, #2B5E4B)" }}>پکیج تستر و آموزش</div>
+        <div
+          className="dv-b2b-stat-card"
+          style={{ background: "#FBF8F5", border: "1px solid rgba(61, 31, 45, 0.12)", borderRadius: 24 }}
+        >
+          <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6 }}>
+            <GraduationCap size={20} strokeWidth={1.7} color="#5C2E42" aria-hidden="true" />
+            <div className="dv-b2b-stat-num" style={{ fontSize: "1.15rem", color: "#3D1F2D", margin: 0 }}>پکیج تستر و آموزش</div>
+          </div>
           <div className="dv-b2b-stat-label">ارسال استندهای لوکس فروشگاهی و نمونه‌های بالینی</div>
         </div>
       </div>
 
       {/* Application Form */}
-      <div className="dv-b2b-card">
-        <h2>فرم درخواست پذیرش نمایندگی و همکاری تجاری</h2>
+      <div
+        className="dv-b2b-card"
+        style={{ background: "#FBF8F5", border: "1px solid rgba(61, 31, 45, 0.12)", borderRadius: 24 }}
+      >
+        <h2 style={{ color: "#3D1F2D" }}>فرم درخواست پذیرش نمایندگی و همکاری تجاری</h2>
         <p className="dv-muted" style={{ fontSize: "0.88rem", marginBottom: 20 }}>
           پس از تکمیل فرم، کد رهگیری اختصاصی صادر می‌شود و کارشناسان بازرگانی ظرف حداکثر ۲۴ ساعت کاری با شما تماس خواهند گرفت.
         </p>
 
         {created !== null ? (
-          <div style={{ background: "var(--dv-success-bg, #EBF3EF)", border: "1px solid rgba(43, 94, 75, 0.3)", borderRadius: 16, padding: 28, textAlign: "center" }}>
-            <h3 style={{ color: "var(--dv-success, #2B5E4B)", margin: "0 0 10px" }}>✓ درخواست همکاری با موفقیت ثبت شد</h3>
+          <div style={{ background: "#F2EEE9", border: "1px solid rgba(61, 31, 45, 0.14)", borderRadius: 20, padding: 28, textAlign: "center" }}>
+            <h3 style={{ color: "#2B5E4B", margin: "0 0 10px", display: "inline-flex", alignItems: "center", gap: 8 }}>
+              <CheckCircle2 size={20} strokeWidth={2} aria-hidden="true" />
+              <span>درخواست همکاری با موفقیت ثبت شد</span>
+            </h3>
             <p style={{ fontSize: "1.05rem", margin: "0 0 8px" }}>
-              شناسه پیگیری اختصاصی: <strong dir="ltr" style={{ color: "var(--dv-navy)" }}>{created.id}</strong>
+              شناسه پیگیری اختصاصی: <strong dir="ltr" style={{ color: "#3D1F2D" }}>{created.id}</strong>
             </p>
             <p className="dv-muted" style={{ fontSize: "0.85rem", margin: "0 0 16px" }}>{TRACK_HINT}</p>
             {renderDocPanel(created)}
             <div style={{ marginTop: 20 }}>
-              <Link href="/" className="dv-btn dv-btn-gold">
+              <Link href="/" className="dv-btn dv-btn-gold" style={{ background: "#5C2E42", color: "#FBF8F5", borderRadius: 14 }}>
                 بازگشت به صفحه اصلی فروشگاه
               </Link>
             </div>
@@ -314,8 +374,14 @@ export default function B2BApplyPage() {
       </div>
 
       {/* Tracking Section */}
-      <div className="dv-b2b-card">
-        <h3>پیگیری درخواست نمایندگی</h3>
+      <div
+        className="dv-b2b-card"
+        style={{ background: "#FBF8F5", border: "1px solid rgba(61, 31, 45, 0.12)", borderRadius: 24 }}
+      >
+        <h3 style={{ color: "#3D1F2D", display: "flex", alignItems: "center", gap: 8 }}>
+          <Search size={18} strokeWidth={1.8} color="#5C2E42" aria-hidden="true" />
+          <span>پیگیری درخواست نمایندگی</span>
+        </h3>
         <p className="dv-muted" style={{ fontSize: "0.85rem", marginBottom: 14 }}>
           شناسه پیگیری پرونده خود را وارد کنید تا وضعیت بررسی و یادداشت‌های کارشناس بازرگانی را مشاهده فرمایید.
         </p>
@@ -331,7 +397,7 @@ export default function B2BApplyPage() {
             onChange={(event) => setTrackId(event.target.value)}
             style={{ flex: "1 1 260px" }}
           />
-          <button type="button" className="dv-btn dv-btn-gold" onClick={() => void handleTrack()} disabled={busy}>
+          <button type="button" className="dv-btn dv-btn-gold" onClick={() => void handleTrack()} disabled={busy} style={{ background: "#5C2E42", color: "#FBF8F5", borderRadius: 14 }}>
             استعلام
           </button>
         </div>
@@ -356,25 +422,24 @@ export default function B2BApplyPage() {
                 }
               })();
             }}
-            style={{ fontSize: "0.84rem", color: "var(--dv-action, #5C2E42)", fontWeight: 600, background: "none", border: "none", cursor: "pointer", padding: 0 }}
+            style={{ fontSize: "0.84rem", color: "#5C2E42", fontWeight: 600, background: "none", border: "none", cursor: "pointer", padding: 0, display: "inline-flex", alignItems: "center", gap: 6 }}
           >
-            ✧ مشاهده نمونه پرونده فعال و مدارک پیوست (شناسه تستی cmwreuvgp...)
+            <Sparkles size={14} strokeWidth={1.8} aria-hidden="true" />
+            <span>مشاهده نمونه پرونده فعال و مدارک پیوست (شناسه تستی cmwreuvgp...)</span>
           </button>
         </div>
 
         {tracked !== null ? (
-          <div style={{ background: "var(--dv-paper, #FFFFFF)", border: "1px solid var(--dv-sand, #E8E2DC)", borderRadius: 16, padding: 22 }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
-              <strong>متقاضی: {tracked.orgName} ({tracked.contactName})</strong>
-              <span className="dv-badge" style={{ background: "var(--dv-navy)", color: "var(--dv-paper)" }}>
+          <div style={{ background: "#FFFFFF", border: "1px solid rgba(61, 31, 45, 0.12)", borderRadius: 20, padding: 22 }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10, flexWrap: "wrap", gap: 8 }}>
+              <strong style={{ color: "#3D1F2D" }}>متقاضی: {tracked.orgName} ({tracked.contactName})</strong>
+              <span className="dv-badge" style={{ background: "#3D1F2D", color: "#FBF8F5" }}>
                 {STATUS_LABELS[tracked.status] ?? tracked.status}
               </span>
             </div>
             {tracked.reviewNote ? (
-              <p style={{ margin: "10px 0", color: "var(--dv-ink-soft)", fontSize: "0.9rem", display: "flex", alignItems: "center", gap: 6 }}>
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--dv-action, #5C2E42)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-                </svg>
+              <p style={{ margin: "10px 0", color: "#594F53", fontSize: "0.9rem", display: "flex", alignItems: "center", gap: 6 }}>
+                <MessageSquareText size={15} strokeWidth={1.8} color="#5C2E42" aria-hidden="true" />
                 <span>یادداشت کارشناس: <em>{tracked.reviewNote}</em></span>
               </p>
             ) : null}

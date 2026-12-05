@@ -2,6 +2,18 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
+import {
+  ArrowLeft,
+  ClipboardList,
+  Clock,
+  Info,
+  Mail,
+  MessageSquarePlus,
+  Phone,
+  Sparkles,
+  Ticket,
+  X,
+} from "lucide-react";
 import { CartApiError, createLead, createTicket } from "../../lib/support-client";
 import { setSavedCustomerPhone } from "../../lib/customer-prefs";
 import { useCms } from "../../components/CmsContext";
@@ -190,13 +202,23 @@ export default function ContactPage() {
       {/* Contact Layout */}
       <div className="dv-contact-layout">
         {/* Form Card */}
-        <section className="dv-contact-form-card" aria-labelledby="contactFormTitle">
+        <section
+          className="dv-contact-form-card"
+          aria-labelledby="contactFormTitle"
+          style={{
+            background: "linear-gradient(180deg, #FBF8F5 0%, #F2EEE9 100%)",
+            border: "1px solid rgba(61, 31, 45, 0.1)",
+            borderRadius: 24,
+          }}
+        >
           <div className="dv-contact-card-head">
             <div>
               <span className="dv-section-kicker">CONTACT & TICKET FORM</span>
               <h2 id="contactFormTitle">ارسال پیام به تیم درمالایت</h2>
             </div>
-            <span className="dv-contact-mark">✧</span>
+            <span className="dv-contact-mark" aria-hidden="true">
+              <Sparkles size={18} strokeWidth={1.6} />
+            </span>
           </div>
 
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 18 }}>
@@ -204,17 +226,19 @@ export default function ContactPage() {
               type="button"
               onClick={() => setSendMode("lead")}
               className={sendMode === "lead" ? "dv-primary-btn" : "dv-outline-btn"}
-              style={{ minHeight: 40, padding: "6px 14px", fontSize: "0.82rem" }}
+              style={{ minHeight: 40, padding: "6px 14px", fontSize: "0.82rem", display: "inline-flex", alignItems: "center", gap: 6 }}
             >
-              درخواست مشاوره و تماس
+              <MessageSquarePlus size={15} strokeWidth={1.8} aria-hidden="true" />
+              <span>درخواست مشاوره و تماس</span>
             </button>
             <button
               type="button"
               onClick={() => setSendMode("ticket")}
               className={sendMode === "ticket" ? "dv-primary-btn" : "dv-outline-btn"}
-              style={{ minHeight: 40, padding: "6px 14px", fontSize: "0.82rem" }}
+              style={{ minHeight: 40, padding: "6px 14px", fontSize: "0.82rem", display: "inline-flex", alignItems: "center", gap: 6 }}
             >
-              ثبت تیکت قابل پیگیری (CRM)
+              <Ticket size={15} strokeWidth={1.8} aria-hidden="true" />
+              <span>ثبت تیکت قابل پیگیری (CRM)</span>
             </button>
           </div>
 
@@ -336,7 +360,7 @@ export default function ContactPage() {
             </div>
 
             <div className="dv-consent-note">
-              <span aria-hidden="true">ⓘ</span>
+              <Info size={18} strokeWidth={1.75} aria-hidden="true" style={{ flexShrink: 0, color: "var(--dv-plum, #5C2E42)" }} />
               <p>
                 اطلاعات شما تنها برای رسیدگی توسط کارشناسان بالینی درمالایت در سامانه CRM ثبت می‌شود. برای ارسال تیکت چندپیامی می‌توانید حالت «ثبت تیکت قابل پیگیری» را انتخاب کنید.
               </p>
@@ -381,31 +405,51 @@ export default function ContactPage() {
 
         {/* Aside */}
         <aside className="dv-contact-aside">
-          <section className="dv-contact-aside-card">
+          <section
+            className="dv-contact-aside-card"
+            style={{
+              background: "#FBF8F5",
+              border: "1px solid rgba(61, 31, 45, 0.1)",
+              borderRadius: 24,
+            }}
+          >
             <span className="dv-section-kicker">HUMAN SUPPORT</span>
             <h2>ارتباط مستقیم با کلینیک و پشتیبانی</h2>
             <p>در ساعات کاری، کارشناسان علمی و پشتیبانی سفارشات به صورت مستقیم پاسخگو هستند.</p>
             <div className="dv-contact-channel">
-              <span>تلفن پشتیبانی</span>
+              <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+                <Phone size={14} strokeWidth={1.8} aria-hidden="true" />
+                تلفن پشتیبانی
+              </span>
               <strong dir="ltr">{contactBlock?.phone ?? "۰۲۱-۸۸۹۹۰۰۲۲"}</strong>
             </div>
             <div className="dv-contact-channel">
-              <span>ایمیل رسمی</span>
+              <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+                <Mail size={14} strokeWidth={1.8} aria-hidden="true" />
+                ایمیل رسمی
+              </span>
               <strong dir="ltr">{contactBlock?.email ?? "care@dermalight.ir"}</strong>
             </div>
             <div className="dv-contact-channel">
-              <span>ساعات پاسخ‌گویی</span>
+              <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+                <Clock size={14} strokeWidth={1.8} aria-hidden="true" />
+                ساعات پاسخ‌گویی
+              </span>
               <strong>{contactBlock?.hoursFa ?? "شنبه تا چهارشنبه ۹ الی ۱۸"}</strong>
             </div>
             <div style={{ marginTop: 14, display: "flex", gap: 8, flexWrap: "wrap" }}>
-              <Link href="/support" className="dv-outline-btn" style={{ width: "100%", justifyContent: "center" }}>
-                مرکز تیکت و رهگیری پاسخ ←
+              <Link href="/support" className="dv-outline-btn" style={{ width: "100%", justifyContent: "center", display: "inline-flex", alignItems: "center", gap: 6 }}>
+                <span>مرکز تیکت و رهگیری پاسخ</span>
+                <ArrowLeft size={15} strokeWidth={1.8} aria-hidden="true" />
               </Link>
             </div>
           </section>
 
-          <section className="dv-contact-quiz-card" id="consultation">
-            <span className="dv-section-kicker" style={{ color: "var(--dv-champagne)" }}>SKIN ROUTINE DISCOVERY</span>
+          <section className="dv-contact-quiz-card" id="consultation" style={{ borderRadius: 24 }}>
+            <span className="dv-section-kicker" style={{ color: "var(--dv-champagne)", display: "inline-flex", alignItems: "center", gap: 6 }}>
+              <ClipboardList size={14} strokeWidth={1.8} aria-hidden="true" />
+              SKIN ROUTINE DISCOVERY
+            </span>
             <h2 style={{ color: "var(--dv-canvas)" }}>دغدغه پوستی خود را سریع مشخص کنید</h2>
             <p style={{ color: "var(--dv-sand)" }}>نتیجه این ارزیابی کوتاه به‌طور خودکار به متن پیام شما اضافه می‌شود تا مشاور دقیق‌تر راهنمایی کند.</p>
             <button
@@ -498,10 +542,7 @@ export default function ContactPage() {
                 aria-label="بستن پرسش‌ها"
                 style={{ background: "none", border: "none", fontSize: "1.2rem", cursor: "pointer", color: "var(--dv-muted, #705649)", minWidth: 44, minHeight: 44, display: "inline-flex", alignItems: "center", justifyContent: "center" }}
               >
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="M18 6 6 18" />
-                  <path d="m6 6 12 12" />
-                </svg>
+                <X size={18} strokeWidth={1.8} aria-hidden="true" />
               </button>
             </div>
 

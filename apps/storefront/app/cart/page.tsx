@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { ShoppingBag } from "lucide-react";
 import type { CartItem } from "@bc/contracts";
 import { FREE_GIFT_THRESHOLD_MINOR, FREE_SHIPPING_THRESHOLD_MINOR } from "@bc/contracts";
 import PriceTag from "../../components/PriceTag";
@@ -146,9 +147,25 @@ export default function CartPage() {
         <span aria-current="page">سبد خرید</span>
       </nav>
 
-      <div className="dv-page-intro">
-        <span className="dv-section-kicker">YOUR SELECTION</span>
-        <h1>سبد خرید</h1>
+      <div className="dv-page-intro" style={{ display: "flex", alignItems: "center", gap: 12 }}>
+        <span
+          aria-hidden="true"
+          style={{
+            width: 44,
+            height: 44,
+            borderRadius: 14,
+            background: "rgba(92, 46, 66, 0.08)",
+            color: "var(--dv-action, #5C2E42)",
+            display: "grid",
+            placeItems: "center",
+          }}
+        >
+          <ShoppingBag size={20} />
+        </span>
+        <div>
+          <span className="dv-section-kicker">انتخاب‌های روتین شما</span>
+          <h1 style={{ margin: 0 }}>سبد خرید</h1>
+        </div>
       </div>
 
       <div className="dv-cart-layout">
