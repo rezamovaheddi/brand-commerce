@@ -231,6 +231,17 @@ export class CmsService {
     return updated;
   }
 
+  async deletePage(id: string, actorId: string) {
+    await this.prisma.cmsPage.delete({ where: { id } });
+    await this.auditService.record({
+      action: 'CMS_PAGE_DELETE',
+      entityType: 'cms_page',
+      entityId: id,
+      actorId,
+    });
+    return { deleted: true };
+  }
+
   // ---- Editorial Articles + Revisions --------------------------------------
 
   async listArticles(includeAll = false, category?: string) {
@@ -291,6 +302,7 @@ export class CmsService {
         metaDescription: input.metaDescription ?? null,
         isFeatured: input.isFeatured,
         publishedAt: input.status === 'PUBLISHED' ? existing?.publishedAt ?? new Date() : existing?.publishedAt ?? null,
+        scheduledAt: input.scheduledAt ? new Date(input.scheduledAt) : null,
       },
       create: {
         slug: input.slug,
@@ -311,6 +323,7 @@ export class CmsService {
         metaDescription: input.metaDescription ?? null,
         isFeatured: input.isFeatured,
         publishedAt: input.status === 'PUBLISHED' ? new Date() : null,
+        scheduledAt: input.scheduledAt ? new Date(input.scheduledAt) : null,
       },
     });
 
@@ -523,6 +536,17 @@ export class CmsService {
     return updated;
   }
 
+  async deleteClaim(id: string, actorId: string) {
+    await this.prisma.clinicalClaim.delete({ where: { id } });
+    await this.auditService.record({
+      action: 'CMS_CLAIM_DELETE',
+      entityType: 'clinical_claim',
+      entityId: id,
+      actorId,
+    });
+    return { deleted: true };
+  }
+
   // ---- Media Asset Library -------------------------------------------------
 
   async listMedia(folder?: string) {
@@ -554,6 +578,28 @@ export class CmsService {
     input: { filename: string; titleFa: string; altFa?: string; folder?: string; mime: string; url?: string; base64?: string },
     actorId: string,
   ) {
+    const allowedMimes = new Set([
+      'image/jpeg',
+      'image/jpg',
+      'image/png',
+      'image/webp',
+      'image/avif',
+      'image/gif',
+      'application/pdf',
+      'video/mp4',
+    ]);
+    const normalizedMime = input.mime.trim().toLowerCase();
+    if (!allowedMimes.has(normalizedMime)) {
+      throw new BadRequestException('نوع فایل رسانه (MIME) مجاز نیست');
+    }
+
+    const cleanUrl = input.url?.trim();
+    if (cleanUrl) {
+      if (!/^(https?:\/\/|\/)/i.test(cleanUrl)) {
+        throw new BadRequestException('آدرس رسانه باید با http://، https:// یا / شروع شود');
+      }
+    }
+
     let dataBytes: Uint8Array<ArrayBuffer> | undefined;
     let sizeBytes = 0;
     if (input.base64) {
@@ -564,7 +610,7 @@ export class CmsService {
       if (sizeBytes > 2 * 1024 * 1024) {
         throw new BadRequestException('حداکثر حجم فایل رسانه ۲ مگابایت است');
       }
-    } else if (!input.url) {
+    } else if (!cleanUrl) {
       throw new BadRequestException('آدرس تصویر یا فایل الزامی است');
     }
 
@@ -574,9 +620,9 @@ export class CmsService {
         titleFa: input.titleFa,
         altFa: input.altFa ?? input.titleFa,
         folder: input.folder ?? 'general',
-        mime: input.mime,
+        mime: normalizedMime,
         sizeBytes,
-        url: input.url ?? null,
+        url: cleanUrl ?? null,
         dataBytes: dataBytes ?? null,
         createdBy: actorId,
       },
@@ -658,12 +704,12 @@ export class CmsService {
     const now = new Date();
     const [pagesRes, articlesRes] = await Promise.all([
       this.prisma.cmsPage.updateMany({
-        where: { status: 'SCHEDULED', publishedAt: { lte: now } },
-        data: { status: 'PUBLISHED' },
+        where: { status: 'SCHEDULED', scheduledAt: { lte: now } },
+        data: { status: 'PUBLISHED', publishedAt: now },
       }),
       this.prisma.cmsArticle.updateMany({
-        where: { status: 'SCHEDULED', publishedAt: { lte: now } },
-        data: { status: 'PUBLISHED' },
+        where: { status: 'SCHEDULED', scheduledAt: { lte: now } },
+        data: { status: 'PUBLISHED', publishedAt: now },
       }),
     ]);
     const promotedPages = pagesRes.count ?? 0;

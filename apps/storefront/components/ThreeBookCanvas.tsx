@@ -1239,8 +1239,8 @@ export default function ThreeBookCanvas({
       const halfSpan = w < 640 ? 4.35 : 5.05;
       const neededZ = halfSpan / (Math.tan(halfFovRad) * aspect);
       const camZ = Math.max(w < 640 ? 8.2 : 9.5, neededZ);
-      camera.position.set(0, 1.42 * (camZ / 9.5), camZ * 0.96);
-      camera.lookAt(0, -0.02, 0);
+      camera.position.set(0, 1.55 * (camZ / 9.5), camZ * 0.96);
+      camera.lookAt(0, -0.04, 0);
       camera.updateProjectionMatrix();
     };
     applyCameraFraming(width, height);
@@ -1279,7 +1279,7 @@ export default function ThreeBookCanvas({
 
     // 3D Open Book Group
     const bookGroup = new THREE.Group();
-    bookGroup.rotation.x = 0.13;
+    bookGroup.rotation.x = -0.16;
     scene.add(bookGroup);
     bookGroupRef.current = bookGroup;
 
@@ -1649,8 +1649,8 @@ export default function ThreeBookCanvas({
       const t = clock.getElapsedTime();
 
       if (bookGroupRef.current) {
-        const targetX = 0.13 + targetTiltRef.current.x * 0.11;
-        const targetY = targetTiltRef.current.y * 0.14;
+        const targetX = -0.16 + targetTiltRef.current.x * 0.08;
+        const targetY = targetTiltRef.current.y * 0.10;
         bookGroupRef.current.rotation.x += (targetX - bookGroupRef.current.rotation.x) * 0.08;
         bookGroupRef.current.rotation.y += (targetY - bookGroupRef.current.rotation.y) * 0.08;
         bookGroupRef.current.position.y = Math.sin(t * 1.15) * 0.03;
@@ -1898,7 +1898,9 @@ export default function ThreeBookCanvas({
       return;
     }
 
-    const isForward = spreadIndex > prevIdx;
+    const wrappedForward = spreads.length > 1 && prevIdx === spreads.length - 1 && spreadIndex === 0;
+    const wrappedBackward = spreads.length > 1 && prevIdx === 0 && spreadIndex === spreads.length - 1;
+    const isForward = wrappedForward ? true : wrappedBackward ? false : spreadIndex > prevIdx;
     const fromSide: -1 | 1 = isForward ? -1 : 1;
 
     animateTurnFrom(0, 1, prevIdx, spreadIndex, fromSide, hoverStateRef.current.grabV);
@@ -2245,8 +2247,8 @@ export default function ThreeBookCanvas({
           const relY = (e.clientY - rect.top) / Math.max(1, rect.height);
           const side: -1 | 1 = relX < 0.5 ? -1 : 1;
           const delta = side === -1 ? 1 : -1;
-          const targetIdx = spreadIndex + delta;
-          if (targetIdx < 0 || targetIdx >= spreads.length) {
+          const targetIdx = (spreadIndex + delta + spreads.length) % spreads.length;
+          if (spreads.length <= 1) {
             dragStateRef.current.active = false;
             return;
           }
@@ -2329,13 +2331,13 @@ export default function ThreeBookCanvas({
             return;
           }
 
-          // Tactile corner-lift hover preview when cursor nears outer left/right edges (bounded to 3 spreads)
+          // Tactile corner-lift hover preview when cursor nears outer left/right edges (infinite loop)
           const hv = hoverStateRef.current;
           hv.grabV = clamp((0.5 - relY) * 2, -0.82, 0.82);
-          if (relX < 0.24 && spreadIndex < spreads.length - 1) {
+          if (relX < 0.24 && spreads.length > 1) {
             hv.side = -1;
             hv.targetCurl = 0.085;
-          } else if (relX > 0.76 && spreadIndex > 0) {
+          } else if (relX > 0.76 && spreads.length > 1) {
             hv.side = 1;
             hv.targetCurl = 0.085;
           } else {
@@ -2362,15 +2364,12 @@ export default function ThreeBookCanvas({
               openVideoModal();
               return;
             }
-            // Regular click turn (clamped within 3 spreads)
-            if (!isFlippingRef.current) {
+            // Regular click turn (infinite loop)
+            if (!isFlippingRef.current && spreads.length > 1) {
               const rect = e.currentTarget.getBoundingClientRect();
               const isLeftHalf = e.clientX - rect.left < rect.width / 2;
               const delta = isLeftHalf ? 1 : -1;
-              const nextIdx = spreadIndex + delta;
-              if (nextIdx >= 0 && nextIdx < spreads.length) {
-                onTurnPage(delta);
-              }
+              onTurnPage(delta);
             }
             return;
           }

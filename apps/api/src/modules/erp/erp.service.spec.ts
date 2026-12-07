@@ -16,6 +16,7 @@ describe('ErpService (PIM, Referral & Lucky Wheel)', () => {
     inventoryItem: { upsert: jest.Mock };
     inventoryLedger: { create: jest.Mock };
     customerProfile: { findUnique: jest.Mock; findMany: jest.Mock; update: jest.Mock; upsert: jest.Mock };
+    order: { count: jest.Mock };
     loyaltyLedger: { findFirst: jest.Mock; create: jest.Mock };
     promoCoupon: { create: jest.Mock };
     $transaction: jest.Mock;
@@ -30,6 +31,7 @@ describe('ErpService (PIM, Referral & Lucky Wheel)', () => {
       inventoryItem: { upsert: jest.fn() },
       inventoryLedger: { create: jest.fn() },
       customerProfile: { findUnique: jest.fn(), findMany: jest.fn(), update: jest.fn(), upsert: jest.fn() },
+      order: { count: jest.fn().mockResolvedValue(0) },
       loyaltyLedger: { findFirst: jest.fn(), create: jest.fn() },
       promoCoupon: { create: jest.fn() },
       $transaction: jest.fn(async (cb: (tx: unknown) => Promise<unknown>) => cb(prismaMock)),
@@ -134,26 +136,37 @@ describe('ErpService (PIM, Referral & Lucky Wheel)', () => {
 
   describe('claimReferral()', () => {
     it('prevents self-referral', async () => {
-      prismaMock.customerProfile.findUnique.mockResolvedValue(null);
-      prismaMock.customerProfile.findMany.mockResolvedValue([
-        { id: 'c1', phone: '09123456789', loyaltyPoints: 0, notesJson: null },
-      ]);
+      prismaMock.customerProfile.findUnique
+        .mockResolvedValueOnce(null)
+        .mockResolvedValueOnce({
+          id: 'c1',
+          phone: '09123456789',
+          referralCode: 'DL-6789',
+          loyaltyPoints: 0,
+          lifetimeEarnedPoints: 0,
+          notesJson: null,
+        });
 
       await expect(service.claimReferral('09123456789', 'DL-6789')).rejects.toThrow(BadRequestException);
     });
 
     it('throws NotFoundException when referral code does not match any user', async () => {
       prismaMock.customerProfile.findUnique.mockResolvedValue(null);
-      prismaMock.customerProfile.findMany.mockResolvedValue([]);
 
       await expect(service.claimReferral('09123456789', 'DL-9999')).rejects.toThrow(NotFoundException);
     });
 
     it('awards +100 to referrer and +50 to invitee', async () => {
-      prismaMock.customerProfile.findUnique.mockResolvedValue(null);
-      prismaMock.customerProfile.findMany.mockResolvedValue([
-        { id: 'ref-1', phone: '09121112222', loyaltyPoints: 100, notesJson: null },
-      ]);
+      prismaMock.customerProfile.findUnique
+        .mockResolvedValueOnce(null)
+        .mockResolvedValueOnce({
+          id: 'ref-1',
+          phone: '09121112222',
+          referralCode: 'DL-2222',
+          loyaltyPoints: 100,
+          lifetimeEarnedPoints: 100,
+          notesJson: null,
+        });
       prismaMock.customerProfile.upsert.mockResolvedValue({
         id: 'inv-1',
         phone: '09123456789',
@@ -168,7 +181,10 @@ describe('ErpService (PIM, Referral & Lucky Wheel)', () => {
       expect(prismaMock.customerProfile.update).toHaveBeenCalledWith(
         expect.objectContaining({
           where: { id: 'ref-1' },
-          data: expect.objectContaining({ loyaltyPoints: 200 }),
+          data: expect.objectContaining({
+            loyaltyPoints: { increment: 100 },
+            lifetimeEarnedPoints: 200,
+          }),
         }),
       );
     });

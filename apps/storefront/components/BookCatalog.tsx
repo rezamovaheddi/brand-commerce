@@ -84,20 +84,20 @@ export default function BookCatalog() {
   ];
 
   const handleNext = () => {
-    if (currentSpread < SPREADS.length - 1 && !isFlipping) {
+    if (!isFlipping) {
       setIsFlipping(true);
       setTimeout(() => {
-        setCurrentSpread((prev) => prev + 1);
+        setCurrentSpread((prev) => (prev + 1) % SPREADS.length);
         setIsFlipping(false);
       }, 250);
     }
   };
 
   const handlePrev = () => {
-    if (currentSpread > 0 && !isFlipping) {
+    if (!isFlipping) {
       setIsFlipping(true);
       setTimeout(() => {
-        setCurrentSpread((prev) => prev - 1);
+        setCurrentSpread((prev) => (prev - 1 + SPREADS.length) % SPREADS.length);
         setIsFlipping(false);
       }, 250);
     }
@@ -236,7 +236,6 @@ export default function BookCatalog() {
               type="button"
               className="book-nav-arrow prev"
               onClick={handlePrev}
-              disabled={currentSpread === 0}
               aria-label="صفحه قبل"
             >
               → صفحه قبل
@@ -248,7 +247,6 @@ export default function BookCatalog() {
               type="button"
               className="book-nav-arrow next"
               onClick={handleNext}
-              disabled={currentSpread === SPREADS.length - 1}
               aria-label="صفحه بعد"
             >
               صفحه بعد ←

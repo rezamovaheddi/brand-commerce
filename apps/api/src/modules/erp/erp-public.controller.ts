@@ -1,13 +1,20 @@
 import { Body, Controller, Get, Param, Post, Put } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
+import { z } from 'zod';
 import {
+  ClaimReferralSchema,
   CreateReturnRequestSchema,
+  RedeemLoyaltySchema,
   StaffLoginSchema,
   UpsertCustomerProfileSchema,
   ValidateCouponRequestSchema,
 } from '@bc/contracts';
 import { ZodValidationPipe } from '../../common/zod-validation.pipe';
 import { ErpService } from './erp.service';
+
+const RedeemLoyaltyRequestSchema = RedeemLoyaltySchema.extend({
+  rewardTitleFa: z.string().max(160).optional(),
+});
 
 @ApiTags('erp-public')
 @Controller()
@@ -45,19 +52,41 @@ export class ErpPublicController {
     return this.erpService.upsertCustomerProfile(phone, body);
   }
 
+  @Get('customer/specialists')
+  @ApiOperation({ summary: 'دریافت فهرست کارشناسان و متخصصان فعال کلینیکال' })
+  listSpecialists() {
+    return this.erpService.listPublicSpecialists();
+  }
+
+  @Get('customer/loyalty/rewards')
+  @ApiOperation({ summary: 'دریافت کاتالوگ جوایز فعال باشگاه مشتریان درماکلاب' })
+  listLoyaltyRewards() {
+    return this.erpService.listLoyaltyRewards(false);
+  }
+
   @Post('customer/loyalty/:phone/redeem')
   @ApiOperation({ summary: 'تبدیل امتیاز باشگاه مشتریان به کد تخفیف واقعی یک‌بارمصرف' })
   redeemLoyalty(
     @Param('phone') phone: string,
-    @Body() body: { pointsToRedeem: number; rewardTitleFa: string },
+    @Body(new ZodValidationPipe(RedeemLoyaltyRequestSchema))
+    body: ReturnType<typeof RedeemLoyaltyRequestSchema.parse>,
   ) {
-    return this.erpService.redeemLoyaltyToCoupon(phone, Number(body.pointsToRedeem), body.rewardTitleFa || 'تخفیف باشگاه');
+    return this.erpService.redeemLoyaltyToCoupon(phone, body);
+  }
+
+  @Get('customer/loyalty/:phone/referral-report')
+  @ApiOperation({ summary: 'دریافت گزارش کدهای تخفیف اختصاصی، کدهای معرف و پورسانت‌های مشتری' })
+  getReferralReport(@Param('phone') phone: string) {
+    return this.erpService.getReferralAndCouponReport(phone);
   }
 
   @Post('customer/loyalty/referral/claim')
   @ApiOperation({ summary: 'ثبت کد معرف و دریافت امتیاز خوش‌آمدگویی و پاداش معرف' })
-  claimReferral(@Body() body: { phone: string; referralCode: string }) {
-    return this.erpService.claimReferral(body.phone ?? '', body.referralCode ?? '');
+  claimReferral(
+    @Body(new ZodValidationPipe(ClaimReferralSchema))
+    body: ReturnType<typeof ClaimReferralSchema.parse>,
+  ) {
+    return this.erpService.claimReferral(body.phone, body.referralCode);
   }
 
   @Post('customer/loyalty/wheel/spin')

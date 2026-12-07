@@ -112,6 +112,25 @@ export default function CartProvider({ children }: { children: ReactNode }) {
   // The id lives in a ref so async callbacks always read the latest value
   // without stale-closure hazards; state (`cart`) mirrors it for rendering.
   const cartIdRef = useRef<string | null>(null);
+  // Deduplicate concurrent createCart() calls when multiple add() calls race.
+  const pendingCreateCartRef = useRef<Promise<Cart> | null>(null);
+
+  const createAndStoreCart = useCallback(async (): Promise<string> => {
+    if (cartIdRef.current !== null) {
+      return cartIdRef.current;
+    }
+    if (!pendingCreateCartRef.current) {
+      pendingCreateCartRef.current = createCart().finally(() => {
+        pendingCreateCartRef.current = null;
+      });
+    }
+    const created = await pendingCreateCartRef.current;
+    if (cartIdRef.current === null) {
+      cartIdRef.current = created.id;
+      writeStoredCartId(created.id);
+    }
+    return cartIdRef.current;
+  }, []);
 
   // Restore a persisted cart on mount (once).
   useEffect(() => {
@@ -126,6 +145,14 @@ export default function CartProvider({ children }: { children: ReactNode }) {
     getCart(storedId)
       .then((restored) => {
         if (cancelled) return;
+        if (restored.status !== "ACTIVE") {
+          cartIdRef.current = null;
+          clearStoredCartId();
+          setCart(null);
+          setError(null);
+          setStatus("idle");
+          return;
+        }
         cartIdRef.current = restored.id;
         setCart(restored);
         setStatus("ready");
@@ -155,11 +182,8 @@ export default function CartProvider({ children }: { children: ReactNode }) {
       const resolvedVariantId = await resolveVariantId(variantId);
       let currentId = cartIdRef.current;
       if (currentId === null) {
-        // First item in this browser: create the cart and persist its id.
-        const created = await createCart();
-        cartIdRef.current = created.id;
-        writeStoredCartId(created.id);
-        currentId = created.id;
+        // First item in this browser: create the cart (deduplicated) and persist its id.
+        currentId = await createAndStoreCart();
       }
       let next: Cart;
       try {
@@ -171,11 +195,10 @@ export default function CartProvider({ children }: { children: ReactNode }) {
           cause.status === 404 &&
           cause.message.includes("سبد خرید")
         ) {
+          cartIdRef.current = null;
           clearStoredCartId();
-          const created = await createCart();
-          cartIdRef.current = created.id;
-          writeStoredCartId(created.id);
-          next = await addItem(created.id, { variantId: resolvedVariantId, quantity });
+          const newId = await createAndStoreCart();
+          next = await addItem(newId, { variantId: resolvedVariantId, quantity });
         } else {
           throw cause;
         }
@@ -191,56 +214,7 @@ export default function CartProvider({ children }: { children: ReactNode }) {
       setStatus(hadCart ? "ready" : "idle");
       throw cause;
     }
-  }, []);
-
-  const update = useCallback(async (variantId: string, quantity: number): Promise<void> => {
-    const currentId = cartIdRef.current;
-    if (currentId === null) {
-      throw new CartApiError("http", "سبد خریدی برای به‌روزرسانی وجود ندارد.");
-    }
-    setStatus("loading");
-    try {
-      const next = await updateItem(currentId, variantId, { quantity });
-      setCart(next);
-      setError(null);
-      setStatus("ready");
-    } catch (cause) {
-      if (cause instanceof CartApiError && cause.status === 404) {
-        // Server no longer knows this cart: drop the local id honestly.
-        cartIdRef.current = null;
-        clearStoredCartId();
-        setCart(null);
-        setStatus("idle");
-      } else {
-        setStatus(cartIdRef.current !== null ? "ready" : "idle");
-      }
-      throw cause;
-    }
-  }, []);
-
-  const remove = useCallback(async (variantId: string): Promise<void> => {
-    const currentId = cartIdRef.current;
-    if (currentId === null) {
-      throw new CartApiError("http", "سبد خریدی برای حذف وجود ندارد.");
-    }
-    setStatus("loading");
-    try {
-      const next = await removeItem(currentId, variantId);
-      setCart(next);
-      setError(null);
-      setStatus("ready");
-    } catch (cause) {
-      if (cause instanceof CartApiError && cause.status === 404) {
-        cartIdRef.current = null;
-        clearStoredCartId();
-        setCart(null);
-        setStatus("idle");
-      } else {
-        setStatus(cartIdRef.current !== null ? "ready" : "idle");
-      }
-      throw cause;
-    }
-  }, []);
+  }, [createAndStoreCart]);
 
   const refresh = useCallback(async (): Promise<void> => {
     const currentId = cartIdRef.current;
@@ -253,6 +227,14 @@ export default function CartProvider({ children }: { children: ReactNode }) {
     setStatus("loading");
     try {
       const restored = await getCart(currentId);
+      if (restored.status !== "ACTIVE") {
+        cartIdRef.current = null;
+        clearStoredCartId();
+        setCart(null);
+        setError(null);
+        setStatus("idle");
+        return;
+      }
       cartIdRef.current = restored.id;
       setCart(restored);
       setError(null);
@@ -269,6 +251,50 @@ export default function CartProvider({ children }: { children: ReactNode }) {
       setStatus("error");
     }
   }, []);
+
+  const update = useCallback(async (variantId: string, quantity: number): Promise<void> => {
+    const currentId = cartIdRef.current;
+    if (currentId === null) {
+      throw new CartApiError("http", "سبد خریدی برای به‌روزرسانی وجود ندارد.");
+    }
+    setStatus("loading");
+    try {
+      const next = await updateItem(currentId, variantId, { quantity });
+      setCart(next);
+      setError(null);
+      setStatus("ready");
+    } catch (cause) {
+      if (cause instanceof CartApiError && cause.status === 404) {
+        // Do not wipe bc_cart_id on a missing line item; refresh first and only clear if cart is gone/CONVERTED.
+        await refresh().catch(() => {});
+      } else {
+        setStatus(cartIdRef.current !== null ? "ready" : "idle");
+      }
+      throw cause;
+    }
+  }, [refresh]);
+
+  const remove = useCallback(async (variantId: string): Promise<void> => {
+    const currentId = cartIdRef.current;
+    if (currentId === null) {
+      throw new CartApiError("http", "سبد خریدی برای حذف وجود ندارد.");
+    }
+    setStatus("loading");
+    try {
+      const next = await removeItem(currentId, variantId);
+      setCart(next);
+      setError(null);
+      setStatus("ready");
+    } catch (cause) {
+      if (cause instanceof CartApiError && cause.status === 404) {
+        // Do not wipe bc_cart_id on a missing line item; refresh first and only clear if cart is gone/CONVERTED.
+        await refresh().catch(() => {});
+      } else {
+        setStatus(cartIdRef.current !== null ? "ready" : "idle");
+      }
+      throw cause;
+    }
+  }, [refresh]);
 
   const clearError = useCallback((): void => {
     setError(null);

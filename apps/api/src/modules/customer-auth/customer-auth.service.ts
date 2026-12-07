@@ -1,5 +1,8 @@
 import { BadRequestException, Injectable, UnauthorizedException } from '@nestjs/common';
-import { createHmac, randomInt, timingSafeEqual } from 'node:crypto';
+import { createHmac, randomBytes, randomInt, timingSafeEqual } from 'node:crypto';
+import type { Prisma } from '@prisma/client';
+import { calculateLoyaltyTier } from '@bc/domain';
+import { PrismaService } from '../../prisma/prisma.service';
 
 interface OtpEntry {
   code: string;
@@ -23,6 +26,18 @@ export interface CustomerPrefsRecord {
 @Injectable()
 export class CustomerAuthService {
   private readonly otpStore = new Map<string, OtpEntry>();
+
+  constructor(private readonly prisma: PrismaService) {}
+
+  private generateReferralCode(): string {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let code = 'DL-';
+    const bytes = randomBytes(6);
+    for (let i = 0; i < 6; i++) {
+      code += chars[bytes[i]! % chars.length];
+    }
+    return code;
+  }
   private readonly prefsStore = new Map<string, CustomerPrefsRecord>();
 
   private getSecret(): string {
@@ -85,7 +100,20 @@ export class CustomerAuthService {
     };
   }
 
-  verifyOtp(rawPhone: string, rawCode: string): { ok: true; phone: string; token: string; expiresAt: string } {
+  async verifyOtp(
+    rawPhone: string,
+    rawCode: string,
+    opts?: { fullName?: string; referralCode?: string },
+  ): Promise<{
+    ok: true;
+    phone: string;
+    token: string;
+    expiresAt: string;
+    isNewUser: boolean;
+    loyaltyPoints: number;
+    loyaltyTier: string;
+    referralCode: string | null;
+  }> {
     const phone = this.normalizePhone(rawPhone);
     const code = rawCode
       .replace(/[۰-۹]/g, (d) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))
@@ -108,6 +136,98 @@ export class CustomerAuthService {
     }
 
     this.otpStore.delete(phone);
+
+    const WELCOME_POINTS = 50;
+    const cleanFullName = opts?.fullName?.trim() || undefined;
+    const cleanReferralCode = opts?.referralCode?.trim().toUpperCase() || undefined;
+
+    const { profile, isNewUser } = await this.prisma.$transaction(async (tx) => {
+      const existing = await tx.customerProfile.findUnique({ where: { phone } });
+      if (!existing) {
+        const newRefCode = this.generateReferralCode();
+        let referredByCode: string | null = null;
+        let referrerId: string | null = null;
+
+        if (cleanReferralCode) {
+          const referrer = await tx.customerProfile.findUnique({
+            where: { referralCode: cleanReferralCode },
+          });
+          if (referrer && referrer.phone !== phone) {
+            referredByCode = referrer.referralCode;
+            referrerId = referrer.id;
+            const nextReferrerLifetime = referrer.lifetimeEarnedPoints + 100;
+            await tx.customerProfile.update({
+              where: { id: referrer.id },
+              data: {
+                loyaltyPoints: { increment: 100 },
+                lifetimeEarnedPoints: nextReferrerLifetime,
+                loyaltyTier: calculateLoyaltyTier(nextReferrerLifetime),
+              },
+            });
+            await tx.loyaltyLedger.create({
+              data: {
+                customerId: referrer.id,
+                deltaPoints: 100,
+                reason: 'REFERRAL_BONUS',
+                refType: 'referral',
+                refId: phone,
+                note: `پاداش معرفی دوست (${phone})`,
+              },
+            });
+          }
+        }
+
+        const totalInitialPoints = WELCOME_POINTS + (referrerId ? 50 : 0);
+        const created = await tx.customerProfile.create({
+          data: {
+            phone,
+            fullName: cleanFullName ?? null,
+            referralCode: newRefCode,
+            referredByCode,
+            loyaltyPoints: totalInitialPoints,
+            lifetimeEarnedPoints: totalInitialPoints,
+            loyaltyTier: calculateLoyaltyTier(totalInitialPoints),
+          },
+        });
+        await tx.loyaltyLedger.create({
+          data: {
+            customerId: created.id,
+            deltaPoints: WELCOME_POINTS,
+            reason: 'REGISTRATION_WELCOME',
+            refType: 'customer_auth',
+            refId: phone,
+            note: 'هدیه خوش‌آمدگویی ثبت‌نام در درمالایت',
+          },
+        });
+        if (referrerId && referredByCode) {
+          await tx.loyaltyLedger.create({
+            data: {
+              customerId: created.id,
+              deltaPoints: 50,
+              reason: 'REFERRAL_WELCOME',
+              refType: 'referral',
+              refId: referredByCode,
+              note: `هدیه ثبت‌نام با کد معرف ${referredByCode}`,
+            },
+          });
+        }
+        return { profile: created, isNewUser: true };
+      }
+
+      const nextRefCode = existing.referralCode ?? this.generateReferralCode();
+      const updated =
+        cleanFullName || !existing.referralCode
+          ? await tx.customerProfile.update({
+              where: { id: existing.id },
+              data: {
+                ...(cleanFullName ? { fullName: cleanFullName } : {}),
+                ...(!existing.referralCode ? { referralCode: nextRefCode } : {}),
+              },
+            })
+          : existing;
+      return { profile: updated, isNewUser: false };
+    });
+
     const exp = Date.now() + SESSION_TTL_MS;
     const token = this.signToken({ phone, exp });
     return {
@@ -115,6 +235,10 @@ export class CustomerAuthService {
       phone,
       token,
       expiresAt: new Date(exp).toISOString(),
+      isNewUser,
+      loyaltyPoints: profile.loyaltyPoints,
+      loyaltyTier: profile.loyaltyTier,
+      referralCode: profile.referralCode,
     };
   }
 
@@ -147,30 +271,85 @@ export class CustomerAuthService {
     }
   }
 
-  getCustomerPrefs(phone: string): CustomerPrefsRecord {
-    return (
-      this.prefsStore.get(phone) ?? {
+  async getCustomerPrefs(rawPhone: string): Promise<CustomerPrefsRecord> {
+    const phone = this.normalizePhone(rawPhone);
+    const profile = await this.prisma.customerProfile.findUnique({ where: { phone } });
+    if (!profile) {
+      return {
         wishlist: [],
         addresses: [],
         skinProfile: null,
         updatedAt: new Date(0).toISOString(),
-      }
-    );
+      };
+    }
+    const notesObj =
+      profile.notesJson && typeof profile.notesJson === 'object' && !Array.isArray(profile.notesJson)
+        ? (profile.notesJson as Record<string, unknown>)
+        : {};
+    const skinProfile =
+      notesObj.skinProfile && typeof notesObj.skinProfile === 'object' && !Array.isArray(notesObj.skinProfile)
+        ? (notesObj.skinProfile as Record<string, unknown>)
+        : null;
+    return {
+      wishlist: Array.isArray(profile.wishlistSlugsJson) ? (profile.wishlistSlugsJson as unknown[]) : [],
+      addresses: Array.isArray(profile.addressesJson) ? (profile.addressesJson as unknown[]) : [],
+      skinProfile,
+      updatedAt: profile.updatedAt.toISOString(),
+    };
   }
 
-  saveCustomerPrefs(
-    phone: string,
+  async saveCustomerPrefs(
+    rawPhone: string,
     prefs: Partial<Omit<CustomerPrefsRecord, 'updatedAt'>>,
-  ): CustomerPrefsRecord {
-    const existing = this.getCustomerPrefs(phone);
-    const next: CustomerPrefsRecord = {
-      wishlist: Array.isArray(prefs.wishlist) ? prefs.wishlist : existing.wishlist,
-      addresses: Array.isArray(prefs.addresses) ? prefs.addresses : existing.addresses,
-      skinProfile:
-        prefs.skinProfile !== undefined ? prefs.skinProfile : existing.skinProfile,
-      updatedAt: new Date().toISOString(),
+  ): Promise<CustomerPrefsRecord> {
+    const phone = this.normalizePhone(rawPhone);
+    const existingProfile = await this.prisma.customerProfile.findUnique({ where: { phone } });
+    const existingPrefs = await this.getCustomerPrefs(phone);
+
+    const nextWishlist = Array.isArray(prefs.wishlist) ? prefs.wishlist : existingPrefs.wishlist;
+    const nextAddresses = Array.isArray(prefs.addresses) ? prefs.addresses : existingPrefs.addresses;
+    const nextSkinProfile =
+      prefs.skinProfile !== undefined ? prefs.skinProfile : existingPrefs.skinProfile;
+
+    const existingNotes =
+      existingProfile?.notesJson &&
+      typeof existingProfile.notesJson === 'object' &&
+      !Array.isArray(existingProfile.notesJson)
+        ? (existingProfile.notesJson as Record<string, unknown>)
+        : {};
+    const nextNotes = {
+      ...existingNotes,
+      skinProfile: nextSkinProfile,
     };
-    this.prefsStore.set(phone, next);
-    return next;
+
+    const skinType =
+      nextSkinProfile && typeof nextSkinProfile.skinType === 'string'
+        ? nextSkinProfile.skinType
+        : undefined;
+
+    const saved = await this.prisma.customerProfile.upsert({
+      where: { phone },
+      update: {
+        wishlistSlugsJson: nextWishlist as Prisma.InputJsonValue,
+        addressesJson: nextAddresses as Prisma.InputJsonValue,
+        notesJson: nextNotes as Prisma.InputJsonValue,
+        ...(skinType !== undefined ? { skinType } : {}),
+      },
+      create: {
+        phone,
+        referralCode: this.generateReferralCode(),
+        wishlistSlugsJson: nextWishlist as Prisma.InputJsonValue,
+        addressesJson: nextAddresses as Prisma.InputJsonValue,
+        notesJson: nextNotes as Prisma.InputJsonValue,
+        ...(skinType !== undefined ? { skinType } : {}),
+      },
+    });
+
+    return {
+      wishlist: Array.isArray(saved.wishlistSlugsJson) ? (saved.wishlistSlugsJson as unknown[]) : [],
+      addresses: Array.isArray(saved.addressesJson) ? (saved.addressesJson as unknown[]) : [],
+      skinProfile: nextSkinProfile,
+      updatedAt: saved.updatedAt.toISOString(),
+    };
   }
 }

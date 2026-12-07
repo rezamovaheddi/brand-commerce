@@ -94,8 +94,10 @@ export default function AccountPage() {
   const [devOtpHint, setDevOtpHint] = useState<string | null>(null);
   const [authMode, setAuthMode] = useState<"login" | "register">("login");
   const [registerName, setRegisterName] = useState("");
-  const [registerPassword, setRegisterPassword] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
+  const [referralCodeInput, setReferralCodeInput] = useState("");
+  const [profileFullName, setProfileFullName] = useState("");
+  const [profileEmail, setProfileEmail] = useState("");
+  const [referralCopied, setReferralCopied] = useState(false);
   const [authFieldError, setAuthFieldError] = useState<string | null>(null);
   const [focusedField, setFocusedField] = useState<string | null>(null);
 
@@ -121,6 +123,10 @@ export default function AccountPage() {
 
   useEffect(() => {
     if (typeof window === "undefined") return;
+    const refParam = new URLSearchParams(window.location.search).get("ref");
+    if (refParam) {
+      setReferralCodeInput(refParam.trim().toUpperCase());
+    }
     const saved = getSavedCustomerPhone();
     if (saved) {
       setPhone(saved);
@@ -184,6 +190,8 @@ export default function AccountPage() {
       const serverData = await fetchServerCustomerProfile(currentPhone).catch(() => null);
       if (serverData) {
         setServerProfile(serverData);
+        setProfileFullName(serverData.fullName || "");
+        setProfileEmail(serverData.email || "");
         if (serverData.skinType) {
           setSkinProfile((prev) => ({
             ...prev,
@@ -229,10 +237,6 @@ export default function AccountPage() {
     if (authMode === "register") {
       if (registerName.trim().length < 2) {
         setAuthFieldError("لطفاً نام و نام خانوادگی خود را وارد کنید (حداقل ۲ حرف).");
-        return;
-      }
-      if (registerPassword.length < 6) {
-        setAuthFieldError("رمز عبور باید حداقل ۶ کاراکتر باشد.");
         return;
       }
     }
@@ -281,7 +285,16 @@ export default function AccountPage() {
       const res = await fetch("/backend/customer/auth/verify-otp", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ phone: cleanPhone, code: cleanCode }),
+        body: JSON.stringify({
+          phone: cleanPhone,
+          code: cleanCode,
+          ...(authMode === "register"
+            ? {
+                fullName: registerName.trim() || undefined,
+                referralCode: referralCodeInput.trim().toUpperCase() || undefined,
+              }
+            : {}),
+        }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data?.token) {
@@ -297,9 +310,6 @@ export default function AccountPage() {
       setPhone(verifiedPhone);
       setSavedCustomerPhone(verifiedPhone);
       setAddrForm((prev) => ({ ...prev, phone: prev.phone || verifiedPhone }));
-      if (authMode === "register" && registerName.trim()) {
-        await saveServerCustomerProfile(verifiedPhone, { fullName: registerName.trim() }).catch(() => null);
-      }
       setOtpStep("phone");
       setOtpCode("");
       setDevOtpHint(null);
@@ -331,10 +341,8 @@ export default function AccountPage() {
     }
   };
 
-  const totalSpentMinor = orders
-    .filter((o) => o.status !== "CANCELLED" && o.status !== "REFUNDED")
-    .reduce((sum, o) => sum + o.subtotalMinor, 0);
-  const estimatedClubPoints = serverProfile ? serverProfile.loyaltyPoints : Math.floor(totalSpentMinor / 10000);
+  const clubPoints = serverProfile?.loyaltyPoints ?? 0;
+  const clubTier = serverProfile?.loyaltyTier ?? "PEARL";
 
   return (
     <div className="account-page" style={{ padding: "clamp(24px, 4vw, 48px) 1.5rem 4rem", maxWidth: "1140px", margin: "0 auto", direction: "rtl" }}>
@@ -443,7 +451,7 @@ export default function AccountPage() {
                 خوش آمدید!
               </h2>
               <p style={{ margin: 0, fontSize: "0.88rem", color: "var(--dv-muted, #705649)", lineHeight: 1.6 }}>
-                برای دسترسی به حساب کاربری، شماره موبایل و رمز عبور خود را وارد کنید
+                برای دسترسی به حساب کاربری، شماره موبایل خود را وارد کنید
               </p>
             </div>
           {/* Clean Tab Switcher (ورود / ثبت‌نام) */}
@@ -583,55 +591,35 @@ export default function AccountPage() {
 
               {authMode === "register" && (
                 <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-                  <label htmlFor="auth-register-password" style={{ fontSize: "0.82rem", fontWeight: 600, color: "var(--dv-navy, #3D1F2D)" }}>
-                    رمز عبور دلخواه
+                  <label htmlFor="auth-register-referral" style={{ fontSize: "0.82rem", fontWeight: 600, color: "var(--dv-navy, #3D1F2D)" }}>
+                    کد معرفی (اختیاری)
                   </label>
-                  <div style={{ position: "relative", display: "flex", alignItems: "center" }}>
-                    <input
-                      id="auth-register-password"
-                      type={showPassword ? "text" : "password"}
-                      value={registerPassword}
-                      onChange={(e) => {
-                        setRegisterPassword(e.target.value);
-                        if (authFieldError) setAuthFieldError(null);
-                      }}
-                      onFocus={() => setFocusedField("password")}
-                      onBlur={() => setFocusedField(null)}
-                      placeholder="حداقل ۶ کاراکتر"
-                      style={{
-                        width: "100%",
-                        padding: "0.7rem 1rem 0.7rem 3rem",
-                        minHeight: 46,
-                        borderRadius: "12px",
-                        border: `1.5px solid ${focusedField === "password" ? "var(--dv-action, #5C2E42)" : "var(--dv-sand, #E8E2DC)"}`,
-                        boxShadow: focusedField === "password" ? "0 0 0 3px rgba(92, 46, 66, 0.12)" : "none",
-                        fontSize: "0.92rem",
-                        direction: "ltr",
-                        textAlign: "right",
-                        outline: "none",
-                        transition: "border-color 0.2s ease, box-shadow 0.2s ease",
-                        background: "var(--dv-paper, #FFFFFF)",
-                      }}
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowPassword((prev) => !prev)}
-                      aria-label={showPassword ? "مخفی کردن رمز عبور" : "نمایش رمز عبور"}
-                      style={{
-                        position: "absolute",
-                        left: "10px",
-                        background: "transparent",
-                        border: "none",
-                        cursor: "pointer",
-                        padding: "4px 6px",
-                        fontSize: "0.8rem",
-                        color: "var(--dv-muted, #705649)",
-                        fontWeight: 600,
-                      }}
-                    >
-                      {showPassword ? "مخفی" : "نمایش"}
-                    </button>
-                  </div>
+                  <input
+                    id="auth-register-referral"
+                    type="text"
+                    dir="ltr"
+                    value={referralCodeInput}
+                    onChange={(e) => {
+                      setReferralCodeInput(e.target.value);
+                      if (authFieldError) setAuthFieldError(null);
+                    }}
+                    onFocus={() => setFocusedField("referral")}
+                    onBlur={() => setFocusedField(null)}
+                    placeholder="مثلاً DL-123456"
+                    style={{
+                      width: "100%",
+                      padding: "0.7rem 1rem",
+                      minHeight: 46,
+                      borderRadius: "12px",
+                      border: `1.5px solid ${focusedField === "referral" ? "var(--dv-action, #5C2E42)" : "var(--dv-sand, #E8E2DC)"}`,
+                      boxShadow: focusedField === "referral" ? "0 0 0 3px rgba(92, 46, 66, 0.12)" : "none",
+                      fontSize: "0.92rem",
+                      textAlign: "right",
+                      outline: "none",
+                      transition: "border-color 0.2s ease, box-shadow 0.2s ease",
+                      background: "var(--dv-paper, #FFFFFF)",
+                    }}
+                  />
                 </div>
               )}
 
@@ -951,9 +939,9 @@ export default function AccountPage() {
         </div>
         <div style={{ padding: "16px 18px", borderRadius: 18, background: "var(--dv-paper, #FFFFFF)", border: "1px solid var(--dv-sand, #E8E2DC)", boxShadow: "inset 0 1px 0 rgba(255, 255, 255, 0.75), 0 4px 14px rgba(31, 26, 28, 0.03)", transition: "box-shadow 200ms ease, border-color 200ms ease" }}>
           <span style={{ display: "block", fontSize: "0.78rem", color: "var(--dv-muted, #705649)", marginBottom: 4 }}>
-            امتیاز درماکلاب {serverProfile?.loyaltyTier ? `(${serverProfile.loyaltyTier})` : ""}
+            امتیاز درماکلاب ({clubTier})
           </span>
-          <strong className="tnum" style={{ fontSize: "1.35rem", color: "var(--dv-action, #5C2E42)" }}>{formatFaNumber(estimatedClubPoints)} امتیاز</strong>
+          <strong className="tnum" style={{ fontSize: "1.35rem", color: "var(--dv-action, #5C2E42)" }}>{formatFaNumber(clubPoints)} امتیاز</strong>
         </div>
       </div>
 
@@ -1312,7 +1300,7 @@ export default function AccountPage() {
               پروفایل پوستی شخصی
             </h2>
             <form
-              onSubmit={(e) => {
+              onSubmit={async (e) => {
                 e.preventDefault();
                 const updated = { ...skinProfile, updatedAt: new Date().toISOString() };
                 saveSkinProfile(updated);
@@ -1322,17 +1310,42 @@ export default function AccountPage() {
                   void saveCustomerPrefsToServer(token, { skinProfile: updated }).catch(() => null);
                 }
                 if (phone) {
-                  void saveServerCustomerProfile(phone, {
+                  await saveServerCustomerProfile(phone, {
+                    fullName: profileFullName.trim() || undefined,
+                    email: profileEmail.trim() || undefined,
                     skinType: updated.skinType,
                     concernsJson: [updated.primaryConcern],
                     allergies: updated.sensitivityNote,
                   }).catch(() => null);
                 }
-                setProfileNotice("پروفایل پوستی شما ذخیره و با سرور همگام‌سازی شد.");
+                setProfileNotice("مشخصات فردی و پروفایل پوستی شما ذخیره و با سرور همگام‌سازی شد.");
                 setTimeout(() => setProfileNotice(null), 3500);
               }}
               style={{ display: "grid", gap: 12 }}
             >
+              <label style={{ fontSize: "0.84rem", fontWeight: 700, color: "var(--dv-navy, #3D1F2D)" }}>
+                نام و نام خانوادگی
+                <input
+                  type="text"
+                  value={profileFullName}
+                  onChange={(e) => setProfileFullName(e.target.value)}
+                  placeholder="مثلاً سارا محمدی"
+                  style={{ width: "100%", marginTop: 6, minHeight: 44, padding: "6px 12px", borderRadius: 10, border: "1px solid var(--dv-sand, #E8E2DC)", background: "var(--dv-paper, #FFFFFF)" }}
+                />
+              </label>
+
+              <label style={{ fontSize: "0.84rem", fontWeight: 700, color: "var(--dv-navy, #3D1F2D)" }}>
+                ایمیل (اختیاری)
+                <input
+                  type="email"
+                  dir="ltr"
+                  value={profileEmail}
+                  onChange={(e) => setProfileEmail(e.target.value)}
+                  placeholder="name@example.com"
+                  style={{ width: "100%", marginTop: 6, minHeight: 44, padding: "6px 12px", borderRadius: 10, border: "1px solid var(--dv-sand, #E8E2DC)", background: "var(--dv-paper, #FFFFFF)", textAlign: "right" }}
+                />
+              </label>
+
               <label style={{ fontSize: "0.84rem", fontWeight: 700, color: "var(--dv-navy, #3D1F2D)" }}>
                 نوع پوست
                 <select
@@ -1603,9 +1616,41 @@ export default function AccountPage() {
                 دفتر کل امتیازهای درماکلاب و تبدیل به کد تخفیف
               </h2>
               <p style={{ fontSize: "0.84rem", color: "var(--dv-muted, #705649)", margin: "0 0 12px" }}>
-                موجودی فعلی: <strong>{formatFaNumber(estimatedClubPoints)} امتیاز</strong>
-                {serverProfile?.loyaltyTier ? ` • سطح ${serverProfile.loyaltyTier}` : ""}
+                موجودی فعلی: <strong>{formatFaNumber(clubPoints)} امتیاز</strong>
+                {` • سطح ${clubTier}`}
               </p>
+              {serverProfile?.referralCode && (
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    flexWrap: "wrap",
+                    gap: 8,
+                    padding: "10px 12px",
+                    borderRadius: 12,
+                    background: "var(--dv-surface, #F2EEE9)",
+                    border: "1px solid var(--dv-sand, #E8E2DC)",
+                    marginBottom: 12,
+                  }}
+                >
+                  <div style={{ fontSize: "0.82rem", color: "var(--dv-navy, #3D1F2D)" }}>
+                    کد معرف شما: <strong dir="ltr">{serverProfile.referralCode}</strong>
+                  </div>
+                  <button
+                    type="button"
+                    className="dv-outline-btn"
+                    style={{ minHeight: 36, padding: "4px 12px", fontSize: "0.78rem" }}
+                    onClick={() => {
+                      navigator.clipboard?.writeText(serverProfile.referralCode || "");
+                      setReferralCopied(true);
+                      setTimeout(() => setReferralCopied(false), 2500);
+                    }}
+                  >
+                    {referralCopied ? "✓ کپی شد" : "کپی کد معرف"}
+                  </button>
+                </div>
+              )}
               {phone && (serverProfile?.loyaltyPoints ?? 0) >= 50 && (
                 <button
                   type="button"

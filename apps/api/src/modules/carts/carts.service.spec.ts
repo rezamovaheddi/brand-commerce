@@ -13,6 +13,7 @@ describe('CartsService', () => {
   let cartItemUpsert: jest.Mock;
   let cartItemUpdate: jest.Mock;
   let cartItemDelete: jest.Mock;
+  let inventoryItemFindUnique: jest.Mock;
   let transaction: jest.Mock;
 
   const mockCartRow = (items: unknown[] = []) => ({
@@ -45,6 +46,7 @@ describe('CartsService', () => {
     cartItemUpsert = jest.fn();
     cartItemUpdate = jest.fn();
     cartItemDelete = jest.fn();
+    inventoryItemFindUnique = jest.fn().mockResolvedValue({ onHand: 50, reserved: 0 });
     transaction = jest.fn(async (cb) =>
       cb({
         cartItem: {
@@ -52,6 +54,9 @@ describe('CartsService', () => {
           upsert: cartItemUpsert,
           update: cartItemUpdate,
           delete: cartItemDelete,
+        },
+        inventoryItem: {
+          findUnique: inventoryItemFindUnique,
         },
       }),
     );
@@ -109,7 +114,7 @@ describe('CartsService', () => {
 
   describe('addItem()', () => {
     it('rejects adding non-active variant with NotFoundException', async () => {
-      cartFindUnique.mockResolvedValue({ id: 'cart-1' });
+      cartFindUnique.mockResolvedValue({ id: 'cart-1', status: 'ACTIVE' });
       variantFindUnique.mockResolvedValue(mockVariantRow({ status: 'ARCHIVED' }));
       await expect(service.addItem('cart-1', { variantId: 'var-1', quantity: 1 })).rejects.toThrow(
         NotFoundException,
@@ -118,7 +123,7 @@ describe('CartsService', () => {
 
     it('adds item to cart and merges quantity if already exists', async () => {
       cartFindUnique
-        .mockResolvedValueOnce({ id: 'cart-1' })
+        .mockResolvedValueOnce({ id: 'cart-1', status: 'ACTIVE' })
         .mockResolvedValueOnce(
           mockCartRow([
             {
@@ -146,7 +151,7 @@ describe('CartsService', () => {
   describe('updateItem()', () => {
     it('updates quantity of existing cart line', async () => {
       cartFindUnique
-        .mockResolvedValueOnce({ id: 'cart-1' })
+        .mockResolvedValueOnce({ id: 'cart-1', status: 'ACTIVE' })
         .mockResolvedValueOnce(
           mockCartRow([
             {
@@ -158,6 +163,7 @@ describe('CartsService', () => {
             },
           ]),
         );
+      variantFindUnique.mockResolvedValue(mockVariantRow());
       cartItemFindUnique.mockResolvedValue({ id: 'ci-1', quantity: 2 });
 
       const cart = await service.updateItem('cart-1', 'var-1', { quantity: 5 });
@@ -169,7 +175,8 @@ describe('CartsService', () => {
     });
 
     it('throws NotFoundException if item to update is not in cart', async () => {
-      cartFindUnique.mockResolvedValue({ id: 'cart-1' });
+      cartFindUnique.mockResolvedValue({ id: 'cart-1', status: 'ACTIVE' });
+      variantFindUnique.mockResolvedValue(mockVariantRow());
       cartItemFindUnique.mockResolvedValue(null);
       await expect(service.updateItem('cart-1', 'var-1', { quantity: 5 })).rejects.toThrow(
         NotFoundException,
@@ -180,7 +187,7 @@ describe('CartsService', () => {
   describe('removeItem()', () => {
     it('removes item from cart and returns updated cart', async () => {
       cartFindUnique
-        .mockResolvedValueOnce({ id: 'cart-1' })
+        .mockResolvedValueOnce({ id: 'cart-1', status: 'ACTIVE' })
         .mockResolvedValueOnce(mockCartRow([]));
       cartItemFindUnique.mockResolvedValue({ id: 'ci-1' });
 
@@ -192,7 +199,7 @@ describe('CartsService', () => {
     });
 
     it('throws NotFoundException if item to remove is not in cart', async () => {
-      cartFindUnique.mockResolvedValue({ id: 'cart-1' });
+      cartFindUnique.mockResolvedValue({ id: 'cart-1', status: 'ACTIVE' });
       cartItemFindUnique.mockResolvedValue(null);
       await expect(service.removeItem('cart-1', 'var-1')).rejects.toThrow(NotFoundException);
     });

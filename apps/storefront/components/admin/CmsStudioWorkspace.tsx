@@ -44,7 +44,7 @@ import {
   type SeoAuditResultDto,
   type SiteBlockDto,
 } from "../../lib/cms-client";
-import { clearStaffAuth, getStoredStaffActor, hasBackofficeSession } from "../../lib/erp-client";
+import { clearStaffAuth, cmsDeleteClaim, cmsDeletePage, getStoredStaffActor, hasBackofficeSession } from "../../lib/erp-client";
 import { useCms } from "../CmsContext";
 import BackofficeAuthGate from "./BackofficeAuthGate";
 import BackofficeWorkspaceShell, { type BackofficeNavGroup } from "./BackofficeWorkspaceShell";
@@ -132,6 +132,7 @@ export default function CmsStudioWorkspace() {
   const [pageTitleFa, setPageTitleFa] = useState("");
   const [pageSummaryFa, setPageSummaryFa] = useState("");
   const [pageStatus, setPageStatus] = useState<CmsPageDto["status"]>("PUBLISHED");
+  const [pageScheduledAt, setPageScheduledAt] = useState("");
   const [pageKeyword, setPageKeyword] = useState("");
   const [pageSearch, setPageSearch] = useState("");
   const [pageSections, setPageSections] = useState<CmsSectionDto[]>([]);
@@ -141,14 +142,22 @@ export default function CmsStudioWorkspace() {
   // Article Studio Form + SEO
   const [artSlug, setArtSlug] = useState("");
   const [artTitle, setArtTitle] = useState("");
+  const [artTitleEn, setArtTitleEn] = useState("");
   const [artExcerpt, setArtExcerpt] = useState("");
   const [artBody, setArtBody] = useState("");
   const [artCategory, setArtCategory] = useState("علم پوست");
   const [artAuthor, setArtAuthor] = useState("تحریریه علمی درمالایت");
   const [artSkus, setArtSkus] = useState("DMV-MST-50, DMV-SRM-30H");
+  const [artCoverImageUrl, setArtCoverImageUrl] = useState("");
+  const [artTags, setArtTags] = useState("");
+  const [artReadTimeMin, setArtReadTimeMin] = useState("5");
+  const [artMetaTitle, setArtMetaTitle] = useState("");
+  const [artMetaDescription, setArtMetaDescription] = useState("");
+  const [artIsFeatured, setArtIsFeatured] = useState(false);
   const [artKeyword, setArtKeyword] = useState("");
   const [artSearch, setArtSearch] = useState("");
   const [artStatus, setArtStatus] = useState<CmsArticleDto["status"]>("PUBLISHED");
+  const [artScheduledAt, setArtScheduledAt] = useState("");
   const [activeArticleDetail, setActiveArticleDetail] = useState<CmsArticleDto | null>(null);
   const [seoAudit, setSeoAudit] = useState<SeoAuditResultDto | null>(null);
 
@@ -167,6 +176,7 @@ export default function CmsStudioWorkspace() {
   });
 
   // Claim Form
+  const [editingClaimId, setEditingClaimId] = useState<string | null>(null);
   const [claimSku, setClaimSku] = useState("DMV-SRM-30H");
   const [claimBatch, setClaimBatch] = useState("LOT-DMV-26B");
   const [claimStatement, setClaimStatement] = useState("");
@@ -174,9 +184,11 @@ export default function CmsStudioWorkspace() {
   const [claimStatus, setClaimStatus] = useState<ClinicalClaimDto["status"]>("DRAFT");
 
   // Menu / FAQ / Redirect / Media Forms
+  const [editingMenuId, setEditingMenuId] = useState<string | null>(null);
   const [menuLoc, setMenuLoc] = useState<CmsMenuItemDto["location"]>("HEADER");
   const [menuLabel, setMenuLabel] = useState("");
   const [menuHref, setMenuHref] = useState("/p/");
+  const [editingFaqId, setEditingFaqId] = useState<string | null>(null);
   const [faqCat, setFaqCat] = useState("SUPPORT");
   const [faqQ, setFaqQ] = useState("");
   const [faqA, setFaqA] = useState("");
@@ -274,6 +286,8 @@ export default function CmsStudioWorkspace() {
       setPageTitleFa(full.titleFa);
       setPageSummaryFa(full.summaryFa ?? "");
       setPageStatus(full.status);
+      const sched = (full as CmsPageDto & { scheduledAt?: string | null }).scheduledAt;
+      setPageScheduledAt(sched ? new Date(sched).toISOString().slice(0, 16) : "");
       setPageKeyword(full.focusKeyword ?? "");
       setPageSections(Array.isArray(full.sectionsJson) ? full.sectionsJson : []);
     } catch (err) {
@@ -289,6 +303,7 @@ export default function CmsStudioWorkspace() {
         titleFa: pageTitleFa.trim(),
         summaryFa: pageSummaryFa.trim() || undefined,
         status: pageStatus,
+        scheduledAt: pageStatus === "SCHEDULED" && pageScheduledAt ? new Date(pageScheduledAt).toISOString() : undefined,
         focusKeyword: pageKeyword.trim() || undefined,
         sectionsJson: pageSections,
       });
@@ -349,13 +364,22 @@ export default function CmsStudioWorkspace() {
       setActiveArticleDetail(full);
       setArtSlug(full.slug);
       setArtTitle(full.titleFa);
+      setArtTitleEn(full.titleEn ?? "");
       setArtExcerpt(full.excerptFa);
       setArtBody(full.bodyMd);
       setArtCategory(full.category);
       setArtAuthor(full.authorName);
       setArtSkus(Array.isArray(full.relatedSkusJson) ? full.relatedSkusJson.join(", ") : "");
+      setArtCoverImageUrl(full.coverImageUrl ?? "");
+      setArtTags(Array.isArray(full.tagsJson) ? full.tagsJson.join(", ") : "");
+      setArtReadTimeMin(String(full.readTimeMin ?? 5));
+      setArtMetaTitle(full.metaTitle ?? "");
+      setArtMetaDescription(full.metaDescription ?? "");
+      setArtIsFeatured(Boolean(full.isFeatured));
       setArtKeyword(full.focusKeyword ?? "");
       setArtStatus(full.status);
+      const artSched = (full as CmsArticleDto & { scheduledAt?: string | null }).scheduledAt;
+      setArtScheduledAt(artSched ? new Date(artSched).toISOString().slice(0, 16) : "");
       const seo = await adminCmsScoreSeo({
         title: full.titleFa,
         excerpt: full.excerptFa,
@@ -375,13 +399,21 @@ export default function CmsStudioWorkspace() {
       const res = await adminCmsUpsertArticle({
         slug: artSlug.trim(),
         titleFa: artTitle.trim(),
+        titleEn: artTitleEn.trim() || undefined,
         excerptFa: artExcerpt.trim(),
         bodyMd: artBody,
         category: artCategory.trim(),
         authorName: artAuthor.trim(),
         relatedSkusJson: artSkus.split(",").map((s) => s.trim()).filter(Boolean),
+        coverImageUrl: artCoverImageUrl.trim() || undefined,
+        tagsJson: artTags.split(",").map((s) => s.trim()).filter(Boolean),
+        readTimeMin: Number(artReadTimeMin) > 0 ? Number(artReadTimeMin) : 5,
+        metaTitle: artMetaTitle.trim() || undefined,
+        metaDescription: artMetaDescription.trim() || undefined,
+        isFeatured: artIsFeatured,
         focusKeyword: artKeyword.trim() || undefined,
         status: artStatus,
+        scheduledAt: artStatus === "SCHEDULED" && artScheduledAt ? new Date(artScheduledAt).toISOString() : undefined,
       });
       setSeoAudit(res.seo);
       flash("ok", `مقاله «${res.article.titleFa}» در دیتابیس ذخیره شد (امتیاز سئو: ${res.seo.score}/۱۰۰).`);
@@ -458,16 +490,20 @@ export default function CmsStudioWorkspace() {
   async function handleCreateClaim(e: React.FormEvent) {
     e.preventDefault();
     try {
-      await adminCmsUpsertClaim({
-        productSku: claimSku.trim() || undefined,
-        batchCode: claimBatch.trim(),
-        claimStatementFa: claimStatement.trim(),
-        evidenceRef: claimEvidence.trim(),
-        status: claimStatus,
-      });
+      await adminCmsUpsertClaim(
+        {
+          productSku: claimSku.trim() || undefined,
+          batchCode: claimBatch.trim(),
+          claimStatementFa: claimStatement.trim(),
+          evidenceRef: claimEvidence.trim(),
+          status: claimStatus,
+        },
+        editingClaimId ?? undefined,
+      );
+      setEditingClaimId(null);
       setClaimStatement("");
       setClaimEvidence("");
-      flash("ok", "ادعای علمی در دیتابیس حاکمیت برند ثبت شد.");
+      flash("ok", editingClaimId ? "ادعای علمی بروزرسانی شد." : "ادعای علمی در دیتابیس حاکمیت برند ثبت شد.");
       await loadAll();
       await reloadCms();
     } catch (err) {
@@ -726,11 +762,33 @@ export default function CmsStudioWorkspace() {
           <form onSubmit={handleSavePage} style={{ ...cardStyle, display: "grid", gap: 14 }}>
             <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 10, alignItems: "center" }}>
               <h2 style={{ fontSize: "1.1rem", fontWeight: 800, margin: 0 }}>ویرایشگر صفحه‌ساز بلوکی</h2>
-              <div style={{ display: "flex", gap: 8 }}>
+              <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                 {pageStatus === "PUBLISHED" && (
                   <Link href={`/p/${pageSlug}`} style={{ ...btnSecondary, display: "inline-flex", alignItems: "center", textDecoration: "none" }}>
                     مشاهده صفحه زنده ↗
                   </Link>
+                )}
+                {activePageDetail && (
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      try {
+                        await cmsDeletePage(activePageDetail.id);
+                        flash("ok", `صفحه «${activePageDetail.titleFa}» حذف شد.`);
+                        setActivePageDetail(null);
+                        setPageTitleFa("");
+                        setPageSummaryFa("");
+                        setPageSections([]);
+                        await loadAll();
+                        await reloadCms();
+                      } catch (err) {
+                        flash("err", err instanceof Error ? err.message : "خطا در حذف صفحه");
+                      }
+                    }}
+                    style={{ ...btnSecondary, color: "#9E3B3B" }}
+                  >
+                    حذف صفحه
+                  </button>
                 )}
                 <button type="submit" style={btnPrimary}>ذخیره و ثبت نسخه جدید</button>
               </div>
@@ -759,6 +817,18 @@ export default function CmsStudioWorkspace() {
                   <option value="ARCHIVED">آرشیو</option>
                 </select>
               </label>
+              {pageStatus === "SCHEDULED" && (
+                <label style={{ fontSize: "0.82rem", fontWeight: 600 }}>
+                  زمان انتشار زمان‌بندی‌شده
+                  <input
+                    aria-label="زمان انتشار صفحه"
+                    type="datetime-local"
+                    value={pageScheduledAt}
+                    onChange={(e) => setPageScheduledAt(e.target.value)}
+                    style={{ ...inputStyle, direction: "ltr" }}
+                  />
+                </label>
+              )}
             </div>
 
             <label style={{ fontSize: "0.82rem", fontWeight: 600 }}>
@@ -1307,6 +1377,52 @@ export default function CmsStudioWorkspace() {
                     <option value="ARCHIVED">آرشیو</option>
                   </select>
                 </label>
+                {artStatus === "SCHEDULED" && (
+                  <label style={{ fontSize: "0.82rem", fontWeight: 600 }}>
+                    زمان انتشار زمان‌بندی‌شده
+                    <input
+                      aria-label="زمان انتشار مقاله"
+                      type="datetime-local"
+                      value={artScheduledAt}
+                      onChange={(e) => setArtScheduledAt(e.target.value)}
+                      style={{ ...inputStyle, direction: "ltr" }}
+                    />
+                  </label>
+                )}
+              </div>
+
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 10 }}>
+                <label style={{ fontSize: "0.82rem", fontWeight: 600 }}>
+                  عنوان انگلیسی (اختیاری)
+                  <input aria-label="عنوان انگلیسی مقاله" value={artTitleEn} onChange={(e) => setArtTitleEn(e.target.value)} placeholder="Barrier Repair Science" style={{ ...inputStyle, direction: "ltr" }} />
+                </label>
+                <label style={{ fontSize: "0.82rem", fontWeight: 600 }}>
+                  تصویر کاور (URL)
+                  <input aria-label="تصویر کاور مقاله" value={artCoverImageUrl} onChange={(e) => setArtCoverImageUrl(e.target.value)} placeholder="/images/v6/journal-cover.png" style={{ ...inputStyle, direction: "ltr" }} />
+                </label>
+                <label style={{ fontSize: "0.82rem", fontWeight: 600 }}>
+                  برچسب‌ها (با ویرگول)
+                  <input aria-label="برچسب‌های مقاله" value={artTags} onChange={(e) => setArtTags(e.target.value)} placeholder="سرامید, سد پوستی, آبرسانی" style={inputStyle} />
+                </label>
+                <label style={{ fontSize: "0.82rem", fontWeight: 600 }}>
+                  زمان مطالعه (دقیقه)
+                  <input aria-label="زمان مطالعه مقاله" type="number" min={1} value={artReadTimeMin} onChange={(e) => setArtReadTimeMin(e.target.value)} style={{ ...inputStyle, direction: "ltr" }} />
+                </label>
+              </div>
+
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 10, alignItems: "end" }}>
+                <label style={{ fontSize: "0.82rem", fontWeight: 600 }}>
+                  عنوان سئو (Meta Title)
+                  <input aria-label="عنوان سئو مقاله" value={artMetaTitle} onChange={(e) => setArtMetaTitle(e.target.value)} placeholder="عنوان اختصاصی موتور جستجو" style={inputStyle} />
+                </label>
+                <label style={{ fontSize: "0.82rem", fontWeight: 600 }}>
+                  توضیحات سئو (Meta Description)
+                  <input aria-label="توضیحات سئو مقاله" value={artMetaDescription} onChange={(e) => setArtMetaDescription(e.target.value)} placeholder="توضیح متا حداکثر ۱۶۰ کاراکتر" style={inputStyle} />
+                </label>
+                <label style={{ display: "flex", alignItems: "center", gap: 8, minHeight: 44, fontSize: "0.84rem", fontWeight: 600, cursor: "pointer" }}>
+                  <input type="checkbox" checked={artIsFeatured} onChange={(e) => setArtIsFeatured(e.target.checked)} />
+                  مقاله ویژه (Featured در مجله)
+                </label>
               </div>
 
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 10 }}>
@@ -1387,7 +1503,25 @@ export default function CmsStudioWorkspace() {
       {tab === "claims" && (
         <div className="dv-bo-split">
           <form onSubmit={handleCreateClaim} style={{ ...cardStyle, display: "grid", gap: 12 }}>
-            <h2 style={{ fontSize: "1.05rem", fontWeight: 800, margin: 0 }}>ثبت ادعای علمی / کنترل سری ساخت در DB</h2>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
+              <h2 style={{ fontSize: "1.05rem", fontWeight: 800, margin: 0 }}>
+                {editingClaimId ? "ویرایش ادعای علمی" : "ثبت ادعای علمی / کنترل سری ساخت در DB"}
+              </h2>
+              {editingClaimId && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEditingClaimId(null);
+                    setClaimStatement("");
+                    setClaimEvidence("");
+                    setClaimStatus("DRAFT");
+                  }}
+                  style={{ ...btnSecondary, minHeight: 32, padding: "0 10px", fontSize: "0.76rem" }}
+                >
+                  انصراف
+                </button>
+              )}
+            </div>
             <label style={{ fontSize: "0.82rem", fontWeight: 600 }}>
               SKU محصول مرتبط
               <input aria-label="SKU ادعای علمی" value={claimSku} onChange={(e) => setClaimSku(e.target.value)} style={inputStyle} />
@@ -1413,7 +1547,9 @@ export default function CmsStudioWorkspace() {
                 <option value="PUBLISHED">منتشرشده روی محصول</option>
               </select>
             </label>
-            <button type="submit" style={btnPrimary}>ثبت در پایگاه داده حاکمیت</button>
+            <button type="submit" style={btnPrimary}>
+              {editingClaimId ? "ذخیره تغییرات ادعا" : "ثبت در پایگاه داده حاکمیت"}
+            </button>
           </form>
 
           <div style={{ ...cardStyle, display: "grid", gap: 12 }}>
@@ -1431,10 +1567,41 @@ export default function CmsStudioWorkspace() {
                   <p style={{ margin: 0, fontSize: "0.88rem" }}>{c.claimStatementFa}</p>
                   <div style={{ fontSize: "0.78rem", color: "#705649" }}>سند: {c.evidenceRef}</div>
                   <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditingClaimId(c.id);
+                        setClaimSku(c.productSku ?? "");
+                        setClaimBatch(c.batchCode);
+                        setClaimStatement(c.claimStatementFa);
+                        setClaimEvidence(c.evidenceRef);
+                        setClaimStatus(c.status);
+                      }}
+                      style={btnSecondary}
+                    >
+                      ویرایش
+                    </button>
                     <button type="button" onClick={() => void handleClaimTransition(c.id, "APPROVED")} style={btnSecondary}>تایید QA</button>
                     <button type="button" onClick={() => void handleClaimTransition(c.id, "PUBLISHED")} style={btnSecondary}>انتشار در ویترین</button>
                     <button type="button" onClick={() => void handleClaimTransition(c.id, "EXPIRED")} style={btnSecondary}>انقضا</button>
                     <button type="button" onClick={() => void handleClaimTransition(c.id, "RECALLED")} style={{ ...btnSecondary, color: "#9E3B3B" }}>فراخوان فوری</button>
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        try {
+                          await cmsDeleteClaim(c.id);
+                          if (editingClaimId === c.id) setEditingClaimId(null);
+                          flash("ok", "ادعای علمی حذف شد.");
+                          await loadAll();
+                          await reloadCms();
+                        } catch (err) {
+                          flash("err", err instanceof Error ? err.message : "خطا در حذف ادعا");
+                        }
+                      }}
+                      style={{ ...btnSecondary, color: "#9E3B3B" }}
+                    >
+                      حذف
+                    </button>
                   </div>
                 </div>
               );
@@ -1457,35 +1624,70 @@ export default function CmsStudioWorkspace() {
               </select>
               <input aria-label="عنوان لینک" value={menuLabel} onChange={(e) => setMenuLabel(e.target.value)} placeholder="عنوان لینک (مثلاً راهنمای پوست)" style={inputStyle} />
               <input aria-label="آدرس لینک" value={menuHref} onChange={(e) => setMenuHref(e.target.value)} placeholder="/p/skincare-guide" style={{ ...inputStyle, direction: "ltr" }} />
-              <button
-                type="button"
-                onClick={async () => {
-                  await adminCmsUpsertMenu({ location: menuLoc, labelFa: menuLabel, href: menuHref, sortOrder: menus.length + 1, isActive: true });
-                  setMenuLabel("");
-                  flash("ok", "آیتم منو اضافه شد و در هدر/فوتر سایت اعمال می‌گردد.");
-                  await loadAll();
-                  await reloadCms();
-                }}
-                style={btnPrimary}
-              >
-                + افزودن به منو
-              </button>
+              <div style={{ display: "flex", gap: 8 }}>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    await adminCmsUpsertMenu(
+                      { location: menuLoc, labelFa: menuLabel, href: menuHref, sortOrder: menus.length + 1, isActive: true },
+                      editingMenuId ?? undefined,
+                    );
+                    setEditingMenuId(null);
+                    setMenuLabel("");
+                    setMenuHref("/p/");
+                    flash("ok", editingMenuId ? "آیتم منو بروزرسانی شد." : "آیتم منو اضافه شد و در هدر/فوتر سایت اعمال می‌گردد.");
+                    await loadAll();
+                    await reloadCms();
+                  }}
+                  style={{ ...btnPrimary, flex: 1 }}
+                >
+                  {editingMenuId ? "ذخیره ویرایش منو" : "+ افزودن به منو"}
+                </button>
+                {editingMenuId && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEditingMenuId(null);
+                      setMenuLabel("");
+                      setMenuHref("/p/");
+                    }}
+                    style={btnSecondary}
+                  >
+                    انصراف
+                  </button>
+                )}
+              </div>
             </div>
             <div style={{ display: "grid", gap: 6, marginTop: 6 }}>
               {menus.map((m) => (
                 <div key={m.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "8px 10px", background: "#FFFFFF", borderRadius: 10, fontSize: "0.82rem" }}>
                   <span><strong>[{m.location}]</strong> {m.labelFa} ({m.href})</span>
-                  <button
-                    type="button"
-                    onClick={async () => {
-                      await adminCmsDeleteMenu(m.id);
-                      await loadAll();
-                      await reloadCms();
-                    }}
-                    style={{ border: "none", background: "transparent", color: "#9E3B3B", cursor: "pointer" }}
-                  >
-                    حذف
-                  </button>
+                  <div style={{ display: "flex", gap: 8 }}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditingMenuId(m.id);
+                        setMenuLoc(m.location);
+                        setMenuLabel(m.labelFa);
+                        setMenuHref(m.href);
+                      }}
+                      style={{ border: "none", background: "transparent", color: "#5C2E42", fontWeight: 700, cursor: "pointer" }}
+                    >
+                      ویرایش
+                    </button>
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        await adminCmsDeleteMenu(m.id);
+                        if (editingMenuId === m.id) setEditingMenuId(null);
+                        await loadAll();
+                        await reloadCms();
+                      }}
+                      style={{ border: "none", background: "transparent", color: "#9E3B3B", cursor: "pointer" }}
+                    >
+                      حذف
+                    </button>
+                  </div>
                 </div>
               ))}
             </div>
@@ -1500,26 +1702,59 @@ export default function CmsStudioWorkspace() {
             </select>
             <input aria-label="متن پرسش" value={faqQ} onChange={(e) => setFaqQ(e.target.value)} placeholder="پرسش متداول..." style={inputStyle} />
             <textarea aria-label="متن پاسخ" rows={3} value={faqA} onChange={(e) => setFaqA(e.target.value)} placeholder="پاسخ دقیق..." style={{ ...inputStyle, minHeight: 80 }} />
-            <button
-              type="button"
-              onClick={async () => {
-                await adminCmsUpsertFaq({ category: faqCat, questionFa: faqQ, answerFa: faqA, sortOrder: faqs.length + 1, isActive: true });
-                setFaqQ("");
-                setFaqA("");
-                flash("ok", "پرسش متداول در دیتابیس ذخیره شد.");
-                await loadAll();
-                await reloadCms();
-              }}
-              style={btnPrimary}
-            >
-              + افزودن سوال متداول
-            </button>
+            <div style={{ display: "flex", gap: 8 }}>
+              <button
+                type="button"
+                onClick={async () => {
+                  await adminCmsUpsertFaq(
+                    { category: faqCat, questionFa: faqQ, answerFa: faqA, sortOrder: faqs.length + 1, isActive: true },
+                    editingFaqId ?? undefined,
+                  );
+                  setEditingFaqId(null);
+                  setFaqQ("");
+                  setFaqA("");
+                  flash("ok", editingFaqId ? "پرسش متداول بروزرسانی شد." : "پرسش متداول در دیتابیس ذخیره شد.");
+                  await loadAll();
+                  await reloadCms();
+                }}
+                style={{ ...btnPrimary, flex: 1 }}
+              >
+                {editingFaqId ? "ذخیره ویرایش سوال" : "+ افزودن سوال متداول"}
+              </button>
+              {editingFaqId && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEditingFaqId(null);
+                    setFaqQ("");
+                    setFaqA("");
+                  }}
+                  style={btnSecondary}
+                >
+                  انصراف
+                </button>
+              )}
+            </div>
             <div style={{ display: "grid", gap: 6 }}>
               {faqs.map((f) => (
                 <div key={f.id} style={{ padding: 10, background: "#FFFFFF", borderRadius: 10, fontSize: "0.82rem" }}>
-                  <div style={{ display: "flex", justifyContent: "space-between" }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", gap: 8 }}>
                     <strong>[{f.category}] {f.questionFa}</strong>
-                    <button type="button" onClick={async () => { await adminCmsDeleteFaq(f.id); await loadAll(); }} style={{ border: "none", background: "transparent", color: "#9E3B3B", cursor: "pointer" }}>حذف</button>
+                    <div style={{ display: "flex", gap: 8, flexShrink: 0 }}>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditingFaqId(f.id);
+                          setFaqCat(f.category);
+                          setFaqQ(f.questionFa);
+                          setFaqA(f.answerFa);
+                        }}
+                        style={{ border: "none", background: "transparent", color: "#5C2E42", fontWeight: 700, cursor: "pointer" }}
+                      >
+                        ویرایش
+                      </button>
+                      <button type="button" onClick={async () => { await adminCmsDeleteFaq(f.id); if (editingFaqId === f.id) setEditingFaqId(null); await loadAll(); }} style={{ border: "none", background: "transparent", color: "#9E3B3B", cursor: "pointer" }}>حذف</button>
+                    </div>
                   </div>
                   <p style={{ margin: "4px 0 0", color: "#594F53" }}>{f.answerFa}</p>
                 </div>

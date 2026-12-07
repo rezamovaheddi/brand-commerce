@@ -11,8 +11,13 @@ export class CustomerAuthController {
   }
 
   @Post('verify-otp')
-  verifyOtp(@Body() body: { phone?: string; code?: string }) {
-    return this.auth.verifyOtp(body?.phone ?? '', body?.code ?? '');
+  verifyOtp(
+    @Body() body: { phone?: string; code?: string; fullName?: string; referralCode?: string },
+  ) {
+    return this.auth.verifyOtp(body?.phone ?? '', body?.code ?? '', {
+      fullName: body?.fullName,
+      referralCode: body?.referralCode,
+    });
   }
 
   @Get('me')

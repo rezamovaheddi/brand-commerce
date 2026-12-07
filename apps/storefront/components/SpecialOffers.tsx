@@ -28,7 +28,6 @@ interface SpecialProduct {
   phLevel: string;
   volume: string;
   isSpecial?: boolean;
-  hasWishlist?: boolean;
 }
 
 const SPECIAL_PRODUCTS: SpecialProduct[] = [
@@ -47,7 +46,6 @@ const SPECIAL_PRODUCTS: SpecialProduct[] = [
     targetSkin: "پوست دهیدراته و حساس",
     phLevel: "۵.۵",
     volume: "۳۰ میلی‌لیتر",
-    hasWishlist: true,
   },
   {
     id: "sp-2",
@@ -106,6 +104,7 @@ export default function SpecialOffers() {
   const [quickViewProduct, setQuickViewProduct] = useState<QuickViewProduct | null>(null);
   const [liveItems, setLiveItems] = useState<SpecialProduct[]>(SPECIAL_PRODUCTS);
   const [mounted, setMounted] = useState(false);
+  const [imgFallbacks, setImgFallbacks] = useState<Record<string, string>>({});
 
   useEffect(() => {
     setMounted(true);
@@ -308,20 +307,25 @@ export default function SpecialOffers() {
                       position: "relative",
                       width: "100%",
                       height: 240,
-                      borderRadius: 16,
+                      borderRadius: 14,
                       overflow: "hidden",
-                      backgroundColor: "var(--dv-paper, #FFFFFF)",
-                      border: "1px solid var(--dv-line, rgba(31, 26, 28, 0.14))",
+                      backgroundColor: "#FBF8F5",
                       marginBottom: 16,
                     }}
                   >
                     <Link href={`/products/${item.slug}`} onClick={() => handleCardClick(item)}>
                       <Image
-                        src={item.image}
+                        src={imgFallbacks[item.id] || item.image || "/images/v6/product-cream.png"}
                         alt={item.title}
                         fill
                         sizes="(max-width: 768px) 100vw, 25vw"
                         style={{ objectFit: "contain", padding: 12 }}
+                        onError={() =>
+                          setImgFallbacks((prev) => ({
+                            ...prev,
+                            [item.id]: "/images/v6/product-cream.png",
+                          }))
+                        }
                       />
                     </Link>
 
@@ -346,11 +350,12 @@ export default function SpecialOffers() {
                       )}
                     </div>
 
-                    {/* Top Left Floating Buttons (Quick View & Compare) */}
-                    <div style={{ position: "absolute", top: 10, left: 10, zIndex: 5, display: "flex", gap: 6 }}>
+                    {/* Top Left Floating Buttons (Quick View, Compare & Wishlist) */}
+                    <div style={{ position: "absolute", top: 10, left: 10, zIndex: 5, display: "flex", alignItems: "center", gap: 6 }}>
                       {/* Quick View Button */}
                       <button
                         type="button"
+                        className="dv-card-action-extra"
                         onClick={(e) => {
                           e.preventDefault();
                           setQuickViewProduct(item);
@@ -361,15 +366,16 @@ export default function SpecialOffers() {
                           width: 36,
                           height: 36,
                           minHeight: 36,
+                          flexShrink: 0,
                           borderRadius: "50%",
                           background: "rgba(255, 255, 255, 0.94)",
                           backdropFilter: "blur(6px)",
-                          border: "1px solid var(--dv-sand, #E8E2DC)",
+                          border: "1px solid #E8E2DC",
                           display: "flex",
                           alignItems: "center",
                           justifyContent: "center",
                           cursor: "pointer",
-                          color: "var(--dv-navy, #3D1F2D)",
+                          color: "#3D1F2D",
                           boxShadow: "0 2px 6px rgba(31, 26, 28, 0.06)",
                         }}
                       >
@@ -382,6 +388,7 @@ export default function SpecialOffers() {
                       {/* Compare Toggle Button */}
                       <button
                         type="button"
+                        className="dv-card-action-extra"
                         onClick={(e) => {
                           e.preventDefault();
                           toggleCompare({
@@ -406,11 +413,12 @@ export default function SpecialOffers() {
                           width: 36,
                           height: 36,
                           minHeight: 36,
+                          flexShrink: 0,
                           borderRadius: "50%",
-                          background: inCompare ? "var(--dv-action, #5C2E42)" : "rgba(255, 255, 255, 0.94)",
-                          color: inCompare ? "#FFFFFF" : "var(--dv-navy, #3D1F2D)",
+                          background: inCompare ? "#5C2E42" : "rgba(255, 255, 255, 0.94)",
+                          color: inCompare ? "#FFFFFF" : "#3D1F2D",
                           backdropFilter: "blur(6px)",
-                          border: "1px solid var(--dv-sand, #E8E2DC)",
+                          border: "1px solid #E8E2DC",
                           display: "flex",
                           alignItems: "center",
                           justifyContent: "center",
@@ -437,11 +445,12 @@ export default function SpecialOffers() {
                           width: 36,
                           height: 36,
                           minHeight: 36,
+                          flexShrink: 0,
                           borderRadius: "50%",
                           background: isWished ? "var(--dv-danger-bg, #FCEEEE)" : "rgba(255, 255, 255, 0.94)",
-                          color: isWished ? "var(--dv-danger, #9E3B3B)" : "var(--dv-navy, #3D1F2D)",
+                          color: isWished ? "var(--dv-danger, #9E3B3B)" : "#3D1F2D",
                           backdropFilter: "blur(6px)",
-                          border: "1px solid var(--dv-sand, #E8E2DC)",
+                          border: "1px solid #E8E2DC",
                           display: "flex",
                           alignItems: "center",
                           justifyContent: "center",

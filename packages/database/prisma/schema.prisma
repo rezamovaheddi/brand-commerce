@@ -156,8 +156,11 @@ model Order {
   trackingCode  String?
   shippedAt     DateTime?
   deliveredAt   DateTime?
-  invoiceNo     String?
-  customerNote  String?
+  invoiceNo      String?
+  customerNote   String?
+  specialistId   String?
+  specialist     Specialist? @relation(fields: [specialistId], references: [id], onDelete: SetNull)
+  specialistNote String?
   // Shipping address snapshot (guest checkout) — Iranian market fields pending
   // final market decision (D-01): kept plain text, normalized at the boundary.
   fullName      String
@@ -690,6 +693,7 @@ model CmsArticle {
   metaTitle       String?
   metaDescription String?
   isFeatured      Boolean              @default(false)
+  scheduledAt     DateTime?
   publishedAt     DateTime?
   revisions       CmsArticleRevision[]
   createdAt       DateTime             @default(now())
@@ -977,19 +981,26 @@ model ReturnRequestItem {
 }
 
 model PromoCoupon {
-  id               String       @id @default(cuid())
-  code             String       @unique
-  titleFa          String
-  discountType     DiscountType @default(PERCENT)
-  value            Int
-  minOrderMinor    Int          @default(0)
-  maxDiscountMinor Int?
-  maxUses          Int?
-  usedCount        Int          @default(0)
-  isActive         Boolean      @default(true)
-  expiresAt        DateTime?
-  createdAt        DateTime     @default(now())
-  updatedAt        DateTime     @updatedAt
+  id                  String       @id @default(cuid())
+  code                String       @unique
+  titleFa             String
+  discountType        DiscountType @default(PERCENT)
+  value               Int
+  minOrderMinor       Int          @default(0)
+  maxDiscountMinor    Int?
+  maxUses             Int?
+  usedCount           Int          @default(0)
+  isActive            Boolean      @default(true)
+  expiresAt           DateTime?
+  issuerPhone         String?
+  assignedPhone       String?
+  productIdsJson      Json?
+  referrerBonusPoints Int          @default(0)
+  createdAt           DateTime     @default(now())
+  updatedAt           DateTime     @updatedAt
+
+  @@index([issuerPhone])
+  @@index([assignedPhone])
 }
 
 model CustomerProfile {
@@ -1002,9 +1013,12 @@ model CustomerProfile {
   allergies         String?
   addressesJson     Json?
   wishlistSlugsJson Json?
-  loyaltyPoints     Int             @default(0)
-  loyaltyTier       String          @default("PEARL")
-  notesJson         Json?
+  loyaltyPoints        Int             @default(0)
+  lifetimeEarnedPoints Int             @default(0)
+  loyaltyTier          String          @default("PEARL")
+  referralCode         String?         @unique
+  referredByCode       String?
+  notesJson            Json?
   consentMarketing  Boolean         @default(true)
   loyaltyLedger     LoyaltyLedger[]
   createdAt         DateTime        @default(now())
@@ -1090,5 +1104,41 @@ model EntityChangeLog {
 
   @@index([entityType, entityId])
   @@index([createdAt])
+}
+
+model Specialist {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  fullName    String
+  titleFa     String
+  specialty   String   @default("مشاوره پوست و روتین کلینیکال")
+  bioFa       String?
+  phone       String?
+  email       String?
+  avatarUrl   String?
+  isActive    Boolean  @default(true)
+  isAvailable Boolean  @default(true)
+  orders      Order[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([isActive])
+}
+
+model LoyaltyReward {
+  id               String   @id @default(cuid())
+  slug             String   @unique
+  titleFa          String
+  descriptionFa    String?
+  pointsCost       Int
+  rewardType       String   @default("COUPON_PERCENT")
+  discountValue    Int      @default(10)
+  minOrderMinor    Int      @default(500000)
+  maxDiscountMinor Int?
+  isActive         Boolean  @default(true)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@index([isActive])
 }
 

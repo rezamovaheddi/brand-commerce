@@ -106,13 +106,27 @@ function validateOrder(payload: unknown): Order {
   return parsed.data;
 }
 
+export type CheckoutInput = CheckoutRequest & {
+  specialistId?: string;
+};
+
+function generateIdempotencyKey(): string {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+    return crypto.randomUUID();
+  }
+  return `chk-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+}
+
 /** POST /backend/checkout — converts a cart into a DRAFT order (no payment). */
-export async function checkout(body: CheckoutRequest): Promise<Order> {
+export async function checkout(body: CheckoutInput): Promise<Order> {
   return validateOrder(
     await requestOrderPayload("/checkout", {
       init: {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          "idempotency-key": generateIdempotencyKey(),
+        },
         body: JSON.stringify(body),
       },
     }),

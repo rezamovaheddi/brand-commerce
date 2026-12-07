@@ -95,6 +95,69 @@ export default function Header({ onOpenConsultation }: HeaderProps) {
 
   return (
     <>
+      <style>{`
+        .dermalight-liquid-navbar {
+          background: rgba(251, 248, 245, 0.9) !important;
+          border: 1px solid #E8E2DC !important;
+          box-shadow: 0 10px 30px -12px rgba(61, 31, 45, 0.1) !important;
+        }
+        .dermalight-liquid-navbar.is-scrolled {
+          background: rgba(255, 255, 255, 0.96) !important;
+          border: 1px solid #E8E2DC !important;
+          box-shadow: 0 14px 36px -12px rgba(61, 31, 45, 0.14) !important;
+        }
+        aside[aria-label="نوار مدیریت سریع CMS و ERP"] {
+          background: rgba(251, 248, 245, 0.96) !important;
+          color: #3D1F2D !important;
+          border: 1px solid #E8E2DC !important;
+          box-shadow: 0 4px 14px rgba(61, 31, 45, 0.08) !important;
+        }
+        aside[aria-label="نوار مدیریت سریع CMS و ERP"] a {
+          color: #FFFFFF !important;
+        }
+        @media (max-width: 767px) {
+          .dermalight-liquid-navbar {
+            background: #FBF8F5 !important;
+            border-bottom: 1px solid #E8E2DC !important;
+            box-shadow: 0 4px 16px -6px rgba(61, 31, 45, 0.08) !important;
+          }
+          .dermalight-liquid-navbar.is-scrolled {
+            background: #FFFFFF !important;
+            border-bottom: 1px solid #E8E2DC !important;
+          }
+          .dermalight-cart-pill,
+          .dermalight-liquid-navbar.is-scrolled .dermalight-cart-pill {
+            background: #FFFFFF !important;
+            color: #3D1F2D !important;
+            border: 1px solid #E8E2DC !important;
+            box-shadow: 0 2px 8px rgba(61, 31, 45, 0.08) !important;
+          }
+          .dermalight-cart-pill:hover,
+          .dermalight-liquid-navbar.is-scrolled .dermalight-cart-pill:hover {
+            background: #F2EEE9 !important;
+            color: #3D1F2D !important;
+          }
+          .dermalight-cart-pill svg,
+          .dermalight-cart-pill span {
+            color: #3D1F2D !important;
+            stroke: #3D1F2D !important;
+          }
+        }
+        @media (max-width: 639px) {
+          aside[aria-label="نوار مدیریت سریع CMS و ERP"] {
+            flex-wrap: nowrap !important;
+            white-space: nowrap !important;
+            overflow-x: auto !important;
+            padding: 4px 8px !important;
+            gap: 6px !important;
+            font-size: 0.72rem !important;
+          }
+          aside[aria-label="نوار مدیریت سریع CMS و ERP"] .dv-cms-subtitle,
+          aside[aria-label="نوار مدیریت سریع CMS و ERP"] > a:nth-of-type(2) {
+            display: none !important;
+          }
+        }
+      `}</style>
       {/* Floating Outer Wrapper (Centered detached navigation bar) */}
       <header
         className="dermalight-header-floating-wrap"
@@ -119,14 +182,21 @@ export default function Header({ onOpenConsultation }: HeaderProps) {
               type="button"
               className="dermalight-mobile-toggle"
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              aria-label="باز کردن منوی موبایل"
+              aria-label={isMobileMenuOpen ? "بستن منوی موبایل" : "باز کردن منوی موبایل"}
               aria-expanded={isMobileMenuOpen}
             >
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--dv-navy, #3D1F2D)" strokeWidth="2.2" strokeLinecap="round">
-                <line x1="3" y1="12" x2="21" y2="12" />
-                <line x1="3" y1="6" x2="21" y2="6" />
-                <line x1="3" y1="18" x2="21" y2="18" />
-              </svg>
+              {isMobileMenuOpen ? (
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#3D1F2D" strokeWidth="2.2" strokeLinecap="round">
+                  <line x1="18" y1="6" x2="6" y2="18" />
+                  <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
+              ) : (
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--dv-navy, #3D1F2D)" strokeWidth="2.2" strokeLinecap="round">
+                  <line x1="3" y1="12" x2="21" y2="12" />
+                  <line x1="3" y1="6" x2="21" y2="6" />
+                  <line x1="3" y1="18" x2="21" y2="18" />
+                </svg>
+              )}
             </button>
             <DermalightLogo size="md" />
           </div>
@@ -394,56 +464,148 @@ export default function Header({ onOpenConsultation }: HeaderProps) {
           </div>
         </div>
 
-        {/* Mobile Navigation Drawer */}
+        {/* Mobile Navigation Drawer with Dimmed Backdrop */}
         {isMobileMenuOpen && (
-          <nav
-            aria-label="منوی ناوبری موبایل"
-            style={{
-              pointerEvents: "auto",
-              position: "fixed",
-              top: 76,
-              left: 20,
-              right: 20,
-              padding: "20px 24px",
-              background: "rgba(249, 247, 244, 0.96)",
-              backdropFilter: "var(--dv-backdrop-subtle, blur(24px))",
-              WebkitBackdropFilter: "var(--dv-backdrop-subtle, blur(24px))",
-              borderRadius: 24,
-              boxShadow: "var(--dv-shadow-overlay, 0 24px 60px rgba(61, 31, 45, 0.18))",
-              border: "1px solid var(--dv-sand, #E8E2DC)",
-              display: "flex",
-              flexDirection: "column",
-              gap: 12,
-              zIndex: 101,
-            }}
-          >
-            {navLinks.map((link) => {
-              const isActive = pathname === link.href || (link.href !== "/" && pathname.startsWith(link.href));
-              return (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  aria-current={isActive ? "page" : undefined}
+          <>
+            <div
+              aria-hidden="true"
+              onClick={() => setIsMobileMenuOpen(false)}
+              style={{
+                pointerEvents: "auto",
+                position: "fixed",
+                inset: 0,
+                backgroundColor: "rgba(31, 26, 28, 0.45)",
+                backdropFilter: "blur(3px)",
+                WebkitBackdropFilter: "blur(3px)",
+                zIndex: 100,
+              }}
+            />
+            <nav
+              aria-label="منوی ناوبری موبایل"
+              style={{
+                pointerEvents: "auto",
+                position: "fixed",
+                top: 72,
+                left: 16,
+                right: 16,
+                maxHeight: "calc(100vh - 96px)",
+                overflowY: "auto",
+                padding: "16px 20px 20px",
+                background: "rgba(251, 248, 245, 0.98)",
+                backdropFilter: "var(--dv-backdrop-subtle, blur(24px))",
+                WebkitBackdropFilter: "var(--dv-backdrop-subtle, blur(24px))",
+                borderRadius: 24,
+                boxShadow: "var(--dv-shadow-overlay, 0 24px 60px rgba(61, 31, 45, 0.18))",
+                border: "1px solid #E8E2DC",
+                display: "flex",
+                flexDirection: "column",
+                gap: 6,
+                zIndex: 101,
+              }}
+            >
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  paddingBottom: 10,
+                  marginBottom: 4,
+                  borderBottom: "1px solid #E8E2DC",
+                }}
+              >
+                <span style={{ fontSize: "0.9rem", fontWeight: 800, color: "#3D1F2D" }}>
+                  منوی دسترسی سریع
+                </span>
+                <button
+                  type="button"
                   onClick={() => setIsMobileMenuOpen(false)}
+                  aria-label="بستن منو"
                   style={{
-                    fontSize: "1rem",
-                    fontWeight: isActive ? 700 : 600,
-                    letterSpacing: 0,
-                    color: isActive ? "var(--dv-action, #5C2E42)" : "var(--dv-navy, #3D1F2D)",
-                    background: isActive ? "var(--dv-surface, #F2EEE9)" : "transparent",
-                    padding: "10px 14px",
-                    borderRadius: 12,
-                    textDecoration: "none",
-                    transition: "background var(--motion, 200ms) var(--motion-ease, cubic-bezier(.2, 0, 0, 1))",
+                    width: 34,
+                    height: 34,
+                    borderRadius: "50%",
+                    border: "1px solid #E8E2DC",
+                    background: "#FFFFFF",
+                    color: "#3D1F2D",
+                    fontSize: "1.2rem",
+                    lineHeight: 1,
+                    display: "inline-flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    cursor: "pointer",
                   }}
-                  onMouseEnter={(e) => (e.currentTarget.style.background = "var(--dv-surface, #F2EEE9)")}
-                  onMouseLeave={(e) => (e.currentTarget.style.background = isActive ? "var(--dv-surface, #F2EEE9)" : "transparent")}
                 >
-                  {link.label}
-                </Link>
-              );
-            })}
-          </nav>
+                  ×
+                </button>
+              </div>
+
+              {navLinks.map((link) => {
+                const isActive = pathname === link.href || (link.href !== "/" && pathname.startsWith(link.href));
+                return (
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    aria-current={isActive ? "page" : undefined}
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    style={{
+                      fontSize: "0.98rem",
+                      fontWeight: isActive ? 700 : 600,
+                      letterSpacing: 0,
+                      color: isActive ? "#5C2E42" : "#3D1F2D",
+                      background: isActive ? "#F2EEE9" : "transparent",
+                      padding: "10px 14px",
+                      borderRadius: 12,
+                      textDecoration: "none",
+                      transition: "background 200ms cubic-bezier(.2, 0, 0, 1)",
+                    }}
+                  >
+                    {link.label}
+                  </Link>
+                );
+              })}
+
+              <div
+                style={{
+                  marginTop: 6,
+                  paddingTop: 10,
+                  borderTop: "1px solid #E8E2DC",
+                  display: "grid",
+                  gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
+                  gap: 8,
+                }}
+              >
+                {[
+                  { href: "/account", label: "حساب کاربری" },
+                  { href: "/wishlist", label: "علاقه‌مندی‌ها" },
+                  { href: "/compare", label: "مقایسه محصولات" },
+                  { href: "/b2b", label: "پنل B2B" },
+                  { href: "/admin", label: "پنل مدیریت" },
+                ].map((util) => {
+                  const isActive = pathname === util.href || pathname.startsWith(`${util.href}/`);
+                  return (
+                    <Link
+                      key={util.href}
+                      href={util.href}
+                      onClick={() => setIsMobileMenuOpen(false)}
+                      style={{
+                        fontSize: "0.86rem",
+                        fontWeight: isActive ? 700 : 600,
+                        color: isActive ? "#5C2E42" : "#3D1F2D",
+                        background: isActive ? "#F2EEE9" : "#FFFFFF",
+                        border: "1px solid #E8E2DC",
+                        padding: "9px 12px",
+                        borderRadius: 12,
+                        textDecoration: "none",
+                        textAlign: "center",
+                      }}
+                    >
+                      {util.label}
+                    </Link>
+                  );
+                })}
+              </div>
+            </nav>
+          </>
         )}
       </header>
     </>

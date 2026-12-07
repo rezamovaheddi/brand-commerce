@@ -3,23 +3,154 @@
 import React from "react";
 import Link from "next/link";
 
-const PURPLE_BORDER = "#6E42C1";
-const PURPLE_HOVER = "#5429A3";
+const PILLARS = [
+  {
+    id: "botanical",
+    title: "فرمولاسیون گیاهی",
+    description: "استفاده از عصاره‌های طبیعی و ارگانیک در تمامی محصولات",
+    tall: true,
+    icon: (
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#5C2E42" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" />
+        <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
+      </svg>
+    ),
+  },
+  {
+    id: "authenticity",
+    title: "ضمانت اصالت",
+    description: "تضمین ۱۰۰٪ اورجینال بودن تمامی برندهای موجود در سایت",
+    tall: true,
+    icon: (
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#C9A875" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+        <path d="m9 12 2 2 4-4" />
+      </svg>
+    ),
+  },
+  {
+    id: "cruelty-free",
+    title: "بدون تست حیوانی",
+    description: "حمایت از محیط زیست و احترام به حقوق تمامی حیوانات",
+    tall: false,
+    icon: (
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#5C2E42" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M13.5 4.5c.8-1.5 2.2-2.5 3.8-2 1.5.5 2 2.5 1 4.5l-1.3 2.5" />
+        <path d="M11 6.5c1-1.8 2.5-3 4-2.5 1.5.5 1.8 2.2.8 4l-1.8 3" />
+        <path d="M8.5 11c-2 0-3.5 1.2-4 2.8-.6 1.8.2 3.8 2 4.5 1 .4 2 .2 3-.5l2 1.7c1.5 1.2 3.8 1 5-.5 1-1.2 1-3-.2-4.2l-1.3-1.3c-.8-.8-1.8-1.5-3-1.8" />
+        <circle cx="7.5" cy="13.5" r="0.8" fill="#5C2E42" />
+      </svg>
+    ),
+  },
+  {
+    id: "clinical",
+    title: "پشتوانه علمی",
+    description: "تولید تحت نظارت دقیق آزمایشگاه‌های پیشرفته اروپایی",
+    tall: false,
+    icon: (
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#3D1F2D" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M6 18h8" />
+        <path d="M3 22h18" />
+        <path d="M14 22a7 7 0 1 0 0-14h-1" />
+        <path d="M9 14h2" />
+        <path d="M9 12a2 2 0 0 1-2-2V6h6v4a2 2 0 0 1-2 2Z" />
+        <path d="M12 6V3a1 1 0 0 0-1-1H9a1 1 0 0 0-1 1v3" />
+      </svg>
+    ),
+  },
+];
 
 export default function WhyDermatologists() {
   return (
     <section
       className="dermalight-why-section"
+      dir="rtl"
       style={{
         position: "relative",
         zIndex: 10,
         width: "100%",
-        paddingBlock: "clamp(64px, 8vw, 116px)",
-        backgroundColor: "#FFFFFF",
+        paddingBlock: "clamp(56px, 7vw, 104px)",
+        backgroundColor: "#FBF8F5",
         overflow: "hidden",
       }}
     >
-      {/* Blurred organic lilac/lavender gradient wave across the bottom matching Figma */}
+      <style>{`
+        .dv-why-layout {
+          display: grid;
+          grid-template-columns: 1fr;
+          gap: clamp(28px, 5vw, 64px);
+          align-items: center;
+        }
+        @media (min-width: 1024px) {
+          .dv-why-layout {
+            grid-template-columns: 1.15fr 0.85fr;
+          }
+        }
+        .dv-why-cards-grid {
+          display: grid;
+          grid-template-columns: 1fr;
+          gap: 16px;
+          width: 100%;
+        }
+        @media (min-width: 640px) {
+          .dv-why-cards-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: clamp(16px, 2.2vw, 24px);
+          }
+        }
+        .dv-why-card {
+          background-color: #FFFFFF;
+          border-radius: 22px;
+          border: 1px solid #E8E2DC;
+          padding: clamp(22px, 3vw, 32px) clamp(18px, 2.2vw, 26px);
+          display: flex;
+          flex-direction: column;
+          align-items: flex-start;
+          text-align: right;
+          justify-content: center;
+          gap: 12px;
+          min-height: 185px;
+          box-shadow: 0 10px 28px rgba(61, 31, 45, 0.05);
+          transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+        }
+        .dv-why-card:hover {
+          transform: translateY(-4px);
+          border-color: #C9A875;
+          box-shadow: 0 18px 36px rgba(61, 31, 45, 0.11);
+        }
+        .dv-why-cta-wrap {
+          display: flex;
+          justify-content: center;
+        }
+        @media (min-width: 640px) {
+          .dv-why-cta-wrap {
+            justify-content: flex-start;
+          }
+        }
+        .dv-why-cta-btn {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          padding: 13px 32px;
+          border-radius: 14px;
+          background: #5C2E42;
+          color: #FFFFFF;
+          font-size: 0.96rem;
+          font-weight: 700;
+          text-decoration: none;
+          border: 1px solid #5C2E42;
+          box-shadow: 0 10px 24px rgba(92, 46, 66, 0.22);
+          transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .dv-why-cta-btn:hover {
+          transform: translateY(-2px);
+          background: #3D1F2D;
+          border-color: #3D1F2D;
+          box-shadow: 0 14px 28px rgba(61, 31, 45, 0.3);
+        }
+      `}</style>
+
+      {/* Subtle Warm Gold & Alabaster wave accent */}
       <svg
         aria-hidden="true"
         viewBox="0 0 1440 420"
@@ -29,18 +160,18 @@ export default function WhyDermatologists() {
           insetInline: "-6%",
           bottom: "-36px",
           width: "112%",
-          height: "74%",
+          height: "70%",
           pointerEvents: "none",
           zIndex: 0,
-          filter: "blur(34px)",
-          opacity: 0.72,
+          filter: "blur(36px)",
+          opacity: 0.45,
         }}
       >
         <defs>
           <linearGradient id="dvWhyWaveGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#9C84C8" stopOpacity="0.62" />
-            <stop offset="48%" stopColor="#B8A3DA" stopOpacity="0.48" />
-            <stop offset="100%" stopColor="#A992D2" stopOpacity="0.58" />
+            <stop offset="0%" stopColor="#E8E2DC" stopOpacity="0.65" />
+            <stop offset="50%" stopColor="#C9A875" stopOpacity="0.22" />
+            <stop offset="100%" stopColor="#F2EEE9" stopOpacity="0.6" />
           </linearGradient>
         </defs>
         <path
@@ -50,204 +181,41 @@ export default function WhyDermatologists() {
       </svg>
 
       <div
-        className="container"
+        className="container dv-why-layout"
         style={{
           position: "relative",
           zIndex: 1,
           maxWidth: "1360px",
           margin: "0 auto",
           padding: "0 clamp(16px, 4vw, 48px)",
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(min(300px, 100%), 1fr))",
-          gap: "clamp(28px, 5vw, 68px)",
-          alignItems: "center",
         }}
       >
-        {/* Column 1 in RTL: Right side -> Asymmetrical Staggered 2-Column Cards Grid matching Figma */}
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
-            gap: "clamp(12px, 2.4vw, 28px)",
-            width: "100%",
-            alignItems: "start",
-          }}
-        >
-          {/* Right Sub-Column in RTL: Taller cards starting at top */}
-          <div style={{ display: "flex", flexDirection: "column", gap: "clamp(20px, 2.4vw, 28px)" }}>
-            {/* 1. فرمولاسیون گیاهی (Taller) */}
-            <div
-              style={{
-                backgroundColor: "#FFFFFF",
-                borderRadius: 22,
-                border: `1.5px solid ${PURPLE_BORDER}`,
-                padding: "clamp(28px, 3.6vw, 40px) clamp(20px, 2.4vw, 28px)",
-                display: "flex",
-                flexDirection: "column",
-                alignItems: "flex-start",
-                textAlign: "right",
-                justifyContent: "center",
-                gap: 12,
-                minHeight: "clamp(205px, 22vw, 248px)",
-                transition: "all 0.25s cubic-bezier(0.16, 1, 0.3, 1)",
-                boxShadow: "0 10px 28px rgba(96, 62, 168, 0.06)",
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.transform = "translateY(-4px)";
-                e.currentTarget.style.borderColor = PURPLE_HOVER;
-                e.currentTarget.style.boxShadow = "0 18px 36px rgba(91, 55, 183, 0.14)";
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.transform = "translateY(0)";
-                e.currentTarget.style.borderColor = PURPLE_BORDER;
-                e.currentTarget.style.boxShadow = "0 10px 28px rgba(96, 62, 168, 0.06)";
-              }}
-            >
-              {/* Green Leaf Icon */}
-              <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#22C55E" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" />
-                <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
-              </svg>
-              <h3 style={{ fontSize: "clamp(1.05rem, 1.3vw, 1.2rem)", fontWeight: 800, color: "var(--dv-navy, #172343)", margin: 0 }}>
-                فرمولاسیون گیاهی
+        {/* Column 1 in RTL: Right side -> 4-Card Responsive Grid (1 col < 640px, 2 cols >= 640px) */}
+        <div className="dv-why-cards-grid">
+          {PILLARS.map((pillar) => (
+            <div key={pillar.id} className="dv-why-card">
+              <div
+                style={{
+                  width: 52,
+                  height: 52,
+                  borderRadius: 14,
+                  backgroundColor: "#FBF8F5",
+                  border: "1px solid #E8E2DC",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                {pillar.icon}
+              </div>
+              <h3 style={{ fontSize: "clamp(1.05rem, 1.3vw, 1.18rem)", fontWeight: 800, color: "#3D1F2D", margin: 0 }}>
+                {pillar.title}
               </h3>
-              <p style={{ fontSize: "clamp(0.8rem, 0.95vw, 0.86rem)", color: "#5F6472", lineHeight: 1.65, margin: 0 }}>
-                استفاده از عصاره‌های طبیعی و ارگانیک در تمامی محصولات
+              <p style={{ fontSize: "clamp(0.84rem, 0.95vw, 0.9rem)", color: "#594F53", lineHeight: 1.65, margin: 0 }}>
+                {pillar.description}
               </p>
             </div>
-
-            {/* 2. ضمانت اصالت (Taller) */}
-            <div
-              style={{
-                backgroundColor: "#FFFFFF",
-                borderRadius: 22,
-                border: `1.5px solid ${PURPLE_BORDER}`,
-                padding: "clamp(28px, 3.6vw, 40px) clamp(20px, 2.4vw, 28px)",
-                display: "flex",
-                flexDirection: "column",
-                alignItems: "flex-start",
-                textAlign: "right",
-                justifyContent: "center",
-                gap: 12,
-                minHeight: "clamp(205px, 22vw, 248px)",
-                transition: "all 0.25s cubic-bezier(0.16, 1, 0.3, 1)",
-                boxShadow: "0 10px 28px rgba(96, 62, 168, 0.06)",
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.transform = "translateY(-4px)";
-                e.currentTarget.style.borderColor = PURPLE_HOVER;
-                e.currentTarget.style.boxShadow = "0 18px 36px rgba(91, 55, 183, 0.14)";
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.transform = "translateY(0)";
-                e.currentTarget.style.borderColor = PURPLE_BORDER;
-                e.currentTarget.style.boxShadow = "0 10px 28px rgba(96, 62, 168, 0.06)";
-              }}
-            >
-              {/* Navy Shield Check Icon */}
-              <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#1E3A8A" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-                <path d="m9 12 2 2 4-4" />
-              </svg>
-              <h3 style={{ fontSize: "clamp(1.05rem, 1.3vw, 1.2rem)", fontWeight: 800, color: "var(--dv-navy, #172343)", margin: 0 }}>
-                ضمانت اصالت
-              </h3>
-              <p style={{ fontSize: "clamp(0.8rem, 0.95vw, 0.86rem)", color: "#5F6472", lineHeight: 1.65, margin: 0 }}>
-                تضمین ۱۰۰٪ اورجینال بودن تمامی برندهای موجود در سایت
-              </p>
-            </div>
-          </div>
-
-          {/* Left Sub-Column in RTL: Shorter cards shifted downward (staggered) */}
-          <div style={{ display: "flex", flexDirection: "column", gap: "clamp(20px, 2.4vw, 28px)", marginTop: "clamp(32px, 4vw, 46px)" }}>
-            {/* 3. بدون تست حیوانی (Shorter) */}
-            <div
-              style={{
-                backgroundColor: "#FFFFFF",
-                borderRadius: 22,
-                border: `1.5px solid ${PURPLE_BORDER}`,
-                padding: "clamp(22px, 2.8vw, 32px) clamp(18px, 2.2vw, 24px)",
-                display: "flex",
-                flexDirection: "column",
-                alignItems: "flex-start",
-                textAlign: "right",
-                justifyContent: "center",
-                gap: 10,
-                minHeight: "clamp(172px, 18vw, 202px)",
-                transition: "all 0.25s cubic-bezier(0.16, 1, 0.3, 1)",
-                boxShadow: "0 10px 28px rgba(96, 62, 168, 0.06)",
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.transform = "translateY(-4px)";
-                e.currentTarget.style.borderColor = PURPLE_HOVER;
-                e.currentTarget.style.boxShadow = "0 18px 36px rgba(91, 55, 183, 0.14)";
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.transform = "translateY(0)";
-                e.currentTarget.style.borderColor = PURPLE_BORDER;
-                e.currentTarget.style.boxShadow = "0 10px 28px rgba(96, 62, 168, 0.06)";
-              }}
-            >
-              {/* Orange Cruelty-Free Bunny Icon */}
-              <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#F97316" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M13.5 4.5c.8-1.5 2.2-2.5 3.8-2 1.5.5 2 2.5 1 4.5l-1.3 2.5" />
-                <path d="M11 6.5c1-1.8 2.5-3 4-2.5 1.5.5 1.8 2.2.8 4l-1.8 3" />
-                <path d="M8.5 11c-2 0-3.5 1.2-4 2.8-.6 1.8.2 3.8 2 4.5 1 .4 2 .2 3-.5l2 1.7c1.5 1.2 3.8 1 5-.5 1-1.2 1-3-.2-4.2l-1.3-1.3c-.8-.8-1.8-1.5-3-1.8" />
-                <circle cx="7.5" cy="13.5" r="0.8" fill="#F97316" />
-              </svg>
-              <h3 style={{ fontSize: "clamp(1.02rem, 1.25vw, 1.15rem)", fontWeight: 800, color: "var(--dv-navy, #172343)", margin: 0 }}>
-                بدون تست حیوانی
-              </h3>
-              <p style={{ fontSize: "clamp(0.8rem, 0.95vw, 0.85rem)", color: "#5F6472", lineHeight: 1.65, margin: 0 }}>
-                حمایت از محیط زیست و احترام به حقوق تمامی حیوانات
-              </p>
-            </div>
-
-            {/* 4. پشتوانه علمی (Shorter) */}
-            <div
-              style={{
-                backgroundColor: "#FFFFFF",
-                borderRadius: 22,
-                border: `1.5px solid ${PURPLE_BORDER}`,
-                padding: "clamp(22px, 2.8vw, 32px) clamp(18px, 2.2vw, 24px)",
-                display: "flex",
-                flexDirection: "column",
-                alignItems: "flex-start",
-                textAlign: "right",
-                justifyContent: "center",
-                gap: 10,
-                minHeight: "clamp(172px, 18vw, 202px)",
-                transition: "all 0.25s cubic-bezier(0.16, 1, 0.3, 1)",
-                boxShadow: "0 10px 28px rgba(96, 62, 168, 0.06)",
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.transform = "translateY(-4px)";
-                e.currentTarget.style.borderColor = PURPLE_HOVER;
-                e.currentTarget.style.boxShadow = "0 18px 36px rgba(91, 55, 183, 0.14)";
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.transform = "translateY(0)";
-                e.currentTarget.style.borderColor = PURPLE_BORDER;
-                e.currentTarget.style.boxShadow = "0 10px 28px rgba(96, 62, 168, 0.06)";
-              }}
-            >
-              {/* Blue Microscope Icon */}
-              <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#2563EB" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M6 18h8" />
-                <path d="M3 22h18" />
-                <path d="M14 22a7 7 0 1 0 0-14h-1" />
-                <path d="M9 14h2" />
-                <path d="M9 12a2 2 0 0 1-2-2V6h6v4a2 2 0 0 1-2 2Z" />
-                <path d="M12 6V3a1 1 0 0 0-1-1H9a1 1 0 0 0-1 1v3" />
-              </svg>
-              <h3 style={{ fontSize: "clamp(1.02rem, 1.25vw, 1.15rem)", fontWeight: 800, color: "var(--dv-navy, #172343)", margin: 0 }}>
-                پشتوانه علمی
-              </h3>
-              <p style={{ fontSize: "clamp(0.8rem, 0.95vw, 0.85rem)", color: "#5F6472", lineHeight: 1.65, margin: 0 }}>
-                تولید تحت نظارت دقیق آزمایشگاه‌های پیشرفته اروپایی
-              </p>
-            </div>
-          </div>
+          ))}
         </div>
 
         {/* Column 2 in RTL: Left side -> Main Headline, Paragraph Description, and CTA Button */}
@@ -260,12 +228,11 @@ export default function WhyDermatologists() {
             textAlign: "right",
           }}
         >
-          {/* Main Title with blue highlighted 'درمالایت' and blue wavy underline */}
           <h2
             style={{
-              fontSize: "clamp(1.8rem, 2.8vw, 2.45rem)",
+              fontSize: "clamp(1.75rem, 2.8vw, 2.45rem)",
               fontWeight: 800,
-              color: "var(--dv-navy, #172343)",
+              color: "#3D1F2D",
               lineHeight: 1.4,
               marginBottom: 20,
               letterSpacing: "-0.02em",
@@ -277,12 +244,11 @@ export default function WhyDermatologists() {
               style={{
                 position: "relative",
                 display: "inline-block",
-                color: "#3B82F6",
+                color: "#5C2E42",
                 marginInlineEnd: "6px",
               }}
             >
               درمالایت
-              {/* Blue Wavy Underline matching Figma */}
               <svg
                 width="100%"
                 height="8"
@@ -298,7 +264,7 @@ export default function WhyDermatologists() {
               >
                 <path
                   d="M2 5C6 2.5 10 2.5 14 5C18 7.5 22 7.5 26 5C30 2.5 34 2.5 38 5C42 7.5 46 7.5 50 5C54 2.5 58 2.5 62 5C66 7.5 70 7.5 74 5C78 2.5 82 2.5 86 5C90 7.5 94 7.5 98 5"
-                  stroke="#60A5FA"
+                  stroke="#C9A875"
                   strokeWidth="2.5"
                   strokeLinecap="round"
                 />
@@ -307,11 +273,10 @@ export default function WhyDermatologists() {
             را انتخاب می‌کنند؟
           </h2>
 
-          {/* Description Paragraph */}
           <p
             style={{
               fontSize: "clamp(0.92rem, 1.1vw, 1.02rem)",
-              color: "#3F4554",
+              color: "#594F53",
               lineHeight: 1.85,
               marginBottom: 32,
               letterSpacing: "-0.01em",
@@ -320,33 +285,8 @@ export default function WhyDermatologists() {
             سال‌ها تجربه در بازار درموکازمتیک به ما آموخته است که سلامت پوست، چیزی فراتر از زیبایی ظاهری است. ما با گلچین کردن بهترین برندهایی که تمرکزشان بر سلامت سلولی است، به شما کمک می‌کنیم تا نسخه بهتری از خودتان باشید.
           </p>
 
-          {/* Royal Purple CTA Button */}
-          <div>
-            <Link
-              href="/about"
-              style={{
-                display: "inline-block",
-                padding: "13px 32px",
-                borderRadius: 12,
-                background: "#5B37B7",
-                color: "#FFFFFF",
-                fontSize: "0.96rem",
-                fontWeight: 700,
-                textDecoration: "none",
-                boxShadow: "0 10px 24px rgba(91, 55, 183, 0.30)",
-                transition: "all 0.2s ease",
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.transform = "translateY(-2px)";
-                e.currentTarget.style.boxShadow = "0 14px 28px rgba(91, 55, 183, 0.40)";
-                e.currentTarget.style.background = "#4C2CA1";
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.transform = "translateY(0)";
-                e.currentTarget.style.boxShadow = "0 10px 24px rgba(91, 55, 183, 0.30)";
-                e.currentTarget.style.background = "#5B37B7";
-              }}
-            >
+          <div className="dv-why-cta-wrap">
+            <Link href="/about" className="dv-why-cta-btn">
               بیشتر درباره ما بدانید
             </Link>
           </div>

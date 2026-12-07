@@ -36,9 +36,9 @@ const HERO_VARIANTS: HeroProductVariant[] = [
     description: "ترمیم عمیق و پایدار سد دفاعی پوست با بافت کرمی غنی و آبرسانی مداوم ۲۴ ساعته.",
     sku: "DMV-MST-50",
     slug: "ethereal-barrier-cream",
-    productImage: "/images/hero/item_tube.png",
+    productImage: "/images/v6/product-cream.png",
     swatchImage: "/images/hero/swatch_cream.png",
-    thumbImage: "/images/hero/item_tube.png",
+    thumbImage: "/images/v6/product-cream.png",
     productTransform: "translate(-50%, -50%) rotate(-28deg)",
     productWidth: "clamp(210px, 24vw, 300px)",
     productHeight: "clamp(330px, 37vw, 470px)",
@@ -55,9 +55,9 @@ const HERO_VARIANTS: HeroProductVariant[] = [
     description: "فرمولاسیون اکسیژن‌رسان و پاک‌کننده منافذ با کف متراکم بدون ایجاد حس خشکی و کشیدگی.",
     sku: "DMV-CLN-150",
     slug: "ethereal-gentle-cleanser",
-    productImage: "/images/hero/item_pump.png",
+    productImage: "/images/v6/product-cleanser.png",
     swatchImage: "/images/hero/swatch_foam.png",
-    thumbImage: "/images/hero/item_pump.png",
+    thumbImage: "/images/v6/product-cleanser.png",
     productTransform: "translate(-50%, -50%) rotate(-26deg)",
     productWidth: "clamp(220px, 25vw, 310px)",
     productHeight: "clamp(340px, 38vw, 480px)",
@@ -74,9 +74,9 @@ const HERO_VARIANTS: HeroProductVariant[] = [
     description: "بافت مخملی غنی از آنتی‌اکسیدان‌های فعال برای ترمیم بافت خسته و بازیابی شفافیت پوست در طول شب.",
     sku: "DMV-MST-50",
     slug: "ethereal-barrier-cream",
-    productImage: "/images/hero/item_jar.png",
+    productImage: "/images/v6/product-sunscreen.png",
     swatchImage: "/images/hero/swatch_cream.png",
-    thumbImage: "/images/hero/item_jar.png",
+    thumbImage: "/images/v6/product-sunscreen.png",
     productTransform: "translate(-50%, -50%) rotate(-18deg)",
     productWidth: "clamp(240px, 28vw, 350px)",
     productHeight: "clamp(240px, 28vw, 350px)",
@@ -93,9 +93,9 @@ const HERO_VARIANTS: HeroProductVariant[] = [
     description: "فرمولاسیون کنسانتره با جذب سلولی فوری برای شفاف‌سازی تن پوست و درخشش طبیعی روزانه.",
     sku: "DMV-SRM-30H",
     slug: "ethereal-hyaluronic-serum",
-    productImage: "/images/hero/item_dropper.png",
+    productImage: "/images/v6/product-serum.png",
     swatchImage: "/images/hero/swatch_gold.png",
-    thumbImage: "/images/hero/item_dropper.png",
+    thumbImage: "/images/v6/product-serum.png",
     productTransform: "translate(-50%, -50%) rotate(-28deg)",
     productWidth: "clamp(190px, 22vw, 280px)",
     productHeight: "clamp(340px, 39vw, 490px)",
@@ -121,6 +121,8 @@ export default function HomeHero() {
 
   const currentVariant = HERO_VARIANTS[activeVariantIndex];
 
+  const [imgFallbacks, setImgFallbacks] = useState<Record<string, string>>({});
+
   // Trigger GSAP rotational transition when switching to a different variant
   const switchVariantWithSpin = useCallback(
     (index: number) => {
@@ -128,30 +130,13 @@ export default function HomeHero() {
 
       const prevIndex = activeIndexRef.current;
       activeIndexRef.current = index;
-
-      const prefersReduced =
-        typeof window !== "undefined" &&
-        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-      if (prefersReduced || !visualBoxRef.current) {
-        setActiveVariantIndex(index);
-        setCanopyIndex(index);
-        return;
-      }
-
       spinDirRef.current = index > prevIndex ? 1 : -1;
-      gsap.killTweensOf(visualBoxRef.current);
-      gsap.to(visualBoxRef.current, {
-        rotation: spinDirRef.current * -90,
-        scale: 0.72,
-        opacity: 0,
-        duration: 0.24,
-        ease: "power2.in",
-        onComplete: () => {
-          setActiveVariantIndex(index);
-          setCanopyIndex(index);
-        },
-      });
+
+      if (visualBoxRef.current) {
+        gsap.killTweensOf(visualBoxRef.current);
+      }
+      setActiveVariantIndex(index);
+      setCanopyIndex(index);
     },
     [setCanopyIndex],
   );
@@ -218,16 +203,17 @@ export default function HomeHero() {
       gsap.fromTo(
         visualBoxRef.current,
         {
-          rotation: spinDirRef.current * 90,
-          scale: 0.72,
-          opacity: 0,
+          rotation: spinDirRef.current * 45,
+          scale: 0.88,
+          opacity: 0.35,
         },
         {
           rotation: 0,
           scale: 1,
           opacity: 1,
-          duration: 0.56,
-          ease: "back.out(1.4)",
+          duration: 0.42,
+          ease: "back.out(1.3)",
+          clearProps: "opacity,transform",
         },
       );
     });
@@ -250,15 +236,15 @@ export default function HomeHero() {
         ref={heroSectionRef}
         className="dermalight-hero-section"
       style={{
-        minHeight: "100vh",
+        minHeight: "clamp(540px, 78vh, 760px)",
         width: "100%",
         overflow: "hidden",
-        background: "linear-gradient(180deg, var(--dv-paper, #FFFFFF) 0%, var(--dv-canvas, #F9F7F4) 100%)",
+        background: "linear-gradient(180deg, #FBF8F5 0%, var(--dv-canvas, #F9F7F4) 100%)",
         display: "flex",
         flexDirection: "column",
         justifyContent: "center",
-        paddingTop: "clamp(90px, 11vw, 130px)",
-        paddingBottom: "clamp(36px, 4vw, 60px)",
+        paddingTop: "clamp(78px, 6.5vw, 96px)",
+        paddingBottom: "clamp(32px, 4vw, 52px)",
       }}
     >
       <div
@@ -344,12 +330,18 @@ export default function HomeHero() {
                 }}
               >
                 <Image
-                  src={currentVariant.swatchImage}
+                  src={imgFallbacks[`swatch-${currentVariant.id}`] || currentVariant.swatchImage || "/images/v6/product-cream.png"}
                   alt={`${currentVariant.name} بافت`}
                   fill
                   priority
                   sizes="(max-width: 768px) 70vw, 35vw"
                   style={{ objectFit: "contain" }}
+                  onError={() =>
+                    setImgFallbacks((prev) => ({
+                      ...prev,
+                      [`swatch-${currentVariant.id}`]: "/images/v6/product-cream.png",
+                    }))
+                  }
                 />
               </div>
 
@@ -366,12 +358,18 @@ export default function HomeHero() {
                 }}
               >
                 <Image
-                  src={currentVariant.productImage}
+                  src={imgFallbacks[`prod-${currentVariant.id}`] || currentVariant.productImage || "/images/v6/product-cream.png"}
                   alt={currentVariant.name}
                   fill
                   priority
                   sizes="(max-width: 768px) 80vw, 40vw"
                   style={{ objectFit: "contain" }}
+                  onError={() =>
+                    setImgFallbacks((prev) => ({
+                      ...prev,
+                      [`prod-${currentVariant.id}`]: "/images/v6/product-cream.png",
+                    }))
+                  }
                 />
               </div>
             </div>
@@ -417,14 +415,15 @@ export default function HomeHero() {
               }
               @media (max-width: 959px) {
                 .dermalight-hero-section {
-                  padding-top: 118px !important;
+                  padding-top: 76px !important;
+                  padding-bottom: 96px !important;
                 }
                 .dv-hero-thumbs {
                   display: none !important;
                 }
                 .dv-hero-visual-col {
-                  min-height: 290px !important;
-                  margin-bottom: 24px !important;
+                  min-height: 220px !important;
+                  margin-bottom: 16px !important;
                 }
                 .dv-hero-text-col {
                   padding-top: 8px !important;
@@ -473,45 +472,11 @@ export default function HomeHero() {
                 style={{
                   position: "relative",
                   display: "inline-block",
-                  padding: "0 6px",
                   color: "var(--dv-plum-deep, #3D1F2D)",
                   marginBottom: 6,
                   zIndex: 1,
                 }}
               >
-                {/* Editorial fading highlight band behind text */}
-                <span
-                  aria-hidden="true"
-                  style={{
-                    position: "absolute",
-                    top: "12%",
-                    bottom: "6%",
-                    right: -8,
-                    left: -16,
-                    background:
-                      "linear-gradient(270deg, rgba(226, 189, 128, 0.58) 0%, rgba(226, 189, 128, 0.32) 55%, rgba(226, 189, 128, 0) 100%)",
-                    zIndex: -1,
-                    pointerEvents: "none",
-                  }}
-                />
-                {/* Seesaw-like glowing halo under the text */}
-                <span
-                  aria-hidden="true"
-                  className="dv-hero-halo-seesaw"
-                  style={{
-                    position: "absolute",
-                    left: "50%",
-                    bottom: -14,
-                    width: "96%",
-                    height: 28,
-                    borderRadius: "999px",
-                    background:
-                      "radial-gradient(ellipse at 30% 50%, rgba(201, 168, 117, 0.65) 0%, rgba(196, 132, 152, 0.45) 50%, rgba(92, 46, 66, 0.25) 100%)",
-                    filter: "blur(18px)",
-                    zIndex: -2,
-                    pointerEvents: "none",
-                  }}
-                />
                 زیبایی اصیل پوست؛
               </span>
               <br />
@@ -534,18 +499,18 @@ export default function HomeHero() {
             <div
               key={`desc-${currentVariant.id}`}
               style={{
-                animation: "fadeInScale 0.35s ease-out forwards",
                 minHeight: 84,
                 marginTop: 18,
                 paddingTop: 16,
                 borderTop: "1px solid var(--dv-sand, #E8E2DC)",
+                opacity: 1,
               }}
             >
               <p
                 style={{
                   fontSize: "clamp(0.98rem, 1.2vw, 1.1rem)",
                   fontWeight: 700,
-                  color: "var(--dv-ink, #1F1A1C)",
+                  color: "#3D1F2D",
                   lineHeight: 1.5,
                   marginBottom: 6,
                 }}
@@ -555,7 +520,7 @@ export default function HomeHero() {
               <p
                 style={{
                   fontSize: "clamp(0.88rem, 1vw, 0.96rem)",
-                  color: "var(--dv-muted, #705649)",
+                  color: "#594F53",
                   lineHeight: 1.75,
                   maxWidth: "520px",
                   margin: 0,
@@ -619,7 +584,7 @@ export default function HomeHero() {
                     }}
                   >
                     <Image
-                      src={item.thumbImage}
+                      src={item.thumbImage || "/images/v6/product-cream.png"}
                       alt={item.name}
                       fill
                       sizes="65px"
@@ -744,7 +709,8 @@ export default function HomeHero() {
             <span
               style={{
                 fontSize: "0.75rem",
-                color: "var(--dv-muted, #705649)",
+                color: "#594F53",
+                fontWeight: 600,
                 whiteSpace: "nowrap",
               }}
             >

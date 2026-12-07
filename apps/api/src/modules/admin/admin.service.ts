@@ -6,6 +6,7 @@ import {
   AdminLedgerResponse,
   AdminOrderListResponse,
   AdjustStock,
+  AssignOrderSpecialist,
   AuditLog,
   B2BApplication,
   CreateOrgMember,
@@ -18,6 +19,7 @@ import {
 } from '@bc/contracts';
 import { PrismaService } from '../../prisma/prisma.service';
 import { B2bService } from '../b2b/b2b.service';
+import { InventoryService } from '../inventory/inventory.service';
 import { OrdersService } from '../orders/orders.service';
 import { SupportService } from '../support/support.service';
 import { AuditService } from './audit.service';
@@ -64,6 +66,7 @@ export class AdminService {
     private readonly prisma: PrismaService,
     private readonly b2bService: B2bService,
     private readonly ordersService: OrdersService,
+    private readonly inventoryService: InventoryService,
     private readonly supportService: SupportService,
     private readonly auditService: AuditService,
   ) {}
@@ -76,7 +79,10 @@ export class AdminService {
     const where: Prisma.OrderWhereInput = status ? { status: status as Prisma.EnumOrderStatusFilter['equals'] } : {};
     const rows = await this.prisma.order.findMany({
       where,
-      include: ORDER_INCLUDE,
+      include: {
+        ...ORDER_INCLUDE,
+        specialist: { select: { id: true, fullName: true, titleFa: true } },
+      },
       orderBy: { createdAt: 'desc' },
       skip: (page - 1) * limit,
       take: limit,
@@ -88,9 +94,15 @@ export class AdminService {
         status: row.status,
         itemCount: row.itemCount,
         subtotalMinor: row.subtotalMinor,
+        discountMinor: row.discountMinor,
+        shippingMinor: row.shippingMinor,
+        totalMinor: row.totalMinor,
         currency: row.currency,
         customerName: row.fullName,
         customerPhone: row.phone,
+        specialistId: row.specialistId,
+        specialistNote: row.specialistNote,
+        specialist: row.specialist,
         lineCount: row.lines.length,
         createdAt: row.createdAt.toISOString(),
       })),
@@ -381,7 +393,7 @@ export class AdminService {
     activeProductsCount: number;
   }> {
     const [orders, inv, openTicketsCount, pendingB2BCount, pendingRfqCount, activeProductsCount] = await Promise.all([
-      this.prisma.order.findMany({ select: { status: true, subtotalMinor: true } }),
+      this.prisma.order.findMany({ select: { status: true, subtotalMinor: true, totalMinor: true } }),
       this.prisma.inventoryItem.findMany({ select: { onHand: true, reserved: true } }),
       this.prisma.supportTicket.count({ where: { status: { in: ['OPEN', 'IN_PROGRESS'] } } }),
       this.prisma.b2BApplication.count({ where: { status: { in: ['SUBMITTED', 'UNDER_REVIEW'] } } }),
@@ -397,13 +409,13 @@ export class AdminService {
     for (const o of orders) {
       if (o.status === 'PAID') {
         ordersPaid += 1;
-        revenuePaidMinor += o.subtotalMinor;
+        revenuePaidMinor += o.totalMinor ?? o.subtotalMinor;
       } else if (o.status === 'SHIPPED') {
         ordersShipped += 1;
-        revenuePaidMinor += o.subtotalMinor;
+        revenuePaidMinor += o.totalMinor ?? o.subtotalMinor;
       } else if (o.status === 'DELIVERED') {
         ordersDelivered += 1;
-        revenuePaidMinor += o.subtotalMinor;
+        revenuePaidMinor += o.totalMinor ?? o.subtotalMinor;
       } else if (o.status === 'DRAFT' || o.status === 'AWAITING_PAYMENT') {
         ordersPending += 1;
       }
@@ -437,14 +449,55 @@ export class AdminService {
 
   async transitionOrder(id: string, to: OrderStatus): Promise<Order> {
     const prev = await this.ordersService.get(id);
-    const updated =
-      to === 'CANCELLED' ? await this.ordersService.cancel(id) : await this.ordersService.transition(id, to);
+    const updated = await this.ordersService.transition(id, to);
+    if (to === 'PAID') {
+      await this.inventoryService.convertToSale(id);
+    } else if (to === 'CANCELLED') {
+      await this.inventoryService.releaseForOrder(id);
+    } else if (to === 'REFUNDED') {
+      await this.inventoryService.restockForOrder(id);
+    }
     await this.auditService.record({
       action: 'ORDER_STATUS_TRANSITION',
       entityType: 'Order',
       entityId: id,
       actorId: 'operator',
       detailsJson: { from: prev.status, to: updated.status },
+    });
+    return updated;
+  }
+
+  async assignSpecialist(id: string, input: AssignOrderSpecialist) {
+    const order = await this.prisma.order.findUnique({ where: { id } });
+    if (!order) {
+      throw new NotFoundException('سفارش یافت نشد');
+    }
+    if (input.specialistId !== null) {
+      const specialist = await this.prisma.specialist.findUnique({
+        where: { id: input.specialistId },
+        select: { id: true, isActive: true },
+      });
+      if (!specialist || !specialist.isActive) {
+        throw new NotFoundException('متخصص فعال یافت نشد');
+      }
+    }
+    const updated = await this.prisma.order.update({
+      where: { id },
+      data: {
+        specialistId: input.specialistId,
+        ...(input.specialistNote !== undefined ? { specialistNote: input.specialistNote } : {}),
+      },
+      include: {
+        ...ORDER_INCLUDE,
+        specialist: { select: { id: true, fullName: true, titleFa: true } },
+      },
+    });
+    await this.auditService.record({
+      action: 'ORDER_ASSIGN_SPECIALIST',
+      entityType: 'Order',
+      entityId: id,
+      actorId: 'operator',
+      detailsJson: { specialistId: input.specialistId, specialistNote: input.specialistNote ?? null },
     });
     return updated;
   }
@@ -474,6 +527,15 @@ export class AdminService {
         originCountry: p.originCountry ?? null,
         imageUrl: p.imageUrl ?? null,
         badgeFa: p.badgeFa ?? null,
+        brand: p.brand,
+        compareAtPriceMinor: p.compareAtPriceMinor ?? null,
+        usageFa: p.usageFa ?? null,
+        cautionsFa: p.cautionsFa ?? null,
+        skinTypesJson: Array.isArray(p.skinTypesJson) ? p.skinTypesJson : [],
+        concernsJson: Array.isArray(p.concernsJson) ? p.concernsJson : [],
+        benefitsJson: Array.isArray(p.benefitsJson) ? p.benefitsJson : [],
+        isFeatured: p.isFeatured,
+        isNew: p.isNew,
         variants: p.variants.map((v) => ({
           id: v.id,
           sku: v.sku,

@@ -14,7 +14,60 @@ import {
   type CustomerAddress,
 } from "../../lib/customer-prefs";
 import { formatFaNumber, formatPrice } from "../../lib/format";
-import { validateServerCoupon } from "../../lib/erp-client";
+import { fetchPublicSpecialists, validateServerCoupon, type SpecialistItem } from "../../lib/erp-client";
+
+interface CouponValidationResponse {
+  valid: boolean;
+  code: string;
+  titleFa: string;
+  discountMinor: number;
+  shippingMinor: number;
+  totalMinor: number;
+}
+
+function normalizeCheckoutPhone(raw: string): string {
+  return raw.replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d))).trim();
+}
+
+async function validateCheckoutCoupon(
+  code: string,
+  subtotalMinor: number,
+  rawPhone: string,
+  items: Array<{ variantId: string; lineTotalMinor: number; productId?: string; variant?: { productId?: string } }>,
+): Promise<CouponValidationResponse> {
+  const cleanPhone = normalizeCheckoutPhone(rawPhone);
+  const cartItems = items.map((i) => ({
+    productId: i.productId ?? i.variant?.productId ?? i.variantId,
+    lineTotalMinor: i.lineTotalMinor,
+  }));
+  const payload = {
+    code,
+    subtotalMinor,
+    ...(cleanPhone ? { phone: cleanPhone } : {}),
+    ...(cartItems.length > 0 ? { cartItems } : {}),
+  };
+
+  const res = await fetch("/backend/promos/validate", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+
+  if (res.status === 404) {
+    return validateServerCoupon(code, subtotalMinor);
+  }
+
+  const data = await res.json().catch(() => null);
+  if (!res.ok) {
+    const msg = data?.message
+      ? Array.isArray(data.message)
+        ? data.message.join(" — ")
+        : String(data.message)
+      : `خطای سرویس (${res.status})`;
+    throw new Error(msg);
+  }
+  return data as CouponValidationResponse;
+}
 
 export default function CheckoutPage() {
   const router = useRouter();
@@ -45,8 +98,13 @@ export default function CheckoutPage() {
   // Live API submission state
   const [busyAction, setBusyAction] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [specialists, setSpecialists] = useState<SpecialistItem[]>([]);
+  const [selectedSpecialistId, setSelectedSpecialistId] = useState<string>("");
 
   useEffect(() => {
+    void fetchPublicSpecialists()
+      .then((res) => setSpecialists(res.items ?? []))
+      .catch(() => null);
     try {
       const saved = localStorage.getItem("dermavia_v6_selected_coupon");
       if (saved) {
@@ -83,17 +141,27 @@ export default function CheckoutPage() {
   const currency = cart?.currency ?? "IRR";
 
   useEffect(() => {
-    if (!appliedCoupon || totalMinor <= 0 || serverDiscountMinor > 0) return;
-    void validateServerCoupon(appliedCoupon, totalMinor)
+    if (!appliedCoupon || totalMinor <= 0) return;
+    let cancelled = false;
+    void validateCheckoutCoupon(appliedCoupon, totalMinor, guestForm.mobile, items)
       .then((res) => {
+        if (cancelled) return;
         if (res.valid) {
           setServerDiscountMinor(res.discountMinor);
           setServerShippingMinor(res.shippingMinor);
           setCouponStatus(`کد ${appliedCoupon} اعمال شد — ${res.titleFa ?? ""}`);
         }
       })
-      .catch(() => null);
-  }, [appliedCoupon, totalMinor, serverDiscountMinor]);
+      .catch((err) => {
+        if (cancelled) return;
+        setServerDiscountMinor(0);
+        setServerShippingMinor(null);
+        setCouponStatus(err instanceof Error ? err.message : "کد تخفیف برای مبلغ فعلی سبد معتبر نیست.");
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [appliedCoupon, totalMinor, guestForm.mobile, items]);
 
   // 2-stage milestone from the published rule shared with the API (@bc/contracts commerce-rules).
   // Until the server answers, the page previews the very same rule the server applies.
@@ -151,7 +219,7 @@ export default function CheckoutPage() {
     }
     setCouponBusy(true);
     try {
-      const validated = await validateServerCoupon(code, totalMinor);
+      const validated = await validateCheckoutCoupon(code, totalMinor, guestForm.mobile, items);
       setAppliedCoupon(validated.code);
       setServerDiscountMinor(validated.discountMinor);
       setServerShippingMinor(validated.shippingMinor);
@@ -255,6 +323,7 @@ export default function CheckoutPage() {
       const created = await checkout({
         cartId: cart.id,
         ...(appliedCoupon ? { couponCode: appliedCoupon } : {}),
+        ...(selectedSpecialistId ? { specialistId: selectedSpecialistId } : {}),
         address: {
           fullName: guestForm.fullName.trim(),
           phone: cleanMobile,
@@ -264,6 +333,11 @@ export default function CheckoutPage() {
           addressLine: guestForm.address.trim(),
         },
       });
+      try {
+        localStorage.removeItem("dermavia_v6_selected_coupon");
+      } catch {
+        // Non-fatal
+      }
       try {
         const recentRaw = localStorage.getItem("dermalight_recent_orders");
         const recent: string[] = recentRaw ? JSON.parse(recentRaw) : [];
@@ -755,6 +829,26 @@ export default function CheckoutPage() {
                   </div>
                 </div>
 
+                {specialists.length > 0 && (
+                  <div className="dv-field dv-field-span" style={{ marginTop: 16 }}>
+                    <label htmlFor="checkoutSpecialist">کارشناس مشاور اختصاصی (اختیاری)</label>
+                    <select
+                      id="checkoutSpecialist"
+                      value={selectedSpecialistId}
+                      onChange={(e) => setSelectedSpecialistId(e.target.value)}
+                      style={{ minHeight: 44, padding: "0 12px", borderRadius: 12, border: "1px solid var(--dv-sand, #E8E2DC)", background: "#FFFFFF" }}
+                    >
+                      <option value="">انتخاب خودکار توسط تیم کلینیکال درمالایت</option>
+                      {specialists.map((sp) => (
+                        <option key={sp.id} value={sp.id}>
+                          {sp.fullName} — {sp.titleFa} ({sp.specialty})
+                        </option>
+                      ))}
+                    </select>
+                    <small className="dv-field-help">در صورت انتخاب، سفارش جهت تماس و راهنمای مصرف به این کارشناس ارجاع می‌شود.</small>
+                  </div>
+                )}
+
                 <label style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 14, minHeight: 44, fontSize: "0.84rem", color: "var(--dv-ink-soft, #594F53)", cursor: "pointer" }}>
                   <input
                     type="checkbox"
@@ -803,6 +897,12 @@ export default function CheckoutPage() {
                   <div><strong>گیرنده:</strong> {guestForm.fullName} (<span dir="ltr">{guestForm.mobile}</span>)</div>
                   <div><strong>مقصد:</strong> {guestForm.province}، {guestForm.city}، {guestForm.address}</div>
                   <div><strong>کد پستی:</strong> <span dir="ltr">{guestForm.postalCode}</span></div>
+                  {selectedSpecialistId && (
+                    <div>
+                      <strong>کارشناس منتخب:</strong>{" "}
+                      {specialists.find((s) => s.id === selectedSpecialistId)?.fullName ?? "انتخاب‌شده"}
+                    </div>
+                  )}
                 </div>
               </div>
 

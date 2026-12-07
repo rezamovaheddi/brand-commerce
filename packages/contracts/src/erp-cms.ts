@@ -119,6 +119,7 @@ export const UpsertCmsArticleSchema = z.object({
   metaTitle: z.string().max(160).optional(),
   metaDescription: z.string().max(320).optional(),
   isFeatured: z.boolean().default(false),
+  scheduledAt: z.string().optional(),
   note: z.string().max(240).optional(),
 });
 export type UpsertCmsArticle = z.infer<typeof UpsertCmsArticleSchema>;
@@ -188,6 +189,7 @@ export const CreateProductAdminSchema = z.object({
   originCountry: z.string().max(120).optional(),
   isFeatured: z.boolean().default(false),
   isNew: z.boolean().default(false),
+  isSample: z.boolean().default(false),
   status: z.enum(["DRAFT", "ACTIVE", "ARCHIVED"]).default("DRAFT"),
   categorySlug: z.string().optional(),
   defaultVariant: z
@@ -277,16 +279,29 @@ export const UpsertPromoCouponSchema = z.object({
   discountType: z.enum(["PERCENT", "FIXED_MINOR"]).default("PERCENT"),
   value: z.coerce.number().int().positive(),
   minOrderMinor: z.coerce.number().int().nonnegative().default(0),
-  maxDiscountMinor: z.coerce.number().int().nonnegative().optional(),
-  maxUses: z.coerce.number().int().positive().optional(),
+  maxDiscountMinor: z.coerce.number().int().nonnegative().nullable().optional(),
+  maxUses: z.coerce.number().int().positive().nullable().optional(),
   isActive: z.boolean().default(true),
-  expiresAt: z.string().optional(),
+  expiresAt: z.string().nullable().optional(),
+  issuerPhone: z.string().max(30).nullable().optional(),
+  assignedPhone: z.string().max(30).nullable().optional(),
+  productIdsJson: z.array(z.string()).nullable().optional(),
+  referrerBonusPoints: z.coerce.number().int().nonnegative().default(0),
 });
 export type UpsertPromoCoupon = z.infer<typeof UpsertPromoCouponSchema>;
 
 export const ValidateCouponRequestSchema = z.object({
   code: z.string().min(2).max(40),
   subtotalMinor: z.coerce.number().int().nonnegative(),
+  phone: z.string().max(30).optional(),
+  cartItems: z
+    .array(
+      z.object({
+        productId: z.string(),
+        lineTotalMinor: z.coerce.number().int().nonnegative(),
+      }),
+    )
+    .optional(),
 });
 export type ValidateCouponRequest = z.infer<typeof ValidateCouponRequestSchema>;
 
@@ -318,3 +333,162 @@ export const CreateManualJournalSchema = z.object({
     .min(2),
 });
 export type CreateManualJournal = z.infer<typeof CreateManualJournalSchema>;
+
+export const UpdateCategorySchema = CreateCategorySchema.partial();
+export type UpdateCategory = z.infer<typeof UpdateCategorySchema>;
+
+export const CreateVariantSchema = z.object({
+  sku: z.string().min(2).max(60),
+  titleFa: z.string().min(1).max(100),
+  titleEn: z.string().min(1).max(100).default("Variant"),
+  priceMinor: z.coerce.number().int().nonnegative(),
+  unitCostMinor: z.coerce.number().int().nonnegative().default(0),
+  initialStock: z.coerce.number().int().nonnegative().default(0),
+  isColdChain: z.boolean().default(false),
+  status: z.enum(["DRAFT", "ACTIVE", "ARCHIVED"]).default("ACTIVE"),
+});
+export type CreateVariant = z.infer<typeof CreateVariantSchema>;
+
+export const UpdateVariantSchema = z.object({
+  sku: z.string().min(2).max(60).optional(),
+  titleFa: z.string().min(1).max(100).optional(),
+  titleEn: z.string().min(1).max(100).optional(),
+  priceMinor: z.coerce.number().int().nonnegative().optional(),
+  unitCostMinor: z.coerce.number().int().nonnegative().optional(),
+  compareAtPriceMinor: z.coerce.number().int().nonnegative().nullable().optional(),
+  stock: z.coerce.number().int().nonnegative().optional(),
+  isColdChain: z.boolean().optional(),
+  status: z.enum(["DRAFT", "ACTIVE", "ARCHIVED"]).optional(),
+});
+export type UpdateVariant = z.infer<typeof UpdateVariantSchema>;
+
+export const UpdateProductAdminSchema = z.object({
+  slug: z.string().min(2).max(120).optional(),
+  categorySlug: z.string().nullable().optional(),
+  nameFa: z.string().min(2).max(160).optional(),
+  nameEn: z.string().min(2).max(160).optional(),
+  descriptionFa: z.string().max(2000).nullable().optional(),
+  descriptionEn: z.string().max(2000).nullable().optional(),
+  brand: z.string().max(80).nullable().optional(),
+  badgeFa: z.string().max(60).nullable().optional(),
+  imageUrl: z.string().max(2000).nullable().optional(),
+  compareAtPriceMinor: z.coerce.number().int().nonnegative().nullable().optional(),
+  volumeLabel: z.string().max(80).nullable().optional(),
+  skinTypesJson: z.array(z.string()).optional(),
+  concernsJson: z.array(z.string()).optional(),
+  benefitsJson: z.array(z.string()).optional(),
+  inciText: z.string().max(2000).nullable().optional(),
+  usageFa: z.string().max(1000).nullable().optional(),
+  cautionsFa: z.string().max(1000).nullable().optional(),
+  phLevel: z.string().max(40).nullable().optional(),
+  originCountry: z.string().max(120).nullable().optional(),
+  isFeatured: z.boolean().optional(),
+  isNew: z.boolean().optional(),
+  isSample: z.boolean().optional(),
+  status: z.enum(["DRAFT", "ACTIVE", "ARCHIVED"]).optional(),
+  categoryId: z.string().nullable().optional(),
+});
+export type UpdateProductAdmin = z.infer<typeof UpdateProductAdminSchema>;
+
+export const CreateWarehouseSchema = z.object({
+  code: z.string().min(2).max(40),
+  nameFa: z.string().min(2).max(120),
+  city: z.string().max(60).default("تهران"),
+  isColdChain: z.boolean().default(false),
+  isDefault: z.boolean().default(false),
+});
+export type CreateWarehouse = z.infer<typeof CreateWarehouseSchema>;
+
+export const UpdateWarehouseSchema = CreateWarehouseSchema.partial();
+export type UpdateWarehouse = z.infer<typeof UpdateWarehouseSchema>;
+
+export const UpdateSupplierSchema = CreateSupplierSchema.partial();
+export type UpdateSupplier = z.infer<typeof UpdateSupplierSchema>;
+
+export const UpsertSpecialistSchema = z.object({
+  slug: z.string().min(2).max(80),
+  fullName: z.string().min(2).max(120),
+  titleFa: z.string().min(2).max(120),
+  specialty: z.string().min(2).max(160).default("مشاوره پوست و روتین کلینیکال"),
+  bioFa: z.string().max(1000).optional(),
+  phone: z.string().max(30).optional(),
+  email: z.string().max(120).optional(),
+  avatarUrl: z.string().max(400).optional(),
+  isActive: z.boolean().default(true),
+  isAvailable: z.boolean().default(true),
+});
+export type UpsertSpecialist = z.infer<typeof UpsertSpecialistSchema>;
+
+export const AssignOrderSpecialistSchema = z.object({
+  specialistId: z.string().min(1).nullable(),
+  specialistNote: z.string().max(500).optional(),
+});
+export type AssignOrderSpecialist = z.infer<typeof AssignOrderSpecialistSchema>;
+
+export const UpsertLoyaltyRewardSchema = z.object({
+  slug: z.string().min(2).max(80),
+  titleFa: z.string().min(2).max(160),
+  descriptionFa: z.string().max(500).optional(),
+  pointsCost: z.coerce.number().int().positive(),
+  rewardType: z.enum(["COUPON_PERCENT", "COUPON_FIXED", "PRODUCT_GIFT", "CONSULTATION"]).default("COUPON_PERCENT"),
+  discountValue: z.coerce.number().int().positive().default(10),
+  minOrderMinor: z.coerce.number().int().nonnegative().default(500_000),
+  maxDiscountMinor: z.coerce.number().int().nonnegative().optional(),
+  isActive: z.boolean().default(true),
+});
+export type UpsertLoyaltyReward = z.infer<typeof UpsertLoyaltyRewardSchema>;
+
+export const RedeemLoyaltySchema = z.object({
+  rewardId: z.string().optional(),
+  pointsToRedeem: z.coerce.number().int().positive().optional(),
+});
+export type RedeemLoyalty = z.infer<typeof RedeemLoyaltySchema>;
+
+export const ClaimReferralSchema = z.object({
+  phone: z.string().min(5).max(30),
+  referralCode: z.string().min(3).max(40),
+});
+export type ClaimReferral = z.infer<typeof ClaimReferralSchema>;
+
+export const AdjustCustomerLoyaltySchema = z.object({
+  deltaPoints: z.coerce.number().int(),
+  reason: z.string().min(2).max(120),
+  note: z.string().max(300).optional(),
+});
+export type AdjustCustomerLoyalty = z.infer<typeof AdjustCustomerLoyaltySchema>;
+
+export const ReviewReceiptSchema = z.object({
+  decision: z.enum(["APPROVED", "REJECTED"]),
+  reviewNote: z.string().max(400).optional(),
+});
+export type ReviewReceipt = z.infer<typeof ReviewReceiptSchema>;
+
+export const ShipOrderSchema = z.object({
+  carrierName: z.string().min(2).max(80),
+  trackingCode: z.string().min(2).max(80),
+  invoiceNo: z.string().max(80).optional(),
+});
+export type ShipOrder = z.infer<typeof ShipOrderSchema>;
+
+export const ResolveReturnSchema = z.object({
+  status: z.enum(["APPROVED", "REJECTED", "REFUNDED"]),
+  refundMinor: z.coerce.number().int().nonnegative().default(0),
+  resolutionNote: z.string().max(500).optional(),
+});
+export type ResolveReturn = z.infer<typeof ResolveReturnSchema>;
+
+export const RecallLotSchema = z.object({
+  reason: z.string().min(2).max(400),
+});
+export type RecallLot = z.infer<typeof RecallLotSchema>;
+
+export const UpsertCustomerAdminSchema = z.object({
+  phone: z.string().min(5).max(30),
+  fullName: z.string().max(100).optional(),
+  email: z.string().max(120).optional(),
+  skinType: z.string().max(60).optional(),
+  allergies: z.string().max(400).optional(),
+  consentMarketing: z.boolean().default(true),
+  referralCode: z.string().max(40).optional(),
+});
+export type UpsertCustomerAdmin = z.infer<typeof UpsertCustomerAdminSchema>;

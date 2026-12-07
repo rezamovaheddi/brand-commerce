@@ -58,9 +58,16 @@ import { formatFaNumber, formatPriceMinor } from "../../lib/format";
 import { getSavedCustomerPhone, setSavedCustomerPhone } from "../../lib/customer-prefs";
 import {
   claimReferralCode,
+  fetchCustomerReferralReport,
+  fetchPublicLoyaltyRewards,
   fetchServerCustomerProfile,
-  redeemLoyaltyToServerCoupon,
+  redeemLoyaltyToCoupon,
   saveServerCustomerProfile,
+  type CouponHistoryOrderItem,
+  type CustomerReferralReportDto,
+  type LoyaltyRewardItem,
+  type PromoCouponDto,
+  type ServerCustomerProfile,
 } from "../../lib/erp-client";
 
 interface TierItem {
@@ -82,17 +89,17 @@ interface TierItem {
 
 const TIERS: TierItem[] = [
   {
-    id: "diamond",
-    name: "عضو الماس",
-    englishName: "Diamond",
-    range: "۴٬۰۰۰+ امتیاز",
-    minPoints: 4000,
+    id: "ETHEREAL_VIP",
+    name: "عضو VIP اتریال",
+    englishName: "ETHEREAL_VIP",
+    range: "۲٬۰۰۰+ امتیاز",
+    minPoints: 2000,
     featured: true,
     accentColor: "var(--dv-champagne, #C9A875)",
     borderColor: "transparent",
     buttonBg: "rgba(255, 255, 255, 0.20)",
     buttonColor: "var(--dv-canvas, #F9F7F4)",
-    buttonLabel: "شرایط الماس",
+    buttonLabel: "بالاترین سطح VIP",
     coupon: "DIAMOND20",
     icon: "diamond",
     perks: [
@@ -103,16 +110,16 @@ const TIERS: TierItem[] = [
     ],
   },
   {
-    id: "gold",
+    id: "GOLD",
     name: "عضو طلایی",
-    englishName: "Gold",
-    range: "۱٬۵۰۰ تا ۳٬۹۹۹ امتیاز",
-    minPoints: 1500,
+    englishName: "GOLD",
+    range: "۱٬۰۰۰ تا ۱٬۹۹۹ امتیاز",
+    minPoints: 1000,
     accentColor: "var(--dv-champagne, #C9A875)",
     borderColor: "var(--dv-champagne, #C9A875)",
     buttonBg: "var(--dv-champagne, #C9A875)",
     buttonColor: "var(--dv-plum-deep, #3D1F2D)",
-    buttonLabel: "پیشنهاد ویژه",
+    buttonLabel: "سطح طلایی",
     coupon: "DERMALIGHT10",
     icon: "gold",
     perks: [
@@ -123,41 +130,22 @@ const TIERS: TierItem[] = [
     ],
   },
   {
-    id: "silver",
-    name: "عضو نقره‌ای",
-    englishName: "Silver",
-    range: "۵۰۰ تا ۱٬۴۹۹ امتیاز",
-    minPoints: 500,
+    id: "PEARL",
+    name: "عضو مروارید",
+    englishName: "PEARL",
+    range: "۰ تا ۹۹۹ امتیاز",
+    minPoints: 0,
     accentColor: "var(--dv-plum, #5C2E42)",
     borderColor: "var(--dv-hairline, #E8E2DC)",
     buttonBg: "var(--dv-surface, #F2EEE9)",
     buttonColor: "var(--dv-plum-deep, #3D1F2D)",
-    buttonLabel: "مشاهده جزئیات",
-    coupon: "SILVER7",
-    icon: "silver",
-    perks: [
-      "۱۲ امتیاز نقدی در هر خرید",
-      "دسترسی به کمپین‌های تخفیف فصلی",
-      "اولویت در اطلاع‌رسانی موجودی‌ها",
-    ],
-  },
-  {
-    id: "bronze",
-    name: "عضو برنزی",
-    englishName: "Bronze",
-    range: "۰ تا ۴۹۹ امتیاز",
-    minPoints: 0,
-    accentColor: "var(--dv-champagne-text, #8A6B3F)",
-    borderColor: "var(--dv-hairline, #E8E2DC)",
-    buttonBg: "var(--dv-canvas, #F9F7F4)",
-    buttonColor: "var(--dv-plum-deep, #3D1F2D)",
-    buttonLabel: "سطح پیش‌فرض",
+    buttonLabel: "سطح پایه",
     coupon: "PEARL5",
-    icon: "bronze",
+    icon: "silver",
     perks: [
       "۵ امتیاز نقدی در هر خرید",
       "هدیه خوش‌آمدگویی عضویت",
-      "دریافت خبرنامه تخصصی مراقبت پوست",
+      "دسترسی به کمپین‌های تخفیف فصلی",
     ],
   },
 ];
@@ -185,44 +173,73 @@ const BENEFITS = [
   },
 ];
 
-const REWARDS = [
+interface DisplayReward {
+  id: string;
+  title: string;
+  pointsCost: number;
+  cta: string;
+  visual: "serum" | "cream" | "consult" | "kit";
+  tag: string;
+  isServerReward?: boolean;
+}
+
+const DEFAULT_REWARDS: DisplayReward[] = [
   {
     id: "vitc-serum",
     title: "سرم ویتامین C روشن‌کننده",
-    points: 1800,
+    pointsCost: 1800,
     cta: "تبدیل امتیاز",
-    code: "REWARD-VITC18",
     visual: "serum",
-    tag: "محصول نمونه",
+    tag: "محصول ویژه",
   },
   {
     id: "discount-200k",
     title: "تخفیف ۲۰۰ هزار تومانی",
-    points: 800,
+    pointsCost: 800,
     cta: "دریافت کد",
-    code: "CLUB-200K-OFF",
     visual: "cream",
     tag: "کد تخفیف",
   },
   {
     id: "skin-analysis",
     title: "یک جلسه آنالیز هوشمند پوست",
-    points: 1200,
+    pointsCost: 1200,
     cta: "رزرو نوبت",
-    code: "SKIN-AI-PASS",
     visual: "consult",
     tag: "مشاوره تخصصی",
   },
   {
     id: "bioderma-mini",
     title: "پک مینی‌سایز مراقبتی ویژه",
-    points: 1500,
+    pointsCost: 1500,
     cta: "تبدیل امتیاز",
-    code: "MINI-KIT-15",
     visual: "kit",
     tag: "هدیه اختصاصی",
   },
 ];
+
+function mapServerReward(item: LoyaltyRewardItem): DisplayReward {
+  const isConsult = item.rewardType === "CONSULTATION";
+  const isCoupon = item.rewardType === "COUPON_PERCENT" || item.rewardType === "COUPON_FIXED";
+  return {
+    id: item.id,
+    title: item.titleFa,
+    pointsCost: item.pointsCost,
+    cta: isConsult ? "رزرو نوبت" : isCoupon ? "دریافت کد" : "تبدیل امتیاز",
+    visual: isConsult ? "consult" : item.rewardType === "COUPON_PERCENT" ? "cream" : item.rewardType === "PRODUCT_GIFT" ? "serum" : "kit",
+    tag: isConsult ? "مشاوره تخصصی" : isCoupon ? "کد تخفیف" : "هدیه اختصاصی",
+    isServerReward: true,
+  };
+}
+
+function resolveTierId(tier: string | undefined, lifetimePoints: number): string {
+  if (tier === "ETHEREAL_VIP" || tier === "GOLD" || tier === "PEARL") {
+    return tier;
+  }
+  if (lifetimePoints >= 2000) return "ETHEREAL_VIP";
+  if (lifetimePoints >= 1000) return "GOLD";
+  return "PEARL";
+}
 
 const EARN_STEPS = [
   {
@@ -278,15 +295,23 @@ function renderTierIcon(icon: TierItem["icon"], color: string) {
 
 export default function LoyaltyPage() {
   const [memberPoints, setMemberPoints] = useState<number>(0);
-  const [selectedTierId, setSelectedTierId] = useState<string>("gold");
+  const [lifetimePoints, setLifetimePoints] = useState<number>(0);
+  const [hasServerProfile, setHasServerProfile] = useState<boolean>(false);
+  const [selectedTierId, setSelectedTierId] = useState<string>("PEARL");
+  const [rewards, setRewards] = useState<DisplayReward[]>(DEFAULT_REWARDS);
   const [purchaseAmountToman, setPurchaseAmountToman] = useState<number>(3_000_000);
   const [joinOpen, setJoinOpen] = useState(false);
   const [joinPhone, setJoinPhone] = useState("");
+  const [joinReferralCode, setJoinReferralCode] = useState("");
+  const [joinBusy, setJoinBusy] = useState(false);
   const [myReferralCode, setMyReferralCode] = useState<string>("");
   const [referralCount, setReferralCount] = useState<number>(0);
   const [referredBy, setReferredBy] = useState<string | null>(null);
   const [referralInput, setReferralInput] = useState<string>("");
   const [referralBusy, setReferralBusy] = useState<boolean>(false);
+  const [referralReport, setReferralReport] = useState<CustomerReferralReportDto | null>(null);
+  const [referralReportLoading, setReferralReportLoading] = useState<boolean>(false);
+  const [referralReportError, setReferralReportError] = useState<string | null>(null);
   const [snack, setSnack] = useState<{ open: boolean; message: string; severity: "success" | "info" | "warning" }>({
     open: false,
     message: "",
@@ -296,24 +321,61 @@ export default function LoyaltyPage() {
   const pageRef = useRef<HTMLDivElement | null>(null);
   const statusCardRef = useRef<HTMLDivElement | null>(null);
 
+  const applyServerProfile = (p: ServerCustomerProfile) => {
+    const lifetime =
+      (p as ServerCustomerProfile & { lifetimeEarnedPoints?: number }).lifetimeEarnedPoints ??
+      p.loyaltyPoints;
+    setMemberPoints(p.loyaltyPoints);
+    setLifetimePoints(lifetime);
+    setHasServerProfile(true);
+    setSelectedTierId(resolveTierId(p.loyaltyTier, lifetime));
+    setMyReferralCode(p.referralCode ?? "");
+    setReferralCount(p.referralCount ?? 0);
+    setReferredBy(p.referredBy ?? null);
+  };
+
+  const loadReferralReport = async (phone: string) => {
+    const clean = phone.replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d))).trim();
+    if (!/^09\d{9}$/.test(clean)) return;
+    setReferralReportLoading(true);
+    setReferralReportError(null);
+    try {
+      const report = await fetchCustomerReferralReport(clean);
+      setReferralReport(report);
+    } catch (err) {
+      setReferralReportError(
+        err instanceof Error ? err.message : "خطا در دریافت گزارش کدهای تخفیف و معرفی.",
+      );
+    } finally {
+      setReferralReportLoading(false);
+    }
+  };
+
   useEffect(() => {
     if (typeof window !== "undefined") {
       const refParam = new URLSearchParams(window.location.search).get("ref");
       if (refParam) {
-        setReferralInput(refParam.trim().toUpperCase());
+        const cleanRef = refParam.trim().toUpperCase();
+        setReferralInput(cleanRef);
+        setJoinReferralCode(cleanRef);
       }
     }
+    fetchPublicLoyaltyRewards()
+      .then((res) => {
+        const active = (res.items || []).filter((item) => item.isActive);
+        if (active.length > 0) {
+          setRewards(active.map(mapServerReward));
+        }
+      })
+      .catch(() => null);
+
     const savedPhone = getSavedCustomerPhone();
     if (savedPhone) {
       setJoinPhone(savedPhone);
       fetchServerCustomerProfile(savedPhone)
-        .then((p) => {
-          setMemberPoints(p.loyaltyPoints);
-          setMyReferralCode(p.referralCode || `DL-${savedPhone.slice(-4)}`);
-          setReferralCount(p.referralCount ?? 0);
-          setReferredBy(p.referredBy ?? null);
-        })
+        .then(applyServerProfile)
         .catch(() => null);
+      void loadReferralReport(savedPhone);
     }
     const prefersReduced =
       typeof window !== "undefined" &&
@@ -383,10 +445,15 @@ export default function LoyaltyPage() {
     return () => ctx.revert();
   }, []);
 
-  const selectedTier = TIERS.find((t) => t.id === selectedTierId) ?? TIERS[1];
-  const nextGoal = 3000;
-  const progressPct = Math.min(100, Math.round((memberPoints / nextGoal) * 100));
-  const pointsRemaining = Math.max(0, nextGoal - memberPoints);
+  const selectedTier = TIERS.find((t) => t.id === selectedTierId) ?? TIERS[TIERS.length - 1]!;
+  const tierProgressPoints = hasServerProfile ? lifetimePoints : memberPoints;
+  const nextGoal = tierProgressPoints < 1000 ? 1000 : 2000;
+  const nextTierLabel = tierProgressPoints < 1000 ? "طلایی (GOLD)" : "اتریال VIP";
+  const progressPct =
+    tierProgressPoints >= 2000
+      ? 100
+      : Math.min(100, Math.round((tierProgressPoints / nextGoal) * 100));
+  const pointsRemaining = Math.max(0, nextGoal - tierProgressPoints);
   const simulatedEarnedPoints = Math.floor(purchaseAmountToman / 100_000) * 10;
 
   const handleSelectTier = (tierId: string) => {
@@ -403,12 +470,12 @@ export default function LoyaltyPage() {
     }
   };
 
-  const handleRedeem = async (reward: (typeof REWARDS)[number]) => {
-    if (memberPoints < reward.points) {
+  const handleRedeem = async (reward: DisplayReward) => {
+    if (memberPoints < reward.pointsCost) {
       setSnack({
         open: true,
         severity: "warning",
-        message: `برای دریافت «${reward.title}» به ${formatFaNumber(reward.points - memberPoints)} امتیاز بیشتر نیاز دارید.`,
+        message: `برای دریافت «${reward.title}» به ${formatFaNumber(reward.pointsCost - memberPoints)} امتیاز بیشتر نیاز دارید.`,
       });
       return;
     }
@@ -435,16 +502,25 @@ export default function LoyaltyPage() {
     }
 
     try {
-      const res = await redeemLoyaltyToServerCoupon(activePhone, Math.max(100, reward.points), reward.title);
+      const res = await redeemLoyaltyToCoupon(activePhone, {
+        rewardId: reward.isServerReward ? reward.id : undefined,
+        pointsToRedeem: reward.pointsCost,
+      });
       setMemberPoints((prev) => Math.max(0, prev - res.pointsSpent));
       if (typeof window !== "undefined") {
         localStorage.setItem("dermavia_v6_selected_coupon", res.code);
       }
+      const discountLabel = res.discountPercent
+        ? ` (${formatFaNumber(res.discountPercent)}٪)`
+        : res.discountValue
+          ? ` (${formatPriceMinor(res.discountValue)})`
+          : "";
       setSnack({
         open: true,
         severity: "success",
-        message: `کد تخفیف واقعی یک‌بارمصرف ${res.code} (${formatFaNumber(res.discountPercent)}٪) صادر شد و در تسویه قابل استفاده است!`,
+        message: `کد تخفیف واقعی یک‌بارمصرف ${res.code}${discountLabel} صادر شد و در تسویه قابل استفاده است!`,
       });
+      void loadReferralReport(activePhone);
     } catch (err) {
       setSnack({
         open: true,
@@ -461,24 +537,50 @@ export default function LoyaltyPage() {
   };
 
   const handleJoinSubmit = async () => {
-    setJoinOpen(false);
     const cleanPhone = joinPhone.replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d))).trim();
-    if (cleanPhone) {
+    if (!/^09\d{9}$/.test(cleanPhone)) {
+      setSnack({
+        open: true,
+        severity: "warning",
+        message: "لطفاً شماره موبایل معتبر ۱۱ رقمی (شروع با ۰۹) وارد کنید.",
+      });
+      return;
+    }
+
+    setJoinBusy(true);
+    try {
       setSavedCustomerPhone(cleanPhone);
       await saveServerCustomerProfile(cleanPhone, { consentMarketing: true }).catch(() => null);
+
+      const refCode = joinReferralCode.trim().toUpperCase();
+      let referralClaimedMsg = "";
+      if (refCode) {
+        try {
+          const claimRes = await claimReferralCode(cleanPhone, refCode);
+          referralClaimedMsg = ` و ${formatFaNumber(claimRes.inviteePointsAdded)} امتیاز خوش‌آمدگویی معرفی برایتان ثبت شد.`;
+        } catch (err) {
+          setSnack({
+            open: true,
+            severity: "warning",
+            message: err instanceof Error ? err.message : "ثبت کد معرف با خطا مواجه شد",
+          });
+        }
+      }
+
       const profile = await fetchServerCustomerProfile(cleanPhone).catch(() => null);
       if (profile) {
-        setMemberPoints(profile.loyaltyPoints);
-        setMyReferralCode(profile.referralCode || `DL-${cleanPhone.slice(-4)}`);
-        setReferralCount(profile.referralCount ?? 0);
-        setReferredBy(profile.referredBy ?? null);
+        applyServerProfile(profile);
       }
+      void loadReferralReport(cleanPhone);
+      setJoinOpen(false);
+      setSnack({
+        open: true,
+        severity: "success",
+        message: `عضویت شما در باشگاه درماکلاب همگام‌سازی شد${referralClaimedMsg || " و امتیازهای شما از سرور به‌روزرسانی گردید."}`,
+      });
+    } finally {
+      setJoinBusy(false);
     }
-    setSnack({
-      open: true,
-      severity: "success",
-      message: "شماره شما در باشگاه مشتریان درماکلاب همگام‌سازی و آماده دریافت امتیاز خرید شد.",
-    });
   };
 
   return (
@@ -546,16 +648,6 @@ export default function LoyaltyPage() {
                         backdropFilter: "blur(8px)",
                         border: "1px solid rgba(255,255,255,0.22)",
                         fontWeight: 600,
-                      }}
-                    />
-                    <Chip
-                      label="داده نمونه"
-                      size="small"
-                      sx={{
-                        bgcolor: "rgba(201, 168, 117, 0.18)",
-                        color: "var(--dv-gold-bright, #FBF6EC)",
-                        border: "1px solid rgba(201, 168, 117, 0.35)",
-                        fontSize: "0.7rem",
                       }}
                     />
                   </Stack>
@@ -693,15 +785,16 @@ export default function LoyaltyPage() {
 
                   <Stack direction="row" sx={{ justifyContent: "space-between", alignItems: "center" }}>
                     <Typography sx={{ fontSize: "0.75rem", color: "rgba(255,255,255,0.88)" }}>
-                      {formatFaNumber(memberPoints)} / {formatFaNumber(nextGoal)} امتیاز
+                      {formatFaNumber(tierProgressPoints)} / {formatFaNumber(nextGoal)} امتیاز کل
                     </Typography>
                     <Typography sx={{ fontSize: "0.75rem", color: "var(--dv-gold-bright, #FBF6EC)", fontWeight: 600 }}>
                       {pointsRemaining > 0
-                        ? `${formatFaNumber(pointsRemaining)} امتیاز تا سطح الماس`
-                        : "به سطح الماس رسیده‌اید!"}
+                        ? `${formatFaNumber(pointsRemaining)} امتیاز تا سطح ${nextTierLabel}`
+                        : "به بالاترین سطح (اتریال VIP) رسیده‌اید!"}
                     </Typography>
                   </Stack>
                 </Card>
+
               </div>
             </Box>
           </Container>
@@ -731,7 +824,7 @@ export default function LoyaltyPage() {
                 gridTemplateColumns: {
                   xs: "1fr",
                   sm: "repeat(2, 1fr)",
-                  lg: "repeat(4, 1fr)",
+                  lg: "repeat(3, 1fr)",
                 },
                 gap: 2.5,
                 alignItems: "stretch",
@@ -790,7 +883,12 @@ export default function LoyaltyPage() {
 
                           <Typography
                             variant="h6"
-                            sx={{ textAlign: "center", fontWeight: 800, mb: 0.5 }}
+                            sx={{
+                              textAlign: "center",
+                              fontWeight: 800,
+                              mb: 0.5,
+                              color: tier.featured ? "#FFFFFF" : "var(--dv-ink, #1F1A1C)",
+                            }}
                           >
                             {tier.name}
                           </Typography>
@@ -850,6 +948,7 @@ export default function LoyaltyPage() {
                           </Button>
                         </Box>
                       </Card>
+
                     </MotionHoverCard>
                   );
                 })}
@@ -906,6 +1005,7 @@ export default function LoyaltyPage() {
                     مشاهده محصولات و خرید ←
                   </Button>
                 </Card>
+
               </motion.div>
             </AnimatePresence>
           </Container>
@@ -991,6 +1091,7 @@ export default function LoyaltyPage() {
                           </Typography>
                         </CardContent>
                       </Card>
+
                     </MotionHoverCard>
                   ))}
                 </Box>
@@ -1072,7 +1173,7 @@ export default function LoyaltyPage() {
                   "&::-webkit-scrollbar": { display: "none" },
                 }}
               >
-                {REWARDS.map((reward) => (
+                {rewards.map((reward) => (
                   <motion.div
                     key={reward.id}
                     id={`reward-card-${reward.id}`}
@@ -1142,7 +1243,7 @@ export default function LoyaltyPage() {
 
                       <Stack direction="row" sx={{ justifyContent: "space-between", alignItems: "center" }}>
                         <Typography sx={{ color: "var(--dv-gold-pure, #C9A875)", fontWeight: 700, fontSize: "0.85rem" }}>
-                          {formatFaNumber(reward.points)} امتیاز
+                          {formatFaNumber(reward.pointsCost)} امتیاز
                         </Typography>
                         <Button
                           size="small"
@@ -1161,6 +1262,7 @@ export default function LoyaltyPage() {
                         </Button>
                       </Stack>
                     </Card>
+
                   </motion.div>
                 ))}
               </Box>
@@ -1247,7 +1349,7 @@ export default function LoyaltyPage() {
                   <Typography sx={{ fontSize: "0.84rem", color: "var(--dv-muted, #635B58)", mt: 0.5 }}>
                     کد{" "}
                     <strong dir="ltr" style={{ color: "var(--dv-action, #5C2E42)" }}>
-                      {myReferralCode || (joinPhone ? `DL-${joinPhone.slice(-4)}` : "ثبت شماره برای دریافت کد")}
+                      {myReferralCode || "ثبت شماره برای دریافت کد"}
                     </strong>{" "}
                     را برای دوستان خود ارسال کنید.{" "}
                     {referralCount > 0 && (
@@ -1259,10 +1361,10 @@ export default function LoyaltyPage() {
                   <Button
                     variant="contained"
                     onClick={() => {
-                      const code = myReferralCode || (joinPhone ? `DL-${joinPhone.slice(-4)}` : "");
+                      const code = myReferralCode;
                       if (!code) {
                         setJoinOpen(true);
-                        setSnack({ open: true, severity: "warning", message: "ابتدا شماره موبایل خود را ثبت کنید تا کد معرف اختصاصی شما ساخته شود." });
+                        setSnack({ open: true, severity: "warning", message: "ابتدا شماره موبایل خود را ثبت کنید تا کد معرف اختصاصی شما از سرور صادر شود." });
                         return;
                       }
                       navigator.clipboard?.writeText(code);
@@ -1286,10 +1388,10 @@ export default function LoyaltyPage() {
                   <Button
                     variant="outlined"
                     onClick={() => {
-                      const code = myReferralCode || (joinPhone ? `DL-${joinPhone.slice(-4)}` : "");
+                      const code = myReferralCode;
                       if (!code) {
                         setJoinOpen(true);
-                        setSnack({ open: true, severity: "warning", message: "ابتدا شماره موبایل خود را ثبت کنید تا لینک دعوت ساخته شود." });
+                        setSnack({ open: true, severity: "warning", message: "ابتدا شماره موبایل خود را ثبت کنید تا لینک دعوت اختصاصی شما صادر شود." });
                         return;
                       }
                       const link = typeof window !== "undefined" ? `${window.location.origin}/loyalty?ref=${code}` : "";
@@ -1359,12 +1461,15 @@ export default function LoyaltyPage() {
                         try {
                           const res = await claimReferralCode(activePhone, referralInput.trim());
                           setMemberPoints(res.newPoints);
+                          setLifetimePoints((prev) => Math.max(prev + res.inviteePointsAdded, res.newPoints));
+                          setSelectedTierId(resolveTierId(res.newTier, res.newPoints));
                           setReferredBy(referralInput.trim().toUpperCase());
                           setSnack({
                             open: true,
                             severity: "success",
                             message: `کد معرف ثبت شد! ${formatFaNumber(res.inviteePointsAdded)} امتیاز خوش‌آمدگویی به شما و ${formatFaNumber(res.referrerPointsAdded)} امتیاز به معرف اضافه شد.`,
                           });
+                          void loadReferralReport(activePhone);
                         } catch (err) {
                           setSnack({
                             open: true,
@@ -1389,6 +1494,283 @@ export default function LoyaltyPage() {
                   </Box>
                 )}
               </Box>
+            </Card>
+
+            {/* Exclusive Discount Codes, Points & Referral Report Card */}
+            <Card
+              id="referral-report-card"
+              sx={{
+                mt: 3,
+                p: { xs: 2.5, md: 3 },
+                borderRadius: "20px",
+                border: "1px solid var(--dv-sand, #E8E2DC)",
+                bgcolor: "var(--dv-paper, #FFFFFF)",
+                boxShadow: "inset 0 1px 0 rgba(255, 255, 255, 0.75)",
+                display: "grid",
+                gap: 2.5,
+              }}
+            >
+              <Box sx={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 1.5 }}>
+                <Box>
+                  <Typography sx={{ fontWeight: 800, fontSize: "1.02rem", color: "var(--dv-navy, #3D1F2D)" }}>
+                    کدهای تخفیف اختصاصی، امتیازات و سابقه معرفی
+                  </Typography>
+                  <Typography sx={{ fontSize: "0.84rem", color: "var(--dv-muted, #635B58)", mt: 0.4 }}>
+                    مشاهده کدهای صادرشده یا اختصاص‌یافته، سفارش‌های ثبت‌شده با کد معرفی شما و تاریخچه امتیازات
+                  </Typography>
+                </Box>
+                {referralReport && (
+                  <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap" }}>
+                    <Chip
+                      size="small"
+                      label={`دعوت موفق: ${formatFaNumber(referralReport.referralCount)}`}
+                      sx={{ bgcolor: "rgba(92, 46, 66, 0.08)", color: "var(--dv-plum-deep, #3D1F2D)", fontWeight: 700 }}
+                    />
+                    <Chip
+                      size="small"
+                      label={`مجموع امتیاز کسب‌شده: ${formatFaNumber(referralReport.totalPointsEarned)}`}
+                      sx={{ bgcolor: "rgba(201, 168, 117, 0.18)", color: "var(--dv-plum-deep, #3D1F2D)", fontWeight: 700 }}
+                    />
+                  </Box>
+                )}
+              </Box>
+
+              {referralReportLoading && <LinearProgress sx={{ borderRadius: 2 }} />}
+
+              {referralReportError && (
+                <Alert severity="warning" sx={{ borderRadius: "12px" }}>
+                  {referralReportError}
+                </Alert>
+              )}
+
+              {!referralReportLoading && !referralReport && !referralReportError && (
+                <Box
+                  sx={{
+                    p: 2,
+                    borderRadius: "14px",
+                    bgcolor: "var(--dv-canvas, #F9F7F4)",
+                    border: "1px dashed var(--dv-sand, #E8E2DC)",
+                    display: "flex",
+                    flexWrap: "wrap",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    gap: 1.5,
+                  }}
+                >
+                  <Typography sx={{ fontSize: "0.86rem", color: "var(--dv-muted, #635B58)" }}>
+                    برای مشاهده کدهای تخفیف اختصاصی، سفارش‌های معرفی و تاریخچه امتیازات خود، شماره موبایل را ثبت کنید.
+                  </Typography>
+                  <Button
+                    variant="outlined"
+                    size="small"
+                    onClick={() => setJoinOpen(true)}
+                    sx={{
+                      borderColor: "var(--dv-action, #5C2E42)",
+                      color: "var(--dv-action, #5C2E42)",
+                      borderRadius: "10px",
+                      fontWeight: 700,
+                    }}
+                  >
+                    ثبت شماره موبایل
+                  </Button>
+                </Box>
+              )}
+
+              {referralReport && (() => {
+                const issuedList = referralReport.issuedCoupons ?? [];
+                const assignedList = referralReport.assignedCoupons ?? [];
+                const combinedCoupons: Array<{ coupon: PromoCouponDto; roleLabel: string }> = [
+                  ...issuedList.map((coupon) => ({ coupon, roleLabel: "کد معرفی صادرشده" })),
+                  ...assignedList.map((coupon) => ({ coupon, roleLabel: "کد اختصاص‌یافته به شما" })),
+                ];
+                const ordersUsingIssuedCodes =
+                  (referralReport as CustomerReferralReportDto & {
+                    ordersUsingIssuedCodes?: CouponHistoryOrderItem[];
+                  }).ordersUsingIssuedCodes ??
+                  referralReport.recentOrders ??
+                  [];
+                const ledgerItems = referralReport.ledger ?? [];
+
+                return (
+                  <Box sx={{ display: "grid", gap: 2.5 }}>
+                    {/* 1. Issued & Assigned Coupons */}
+                    <Box>
+                      <Typography sx={{ fontWeight: 700, fontSize: "0.9rem", color: "var(--dv-navy, #3D1F2D)", mb: 1.2 }}>
+                        کدهای تخفیف و معرفی ({formatFaNumber(combinedCoupons.length)})
+                      </Typography>
+                      {combinedCoupons.length === 0 ? (
+                        <Typography sx={{ fontSize: "0.83rem", color: "var(--dv-muted, #635B58)" }}>
+                          هنوز کد تخفیف اختصاصی یا معرفی برای این شماره ثبت نشده است.
+                        </Typography>
+                      ) : (
+                        <Box
+                          sx={{
+                            display: "grid",
+                            gridTemplateColumns: { xs: "1fr", md: "repeat(2, minmax(0, 1fr))" },
+                            gap: 1.5,
+                          }}
+                        >
+                          {combinedCoupons.map(({ coupon, roleLabel }) => {
+                            const discountLabel =
+                              coupon.discountType === "PERCENT"
+                                ? `${formatFaNumber(coupon.value)}٪ تخفیف`
+                                : `${formatPriceMinor(coupon.value)} تخفیف`;
+                            const usageLabel = coupon.maxUses
+                              ? `${formatFaNumber(coupon.usedCount)} از ${formatFaNumber(coupon.maxUses)} بار`
+                              : `${formatFaNumber(coupon.usedCount)} بار`;
+                            const scopeLabel =
+                              coupon.productIdsJson && coupon.productIdsJson.length > 0
+                                ? `محدود به ${formatFaNumber(coupon.productIdsJson.length)} محصول`
+                                : "همه محصولات";
+
+                            return (
+                              <Box
+                                key={`${roleLabel}-${coupon.id}`}
+                                sx={{
+                                  p: 1.75,
+                                  borderRadius: "14px",
+                                  border: "1px solid var(--dv-sand, #E8E2DC)",
+                                  bgcolor: "var(--dv-canvas, #F9F7F4)",
+                                  display: "grid",
+                                  gap: 0.75,
+                                }}
+                              >
+                                <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 1 }}>
+                                  <Typography dir="ltr" sx={{ fontWeight: 800, fontSize: "0.95rem", color: "var(--dv-action, #5C2E42)" }}>
+                                    {coupon.code}
+                                  </Typography>
+                                  <Chip
+                                    size="small"
+                                    label={coupon.isActive ? "فعال" : "غیرفعال"}
+                                    color={coupon.isActive ? "success" : "default"}
+                                    variant="outlined"
+                                  />
+                                </Box>
+                                <Typography sx={{ fontSize: "0.83rem", fontWeight: 600, color: "var(--dv-ink, #1F1A1C)" }}>
+                                  {coupon.titleFa}
+                                </Typography>
+                                <Box sx={{ display: "flex", flexWrap: "wrap", gap: 0.75, fontSize: "0.78rem", color: "var(--dv-muted, #635B58)" }}>
+                                  <span>{roleLabel}</span>
+                                  <span>•</span>
+                                  <span>{discountLabel}</span>
+                                  <span>•</span>
+                                  <span>مصرف: {usageLabel}</span>
+                                  <span>•</span>
+                                  <span>دامنه: {scopeLabel}</span>
+                                </Box>
+                              </Box>
+                            );
+                          })}
+                        </Box>
+                      )}
+                    </Box>
+
+                    {/* 2. Orders Using Issued Codes */}
+                    <Box sx={{ pt: 2, borderTop: "1px solid var(--dv-sand, #E8E2DC)" }}>
+                      <Typography sx={{ fontWeight: 700, fontSize: "0.9rem", color: "var(--dv-navy, #3D1F2D)", mb: 1.2 }}>
+                        سفارش‌های ثبت‌شده با کدهای شما ({formatFaNumber(ordersUsingIssuedCodes.length)})
+                      </Typography>
+                      {ordersUsingIssuedCodes.length === 0 ? (
+                        <Typography sx={{ fontSize: "0.83rem", color: "var(--dv-muted, #635B58)" }}>
+                          هنوز سفارشی با استفاده از کدهای صادرشده شما ثبت نشده است.
+                        </Typography>
+                      ) : (
+                        <Box sx={{ display: "grid", gap: 1 }}>
+                          {ordersUsingIssuedCodes.slice(0, 6).map((ord) => (
+                            <Box
+                              key={ord.id}
+                              sx={{
+                                p: 1.5,
+                                borderRadius: "12px",
+                                border: "1px solid var(--dv-sand, #E8E2DC)",
+                                display: "flex",
+                                flexWrap: "wrap",
+                                alignItems: "center",
+                                justifyContent: "space-between",
+                                gap: 1,
+                              }}
+                            >
+                              <Box>
+                                <Typography sx={{ fontSize: "0.84rem", fontWeight: 700, color: "var(--dv-ink, #1F1A1C)" }}>
+                                  سفارش <span dir="ltr">{ord.orderNumber || ord.id.slice(0, 8)}</span>
+                                </Typography>
+                                <Typography sx={{ fontSize: "0.78rem", color: "var(--dv-muted, #635B58)" }}>
+                                  {new Date(ord.createdAt).toLocaleDateString("fa-IR")}
+                                  {ord.status ? ` • وضعیت: ${ord.status}` : ""}
+                                </Typography>
+                              </Box>
+                              <Box sx={{ textAlign: "left" }}>
+                                {typeof ord.discountMinor === "number" && (
+                                  <Typography sx={{ fontSize: "0.8rem", fontWeight: 700, color: "var(--dv-action, #5C2E42)" }}>
+                                    تخفیف: {formatPriceMinor(ord.discountMinor)}
+                                  </Typography>
+                                )}
+                                {typeof ord.totalMinor === "number" && (
+                                  <Typography sx={{ fontSize: "0.76rem", color: "var(--dv-muted, #635B58)" }}>
+                                    مبلغ سفارش: {formatPriceMinor(ord.totalMinor)}
+                                  </Typography>
+                                )}
+                              </Box>
+                            </Box>
+                          ))}
+                        </Box>
+                      )}
+                    </Box>
+
+                    {/* 3. Recent Points Ledger */}
+                    <Box sx={{ pt: 2, borderTop: "1px solid var(--dv-sand, #E8E2DC)" }}>
+                      <Typography sx={{ fontWeight: 700, fontSize: "0.9rem", color: "var(--dv-navy, #3D1F2D)", mb: 1.2 }}>
+                        تاریخچه اخیر امتیازات ({formatFaNumber(ledgerItems.length)})
+                      </Typography>
+                      {ledgerItems.length === 0 ? (
+                        <Typography sx={{ fontSize: "0.83rem", color: "var(--dv-muted, #635B58)" }}>
+                          هنوز تراکنش امتیازی ثبت نشده است.
+                        </Typography>
+                      ) : (
+                        <Box sx={{ display: "grid", gap: 1 }}>
+                          {ledgerItems.slice(0, 8).map((entry) => {
+                            const isPositive = entry.deltaPoints >= 0;
+                            return (
+                              <Box
+                                key={entry.id}
+                                sx={{
+                                  p: 1.4,
+                                  borderRadius: "12px",
+                                  border: "1px solid var(--dv-sand, #E8E2DC)",
+                                  display: "flex",
+                                  alignItems: "center",
+                                  justifyContent: "space-between",
+                                  gap: 1.5,
+                                }}
+                              >
+                                <Box>
+                                  <Typography sx={{ fontSize: "0.83rem", fontWeight: 700, color: "var(--dv-ink, #1F1A1C)" }}>
+                                    {entry.reason || "تغییر امتیاز"}
+                                  </Typography>
+                                  <Typography sx={{ fontSize: "0.77rem", color: "var(--dv-muted, #635B58)" }}>
+                                    {entry.note ? `${entry.note} • ` : ""}
+                                    {new Date(entry.createdAt).toLocaleDateString("fa-IR")}
+                                  </Typography>
+                                </Box>
+                                <Chip
+                                  size="small"
+                                  dir="ltr"
+                                  label={`${isPositive ? "+" : "-"}${formatFaNumber(Math.abs(entry.deltaPoints))}`}
+                                  sx={{
+                                    fontWeight: 800,
+                                    bgcolor: isPositive ? "rgba(46, 125, 50, 0.12)" : "rgba(92, 46, 66, 0.10)",
+                                    color: isPositive ? "#2e7d32" : "var(--dv-plum-deep, #3D1F2D)",
+                                  }}
+                                />
+                              </Box>
+                            );
+                          })}
+                        </Box>
+                      )}
+                    </Box>
+                  </Box>
+                );
+              })()}
             </Card>
 
             {/* Interactive Points Calculator Card */}
@@ -1445,6 +1827,7 @@ export default function LoyaltyPage() {
                 </Box>
               </Stack>
             </Card>
+
           </MotionSection>
         </Container>
 
@@ -1489,23 +1872,33 @@ export default function LoyaltyPage() {
           <DialogTitle sx={{ fontWeight: 800 }}>عضویت رایگان در درماکلاب</DialogTitle>
           <DialogContent>
             <Typography sx={{ fontSize: "0.88rem", color: "text.secondary", mb: 2 }}>
-              شماره موبایل خود را وارد کنید تا ۵۰ امتیاز خوش‌آمدگویی نمونه برایتان فعال شود.
+              شماره موبایل خود را وارد کنید تا حساب باشگاه درماکلاب شما همگام‌سازی شود. در صورت داشتن کد معرف، ۵۰ امتیاز خوش‌آمدگویی نیز دریافت می‌کنید.
             </Typography>
-            <TextField
-              fullWidth
-              label="شماره موبایل"
-              placeholder="09123456789"
-              value={joinPhone}
-              onChange={(e) => setJoinPhone(e.target.value)}
-              dir="ltr"
-            />
+            <Stack spacing={2}>
+              <TextField
+                fullWidth
+                label="شماره موبایل"
+                placeholder="09123456789"
+                value={joinPhone}
+                onChange={(e) => setJoinPhone(e.target.value)}
+                dir="ltr"
+              />
+              <TextField
+                fullWidth
+                label="کد معرف (اختیاری)"
+                placeholder="مثال: DL-123456"
+                value={joinReferralCode}
+                onChange={(e) => setJoinReferralCode(e.target.value)}
+                dir="ltr"
+              />
+            </Stack>
           </DialogContent>
           <DialogActions sx={{ px: 3, pb: 2.5 }}>
-            <Button onClick={() => setJoinOpen(false)} color="inherit" sx={{ minHeight: 44 }}>
+            <Button onClick={() => setJoinOpen(false)} color="inherit" sx={{ minHeight: 44 }} disabled={joinBusy}>
               انصراف
             </Button>
-            <Button variant="contained" onClick={handleJoinSubmit} sx={{ minHeight: 44 }}>
-              ثبت عضویت و دریافت ۵۰ امتیاز
+            <Button variant="contained" onClick={handleJoinSubmit} sx={{ minHeight: 44 }} disabled={joinBusy}>
+              {joinBusy ? "در حال ثبت..." : "ثبت عضویت و همگام‌سازی"}
             </Button>
           </DialogActions>
         </Dialog>

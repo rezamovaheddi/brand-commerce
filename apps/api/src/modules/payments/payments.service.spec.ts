@@ -14,6 +14,7 @@ describe('PaymentsService', () => {
   let paymentCreate: jest.Mock;
   let paymentUpdate: jest.Mock;
   let orderFindUnique: jest.Mock;
+  let orderUpdate: jest.Mock;
   let ordersTransition: jest.Mock;
   let ordersGet: jest.Mock;
   let inventoryConvertToSale: jest.Mock;
@@ -78,6 +79,7 @@ describe('PaymentsService', () => {
     paymentCreate = jest.fn();
     paymentUpdate = jest.fn();
     orderFindUnique = jest.fn();
+    orderUpdate = jest.fn();
     ordersTransition = jest.fn();
     ordersGet = jest.fn();
     inventoryConvertToSale = jest.fn().mockResolvedValue(undefined);
@@ -88,7 +90,7 @@ describe('PaymentsService', () => {
       return null;
     });
 
-    const fakePrisma = {
+    const fakePrisma: Record<string, unknown> = {
       payment: {
         findUnique: paymentFindUnique,
         create: paymentCreate,
@@ -96,8 +98,33 @@ describe('PaymentsService', () => {
       },
       order: {
         findUnique: orderFindUnique,
+        update: orderUpdate,
+        count: jest.fn().mockResolvedValue(1),
       },
-    } as unknown as PrismaService;
+      glAccount: {
+        findMany: jest.fn().mockResolvedValue([]),
+        update: jest.fn(),
+      },
+      glJournalEntry: {
+        create: jest.fn(),
+      },
+      loyaltyLedger: {
+        findFirst: jest.fn().mockResolvedValue(null),
+        create: jest.fn(),
+      },
+      customerProfile: {
+        upsert: jest.fn().mockResolvedValue({
+          id: 'cust-1',
+          phone: '09121111111',
+          loyaltyPoints: 0,
+          lifetimeEarnedPoints: 0,
+          referredByCode: null,
+        }),
+        update: jest.fn(),
+        findUnique: jest.fn().mockResolvedValue(null),
+      },
+      $transaction: jest.fn(async (cb: (tx: unknown) => Promise<unknown>) => cb(fakePrisma)),
+    };
 
     const fakeOrders = {
       transition: ordersTransition,
@@ -168,7 +195,7 @@ describe('PaymentsService', () => {
 
     it('processes successful payment callback: updates payment, transitions order to PAID, and converts inventory reservation', async () => {
       paymentFindUnique.mockResolvedValue(mockPaymentRow({ status: 'PENDING' }));
-      ordersTransition.mockResolvedValue(mockOrderContract({ status: 'PAID' }));
+      orderFindUnique.mockResolvedValue(mockOrderRow({ status: 'AWAITING_PAYMENT' }));
 
       const signature = sign('pay-202', 'succeeded');
       const payment = await service.callback('pay-202', { result: 'succeeded', signature });
@@ -177,8 +204,11 @@ describe('PaymentsService', () => {
         where: { id: 'pay-202' },
         data: { status: 'SUCCEEDED' },
       });
-      expect(ordersTransition).toHaveBeenCalledWith('ord-101', 'PAID');
-      expect(inventoryConvertToSale).toHaveBeenCalledWith('ord-101');
+      expect(orderUpdate).toHaveBeenCalledWith({
+        where: { id: 'ord-101' },
+        data: { status: 'PAID' },
+      });
+      expect(inventoryConvertToSale).toHaveBeenCalledWith('ord-101', expect.any(Object));
       expect(payment.status).toBe('SUCCEEDED');
     });
 

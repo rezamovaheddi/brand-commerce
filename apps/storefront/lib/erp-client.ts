@@ -116,10 +116,31 @@ export const erpListCategories = () =>
   erpFetch<{ items: Array<{ id: string; slug: string; nameFa: string; nameEn: string; descriptionFa?: string | null; sortOrder: number; isActive: boolean }> }>("/admin/erp/categories");
 export const erpUpsertCategory = (body: Record<string, unknown>) =>
   erpFetch("/admin/erp/categories", { method: "POST", body: JSON.stringify(body) });
+export const erpUpdateCategory = (id: string, input: Record<string, unknown>) =>
+  erpFetch(`/admin/erp/categories/${encodeURIComponent(id)}`, { method: "PUT", body: JSON.stringify(input) });
+export const erpDeleteCategory = (id: string) =>
+  erpFetch(`/admin/erp/categories/${encodeURIComponent(id)}`, { method: "DELETE" });
+export async function erpUploadProductImage(file: File): Promise<{ url: string; sizeBytes: number }> {
+  const dataUrl = await new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result ?? ""));
+    reader.onerror = () => reject(new Error("خطا در خواندن فایل تصویر"));
+    reader.readAsDataURL(file);
+  });
+  return erpFetch<{ url: string; sizeBytes: number }>("/admin/erp/upload-image", {
+    method: "POST",
+    body: JSON.stringify({ filename: file.name, dataUrl }),
+  });
+}
+
 export const erpCreateProduct = (body: Record<string, unknown>) =>
   erpFetch("/admin/erp/products", { method: "POST", body: JSON.stringify(body) });
 export const erpUpdateProduct = (id: string, body: Record<string, unknown>) =>
   erpFetch(`/admin/erp/products/${encodeURIComponent(id)}`, { method: "POST", body: JSON.stringify(body) });
+export const erpDeleteProduct = (id: string) =>
+  erpFetch(`/admin/erp/products/${encodeURIComponent(id)}`, { method: "DELETE" });
+export const erpCreateVariant = (productId: string, input: Record<string, unknown>) =>
+  erpFetch(`/admin/erp/products/${encodeURIComponent(productId)}/variants`, { method: "POST", body: JSON.stringify(input) });
 export const erpUpdateVariant = (id: string, body: Record<string, unknown>) =>
   erpFetch(`/admin/erp/variants/${encodeURIComponent(id)}`, { method: "POST", body: JSON.stringify(body) });
 
@@ -151,6 +172,8 @@ export interface InventoryLotDto {
 export const erpListWarehouses = () => erpFetch<{ items: WarehouseDto[] }>("/admin/erp/warehouses");
 export const erpCreateWarehouse = (body: Record<string, unknown>) =>
   erpFetch<WarehouseDto>("/admin/erp/warehouses", { method: "POST", body: JSON.stringify(body) });
+export const erpUpdateWarehouse = (id: string, input: Record<string, unknown>) =>
+  erpFetch<WarehouseDto>(`/admin/erp/warehouses/${encodeURIComponent(id)}`, { method: "PUT", body: JSON.stringify(input) });
 export const erpListLots = () => erpFetch<{ items: InventoryLotDto[] }>("/admin/erp/lots");
 export const erpReceiveLot = (body: Record<string, unknown>) =>
   erpFetch<InventoryLotDto>("/admin/erp/lots", { method: "POST", body: JSON.stringify(body) });
@@ -163,6 +186,8 @@ export const erpRecallLot = (id: string, reason: string) =>
 export const erpListSuppliers = () => erpFetch<{ items: Array<{ id: string; code: string; nameFa: string; contactName: string; phone: string; leadTimeDays: number }> }>("/admin/erp/suppliers");
 export const erpCreateSupplier = (body: Record<string, unknown>) =>
   erpFetch("/admin/erp/suppliers", { method: "POST", body: JSON.stringify(body) });
+export const erpUpdateSupplier = (id: string, input: Record<string, unknown>) =>
+  erpFetch(`/admin/erp/suppliers/${encodeURIComponent(id)}`, { method: "PUT", body: JSON.stringify(input) });
 export interface PurchaseOrderDto {
   id: string;
   poNumber: string;
@@ -227,10 +252,71 @@ export interface PromoCouponDto {
   maxUses?: number | null;
   usedCount: number;
   isActive: boolean;
+  expiresAt?: string | null;
+  issuerPhone?: string | null;
+  assignedPhone?: string | null;
+  productIdsJson?: string[] | null;
+  referrerBonusPoints?: number;
 }
+
+export interface CouponHistoryOrderItem {
+  id: string;
+  orderNumber?: string | null;
+  customerPhone?: string | null;
+  customerName?: string | null;
+  discountMinor?: number;
+  totalMinor?: number;
+  status?: string | null;
+  createdAt: string;
+}
+
+export interface CouponHistoryPointItem {
+  id: string;
+  phone?: string | null;
+  deltaPoints: number;
+  reason?: string | null;
+  note?: string | null;
+  createdAt: string;
+}
+
+export interface CouponHistoryDto {
+  coupon: PromoCouponDto;
+  issuer?: {
+    phone: string;
+    fullName?: string | null;
+    loyaltyPoints?: number;
+    loyaltyTier?: string | null;
+  } | null;
+  assignedCustomer?: {
+    phone: string;
+    fullName?: string | null;
+  } | null;
+  orders: CouponHistoryOrderItem[];
+  pointsAwarded?: CouponHistoryPointItem[];
+  totalPointsAwarded?: number;
+  totalDiscountMinor?: number;
+}
+
+export interface CustomerReferralReportDto {
+  phone: string;
+  referralCode?: string | null;
+  referralCount: number;
+  totalPointsEarned: number;
+  issuedCoupons: PromoCouponDto[];
+  assignedCoupons: PromoCouponDto[];
+  recentOrders?: CouponHistoryOrderItem[];
+  ledger?: CouponHistoryPointItem[];
+}
+
 export const erpListCoupons = () => erpFetch<{ items: PromoCouponDto[] }>("/admin/erp/coupons");
 export const erpUpsertCoupon = (body: Record<string, unknown>) =>
   erpFetch<PromoCouponDto>("/admin/erp/coupons", { method: "POST", body: JSON.stringify(body) });
+export const erpUpdatePromoCoupon = (id: string, input: Record<string, unknown>) =>
+  erpFetch<PromoCouponDto>(`/admin/erp/coupons/${encodeURIComponent(id)}`, { method: "PUT", body: JSON.stringify(input) });
+export const erpDeletePromoCoupon = (id: string) =>
+  erpFetch<{ deleted: boolean }>(`/admin/erp/coupons/${encodeURIComponent(id)}`, { method: "DELETE" });
+export const erpGetCouponHistory = (id: string) =>
+  erpFetch<CouponHistoryDto>(`/admin/erp/coupons/${encodeURIComponent(id)}/history`);
 
 export const validateServerCoupon = (code: string, subtotalMinor: number) =>
   erpFetch<{
@@ -269,11 +355,30 @@ export const redeemLoyaltyToServerCoupon = (phone: string, pointsToRedeem: numbe
     { method: "POST", body: JSON.stringify({ pointsToRedeem, rewardTitleFa }) },
     false,
   );
+export const redeemLoyaltyToCoupon = (
+  phone: string,
+  payload: { rewardId?: string; pointsToRedeem?: number },
+) =>
+  erpFetch<{ code: string; discountPercent?: number; discountValue?: number; pointsSpent: number }>(
+    `/customer/loyalty/${encodeURIComponent(phone)}/redeem`,
+    { method: "POST", body: JSON.stringify(payload) },
+    false,
+  );
 export const claimReferralCode = (phone: string, referralCode: string) =>
   erpFetch<{ ok: boolean; inviteePointsAdded: number; referrerPointsAdded: number; newPoints: number; newTier: string }>(
     `/customer/loyalty/referral/claim`,
     { method: "POST", body: JSON.stringify({ phone, referralCode }) },
     false,
+  );
+export const fetchCustomerReferralReport = (phone: string) =>
+  erpFetch<CustomerReferralReportDto>(
+    `/customer/loyalty/${encodeURIComponent(phone)}/referral-report`,
+    undefined,
+    false,
+  );
+export const erpGetCustomerReferralReport = (phone: string) =>
+  erpFetch<CustomerReferralReportDto>(
+    `/admin/erp/customers/${encodeURIComponent(phone)}/referral-report`,
   );
 export const spinLoyaltyWheel = (phone?: string) =>
   erpFetch<{
@@ -363,6 +468,69 @@ export const erpGetTrialBalance = () =>
 
 export const erpListCustomers = (q?: string) =>
   erpFetch<{ items: ServerCustomerProfile[] }>(`/admin/erp/customers${q ? `?q=${encodeURIComponent(q)}` : ""}`);
+export const erpUpsertCustomer = (input: Record<string, unknown>) =>
+  erpFetch<ServerCustomerProfile>("/admin/erp/customers", { method: "POST", body: JSON.stringify(input) });
+export const erpUpdateCustomer = (phone: string, input: Record<string, unknown>) =>
+  erpFetch<ServerCustomerProfile>(`/admin/erp/customers/${encodeURIComponent(phone)}`, { method: "PUT", body: JSON.stringify(input) });
+
+// Specialists (کارشناسان)
+export interface SpecialistItem {
+  id: string;
+  slug: string;
+  fullName: string;
+  titleFa: string;
+  specialty: string;
+  bioFa?: string | null;
+  phone?: string | null;
+  email?: string | null;
+  avatarUrl?: string | null;
+  isActive: boolean;
+  isAvailable: boolean;
+  createdAt?: string;
+}
+
+export const fetchPublicSpecialists = () =>
+  erpFetch<{ items: SpecialistItem[] }>("/customer/specialists", undefined, false);
+export const erpListSpecialists = () =>
+  erpFetch<{ items: SpecialistItem[] }>("/admin/erp/specialists");
+export const erpCreateSpecialist = (input: Record<string, unknown>) =>
+  erpFetch<SpecialistItem>("/admin/erp/specialists", { method: "POST", body: JSON.stringify(input) });
+export const erpUpdateSpecialist = (id: string, input: Record<string, unknown>) =>
+  erpFetch<SpecialistItem>(`/admin/erp/specialists/${encodeURIComponent(id)}`, { method: "PUT", body: JSON.stringify(input) });
+export const erpDeleteSpecialist = (id: string) =>
+  erpFetch<{ deleted: boolean }>(`/admin/erp/specialists/${encodeURIComponent(id)}`, { method: "DELETE" });
+
+// Loyalty Rewards Catalog
+export interface LoyaltyRewardItem {
+  id: string;
+  slug: string;
+  titleFa: string;
+  descriptionFa?: string | null;
+  pointsCost: number;
+  rewardType: "COUPON_PERCENT" | "COUPON_FIXED" | "PRODUCT_GIFT" | "CONSULTATION";
+  discountValue: number;
+  minOrderMinor: number;
+  maxDiscountMinor?: number | null;
+  isActive: boolean;
+}
+
+export const fetchPublicLoyaltyRewards = () =>
+  erpFetch<{ items: LoyaltyRewardItem[] }>("/customer/loyalty/rewards", undefined, false);
+export const erpListLoyaltyRewards = () =>
+  erpFetch<{ items: LoyaltyRewardItem[] }>("/admin/erp/loyalty/rewards");
+export const erpUpsertLoyaltyReward = (input: Record<string, unknown> & { id?: string }) =>
+  erpFetch<LoyaltyRewardItem>(
+    `/admin/erp/loyalty/rewards${input.id ? `?id=${encodeURIComponent(String(input.id))}` : ""}`,
+    { method: "POST", body: JSON.stringify(input) },
+  );
+export const erpDeleteLoyaltyReward = (id: string) =>
+  erpFetch<{ deleted: boolean }>(`/admin/erp/loyalty/rewards/${encodeURIComponent(id)}`, { method: "DELETE" });
+
+// CMS Deletes
+export const cmsDeletePage = (id: string) =>
+  erpFetch<{ deleted: boolean }>(`/admin/cms/pages/${encodeURIComponent(id)}`, { method: "DELETE" });
+export const cmsDeleteClaim = (id: string) =>
+  erpFetch<{ deleted: boolean }>(`/admin/cms/claims/${encodeURIComponent(id)}`, { method: "DELETE" });
 
 export const erpAdjustCustomerLoyalty = (phone: string, deltaPoints: number, note: string) =>
   erpFetch<{ profile: ServerCustomerProfile; ledger: { id: string; deltaPoints: number } }>(

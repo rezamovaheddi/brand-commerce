@@ -8,6 +8,20 @@ import { InventoryService } from '../inventory/inventory.service';
 
 const ORDER_INCLUDE = { lines: true } as const;
 
+function normalizePhone(raw: string): string {
+  const digits = raw
+    .replace(/[۰-۹]/g, (d) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))
+    .replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
+    .replace(/\D/g, '');
+  if (digits.startsWith('98') && digits.length === 12) {
+    return `0${digits.slice(2)}`;
+  }
+  if (digits.startsWith('9') && digits.length === 10) {
+    return `0${digits}`;
+  }
+  return digits;
+}
+
 @Injectable()
 export class CheckoutService {
   private readonly idempotencyCache = new Map<string, string>();
@@ -17,7 +31,10 @@ export class CheckoutService {
     private readonly inventoryService: InventoryService,
   ) {}
 
-  async checkout(input: CheckoutRequest, idempotencyKey?: string): Promise<Order> {
+  async checkout(
+    input: CheckoutRequest & { specialistId?: string },
+    idempotencyKey?: string,
+  ): Promise<Order> {
     const normalizedIdempotencyKey = idempotencyKey?.trim();
     const cacheKey = normalizedIdempotencyKey ? `${normalizedIdempotencyKey}:${input.cartId}` : null;
     if (cacheKey) {
@@ -52,100 +69,123 @@ export class CheckoutService {
       throw new BadRequestException('سبد خرید خالی است');
     }
 
-    // Server-authoritative promo coupon evaluation when provided
-    let discountMinor = 0;
-    let normalizedCoupon: string | null = null;
-    let couponMaxUses: number | null = null;
-    const couponRepo = (this.prisma as unknown as {
-      promoCoupon?: {
-        findUnique: (args: { where: { code: string } }) => Promise<{
-          id: string;
-          code: string;
-          discountType: 'PERCENT' | 'FIXED_MINOR';
-          value: number;
-          minOrderMinor: number;
-          maxDiscountMinor: number | null;
-          maxUses: number | null;
-          usedCount: number;
-          isActive: boolean;
-          expiresAt: Date | null;
-        } | null>;
-      };
-    }).promoCoupon;
-
-    if (input.couponCode && input.couponCode.trim().length > 0) {
-      const codeUpper = input.couponCode.trim().toUpperCase();
-      if (couponRepo) {
-        const coupon = await couponRepo.findUnique({ where: { code: codeUpper } });
-        if (!coupon || !coupon.isActive) {
-          throw new BadRequestException('کد تخفیف معتبر نیست یا غیرفعال شده است');
-        }
-        if (coupon.expiresAt && coupon.expiresAt.getTime() < Date.now()) {
-          throw new BadRequestException('کد تخفیف منقضی شده است');
-        }
-        if (coupon.maxUses !== null && coupon.usedCount >= coupon.maxUses) {
-          throw new BadRequestException('ظرفیت استفاده از این کد تخفیف تکمیل شده است');
-        }
-        if (cart.subtotalMinor < coupon.minOrderMinor) {
-          throw new BadRequestException('حداقل مبلغ سبد برای این کد تخفیف رعایت نشده است');
-        }
-        const rawDiscount =
-          coupon.discountType === 'PERCENT'
-            ? Math.floor((cart.subtotalMinor * coupon.value) / 100)
-            : coupon.value;
-        discountMinor = coupon.maxDiscountMinor !== null ? Math.min(rawDiscount, coupon.maxDiscountMinor) : rawDiscount;
-        discountMinor = Math.min(discountMinor, cart.subtotalMinor);
-        normalizedCoupon = coupon.code;
-        couponMaxUses = coupon.maxUses;
-      }
-    }
-
-    // Server-authoritative totals. Shipping follows the published rule for EVERY order
-    // (it used to be charged only when a coupon or a customer note was present).
-    const netAfterDiscount = Math.max(0, cart.subtotalMinor - discountMinor);
-    const shippingMinor = shippingMinorFor(netAfterDiscount);
-    const totalMinor = netAfterDiscount + shippingMinor;
-
     let createdId: string;
     try {
       createdId = await this.prisma.$transaction(async (tx) => {
-        // Optional FEFO lot tag & COGS capture when extended schema is present
-        const txAny = tx as unknown as {
-          productVariant?: {
-            findMany: (args: Record<string, unknown>) => Promise<Array<{ id: string; unitCostMinor?: number }>>;
-          };
-          inventoryLot?: {
-            findFirst: (args: Record<string, unknown>) => Promise<{ id: string; lotNumber: string } | null>;
-            update: (args: Record<string, unknown>) => Promise<unknown>;
-          };
-          promoCoupon?: {
-            update: (args: Record<string, unknown>) => Promise<unknown>;
-            updateMany: (args: Record<string, unknown>) => Promise<{ count: number }>;
-          };
-        };
-
-        const costByVariant = new Map<string, number>();
-        const lotByVariant = new Map<string, string>();
-        if (txAny.productVariant && txAny.inventoryLot) {
-          const variantMeta = await txAny.productVariant.findMany({
-            where: { id: { in: cart.items.map((i) => i.variantId) } },
-            select: { id: true, unitCostMinor: true },
-          });
-          for (const vm of variantMeta) {
-            costByVariant.set(vm.id, vm.unitCostMinor ?? 0);
+        // Server-authoritative promo coupon evaluation & atomic redemption inside tx
+        let discountMinor = 0;
+        let normalizedCoupon: string | null = null;
+        if (input.couponCode && input.couponCode.trim().length > 0) {
+          const codeUpper = input.couponCode.trim().toUpperCase();
+          const coupon = await tx.promoCoupon.findUnique({ where: { code: codeUpper } });
+          if (!coupon || !coupon.isActive) {
+            throw new BadRequestException('کد تخفیف معتبر نیست یا غیرفعال شده است');
           }
-          for (const item of cart.items) {
-            const fefoLot = await txAny.inventoryLot.findFirst({
-              where: { variantId: item.variantId, status: 'RELEASED' },
-              orderBy: { expiryDate: 'asc' },
-              select: { id: true, lotNumber: true },
+          if (coupon.expiresAt && coupon.expiresAt.getTime() < Date.now()) {
+            throw new BadRequestException('کد تخفیف منقضی شده است');
+          }
+          if (coupon.maxUses !== null && coupon.usedCount >= coupon.maxUses) {
+            throw new BadRequestException('ظرفیت استفاده از این کد تخفیف تکمیل شده است');
+          }
+          if (coupon.assignedPhone) {
+            const normalizedInputPhone = normalizePhone(input.address.phone);
+            if (normalizedInputPhone !== coupon.assignedPhone) {
+              throw new BadRequestException('این کد تخفیف اختصاصی برای کاربر دیگری صادر شده است');
+            }
+          }
+          if (cart.subtotalMinor < coupon.minOrderMinor) {
+            throw new BadRequestException('حداقل مبلغ سبد برای این کد تخفیف رعایت نشده است');
+          }
+          let discountBaseMinor = cart.subtotalMinor;
+          if (Array.isArray(coupon.productIdsJson) && coupon.productIdsJson.length > 0) {
+            const allowedProductIds = new Set(coupon.productIdsJson.map(String));
+            const productIdByVariant = new Map(
+              cartRow.items.map((rowItem) => [rowItem.variantId, rowItem.variant.productId]),
+            );
+            const eligibleSubtotalMinor = cart.items
+              .filter((item) => {
+                const productId = productIdByVariant.get(item.variantId);
+                return productId ? allowedProductIds.has(productId) : false;
+              })
+              .reduce((sum, item) => sum + item.lineTotalMinor, 0);
+            if (eligibleSubtotalMinor <= 0) {
+              throw new BadRequestException('این کد تخفیف فقط روی محصولات منتخب تعریف شده است');
+            }
+            discountBaseMinor = eligibleSubtotalMinor;
+          }
+          const rawDiscount =
+            coupon.discountType === 'PERCENT'
+              ? Math.floor((discountBaseMinor * coupon.value) / 100)
+              : coupon.value;
+          discountMinor =
+            coupon.maxDiscountMinor !== null ? Math.min(rawDiscount, coupon.maxDiscountMinor) : rawDiscount;
+          discountMinor = Math.min(discountMinor, discountBaseMinor);
+          normalizedCoupon = coupon.code;
+
+          if (coupon.maxUses !== null) {
+            const res = await tx.promoCoupon.updateMany({
+              where: { code: normalizedCoupon, usedCount: { lt: coupon.maxUses } },
+              data: { usedCount: { increment: 1 } },
             });
-            if (fefoLot) {
-              lotByVariant.set(item.variantId, fefoLot.lotNumber);
-              await txAny.inventoryLot.update({
-                where: { id: fefoLot.id },
-                data: { reserved: { increment: item.quantity } },
-              });
+            if (res.count === 0) {
+              throw new BadRequestException('ظرفیت استفاده از این کد تخفیف تکمیل شده است');
+            }
+          } else {
+            await tx.promoCoupon.update({
+              where: { code: normalizedCoupon },
+              data: { usedCount: { increment: 1 } },
+            });
+          }
+        }
+
+        // Server-authoritative totals. Shipping follows the published rule for EVERY order.
+        const netAfterDiscount = Math.max(0, cart.subtotalMinor - discountMinor);
+        const shippingMinor = shippingMinorFor(netAfterDiscount);
+        const totalMinor = netAfterDiscount + shippingMinor;
+
+        // Optional specialist attachment when provided and active
+        let verifiedSpecialistId: string | null = null;
+        const rawSpecialistId = input.specialistId?.trim();
+        if (rawSpecialistId) {
+          const specialist = await tx.specialist.findFirst({
+            where: { id: rawSpecialistId, isActive: true },
+            select: { id: true },
+          });
+          if (specialist) {
+            verifiedSpecialistId = specialist.id;
+          }
+        }
+
+        // FEFO lot tag & COGS capture
+        const variantMeta = await tx.productVariant.findMany({
+          where: { id: { in: cart.items.map((i) => i.variantId) } },
+          select: { id: true, unitCostMinor: true },
+        });
+        const costByVariant = new Map<string, number>();
+        for (const vm of variantMeta) {
+          costByVariant.set(vm.id, vm.unitCostMinor ?? 0);
+        }
+
+        const lotByVariant = new Map<string, string>();
+        for (const item of cart.items) {
+          const candidateLots = await tx.inventoryLot.findMany({
+            where: { variantId: item.variantId, status: 'RELEASED' },
+            orderBy: { expiryDate: 'asc' },
+            select: { id: true, lotNumber: true, onHand: true, reserved: true },
+          });
+          for (const candidate of candidateLots) {
+            if (candidate.onHand - candidate.reserved < item.quantity) {
+              continue;
+            }
+            const reservedLot = await tx.$executeRaw`
+              UPDATE "InventoryLot"
+              SET "reserved" = "reserved" + ${item.quantity}
+              WHERE "id" = ${candidate.id}
+                AND "status" = 'RELEASED'
+                AND "onHand" - "reserved" >= ${item.quantity}`;
+            if (reservedLot === 1) {
+              lotByVariant.set(item.variantId, candidate.lotNumber);
+              break;
             }
           }
         }
@@ -162,6 +202,7 @@ export class CheckoutService {
             totalMinor,
             couponCode: normalizedCoupon,
             customerNote: input.customerNote ?? null,
+            specialistId: verifiedSpecialistId,
             fullName: input.address.fullName,
             phone: input.address.phone,
             province: input.address.province,
@@ -181,8 +222,8 @@ export class CheckoutService {
             titleEn: item.titleEn,
             quantity: item.quantity,
             unitPriceMinor: item.unitPriceMinor,
-            ...(costByVariant.has(item.variantId) ? { unitCostMinor: costByVariant.get(item.variantId) ?? 0 } : {}),
-            ...(lotByVariant.has(item.variantId) ? { lotNumber: lotByVariant.get(item.variantId) ?? null } : {}),
+            unitCostMinor: costByVariant.get(item.variantId) ?? 0,
+            lotNumber: lotByVariant.get(item.variantId) ?? null,
             currency: item.currency,
             lineTotalMinor: item.lineTotalMinor,
           })),
@@ -192,22 +233,6 @@ export class CheckoutService {
           order.id,
           cart.items.map((item) => ({ variantId: item.variantId, quantity: item.quantity })),
         );
-        if (normalizedCoupon && txAny.promoCoupon) {
-          if (couponMaxUses !== null) {
-            const res = await txAny.promoCoupon.updateMany({
-              where: { code: normalizedCoupon, usedCount: { lt: couponMaxUses } },
-              data: { usedCount: { increment: 1 } },
-            });
-            if (res.count === 0) {
-              throw new BadRequestException('ظرفیت استفاده از این کد تخفیف تکمیل شده است');
-            }
-          } else {
-            await txAny.promoCoupon.update({
-              where: { code: normalizedCoupon },
-              data: { usedCount: { increment: 1 } },
-            });
-          }
-        }
         await tx.cart.update({ where: { id: input.cartId }, data: { status: 'CONVERTED' } });
         return order.id;
       });
@@ -219,6 +244,12 @@ export class CheckoutService {
     }
 
     if (cacheKey) {
+      if (this.idempotencyCache.size >= 500 && !this.idempotencyCache.has(cacheKey)) {
+        const oldestKey = this.idempotencyCache.keys().next().value;
+        if (oldestKey !== undefined) {
+          this.idempotencyCache.delete(oldestKey);
+        }
+      }
       this.idempotencyCache.set(cacheKey, createdId);
     }
 

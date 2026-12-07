@@ -20,6 +20,7 @@ import {
   AdminLeadUpdateSchema,
   AdminTicketUpdateSchema,
   AdjustStockSchema,
+  AssignOrderSpecialistSchema,
   CreateOrgMemberSchema,
   IssueQuoteSchema,
   TicketReplySchema,
@@ -28,6 +29,7 @@ import {
   type AdminTicketUpdate,
   type AdjustStock,
   type AdminOrderStatusQuery,
+  type AssignOrderSpecialist,
   type CreateOrgMember,
   type IssueQuote,
   type TicketReply,
@@ -328,13 +330,25 @@ export class AdminController {
     @Body(
       new ZodValidationPipe(
         z.object({
-          to: z.enum(['PAID', 'SHIPPED', 'DELIVERED', 'CANCELLED']),
+          to: z.enum(['AWAITING_PAYMENT', 'PAID', 'SHIPPED', 'DELIVERED', 'CANCELLED', 'REFUNDED']),
         }),
       ),
     )
-    input: { to: 'PAID' | 'SHIPPED' | 'DELIVERED' | 'CANCELLED' },
+    input: { to: 'AWAITING_PAYMENT' | 'PAID' | 'SHIPPED' | 'DELIVERED' | 'CANCELLED' | 'REFUNDED' },
   ) {
     return this.adminService.transitionOrder(id, input.to);
+  }
+
+  @Post('orders/:id/assign-specialist')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'تخصیص متخصص به سفارش' })
+  @ApiOkResponse({ description: 'سفارش به‌روزرسانی شد', type: Object })
+  @ApiNotFoundResponse({ description: 'سفارش یا متخصص یافت نشد' })
+  async assignSpecialist(
+    @Param('id') id: string,
+    @Body(new ZodValidationPipe(AssignOrderSpecialistSchema)) input: AssignOrderSpecialist,
+  ) {
+    return this.adminService.assignSpecialist(id, input);
   }
 
   @Get('products')

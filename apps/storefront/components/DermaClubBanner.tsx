@@ -135,6 +135,21 @@ export default function DermaClubBanner() {
 
             {/* Action Buttons */}
             <style>{`
+              .dv-club-actions {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                flex-wrap: nowrap;
+              }
+              .dv-club-actions > a,
+              .dv-club-actions > button {
+                white-space: nowrap;
+              }
+              @media (max-width: 1023px) {
+                .dv-club-actions {
+                  flex-wrap: wrap;
+                }
+              }
               @media (max-width: 767px) {
                 .dv-club-actions {
                   flex-direction: column !important;
@@ -149,16 +164,17 @@ export default function DermaClubBanner() {
                 }
               }
             `}</style>
-            <div className="dv-club-actions" style={{ display: "flex", alignItems: "center", gap: 16, flexWrap: "wrap" }}>
+            <div className="dv-club-actions">
               <Link
                 href="/loyalty"
                 style={{
-                  display: "inline-block",
-                  padding: "12px 28px",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  padding: "11px 18px",
                   borderRadius: 12,
                   background: "var(--dv-paper, #FFFFFF)",
                   color: "var(--dv-action, #5C2E42)",
-                  fontSize: "0.98rem",
+                  fontSize: "0.9rem",
                   fontWeight: 800,
                   textDecoration: "none",
                   boxShadow: "var(--dv-shadow, 0 16px 40px rgba(31, 26, 28, 0.07))",
@@ -180,14 +196,14 @@ export default function DermaClubBanner() {
                 style={{
                   display: "inline-flex",
                   alignItems: "center",
-                  gap: 8,
-                  padding: "12px 24px",
+                  gap: 6,
+                  padding: "11px 16px",
                   borderRadius: 12,
                   background: "rgba(255, 255, 255, 0.25)",
                   backdropFilter: "blur(8px)",
                   border: "1px solid rgba(255, 255, 255, 0.45)",
                   color: "var(--dv-canvas, #F9F7F4)",
-                  fontSize: "0.95rem",
+                  fontSize: "0.88rem",
                   fontWeight: 700,
                   cursor: "pointer",
                   boxShadow: "var(--dv-shadow-sm, 0 4px 14px rgba(31, 26, 28, 0.04))",
@@ -205,14 +221,15 @@ export default function DermaClubBanner() {
               <Link
                 href="/loyalty"
                 style={{
-                  display: "inline-block",
-                  padding: "12px 24px",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  padding: "11px 16px",
                   borderRadius: 12,
                   background: "rgba(255, 255, 255, 0.12)",
                   backdropFilter: "blur(8px)",
                   border: "1px solid rgba(255, 255, 255, 0.25)",
                   color: "var(--dv-canvas, #F9F7F4)",
-                  fontSize: "0.95rem",
+                  fontSize: "0.88rem",
                   fontWeight: 600,
                   textDecoration: "none",
                   transition: "all 0.2s ease",

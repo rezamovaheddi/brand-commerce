@@ -58,7 +58,11 @@ export default function OrderPage({ params }: OrderPageProps) {
   const [reordering, setReordering] = useState(false);
   const [receiptCode, setReceiptCode] = useState("");
   const [receiptBankLast4, setReceiptBankLast4] = useState("");
+  const [submittingReceipt, setSubmittingReceipt] = useState(false);
   const [rmaReason, setRmaReason] = useState("");
+  const [rmaVariantId, setRmaVariantId] = useState("");
+  const [rmaQty, setRmaQty] = useState(1);
+  const [submittingRma, setSubmittingRma] = useState(false);
   const [showRmaBox, setShowRmaBox] = useState(false);
   const [loadState, setLoadState] = useState<LoadState>("loading");
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -74,6 +78,9 @@ export default function OrderPage({ params }: OrderPageProps) {
     try {
       const fetched = await getOrder(id);
       setOrder(fetched);
+      if (fetched.lines.length > 0) {
+        setRmaVariantId((prev) => prev || fetched.lines[0]!.variantId);
+      }
       setLoadState("ready");
       try {
         const raw = localStorage.getItem("dermalight_recent_orders");
@@ -345,7 +352,7 @@ export default function OrderPage({ params }: OrderPageProps) {
             )}
             <div className="dv-cart-totals-row dv-cart-grand">
               <span>مبلغ نهایی سفارش</span>
-              <span>{formatPrice((order.totalMinor && order.totalMinor > 0 ? order.totalMinor : order.subtotalMinor), order.currency)}</span>
+              <span>{formatPrice(order.totalMinor ?? order.subtotalMinor, order.currency)}</span>
             </div>
             {order.trackingCode && (
               <div className="dv-cart-totals-row">
@@ -381,23 +388,29 @@ export default function OrderPage({ params }: OrderPageProps) {
                 <button
                   type="button"
                   className="dv-btn"
+                  disabled={submittingReceipt || !receiptCode.trim()}
                   onClick={async () => {
-                    if (!receiptCode.trim()) return;
+                    if (submittingReceipt || !receiptCode.trim()) return;
+                    setSubmittingReceipt(true);
+                    setActionError(null);
                     try {
                       await submitOrderReceipt(order.id, {
                         customerPhone: order.address.phone,
                         trackingCode: receiptCode.trim(),
-                        amountMinor: order.totalMinor && order.totalMinor > 0 ? order.totalMinor : order.subtotalMinor,
+                        amountMinor: order.totalMinor ?? order.subtotalMinor,
                         bankLast4: receiptBankLast4.trim() || undefined,
                       });
                       setReceiptCode("");
+                      setReceiptBankLast4("");
                       setAnnouncement("فیش واریزی شما در واحد مالی ERP ثبت شد و پس از تایید، سفارش ارسال می‌شود.");
                     } catch {
                       setActionError("خطا در ثبت فیش واریزی.");
+                    } finally {
+                      setSubmittingReceipt(false);
                     }
                   }}
                 >
-                  ارسال فیش برای تایید مالی
+                  {submittingReceipt ? "در حال ثبت فیش..." : "ارسال فیش برای تایید مالی"}
                 </button>
               </div>
             </div>
@@ -414,41 +427,87 @@ export default function OrderPage({ params }: OrderPageProps) {
                 <RotateCcw size={15} strokeWidth={1.8} aria-hidden="true" />
                 <span>{showRmaBox ? "بستن فرم مرجوعی" : "ثبت درخواست مرجوعی کالا (RMA)"}</span>
               </button>
-              {showRmaBox && (
-                <div style={{ marginTop: 12, padding: 18, borderRadius: 20, background: "#FBF8F5", border: "1px solid #E8E2DC", display: "grid", gap: 10 }}>
-                  <input
-                    type="text"
-                    aria-label="دلیل درخواست مرجوعی"
-                    placeholder="توضیح علت مرجوعی (مثلاً پلمب محصول باز نشده و قصد تعویض دارم)"
-                    value={rmaReason}
-                    onChange={(e) => setRmaReason(e.target.value)}
-                    style={{ minHeight: 44, padding: "0 12px", borderRadius: 12, border: "1px solid #E8E2DC", background: "#FFFFFF" }}
-                  />
-                  <button
-                    type="button"
-                    className="dv-btn"
-                    onClick={async () => {
-                      const firstLine = order.lines[0];
-                      if (!firstLine || rmaReason.trim().length < 4) return;
-                      try {
-                        await customerCreateReturn({
-                          orderId: order.id,
-                          customerPhone: order.address.phone,
-                          reasonFa: rmaReason.trim(),
-                          items: [{ variantId: firstLine.variantId, sku: firstLine.sku, quantity: 1, condition: "UNOPENED" }],
-                        });
-                        setShowRmaBox(false);
-                        setRmaReason("");
-                        setAnnouncement("درخواست مرجوعی (RMA) در سیستم انبار و کنترل کیفیت ERP ثبت شد.");
-                      } catch {
-                        setActionError("خطا در ثبت درخواست مرجوعی.");
-                      }
-                    }}
-                  >
-                    ارسال درخواست مرجوعی به QA
-                  </button>
-                </div>
-              )}
+              {showRmaBox && (() => {
+                const selectedRmaLine = order.lines.find((l) => l.variantId === rmaVariantId) ?? order.lines[0];
+                const maxQty = selectedRmaLine?.quantity ?? 1;
+                const clampedQty = Math.min(Math.max(1, rmaQty), maxQty);
+                return (
+                  <div style={{ marginTop: 12, padding: 18, borderRadius: 20, background: "#FBF8F5", border: "1px solid #E8E2DC", display: "grid", gap: 10 }}>
+                    <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                      <select
+                        aria-label="انتخاب قلم برای مرجوعی"
+                        value={selectedRmaLine?.variantId ?? ""}
+                        onChange={(e) => {
+                          setRmaVariantId(e.target.value);
+                          setRmaQty(1);
+                        }}
+                        style={{ flex: 2, minWidth: 180, minHeight: 44, padding: "0 12px", borderRadius: 12, border: "1px solid #E8E2DC", background: "#FFFFFF" }}
+                      >
+                        {order.lines.map((line) => (
+                          <option key={line.variantId} value={line.variantId}>
+                            {line.productNameFa} — {line.titleFa} (تعداد: {formatFaNumber(line.quantity)})
+                          </option>
+                        ))}
+                      </select>
+                      <select
+                        aria-label="تعداد مرجوعی"
+                        value={clampedQty}
+                        onChange={(e) => setRmaQty(Number(e.target.value))}
+                        style={{ width: 110, minHeight: 44, padding: "0 12px", borderRadius: 12, border: "1px solid #E8E2DC", background: "#FFFFFF" }}
+                      >
+                        {Array.from({ length: maxQty }, (_, idx) => idx + 1).map((q) => (
+                          <option key={q} value={q}>
+                            {formatFaNumber(q)} عدد
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <input
+                      type="text"
+                      aria-label="دلیل درخواست مرجوعی"
+                      placeholder="توضیح علت مرجوعی (مثلاً پلمب محصول باز نشده و قصد تعویض دارم)"
+                      value={rmaReason}
+                      onChange={(e) => setRmaReason(e.target.value)}
+                      style={{ minHeight: 44, padding: "0 12px", borderRadius: 12, border: "1px solid #E8E2DC", background: "#FFFFFF" }}
+                    />
+                    <button
+                      type="button"
+                      className="dv-btn"
+                      disabled={submittingRma || !selectedRmaLine || rmaReason.trim().length < 4}
+                      onClick={async () => {
+                        if (submittingRma || !selectedRmaLine || rmaReason.trim().length < 4) return;
+                        setSubmittingRma(true);
+                        setActionError(null);
+                        try {
+                          await customerCreateReturn({
+                            orderId: order.id,
+                            customerPhone: order.address.phone,
+                            reasonFa: rmaReason.trim(),
+                            items: [
+                              {
+                                variantId: selectedRmaLine.variantId,
+                                sku: selectedRmaLine.sku,
+                                quantity: clampedQty,
+                                condition: "UNOPENED",
+                              },
+                            ],
+                          });
+                          setShowRmaBox(false);
+                          setRmaReason("");
+                          setRmaQty(1);
+                          setAnnouncement("درخواست مرجوعی (RMA) در سیستم انبار و کنترل کیفیت ERP ثبت شد.");
+                        } catch {
+                          setActionError("خطا در ثبت درخواست مرجوعی.");
+                        } finally {
+                          setSubmittingRma(false);
+                        }
+                      }}
+                    >
+                      {submittingRma ? "در حال ثبت مرجوعی..." : "ارسال درخواست مرجوعی به QA"}
+                    </button>
+                  </div>
+                );
+              })()}
             </div>
           )}
 
@@ -495,7 +554,7 @@ export default function OrderPage({ params }: OrderPageProps) {
       </div>
 
       <div className="dv-order-actions" style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
-        {order.status === "DRAFT" ? (
+        {order.status === "DRAFT" || order.status === "AWAITING_PAYMENT" ? (
           <button
             type="button"
             className="dv-order-cancel"

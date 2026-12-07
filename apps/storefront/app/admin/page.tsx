@@ -2,18 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import {
-  AlertTriangle,
-  ArrowUpLeft,
-  Award,
-  BarChart3,
-  Building2,
-  Headphones,
-  Package,
-  Plus,
-  Tag,
-  Truck,
-} from "lucide-react";
+import { AlertTriangle } from "lucide-react";
 import type { AuditLog, SystemTelemetry } from "@bc/contracts";
 import {
   AdminApiError,
@@ -30,6 +19,7 @@ import {
   adminTransitionOrder,
   adminUpdateProductCms,
   adminUpdateVariantErp,
+  assignOrderSpecialist,
   clearAdminKey,
   getAdminKey,
   type AdminCatalogProduct,
@@ -67,7 +57,7 @@ import {
   type AdminTicketRow,
 } from "../../lib/support-client";
 import { formatFaNumber, formatPrice } from "../../lib/format";
-import { erpGetAlerts, getStoredStaffActor, hasBackofficeSession, type OperationalAlertItem } from "../../lib/erp-client";
+import { erpGetAlerts, erpListSpecialists, getStoredStaffActor, hasBackofficeSession, type OperationalAlertItem, type SpecialistItem } from "../../lib/erp-client";
 import BackofficeAuthGate from "../../components/admin/BackofficeAuthGate";
 import BackofficeWorkspaceShell, { type BackofficeNavGroup } from "../../components/admin/BackofficeWorkspaceShell";
 import {
@@ -194,6 +184,7 @@ export default function AdminPage() {
   const [ordersView, setOrdersView] = useState<"kanban" | "list">("kanban");
   const [alerts, setAlerts] = useState<OperationalAlertItem[]>([]);
   const [orders, setOrders] = useState<AdminOrderList | null>(null);
+  const [specialists, setSpecialists] = useState<SpecialistItem[]>([]);
   const [summary, setSummary] = useState<AdminSummary | null>(null);
   const [catalogProducts, setCatalogProducts] = useState<AdminCatalogProduct[] | null>(null);
   const [priceEdits, setPriceEdits] = useState<Record<string, string>>({});
@@ -265,7 +256,12 @@ export default function AdminPage() {
         if (which === "dashboard") {
           /* overview only: fed by the summary and alerts requested above */
         } else if (which === "orders") {
-          setOrders(await adminListOrders(orderPage, filter || undefined));
+          const [ordersRes, specRes] = await Promise.all([
+            adminListOrders(orderPage, filter || undefined),
+            erpListSpecialists().catch(() => ({ items: [] as SpecialistItem[] })),
+          ]);
+          setOrders(ordersRes);
+          setSpecialists(specRes.items);
         } else if (which === "catalog" || which === "warehouses" || which === "suppliers") {
           setCatalogProducts(await adminListCatalogProducts());
         } else if (which === "finance" || which === "analytics" || which === "customers" || which === "staff" || which === "exchange") {
@@ -435,7 +431,10 @@ export default function AdminPage() {
     }
   };
 
-  const handleOrderTransition = async (orderId: string, to: "PAID" | "SHIPPED" | "DELIVERED" | "CANCELLED"): Promise<void> => {
+  const handleOrderTransition = async (
+    orderId: string,
+    to: "AWAITING_PAYMENT" | "PAID" | "SHIPPED" | "DELIVERED" | "CANCELLED" | "REFUNDED",
+  ): Promise<void> => {
     setBusy(true);
     setError(null);
     try {
@@ -445,6 +444,24 @@ export default function AdminPage() {
       void adminGetSummary().then(setSummary).catch(() => {});
     } catch (cause) {
       setError(apiErrorMessage(cause, "خطا در تغییر وضعیت سفارش."));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleAssignSpecialist = async (orderId: string, specialistId: string | null): Promise<void> => {
+    setBusy(true);
+    setError(null);
+    try {
+      await assignOrderSpecialist(orderId, specialistId);
+      setNotice(
+        specialistId
+          ? `کارشناس برای سفارش #${orderId.slice(-8)} تخصیص داده شد.`
+          : `تخصیص کارشناس سفارش #${orderId.slice(-8)} لغو شد.`,
+      );
+      setOrders(await adminListOrders(page, statusFilter || undefined));
+    } catch (cause) {
+      setError(apiErrorMessage(cause, "خطا در تخصیص کارشناس به سفارش."));
     } finally {
       setBusy(false);
     }
@@ -743,7 +760,7 @@ export default function AdminPage() {
         { id: "dashboard", label: "پیشخوان و سنجه‌ها", hint: "نمای کلی و کارهای منتظر اقدام" },
         { id: "orders", label: "سفارش‌ها و ارسال", hint: "کانبان، فاکتور و فیش‌ها", badge: summary?.ordersTotal ?? orders?.total ?? 0 },
         { id: "customers", label: "باشگاه مشتریان و امتیازات", hint: "پرونده ۳۶۰ و درماکلاب" },
-        { id: "crm", label: "پشتیبانی و تیکت‌ها", hint: "تیکت‌ها و فرم تماس", badge: crmTicketRows?.length ?? 0 },
+        { id: "crm", label: "پشتیبانی و تیکت‌ها", hint: "تیکت‌ها و فرم تماس", badge: summary?.openTicketsCount ?? crmTicketRows?.filter((t) => t.status === "OPEN" || t.status === "IN_PROGRESS").length ?? 0 },
       ],
     },
     {
@@ -769,8 +786,8 @@ export default function AdminPage() {
       id: "b2b",
       title: "همکاری سازمانی و عمده (B2B)",
       items: [
-        { id: "b2b", label: "درخواست‌های نمایندگی", badge: b2bApps?.length ?? 0 },
-        { id: "rfq", label: "استعلام قیمت عمده (RFQ)", badge: rfqRows?.length ?? 0 },
+        { id: "b2b", label: "درخواست‌های نمایندگی", badge: summary?.pendingB2BCount ?? b2bApps?.length ?? 0 },
+        { id: "rfq", label: "استعلام قیمت عمده (RFQ)", badge: summary?.pendingRfqCount ?? rfqRows?.length ?? 0 },
         { id: "org", label: "سازمان‌ها و کلید دسترسی", badge: orgRows?.length ?? 0 },
       ],
     },
@@ -839,7 +856,7 @@ export default function AdminPage() {
                 onClick={() => setSection(al.targetTab as Section)}
                 style={{
                   minHeight: 34,
-                  padding: "0 14px",
+                  padding: "4px 12px",
                   borderRadius: 999,
                   border:
                     al.severity === "CRITICAL"
@@ -847,13 +864,18 @@ export default function AdminPage() {
                       : "1px solid rgba(92, 46, 66, 0.25)",
                   background: al.severity === "CRITICAL" ? "#FCEEEE" : "#FFFFFF",
                   color: al.severity === "CRITICAL" ? "#9E3B3B" : "#3D1F2D",
-                  fontSize: "0.78rem",
+                  fontSize: "0.76rem",
                   fontWeight: 700,
                   cursor: "pointer",
                   fontFamily: "inherit",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: 6,
+                  whiteSpace: "nowrap",
                 }}
               >
-                {al.titleFa} ({formatFaNumber(al.count)})
+                <span>{al.titleFa}</span>
+                <span dir="ltr">({formatFaNumber(al.count)})</span>
               </button>
             ))}
           </div>
@@ -945,99 +967,46 @@ export default function AdminPage() {
           display: inline-flex;
           align-items: center;
           gap: 6px;
+          white-space: nowrap;
           transition: background-color 150ms ease, border-color 150ms ease, transform 120ms ease;
         }
         .dv-admin-tab:hover {
           transform: translateY(-1px);
         }
+        .dv-bo-panel-title:focus,
+        .dv-bo-panel-title[tabindex="-1"]:focus {
+          outline: none;
+        }
+        .dv-bo-topbar-actions .dv-bo-link-pill,
+        .dv-bo-topbar-actions .dv-bo-logout,
+        .dv-bo-topbar-actions .dv-bo-mobile-btn,
+        .dv-bo-panel-head__side .dv-admin-tab,
+        .dv-bo-panel-head__side .dv-bo-panel-count {
+          white-space: nowrap;
+        }
+        .dv-orders-cards-mobile {
+          display: none;
+        }
+        @media (max-width: 767px) {
+          .dv-orders-table-desktop {
+            display: none;
+          }
+          .dv-orders-cards-mobile {
+            display: grid;
+            gap: 12px;
+          }
+          .dv-bo-topbar-actions {
+            gap: 6px;
+          }
+          .dv-bo-topbar-actions .dv-bo-link-pill,
+          .dv-bo-topbar-actions .dv-bo-logout,
+          .dv-bo-topbar-actions .dv-bo-mobile-btn {
+            padding: 6px 10px;
+            font-size: 0.76rem;
+            min-height: 36px;
+          }
+        }
       `}</style>
-
-      {/* Quick Action Shortcuts for Non-Technical Operators */}
-      <div className="dv-vf-toolbar">
-        <button type="button" className="dv-admin-tab" onClick={() => setSection("catalog")}>
-          <Plus size={14} />
-          <span>افزودن محصول جدید</span>
-        </button>
-        <button type="button" className="dv-admin-tab" onClick={() => setSection("orders")}>
-          <Truck size={14} />
-          <span>سفارش‌های منتظر ارسال</span>
-        </button>
-        <button type="button" className="dv-admin-tab" onClick={() => setSection("finance")}>
-          <Tag size={14} />
-          <span>ایجاد کد تخفیف و دفترکل</span>
-        </button>
-        <button type="button" className="dv-admin-tab" onClick={() => setSection("customers")}>
-          <Award size={14} />
-          <span>امتیازات باشگاه مشتریان</span>
-        </button>
-        <Link href="/admin/cms?tab=pages" className="dv-admin-tab" style={{ textDecoration: "none" }}>
-          <span>ویرایش صفحات در CMS</span>
-          <ArrowUpLeft size={14} />
-        </Link>
-      </div>
-
-      {/* Live DB KPI Overview */}
-      <div className="dv-vf-kpis">
-        <div className="dv-vf-kpi-card">
-          <div className="dv-vf-kpi-top">
-            <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-              <BarChart3 size={15} style={{ color: "#5C2E42" }} />
-              <span>فروش ثبتی</span>
-            </span>
-            <span className="dv-vf-kpi-pill" style={{ background: "#F2EEE9", color: "#3D1F2D" }}>مالی</span>
-          </div>
-          <div style={{ fontSize: "1.35rem", fontWeight: 800, color: "var(--dv-navy, #3D1F2D)" }}>
-            {summary ? formatPrice(summary.revenuePaidMinor, "IRR") : `${formatFaNumber(orders?.total ?? 0)} سفارش`}
-          </div>
-          <div style={{ fontSize: "0.8rem", color: "var(--dv-muted, #705649)", marginTop: 6 }}>
-            {formatFaNumber((summary?.ordersPaid ?? 0) + (summary?.ordersShipped ?? 0) + (summary?.ordersDelivered ?? 0))} سفارش پرداختی
-          </div>
-        </div>
-
-        <div className="dv-vf-kpi-card">
-          <div className="dv-vf-kpi-top">
-            <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-              <Package size={15} style={{ color: "#5C2E42" }} />
-              <span>وضعیت موجودی انبار</span>
-            </span>
-            <span className="dv-vf-kpi-pill" style={{ background: "#FBF8F5", color: "#5C2E42", border: "1px solid rgba(92, 46, 66, 0.14)" }}>انبار</span>
-          </div>
-          <div style={{ fontSize: "1.35rem", fontWeight: 800, color: "var(--dv-gold, #8A6B3F)" }}>
-            {formatFaNumber(summary?.lowStockCount ?? 0)} کالا
-          </div>
-          <div style={{ fontSize: "0.8rem", color: "var(--dv-muted, #705649)", marginTop: 6 }}>
-            هشدار کم‌موجودی (کل موجودی: {formatFaNumber(summary?.totalOnHand ?? 0)})
-          </div>
-        </div>
-
-        <div className="dv-vf-kpi-card">
-          <div className="dv-vf-kpi-top">
-            <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-              <Building2 size={15} style={{ color: "#2B5E4B" }} />
-              <span>پرونده‌های سازمانی</span>
-            </span>
-            <span className="dv-vf-kpi-pill" style={{ background: "#EAF4F0", color: "#2B5E4B" }}>B2B</span>
-          </div>
-          <div style={{ fontSize: "1.35rem", fontWeight: 800, color: "var(--dv-success, #2B5E4B)" }}>
-            {formatFaNumber(summary?.pendingB2BCount ?? 0)} B2B / {formatFaNumber(summary?.pendingRfqCount ?? 0)} RFQ
-          </div>
-          <div style={{ fontSize: "0.8rem", color: "var(--dv-muted, #705649)", marginTop: 6 }}>پرونده‌های سازمانی منتظر اقدام</div>
-        </div>
-
-        <div className="dv-vf-kpi-card">
-          <div className="dv-vf-kpi-top">
-            <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-              <Headphones size={15} style={{ color: "#5C2E42" }} />
-              <span>پشتیبانی و CRM</span>
-            </span>
-            <span className="dv-vf-kpi-pill" style={{ background: "#F6EEF2", color: "#5C2E42" }}>تیکت</span>
-          </div>
-          <div style={{ fontSize: "1.35rem", fontWeight: 800, color: "var(--dv-action, #5C2E42)" }}>
-            {formatFaNumber(summary?.openTicketsCount ?? crmTicketRows?.filter((t) => t.status === "OPEN" || t.status === "IN_PROGRESS").length ?? 0)} تیکت
-          </div>
-          <div style={{ fontSize: "0.8rem", color: "var(--dv-muted, #705649)", marginTop: 6 }}>تیکت‌های باز پشتیبانی و CRM</div>
-        </div>
-      </div>
 
       <p className="dv-order-announce" role="status" aria-live="polite">
         {notice}
@@ -1063,14 +1032,14 @@ export default function AdminPage() {
               className={ordersView === "kanban" ? "dv-btn dv-btn-gold" : "dv-admin-tab"}
               onClick={() => setOrdersView("kanban")}
             >
-              نمای برد کانبان + کد رهگیری + فیش واریزی
+              نمای برد کانبان (درگ و دراپ + ارسال)
             </button>
             <button
               type="button"
               className={ordersView === "list" ? "dv-btn dv-btn-gold" : "dv-admin-tab"}
               onClick={() => setOrdersView("list")}
             >
-              نمای جدول کلاسیک + فیلتر صفحه‌بندی
+              نمای جدول و فیلتر صفحه‌بندی
             </button>
           </div>
           {orders === null ? (
@@ -1115,8 +1084,17 @@ export default function AdminPage() {
                 onClick={() =>
                   downloadCsv(
                     `dermalight-orders-p${page}.csv`,
-                    ["شناسه", "وضعیت", "مشتری", "موبایل", "اقلام", "مبلغ (ریال)", "تاریخ"],
-                    orders.items.map((r) => [r.id, r.status, r.customerName, r.customerPhone, r.itemCount, r.subtotalMinor, r.createdAt]),
+                    ["شناسه", "وضعیت", "مشتری", "موبایل", "اقلام", "مبلغ (ریال)", "کارشناس", "تاریخ"],
+                    orders.items.map((r) => [
+                      r.id,
+                      r.status,
+                      r.customerName,
+                      r.customerPhone,
+                      r.itemCount,
+                      r.totalMinor ?? r.subtotalMinor,
+                      r.specialist?.fullName ?? "",
+                      r.createdAt,
+                    ]),
                   )
                 }
               >
@@ -1149,83 +1127,308 @@ export default function AdminPage() {
             )
           ) : null}
           {orders !== null && orders.items.length > 0 ? (
-            <div style={{ overflowX: "auto", borderRadius: "var(--dv-radius-card, 18px)", border: "1px solid var(--dv-sand, #E8E2DC)", background: "var(--dv-paper, #FFFFFF)", boxShadow: "var(--dv-shadow-sm, 0 4px 14px rgba(31, 26, 28, 0.04))" }}>
-              <table className="dv-admin-table" style={{ boxShadow: "none" }}>
-                <thead>
-                  <tr>
-                    <th>کد</th>
-                    <th>وضعیت</th>
-                    <th>مشتری</th>
-                    <th>موبایل</th>
-                    <th>اقلام</th>
-                    <th>مبلغ</th>
-                    <th>تاریخ</th>
-                    <th>عملیات لجستیک / فاکتور</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {orders.items.map((row) => (
-                    <tr key={row.id}>
-                      <td dir="ltr">
-                        <Link href={`/orders/${encodeURIComponent(row.id)}`} className="dv-link">
-                          #{row.id.slice(-8)}
-                        </Link>
-                      </td>
-                      <td>{STATUS_LABELS[row.status] ?? row.status}</td>
-                      <td>{row.customerName}</td>
-                      <td dir="ltr">{row.customerPhone}</td>
-                      <td>{formatFaNumber(row.itemCount)}</td>
-                      <td>{formatPrice(row.subtotalMinor, row.currency)}</td>
-                      <td dir="ltr">{new Date(row.createdAt).toISOString().slice(0, 10)}</td>
-                      <td>
-                        <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-                          {row.status === "PAID" && (
-                            <button
-                              type="button"
-                              disabled={busy}
-                              className="dv-btn dv-btn-gold"
-                              style={{ padding: "4px 10px", fontSize: "0.75rem" }}
-                              onClick={() => void handleOrderTransition(row.id, "SHIPPED")}
-                            >
-                              ثبت ارسال پستی
-                            </button>
-                          )}
-                          {row.status === "SHIPPED" && (
-                            <button
-                              type="button"
-                              disabled={busy}
-                              className="dv-btn dv-btn-gold"
-                              style={{ padding: "4px 10px", fontSize: "0.75rem" }}
-                              onClick={() => void handleOrderTransition(row.id, "DELIVERED")}
-                            >
-                              تایید تحویل
-                            </button>
-                          )}
-                          {(row.status === "DRAFT" || row.status === "AWAITING_PAYMENT") && (
-                            <button
-                              type="button"
-                              disabled={busy}
-                              className="dv-admin-tab"
-                              style={{ padding: "4px 10px", fontSize: "0.75rem", color: "var(--dv-danger, #9E3B3B)" }}
-                              onClick={() => void handleOrderTransition(row.id, "CANCELLED")}
-                            >
-                              لغو سفارش
-                            </button>
-                          )}
-                          <Link
-                            href={`/orders/${encodeURIComponent(row.id)}`}
-                            className="dv-admin-tab"
-                            style={{ padding: "4px 10px", fontSize: "0.75rem", textDecoration: "none" }}
-                          >
-                            فاکتور ↗
-                          </Link>
-                        </div>
-                      </td>
+            <>
+              <div className="dv-orders-table-desktop" style={{ overflowX: "auto", borderRadius: "var(--dv-radius-card, 18px)", border: "1px solid var(--dv-sand, #E8E2DC)", background: "var(--dv-paper, #FFFFFF)", boxShadow: "var(--dv-shadow-sm, 0 4px 14px rgba(31, 26, 28, 0.04))" }}>
+                <table className="dv-admin-table" style={{ boxShadow: "none" }}>
+                  <thead>
+                    <tr>
+                      <th>کد</th>
+                      <th>وضعیت</th>
+                      <th>مشتری</th>
+                      <th>موبایل</th>
+                      <th>اقلام</th>
+                      <th>مبلغ</th>
+                      <th>کارشناس</th>
+                      <th>تاریخ</th>
+                      <th>عملیات لجستیک / فاکتور</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                  </thead>
+                  <tbody>
+                    {orders.items.map((row) => (
+                      <tr key={row.id}>
+                        <td dir="ltr">
+                          <Link href={`/orders/${encodeURIComponent(row.id)}`} className="dv-link">
+                            #{row.id.slice(-8)}
+                          </Link>
+                        </td>
+                        <td>{STATUS_LABELS[row.status] ?? row.status}</td>
+                        <td>{row.customerName}</td>
+                        <td dir="ltr">{row.customerPhone}</td>
+                        <td>{formatFaNumber(row.itemCount)}</td>
+                        <td>{formatPrice(row.totalMinor ?? row.subtotalMinor, row.currency)}</td>
+                        <td>
+                          <select
+                            aria-label={`تخصیص کارشناس به سفارش ${row.id.slice(-8)}`}
+                            value={row.specialistId ?? ""}
+                            disabled={busy}
+                            onChange={(e) => void handleAssignSpecialist(row.id, e.target.value || null)}
+                            style={{ minWidth: 140, padding: "4px 8px", borderRadius: 8, border: "1px solid #E8E2DC", fontSize: "0.78rem" }}
+                          >
+                            <option value="">بدون کارشناس</option>
+                            {specialists.map((s) => (
+                              <option key={s.id} value={s.id}>
+                                {s.fullName} ({s.titleFa})
+                              </option>
+                            ))}
+                          </select>
+                        </td>
+                        <td dir="ltr">{new Date(row.createdAt).toISOString().slice(0, 10)}</td>
+                        <td>
+                          <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                            {row.status === "DRAFT" && (
+                              <button
+                                type="button"
+                                disabled={busy}
+                                className="dv-btn dv-btn-gold"
+                                style={{ padding: "4px 10px", fontSize: "0.75rem" }}
+                                onClick={() => void handleOrderTransition(row.id, "AWAITING_PAYMENT")}
+                              >
+                                ارسال برای پرداخت
+                              </button>
+                            )}
+                            {row.status === "AWAITING_PAYMENT" && (
+                              <button
+                                type="button"
+                                disabled={busy}
+                                className="dv-btn dv-btn-gold"
+                                style={{ padding: "4px 10px", fontSize: "0.75rem" }}
+                                onClick={() => void handleOrderTransition(row.id, "PAID")}
+                              >
+                                تایید پرداخت
+                              </button>
+                            )}
+                            {row.status === "PAID" && (
+                              <>
+                                <button
+                                  type="button"
+                                  disabled={busy}
+                                  className="dv-btn dv-btn-gold"
+                                  style={{ padding: "4px 10px", fontSize: "0.75rem" }}
+                                  onClick={() => void handleOrderTransition(row.id, "SHIPPED")}
+                                >
+                                  ثبت ارسال پستی
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={busy}
+                                  className="dv-admin-tab"
+                                  style={{ padding: "4px 10px", fontSize: "0.75rem" }}
+                                  onClick={() => void handleOrderTransition(row.id, "DELIVERED")}
+                                >
+                                  تحویل مستقیم
+                                </button>
+                              </>
+                            )}
+                            {row.status === "SHIPPED" && (
+                              <button
+                                type="button"
+                                disabled={busy}
+                                className="dv-btn dv-btn-gold"
+                                style={{ padding: "4px 10px", fontSize: "0.75rem" }}
+                                onClick={() => void handleOrderTransition(row.id, "DELIVERED")}
+                              >
+                                تایید تحویل
+                              </button>
+                            )}
+                            {(row.status === "PAID" || row.status === "SHIPPED" || row.status === "DELIVERED") && (
+                              <button
+                                type="button"
+                                disabled={busy}
+                                className="dv-admin-tab"
+                                style={{ padding: "4px 10px", fontSize: "0.75rem", color: "var(--dv-danger, #9E3B3B)" }}
+                                onClick={() => void handleOrderTransition(row.id, "REFUNDED")}
+                              >
+                                مرجوع مالی
+                              </button>
+                            )}
+                            {(row.status === "DRAFT" || row.status === "AWAITING_PAYMENT") && (
+                              <button
+                                type="button"
+                                disabled={busy}
+                                className="dv-admin-tab"
+                                style={{ padding: "4px 10px", fontSize: "0.75rem", color: "var(--dv-danger, #9E3B3B)" }}
+                                onClick={() => void handleOrderTransition(row.id, "CANCELLED")}
+                              >
+                                لغو سفارش
+                              </button>
+                            )}
+                            <Link
+                              href={`/orders/${encodeURIComponent(row.id)}`}
+                              className="dv-admin-tab"
+                              style={{ padding: "4px 10px", fontSize: "0.75rem", textDecoration: "none" }}
+                            >
+                              فاکتور ↗
+                            </Link>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              <div className="dv-orders-cards-mobile">
+                {orders.items.map((row) => (
+                  <article
+                    key={row.id}
+                    style={{
+                      background: "var(--dv-paper, #FFFFFF)",
+                      border: "1px solid var(--dv-sand, #E8E2DC)",
+                      borderRadius: 16,
+                      padding: 14,
+                      display: "grid",
+                      gap: 10,
+                      boxShadow: "0 4px 12px rgba(31, 26, 28, 0.04)",
+                    }}
+                  >
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+                      <Link href={`/orders/${encodeURIComponent(row.id)}`} className="dv-link" dir="ltr" style={{ fontWeight: 800 }}>
+                        #{row.id.slice(-8)}
+                      </Link>
+                      <span
+                        style={{
+                          fontSize: "0.75rem",
+                          fontWeight: 700,
+                          padding: "3px 10px",
+                          borderRadius: 999,
+                          background: "#FBF8F5",
+                          border: "1px solid rgba(92, 46, 66, 0.16)",
+                          color: "#3D1F2D",
+                        }}
+                      >
+                        {STATUS_LABELS[row.status] ?? row.status}
+                      </span>
+                    </div>
+
+                    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, fontSize: "0.82rem" }}>
+                      <div>
+                        <div style={{ fontSize: "0.72rem", color: "#705649" }}>مشتری</div>
+                        <div style={{ fontWeight: 700 }}>{row.customerName}</div>
+                      </div>
+                      <div>
+                        <div style={{ fontSize: "0.72rem", color: "#705649" }}>موبایل</div>
+                        <div dir="ltr" style={{ fontWeight: 600, textAlign: "right" }}>{row.customerPhone}</div>
+                      </div>
+                      <div>
+                        <div style={{ fontSize: "0.72rem", color: "#705649" }}>مبلغ ({formatFaNumber(row.itemCount)} قلم)</div>
+                        <div style={{ fontWeight: 700 }}>{formatPrice(row.totalMinor ?? row.subtotalMinor, row.currency)}</div>
+                      </div>
+                      <div>
+                        <div style={{ fontSize: "0.72rem", color: "#705649" }}>تاریخ</div>
+                        <div dir="ltr" style={{ textAlign: "right" }}>{new Date(row.createdAt).toISOString().slice(0, 10)}</div>
+                      </div>
+                    </div>
+
+                    <div>
+                      <label style={{ display: "grid", gap: 4, fontSize: "0.74rem", color: "#705649", fontWeight: 600 }}>
+                        <span>کارشناس مسئول</span>
+                        <select
+                          aria-label={`تخصیص کارشناس به سفارش ${row.id.slice(-8)}`}
+                          value={row.specialistId ?? ""}
+                          disabled={busy}
+                          onChange={(e) => void handleAssignSpecialist(row.id, e.target.value || null)}
+                          style={{ width: "100%", minHeight: 38, padding: "4px 8px", borderRadius: 10, border: "1px solid #E8E2DC", fontSize: "0.8rem", background: "#FFFFFF" }}
+                        >
+                          <option value="">بدون کارشناس</option>
+                          {specialists.map((s) => (
+                            <option key={s.id} value={s.id}>
+                              {s.fullName} ({s.titleFa})
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                    </div>
+
+                    <div style={{ display: "flex", gap: 6, flexWrap: "wrap", paddingTop: 4, borderTop: "1px solid #F2EEE9" }}>
+                      {row.status === "DRAFT" && (
+                        <button
+                          type="button"
+                          disabled={busy}
+                          className="dv-btn dv-btn-gold"
+                          style={{ padding: "6px 12px", fontSize: "0.76rem" }}
+                          onClick={() => void handleOrderTransition(row.id, "AWAITING_PAYMENT")}
+                        >
+                          ارسال برای پرداخت
+                        </button>
+                      )}
+                      {row.status === "AWAITING_PAYMENT" && (
+                        <button
+                          type="button"
+                          disabled={busy}
+                          className="dv-btn dv-btn-gold"
+                          style={{ padding: "6px 12px", fontSize: "0.76rem" }}
+                          onClick={() => void handleOrderTransition(row.id, "PAID")}
+                        >
+                          تایید پرداخت
+                        </button>
+                      )}
+                      {row.status === "PAID" && (
+                        <>
+                          <button
+                            type="button"
+                            disabled={busy}
+                            className="dv-btn dv-btn-gold"
+                            style={{ padding: "6px 12px", fontSize: "0.76rem" }}
+                            onClick={() => void handleOrderTransition(row.id, "SHIPPED")}
+                          >
+                            ثبت ارسال پستی
+                          </button>
+                          <button
+                            type="button"
+                            disabled={busy}
+                            className="dv-admin-tab"
+                            style={{ padding: "6px 12px", fontSize: "0.76rem" }}
+                            onClick={() => void handleOrderTransition(row.id, "DELIVERED")}
+                          >
+                            تحویل مستقیم
+                          </button>
+                        </>
+                      )}
+                      {row.status === "SHIPPED" && (
+                        <button
+                          type="button"
+                          disabled={busy}
+                          className="dv-btn dv-btn-gold"
+                          style={{ padding: "6px 12px", fontSize: "0.76rem" }}
+                          onClick={() => void handleOrderTransition(row.id, "DELIVERED")}
+                        >
+                          تایید تحویل
+                        </button>
+                      )}
+                      {(row.status === "PAID" || row.status === "SHIPPED" || row.status === "DELIVERED") && (
+                        <button
+                          type="button"
+                          disabled={busy}
+                          className="dv-admin-tab"
+                          style={{ padding: "6px 12px", fontSize: "0.76rem", color: "var(--dv-danger, #9E3B3B)" }}
+                          onClick={() => void handleOrderTransition(row.id, "REFUNDED")}
+                        >
+                          مرجوع مالی
+                        </button>
+                      )}
+                      {(row.status === "DRAFT" || row.status === "AWAITING_PAYMENT") && (
+                        <button
+                          type="button"
+                          disabled={busy}
+                          className="dv-admin-tab"
+                          style={{ padding: "6px 12px", fontSize: "0.76rem", color: "var(--dv-danger, #9E3B3B)" }}
+                          onClick={() => void handleOrderTransition(row.id, "CANCELLED")}
+                        >
+                          لغو سفارش
+                        </button>
+                      )}
+                      <Link
+                        href={`/orders/${encodeURIComponent(row.id)}`}
+                        className="dv-admin-tab"
+                        style={{ padding: "6px 12px", fontSize: "0.76rem", textDecoration: "none" }}
+                      >
+                        فاکتور ↗
+                      </Link>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </>
           ) : null}
           {orders !== null && orders.totalPages > 1 ? (
             <div className="dv-admin-pager">
@@ -2403,7 +2606,7 @@ export default function AdminPage() {
                 <span className="dv-vf-kpi-pill dv-vf-kpi-pill--finance">مالی</span>
               </div>
               <div className="dv-vf-kpi-value">
-                {summary ? formatPrice(summary.revenuePaidMinor, "IRR") : "…"}
+                {summary ? formatPrice(summary.revenuePaidMinor, "IRR") : "—"}
               </div>
               <div className="dv-vf-kpi-note">
                 {summary
@@ -2418,7 +2621,7 @@ export default function AdminPage() {
                 <span className="dv-vf-kpi-pill dv-vf-kpi-pill--stock">انبار</span>
               </div>
               <div className="dv-vf-kpi-value">
-                {formatFaNumber(summary?.lowStockCount ?? 0)} کالا با موجودی کم
+                {summary ? `${formatFaNumber(summary.lowStockCount)} کالا با موجودی کم` : "—"}
               </div>
               <div className="dv-vf-kpi-note">
                 {summary
@@ -2433,7 +2636,7 @@ export default function AdminPage() {
                 <span className="dv-vf-kpi-pill dv-vf-kpi-pill--b2b">B2B</span>
               </div>
               <div className="dv-vf-kpi-value">
-                {formatFaNumber(summary?.pendingB2BCount ?? 0)} درخواست · {formatFaNumber(summary?.pendingRfqCount ?? 0)} استعلام
+                {summary ? `${formatFaNumber(summary.pendingB2BCount)} درخواست · ${formatFaNumber(summary.pendingRfqCount)} استعلام` : "—"}
               </div>
               <div className="dv-vf-kpi-note">درخواست نمایندگی و استعلام قیمت عمده‌ی منتظر اقدام</div>
             </div>
@@ -2443,7 +2646,7 @@ export default function AdminPage() {
                 <span>پشتیبانی</span>
                 <span className="dv-vf-kpi-pill dv-vf-kpi-pill--crm">تیکت</span>
               </div>
-              <div className="dv-vf-kpi-value">{formatFaNumber(summary?.openTicketsCount ?? 0)} تیکت باز</div>
+              <div className="dv-vf-kpi-value">{summary ? `${formatFaNumber(summary.openTicketsCount)} تیکت باز` : "—"}</div>
               <div className="dv-vf-kpi-note">تیکت‌های باز یا در حال بررسی</div>
             </div>
           </div>

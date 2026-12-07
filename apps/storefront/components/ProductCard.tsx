@@ -26,7 +26,10 @@ export default function ProductCard({ product }: ProductCardProps) {
         textDecoration: "none",
         display: "flex",
         flexDirection: "column",
-        border: "1px solid var(--dv-line, rgba(92, 46, 66, 0.12))",
+        borderRadius: 20,
+        overflow: "hidden",
+        backgroundColor: "#FFFFFF",
+        border: "1px solid #E8E2DC",
         transition: "border-color 200ms ease, transform 200ms ease, box-shadow 200ms ease",
       }}
     >

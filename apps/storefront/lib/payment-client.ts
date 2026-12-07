@@ -46,14 +46,22 @@ async function requestJson<T>(
 
 export interface PayOrderResult {
   /** Defensive order shape: the status enum may move faster than the schema. */
-  order: { id: string; status: string; subtotalMinor: number; currency: string };
+  order: {
+    id: string;
+    status: string;
+    subtotalMinor: number;
+    discountMinor?: number;
+    shippingMinor?: number;
+    totalMinor?: number;
+    currency: string;
+  };
   payment: Payment;
 }
 
 /** Starts a sandbox payment for a DRAFT order (DRAFT → AWAITING_PAYMENT). */
 export async function payOrder(orderId: string, idempotencyKey?: string): Promise<PayOrderResult> {
   return requestJson<PayOrderResult>(
-    `${API_BASE}/payments/orders/${orderId}/pay`,
+    `${API_BASE}/payments/orders/${encodeURIComponent(orderId)}/pay`,
     {
       method: "POST",
       headers: {
@@ -63,7 +71,7 @@ export async function payOrder(orderId: string, idempotencyKey?: string): Promis
       body: JSON.stringify({}),
     },
     (body) => {
-      const obj = body as { order?: { id: string; status: string; subtotalMinor: number; currency: string }; payment?: unknown };
+      const obj = body as { order?: PayOrderResult["order"]; payment?: unknown };
       if (!obj?.order || typeof obj.order.status !== "string") {
         return null;
       }
@@ -76,7 +84,7 @@ export async function payOrder(orderId: string, idempotencyKey?: string): Promis
 /** Sandbox gateway simulator confirm — only exists while PAYMENT_SANDBOX_MODE. */
 export async function sandboxConfirm(paymentId: string, result: "succeeded" | "failed"): Promise<Payment> {
   return requestJson<Payment>(
-    `${API_BASE}/payments/${paymentId}/sandbox-confirm`,
+    `${API_BASE}/payments/${encodeURIComponent(paymentId)}/sandbox-confirm`,
     {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -92,10 +100,10 @@ export async function sandboxConfirm(paymentId: string, result: "succeeded" | "f
 /** Sandbox refund (SUCCEEDED → REFUNDED) + order PAID → REFUNDED. */
 export async function refundPayment(paymentId: string): Promise<PayOrderResult> {
   return requestJson<PayOrderResult>(
-    `${API_BASE}/payments/${paymentId}/refund`,
+    `${API_BASE}/payments/${encodeURIComponent(paymentId)}/refund`,
     { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({}) },
     (body) => {
-      const obj = body as { order?: { id: string; status: string; subtotalMinor: number; currency: string }; payment?: unknown };
+      const obj = body as { order?: PayOrderResult["order"]; payment?: unknown };
       if (!obj?.order || typeof obj.order.status !== "string") {
         return null;
       }

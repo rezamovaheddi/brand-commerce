@@ -130,7 +130,7 @@ export default function ClinicalTrustSection() {
           icon: TRUST_BADGES[idx % TRUST_BADGES.length]!.icon,
           title: p.title,
           description: p.detail,
-          badge: "زنده از CMS",
+          badge: TRUST_BADGES[idx % TRUST_BADGES.length]!.badge,
         }))
       : TRUST_BADGES;
 

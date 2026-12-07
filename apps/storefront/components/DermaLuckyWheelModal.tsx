@@ -15,21 +15,23 @@ interface Prize {
 
 const PRIZES: Prize[] = [
   { id: 1, label: "۱۰٪ تخفیف خرید", code: "WHEEL10", color: "var(--dv-plum, #5C2E42)", textColor: "var(--dv-canvas, #F9F7F4)" },
-  { id: 2, label: "ارسال رایگان", code: "FREESHIP", color: "var(--dv-plum-deep, #3D1F2D)", textColor: "var(--dv-canvas, #F9F7F4)" },
+  { id: 2, label: "ارسال رایگان / ۲۵۰ هزار تومان", code: "FREESHIP", color: "var(--dv-plum-deep, #3D1F2D)", textColor: "var(--dv-canvas, #F9F7F4)" },
   { id: 3, label: "۵۰ امتیاز VIP", code: "VIP50", color: "var(--dv-champagne, #C9A875)", textColor: "var(--dv-plum-deep, #3D1F2D)" },
   { id: 4, label: "۱۵٪ تخفیف ویژه", code: "WHEEL15", color: "var(--dv-sage, #2B5E4B)", textColor: "var(--dv-canvas, #F9F7F4)" },
-  { id: 5, label: "اعتبار نقدی", code: "CASH100K", color: "var(--dv-plum-muted, #8A566C)", textColor: "var(--dv-canvas, #F9F7F4)" },
+  { id: 5, label: "اعتبار نقدی ۱۰۰ هزار تومانی", code: "CASH100K", color: "var(--dv-plum-muted, #8A566C)", textColor: "var(--dv-canvas, #F9F7F4)" },
   { id: 6, label: "۲۵ امتیاز کلینیکی", code: "VIP25", color: "var(--dv-sage, #2B5E4B)", textColor: "var(--dv-canvas, #F9F7F4)" },
 ];
 
 interface DermaLuckyWheelModalProps {
   isOpen: boolean;
   onClose: () => void;
+  customerPhone?: string;
 }
 
 export default function DermaLuckyWheelModal({
   isOpen,
   onClose,
+  customerPhone,
 }: DermaLuckyWheelModalProps) {
   const [isSpinning, setIsSpinning] = useState(false);
   const [rotation, setRotation] = useState(0);
@@ -39,33 +41,44 @@ export default function DermaLuckyWheelModal({
 
   useEffect(() => {
     if (!isOpen) return;
-    const saved = getSavedCustomerPhone();
-    if (saved) setPhone(saved);
+    const initialPhone = (customerPhone || getSavedCustomerPhone() || "").trim();
+    if (initialPhone) setPhone(initialPhone);
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") onClose();
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isOpen, onClose]);
+  }, [isOpen, onClose, customerPhone]);
 
   if (!isOpen) return null;
 
+  const normalizePhone = (raw: string) =>
+    raw.replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d))).trim();
+
   const handleSpin = async () => {
     if (isSpinning) return;
+    const cleanPhone = normalizePhone(customerPhone || phone);
+    if (!/^09\d{9}$/.test(cleanPhone)) {
+      setSpinError("برای چرخاندن گردونه شانس، وارد کردن شماره موبایل معتبر ۱۱ رقمی (مثلاً 09123456789) الزامی است.");
+      return;
+    }
+
     setIsSpinning(true);
     setWonPrize(null);
     setSpinError(null);
 
     try {
-      const cleanPhone = phone.trim();
-      if (cleanPhone) setSavedCustomerPhone(cleanPhone);
-      const res = await spinLoyaltyWheel(cleanPhone || undefined);
+      setSavedCustomerPhone(cleanPhone);
+      const res = await spinLoyaltyWheel(cleanPhone);
       const basePrize = PRIZES[res.prizeIndex] ?? PRIZES[0]!;
       const chosenPrize: Prize = { ...basePrize, label: res.label, code: res.code };
 
       const sliceAngle = 360 / PRIZES.length;
-      const targetAngle = 1800 + res.prizeIndex * sliceAngle + sliceAngle / 2;
-      setRotation((prev) => prev + targetAngle);
+      // Each slice i spans [90 + i*60, 90 + (i+1)*60] deg clockwise from 12 o'clock;
+      // center of slice i is at (90 + i*sliceAngle + sliceAngle/2) deg.
+      const sliceCenterFromTop = 90 + res.prizeIndex * sliceAngle + sliceAngle / 2;
+      const targetAngle = (360 - (sliceCenterFromTop % 360)) % 360;
+      setRotation((prev) => (prev - (prev % 360)) + 1800 + targetAngle);
 
       setTimeout(() => {
         setIsSpinning(false);
@@ -163,28 +176,41 @@ export default function DermaLuckyWheelModal({
           گردونه جوایز و شانس درما کلاب
         </h3>
         <p style={{ fontSize: "0.82rem", color: "var(--dv-muted, #705649)", marginBottom: 12, letterSpacing: 0 }}>
-          هر روز یک بار گردونه را بچرخانید و جوایز اختصاصی یا کدهای تخفیف خرید دریافت کنید!
+          هر شماره موبایل در هر ۲۴ ساعت یک بار امکان چرخاندن گردونه و دریافت جوایز اختصاصی یا کد تخفیف را دارد!
         </p>
 
-        <input
-          type="tel"
-          dir="ltr"
-          aria-label="شماره موبایل برای ثبت امتیاز گردونه"
-          placeholder="09123456789 (اختیاری برای ثبت امتیاز)"
-          value={phone}
-          onChange={(e) => setPhone(e.target.value)}
-          style={{
-            width: "100%",
-            minHeight: 40,
-            padding: "0 12px",
-            borderRadius: 12,
-            border: "1px solid var(--dv-sand, #E8E2DC)",
-            backgroundColor: "var(--dv-canvas, #F9F7F4)",
-            fontSize: "0.84rem",
-            marginBottom: 10,
-            textAlign: "center",
-          }}
-        />
+        {!customerPhone && (
+          <div style={{ width: "100%", marginBottom: 10, textAlign: "right" }}>
+            <label
+              htmlFor="wheel-phone-input"
+              style={{ display: "block", fontSize: "0.76rem", fontWeight: 700, color: "var(--dv-navy, #3D1F2D)", marginBottom: 4 }}
+            >
+              شماره موبایل (الزامی — ثبت در حساب و محدودیت ۲۴ ساعته)
+            </label>
+            <input
+              id="wheel-phone-input"
+              type="tel"
+              dir="ltr"
+              aria-label="شماره موبایل برای چرخاندن گردونه"
+              placeholder="09123456789"
+              value={phone}
+              onChange={(e) => {
+                setPhone(e.target.value);
+                if (spinError) setSpinError(null);
+              }}
+              style={{
+                width: "100%",
+                minHeight: 42,
+                padding: "0 12px",
+                borderRadius: 12,
+                border: "1px solid var(--dv-sand, #E8E2DC)",
+                backgroundColor: "var(--dv-canvas, #F9F7F4)",
+                fontSize: "0.86rem",
+                textAlign: "center",
+              }}
+            />
+          </div>
+        )}
 
         {spinError && (
           <div
@@ -223,7 +249,7 @@ export default function DermaLuckyWheelModal({
             }}
           />
 
-          {/* Wheel Graphic */}
+          {/* Wheel Graphic (SVG — zero quadrant clipping) */}
           <div
             style={{
               width: "100%",
@@ -237,40 +263,52 @@ export default function DermaLuckyWheelModal({
               position: "relative",
             }}
           >
-            {PRIZES.map((prize, idx) => {
-              const angle = (360 / PRIZES.length) * idx;
-              return (
-                <div
-                  key={prize.id}
-                  style={{
-                    position: "absolute",
-                    width: "50%",
-                    height: "50%",
-                    top: "50%",
-                    left: "50%",
-                    transformOrigin: "0% 0%",
-                    transform: `rotate(${angle}deg) skewY(${90 - 360 / PRIZES.length}deg)`,
-                    backgroundColor: prize.color,
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    color: prize.textColor,
-                  }}
-                >
-                  <span
-                    style={{
-                      transform: `skewY(-${90 - 360 / PRIZES.length}deg) rotate(30deg) translate(25px, -15px)`,
-                      fontSize: "0.65rem",
-                      fontWeight: 800,
-                      letterSpacing: 0,
-                      whiteSpace: "nowrap",
-                    }}
-                  >
-                    {prize.label}
-                  </span>
-                </div>
-              );
-            })}
+            <svg viewBox="0 0 260 260" width="100%" height="100%" style={{ display: "block" }}>
+              {PRIZES.map((prize, idx) => {
+                const sliceDeg = 360 / PRIZES.length;
+                const startDeg = idx * sliceDeg - 90;
+                const endDeg = startDeg + sliceDeg;
+                const midDeg = startDeg + sliceDeg / 2;
+                const toRad = (d: number) => (d * Math.PI) / 180;
+                const r = 130;
+                const x1 = 130 + r * Math.cos(toRad(startDeg));
+                const y1 = 130 + r * Math.sin(toRad(startDeg));
+                const x2 = 130 + r * Math.cos(toRad(endDeg));
+                const y2 = 130 + r * Math.sin(toRad(endDeg));
+                const pathData = `M 130 130 L ${x1.toFixed(2)} ${y1.toFixed(2)} A ${r} ${r} 0 0 1 ${x2.toFixed(2)} ${y2.toFixed(2)} Z`;
+                const textR = 80;
+                const tx = 130 + textR * Math.cos(toRad(midDeg));
+                const ty = 130 + textR * Math.sin(toRad(midDeg));
+                const words = prize.label.split(" ");
+                const midWord = Math.ceil(words.length / 2);
+                const line1 = words.slice(0, midWord).join(" ");
+                const line2 = words.slice(midWord).join(" ");
+                return (
+                  <g key={prize.id}>
+                    <path d={pathData} fill={prize.color} stroke="rgba(61,31,45,0.12)" strokeWidth="1" />
+                    <text
+                      x={tx}
+                      y={ty}
+                      fill={prize.textColor}
+                      fontSize="9.5"
+                      fontWeight="800"
+                      textAnchor="middle"
+                      dominantBaseline="middle"
+                      transform={`rotate(${midDeg + 90}, ${tx}, ${ty})`}
+                    >
+                      {line2 ? (
+                        <>
+                          <tspan x={tx} dy="-5">{line1}</tspan>
+                          <tspan x={tx} dy="12">{line2}</tspan>
+                        </>
+                      ) : (
+                        line1
+                      )}
+                    </text>
+                  </g>
+                );
+              })}
+            </svg>
           </div>
 
           {/* Center Hub */}

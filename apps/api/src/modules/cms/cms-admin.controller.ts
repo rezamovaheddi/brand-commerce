@@ -10,7 +10,9 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { z } from 'zod';
 import {
+  ClaimStatusSchema,
   UpsertClaimSchema,
   UpsertCmsArticleSchema,
   UpsertCmsPageSchema,
@@ -22,6 +24,28 @@ import {
 import { ZodValidationPipe } from '../../common/zod-validation.pipe';
 import { AdminKeyGuard } from '../admin/admin-key.guard';
 import { CmsService } from './cms.service';
+
+const TransitionClaimSchema = z.object({
+  status: ClaimStatusSchema,
+  reviewerNote: z.string().max(400).optional(),
+});
+
+const UploadMediaSchema = z.object({
+  filename: z.string().min(1).max(200),
+  titleFa: z.string().min(1).max(200),
+  altFa: z.string().max(200).optional(),
+  folder: z.string().max(60).optional(),
+  mime: z.string().min(3).max(100),
+  url: z.string().max(500).optional(),
+  base64: z.string().optional(),
+});
+
+const UpsertRedirectSchema = z.object({
+  sourcePath: z.string().min(1).max(300),
+  targetPath: z.string().min(1).max(300),
+  statusCode: z.coerce.number().int().min(300).max(399).optional(),
+  isActive: z.boolean().optional(),
+});
 
 interface RequestWithActor {
   staffActor?: StaffActor;
@@ -79,6 +103,11 @@ export class CmsAdminController {
     @Req() req: RequestWithActor,
   ) {
     return this.cmsService.restorePageRevision(id, Number(revisionNo), this.actorId(req));
+  }
+
+  @Delete('pages/:id')
+  deletePage(@Param('id') id: string, @Req() req: RequestWithActor) {
+    return this.cmsService.deletePage(id, this.actorId(req));
   }
 
   @Get('articles')
@@ -168,10 +197,15 @@ export class CmsAdminController {
   @Post('claims/:id/transition')
   transitionClaim(
     @Param('id') id: string,
-    @Body() body: { status: ReturnType<typeof UpsertClaimSchema.parse>['status']; reviewerNote?: string },
+    @Body(new ZodValidationPipe(TransitionClaimSchema)) body: ReturnType<typeof TransitionClaimSchema.parse>,
     @Req() req: RequestWithActor,
   ) {
     return this.cmsService.transitionClaim(id, body.status, body.reviewerNote, this.actorId(req));
+  }
+
+  @Delete('claims/:id')
+  deleteClaim(@Param('id') id: string, @Req() req: RequestWithActor) {
+    return this.cmsService.deleteClaim(id, this.actorId(req));
   }
 
   @Get('media')
@@ -181,16 +215,7 @@ export class CmsAdminController {
 
   @Post('media')
   uploadMedia(
-    @Body()
-    body: {
-      filename: string;
-      titleFa: string;
-      altFa?: string;
-      folder?: string;
-      mime: string;
-      url?: string;
-      base64?: string;
-    },
+    @Body(new ZodValidationPipe(UploadMediaSchema)) body: ReturnType<typeof UploadMediaSchema.parse>,
     @Req() req: RequestWithActor,
   ) {
     return this.cmsService.uploadMedia(body, this.actorId(req));
@@ -229,7 +254,7 @@ export class CmsAdminController {
 
   @Post('redirects')
   upsertRedirect(
-    @Body() body: { sourcePath: string; targetPath: string; statusCode?: number; isActive?: boolean },
+    @Body(new ZodValidationPipe(UpsertRedirectSchema)) body: ReturnType<typeof UpsertRedirectSchema.parse>,
     @Req() req: RequestWithActor,
   ) {
     return this.cmsService.upsertRedirect(body, this.actorId(req));

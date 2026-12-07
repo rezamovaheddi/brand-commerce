@@ -68,10 +68,23 @@ const AdminOrderListItem = z.object({
   status: z.string(),
   itemCount: z.number(),
   subtotalMinor: z.number(),
+  discountMinor: z.number().optional(),
+  shippingMinor: z.number().optional(),
+  totalMinor: z.number().optional(),
   currency: z.string(),
   customerName: z.string(),
   customerPhone: z.string(),
   lineCount: z.number(),
+  specialistId: z.string().nullable().optional(),
+  specialistNote: z.string().nullable().optional(),
+  specialist: z
+    .object({
+      id: z.string(),
+      fullName: z.string(),
+      titleFa: z.string(),
+    })
+    .nullable()
+    .optional(),
   createdAt: z.string(),
 });
 
@@ -294,6 +307,15 @@ const AdminCatalogProductSchema = z.object({
   originCountry: z.string().nullable().optional(),
   imageUrl: z.string().nullable().optional(),
   badgeFa: z.string().nullable().optional(),
+  brand: z.string().nullable().optional(),
+  compareAtPriceMinor: z.number().int().nullable().optional(),
+  usageFa: z.string().nullable().optional(),
+  cautionsFa: z.string().nullable().optional(),
+  skinTypesJson: z.array(z.string()).optional(),
+  concernsJson: z.array(z.string()).optional(),
+  benefitsJson: z.array(z.string()).optional(),
+  isFeatured: z.boolean().optional(),
+  isNew: z.boolean().optional(),
   variants: z.array(AdminCatalogVariantSchema),
 });
 
@@ -314,7 +336,7 @@ export async function adminGetSummary(): Promise<AdminSummary> {
 
 export async function adminTransitionOrder(
   orderId: string,
-  to: "PAID" | "SHIPPED" | "DELIVERED" | "CANCELLED",
+  to: "AWAITING_PAYMENT" | "PAID" | "SHIPPED" | "DELIVERED" | "CANCELLED" | "REFUNDED",
 ): Promise<{ id: string; status: string }> {
   return request<{ id: string; status: string }>(
     `/admin/orders/${encodeURIComponent(orderId)}/transition`,
@@ -323,6 +345,24 @@ export async function adminTransitionOrder(
       const parsed = z.object({ id: z.string(), status: z.string() }).safeParse(body);
       return parsed.success ? parsed.data : null;
     },
+  );
+}
+
+export async function assignOrderSpecialist(
+  orderId: string,
+  specialistId: string | null,
+  specialistNote?: string,
+): Promise<Record<string, unknown>> {
+  return request<Record<string, unknown>>(
+    `/admin/orders/${encodeURIComponent(orderId)}/assign-specialist`,
+    {
+      method: "POST",
+      body: JSON.stringify({
+        specialistId,
+        ...(specialistNote !== undefined ? { specialistNote } : {}),
+      }),
+    },
+    (body) => (body && typeof body === "object" ? (body as Record<string, unknown>) : null),
   );
 }
 

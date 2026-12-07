@@ -178,7 +178,7 @@ export default function BackofficeAuthGate({ title, subtitle, onAuthenticated }:
               >
                 محیط توسعه — حساب‌های نمونه: <code>admin</code> (کل سیستم)، <code>cms-editor</code> (CMS)،{" "}
                 <code>erp-ops</code> (عملیات/انبار). رمز اولیه را کسی که پایگاه‌داده را مقداردهی کرده است می‌داند
-                (متغیر <code dir="ltr">SEED_STAFF_PASSWORD</code> هنگام اجرای seed).
+                (متغیر <code dir="ltr">SEED_STAFF_PASSWORD</code> هنگام اجرای <span dir="ltr">seed</span>).
               </div>
             )}
             <button type="submit" className="dv-bo-btn dv-bo-btn-primary" disabled={loading}>

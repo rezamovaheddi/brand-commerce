@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { AddCartItem, Cart, UpdateCartItem } from '@bc/contracts';
 import { mergeQuantity } from '@bc/domain';
 import { PrismaService } from '../../prisma/prisma.service';
@@ -73,6 +73,13 @@ export class CartsService {
         where: { cartId_variantId: { cartId, variantId: input.variantId } },
       });
       const quantity = existing ? mergeQuantity(existing.quantity, input.quantity) : input.quantity;
+      const inventory = await tx.inventoryItem.findUnique({
+        where: { variantId: input.variantId },
+        select: { onHand: true, reserved: true },
+      });
+      if (!inventory || inventory.onHand - inventory.reserved < quantity) {
+        throw new ConflictException('موجودی کافی نیست');
+      }
       await tx.cartItem.upsert({
         where: { cartId_variantId: { cartId, variantId: input.variantId } },
         create: { cartId, variantId: input.variantId, quantity },
@@ -87,12 +94,27 @@ export class CartsService {
   async updateItem(cartId: string, variantId: string, input: UpdateCartItem): Promise<Cart> {
     await this.assertCartExists(cartId);
 
+    const variant = await this.prisma.productVariant.findUnique({
+      where: { id: variantId },
+      include: { product: true },
+    });
+    if (!variant || variant.status !== 'ACTIVE' || variant.product.status !== 'ACTIVE') {
+      throw new NotFoundException('این محصول برای فروش در دسترس نیست');
+    }
+
     await this.prisma.$transaction(async (tx) => {
       const existing = await tx.cartItem.findUnique({
         where: { cartId_variantId: { cartId, variantId } },
       });
       if (!existing) {
         throw new NotFoundException('این مورد در سبد خرید یافت نشد');
+      }
+      const inventory = await tx.inventoryItem.findUnique({
+        where: { variantId },
+        select: { onHand: true, reserved: true },
+      });
+      if (!inventory || inventory.onHand - inventory.reserved < input.quantity) {
+        throw new ConflictException('موجودی کافی نیست');
       }
       await tx.cartItem.update({
         where: { cartId_variantId: { cartId, variantId } },
@@ -121,14 +143,17 @@ export class CartsService {
     return this.get(cartId);
   }
 
-  /** Cheap existence probe so unknown carts 404 before any mutation. */
+  /** Cheap existence & active-status probe so unknown or converted carts fail before any mutation. */
   private async assertCartExists(cartId: string): Promise<void> {
     const cart = await this.prisma.cart.findUnique({
       where: { id: cartId },
-      select: { id: true },
+      select: { id: true, status: true },
     });
     if (!cart) {
       throw new NotFoundException('سبد خرید یافت نشد');
+    }
+    if (cart.status !== 'ACTIVE') {
+      throw new BadRequestException('این سبد خرید دیگر فعال نیست');
     }
   }
 }
